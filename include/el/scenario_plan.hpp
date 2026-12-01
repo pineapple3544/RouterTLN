@@ -88,8 +88,9 @@ struct Hypothesis {int count=0;Obstacle boxes[2]{};};
 struct PathPoint {float x=0,y=0,yaw=0,kappa=0,speed=0,s=0;};
 struct Path {
   PathPoint p[points]{}; Hypothesis hypothesis{};float cost=invalid_cost;
-  bool short_horizon=false,refined_lattice=false,recovery_sweep=false;
+  bool short_horizon=false,refined_lattice=false,recovery_sweep=false,path_corrected=false;
   int candidate=-1;
+  float passage_reserve=0;
   double created=0;uint64_t generation=0;
 };
 EL_HD inline float knot_offset(const Row& r,int choice,float radius){
@@ -163,7 +164,7 @@ EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided){
   }
   return station>=points-12 && fabsf(wrap(yaw-f.ref[station].yaw))<.85f;
 }
-EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int id,Path& out,Rejection* trace=nullptr){
+EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int id,Path& out,Rejection* trace=nullptr,const float* knot_delta=nullptr){
   out.candidate=-1;out.cost=invalid_cost;out.hypothesis=h;
   out.recovery_sweep=f.recovery_sweep;
   out.short_horizon=f.spacing<station_step;
@@ -175,6 +176,7 @@ EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int i
   int code=id%lattice_candidates;
   for(int k=1;k<=knots;++k){const auto& r=f.ref[k*span];if(r.lo>r.hi)return reject_candidate(trace,"width",k*span);const int choice=code%bins;
     d[k]=guided?(choice==0?0.f:(choice<=2?.13f*choice:-.13f*(choice-2))):knot_offset(r,choice,f.lattice_radius);code/=bins;}
+  if(knot_delta){if(shooting)return invalid_cost;for(int k=1;k<=knots;++k)d[k]+=knot_delta[k-1];}
   for(int k=1;k<knots;++k)m[k]=.5f*(d[k+1]-d[k-1]);m[knots]=0;
   if(shooting){
     if(guided)d[0]=0;
@@ -274,11 +276,15 @@ EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int i
   cost+=soft+.06f*fabsf(d[knots])+.35f*fmaxf(0,along);
   out.cost=cost;out.candidate=id;return cost;
 }
+struct PassPreference {float x=0,y=0,tx=0,ty=0,bias=0;};
 struct Request {
+  std::vector<PassPreference> pass_preferences;
+  Path prior_path{}; int prior_near=-1;
   Frame frame{};MapView map{};std::vector<uint8_t> cells;
   std::vector<Hypothesis> hypotheses;
-  bool measured_obstacle=false, defer_speculation=false, gate_features_valid=false;
+  bool box_pass=false, measured_obstacle=false, defer_speculation=false, gate_features_valid=false;
   std::array<float,64> gate_features{};
+  std::vector<std::array<float,2>> returns;
   uint64_t generation=0,epoch=0;double timestamp=0;
   float optional_budget_ms=60;
   MapView view()const{auto v=map;v.data=cells.data();return v;}

@@ -1,0 +1,130 @@
+{
+  "drawn_utc": "2026-12-01T11:31:37.724715+00:00",
+  "cases": [
+    {
+      "seed": 921457771,
+      "obstacles": 5
+    },
+    {
+      "seed": 748697213,
+      "obstacles": 3
+    },
+    {
+      "seed": 249728287,
+      "obstacles": 1
+    },
+    {
+      "seed": 359879635,
+      "obstacles": 1
+    },
+    {
+      "seed": 34986760,
+      "obstacles": 3
+    },
+    {
+      "seed": 1798698381,
+      "obstacles": 5
+    },
+    {
+      "seed": 781926604,
+      "obstacles": 1
+    },
+    {
+      "seed": 1739327552,
+      "obstacles": 5
+    },
+    {
+      "seed": 566837657,
+      "obstacles": 3
+    },
+    {
+      "seed": 480231250,
+      "obstacles": 5
+    },
+    {
+      "seed": 1299915926,
+      "obstacles": 1
+    },
+    {
+      "seed": 1584666241,
+      "obstacles": 3
+    },
+    {
+      "seed": 1836259064,
+      "obstacles": 1
+    },
+    {
+      "seed": 110421689,
+      "obstacles": 3
+    },
+    {
+      "seed": 462700174,
+      "obstacles": 5
+    },
+    {
+      "seed": 788096358,
+      "obstacles": 1
+    },
+    {
+      "seed": 1863437669,
+      "obstacles": 3
+    },
+    {
+      "seed": 178876957,
+      "obstacles": 5
+    },
+    {
+      "seed": 1294752525,
+      "obstacles": 3
+    },
+    {
+      "seed": 39738739,
+      "obstacles": 5
+    },
+    {
+      "seed": 65786728,
+      "obstacles": 1
+    },
+    {
+      "seed": 543451740,
+      "obstacles": 1
+    },
+    {
+      "seed": 1558598850,
+      "obstacles": 3
+    },
+    {
+      "seed": 261263136,
+      "obstacles": 5
+    },
+    {
+      "seed": 847653461,
+      "obstacles": 1
+    },
+    {
+      "seed": 1507283524,
+      "obstacles": 5
+    },
+    {
+      "seed": 1796309020,
+      "obstacles": 3
+    },
+    {
+      "seed": 352006221,
+      "obstacles": 1
+    },
+    {
+      "seed": 1350792124,
+      "obstacles": 5
+    },
+    {
+      "seed": 222099838,
+      "obstacles": 3
+    }
+  ],
+  "method": "10 balanced blocks; OS randomness, no replacement, archived manifest and official artifact seeds excluded",
+  "controller_sha256": "4f575c31d95003eed4e2a245216fe5a0b4bd8fe0b55ed3f11ed491839a9ff611",
+  "image_sha256": "55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1",
+  "duration_s": 180,
+  "min_clean_laps": 10
+}

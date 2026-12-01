@@ -1,0 +1,194 @@
+{
+  "image": "misys:forza_full",
+  "image_id": "sha256:55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1",
+  "binary_sha256": "2418091e16c019902555b39178736d5dd60ea7b51cb469741c0e52f5697434b5",
+  "raw": "runs/official-20261126/pristine-berlin",
+  "runs": [
+    {
+      "run": "r1-293540448-5",
+      "seed": 293540448,
+      "result": "no_start",
+      "drive_or_start_wait_s": 35.008185437000066,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796029880.203837,
+      "max_logged_speed": 0.0,
+      "scan": {
+        "nearest_rx_minus_fault_ms": -3.008486,
+        "stamp_age_at_fault_ms": 163.540186,
+        "previous_arrival_gap_ms": 9.285087,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 189.94302
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": -2.536968,
+        "stamp_age_at_fault_ms": 163.540186,
+        "previous_arrival_gap_ms": 9.129582,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 189.903869
+      }
+    },
+    {
+      "run": "r1-901628773-3",
+      "seed": 901628773,
+      "result": "stopped",
+      "drive_or_start_wait_s": 7.149542688999645,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796029924.3329995,
+      "max_logged_speed": 3.427738903120006,
+      "scan": {
+        "nearest_rx_minus_fault_ms": 0.973845,
+        "stamp_age_at_fault_ms": 169.147043,
+        "previous_arrival_gap_ms": 9.089851,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 182.644227
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": 1.352204,
+        "stamp_age_at_fault_ms": 169.147043,
+        "previous_arrival_gap_ms": 9.21452,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 182.649589
+      }
+    },
+    {
+      "run": "r2-293540448-5",
+      "seed": 293540448,
+      "result": "no_start",
+      "drive_or_start_wait_s": 35.003539290999925,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796029944.5910752,
+      "max_logged_speed": 0.0,
+      "scan": {
+        "nearest_rx_minus_fault_ms": -7.543683,
+        "stamp_age_at_fault_ms": 152.333908,
+        "previous_arrival_gap_ms": 18.258613,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 235.379185
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": -7.238242,
+        "stamp_age_at_fault_ms": 152.333908,
+        "previous_arrival_gap_ms": 18.098419,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 235.27058
+      }
+    },
+    {
+      "run": "r2-901628773-3",
+      "seed": 901628773,
+      "result": "no_start",
+      "drive_or_start_wait_s": 35.00679972199987,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796029988.0435324,
+      "max_logged_speed": 0.0,
+      "scan": {
+        "nearest_rx_minus_fault_ms": -5.867764,
+        "stamp_age_at_fault_ms": 164.79554,
+        "previous_arrival_gap_ms": 9.463707,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 171.882512
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": -5.581295,
+        "stamp_age_at_fault_ms": 164.79554,
+        "previous_arrival_gap_ms": 9.514461,
+        "repeated_frames": 15,
+        "repeated_duration_ms": 171.819299
+      }
+    },
+    {
+      "run": "r3-293540448-5",
+      "seed": 293540448,
+      "result": "no_start",
+      "drive_or_start_wait_s": 35.00390435999998,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796030033.6340961,
+      "max_logged_speed": 0.0,
+      "scan": {
+        "nearest_rx_minus_fault_ms": 1.131599,
+        "stamp_age_at_fault_ms": 159.382643,
+        "previous_arrival_gap_ms": 10.093361,
+        "repeated_frames": 14,
+        "repeated_duration_ms": 169.866559
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": 1.511358,
+        "stamp_age_at_fault_ms": 159.382643,
+        "previous_arrival_gap_ms": 10.209118,
+        "repeated_frames": 14,
+        "repeated_duration_ms": 169.778664
+      }
+    },
+    {
+      "run": "r3-901628773-3",
+      "seed": 901628773,
+      "result": "stopped",
+      "drive_or_start_wait_s": 6.01198081199982,
+      "laps": 0,
+      "best": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "layouts": 1,
+      "fault": "scan_timeout",
+      "fault_wall_s": 1796030077.071479,
+      "max_logged_speed": 0.0,
+      "scan": {
+        "nearest_rx_minus_fault_ms": 4.592512,
+        "stamp_age_at_fault_ms": 154.039889,
+        "previous_arrival_gap_ms": 19.713289,
+        "repeated_frames": 13,
+        "repeated_duration_ms": 179.584178
+      },
+      "odom": {
+        "nearest_rx_minus_fault_ms": 4.952821,
+        "stamp_age_at_fault_ms": 154.039889,
+        "previous_arrival_gap_ms": 19.698865,
+        "repeated_frames": 13,
+        "repeated_duration_ms": 179.503273
+      }
+    }
+  ]
+}

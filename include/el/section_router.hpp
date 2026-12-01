@@ -32,6 +32,9 @@ class SectionRouter {
   bool avoiding() const {return avoiding_;}
   float distance_past_section()const{return position_-end_;}
   int side() const {return side_;}
+  void record_withheld_command(const State& car){
+    last_pose_=car;last_command_={car.steer,0};have_pose_=true;
+  }
   void reset() { *this = SectionRouter{}; }
   void stop(const char* reason) { if(!stop_reason_)stop_reason_=reason; }
   // Independent safety wrapper for the experimental planner. No TLN or lap plan
@@ -78,7 +81,12 @@ class SectionRouter {
         }
         if(found)break;
       }
-      if(!found)return emergency(refusal);
+      if(!found){
+        // This observation permits braking only. Keep the physical brake in
+        // the actuator history and require both envelopes on the next scan.
+        record_withheld_command(car);
+        return SectionDecision{Mode::Emergency,{car.steer,0},refusal,true};
+      }
     }
     last_pose_=car;last_command_=command;have_pose_=true;
     SectionDecision d{mode,command,reason,mode==Mode::Avoid||!plan_valid};

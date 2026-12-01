@@ -1,0 +1,123 @@
+[
+  {
+    "case": "armed-restored-clock/r1-293540448-5",
+    "lap": 1,
+    "dt": 0.0204,
+    "fault_t": 1796031843.9621682,
+    "prior": {
+      "accepted_dt_ms": 23.274898529052734,
+      "fit_distance_m": 0.06737408060968376,
+      "last_command_speed": 3.5,
+      "last_command_steer": 0.068759,
+      "last_est_speed": 2.93079,
+      "progress": 50.783314
+    },
+    "reference_xy": [
+      5.785373394222186,
+      -13.085603763445437
+    ],
+    "reference_speed": 3.4117287268499195,
+    "expected_distance_approx_m": 0.059788116,
+    "passes": [
+      {
+        "case": "startup-only-restored-clock/r6-293540448-5",
+        "offset_m": 0.050387360143924476,
+        "accepted_dt_ms": 29.657840728759766,
+        "fit_distance_m": 0.10094258024243276,
+        "last_command_speed": 3.5,
+        "last_command_steer": 0.015298,
+        "last_est_speed": 3.405506,
+        "progress": 50.883278
+      }
+    ],
+    "preceding_hold_ms": null,
+    "command_speed_at_rejection": 3.5,
+    "reconstructed_predicted_distance_m": 0.060577724112000006,
+    "predicted_end_speed_mps": 3.00820256,
+    "map_fit_vs_end_speed_times_dt_min_abs_diff_m": 0.061200000000000004
+  },
+  {
+    "case": "armed-restored-clock/r2-293540448-5",
+    "lap": 8,
+    "dt": 0.0302,
+    "fault_t": 1796032225.8471527,
+    "prior": {
+      "accepted_dt_ms": 30.036211013793945,
+      "fit_distance_m": 0.0640294129365558,
+      "last_command_speed": 3.370646,
+      "last_command_steer": -0.031821,
+      "last_est_speed": 2.743514,
+      "progress": 411.069641
+    },
+    "reference_xy": [
+      -0.6015816670194284,
+      -7.378226636851011
+    ],
+    "reference_speed": 2.861794627069208,
+    "expected_distance_approx_m": 0.0828541228,
+    "passes": [
+      {
+        "case": "startup-only-restored-clock/r6-293540448-5",
+        "offset_m": 0.03396654236855196,
+        "accepted_dt_ms": 19.767045974731445,
+        "fit_distance_m": 0.06612347423570537,
+        "last_command_speed": 2.344007,
+        "last_command_steer": -0.181146,
+        "last_est_speed": 3.441368,
+        "progress": 410.96936
+      }
+    ],
+    "preceding_hold_ms": 24.4596004486084,
+    "command_speed_at_rejection": 0,
+    "reconstructed_predicted_distance_m": 0.0801180028,
+    "predicted_end_speed_mps": 2.5623139999999998,
+    "map_fit_vs_end_speed_times_dt_min_abs_diff_m": 0.0906
+  },
+  {
+    "case": "startup-only-restored-clock/r6-901628773-3",
+    "lap": 9,
+    "dt": 0.0131,
+    "fault_t": 1796033077.6772895,
+    "prior": {
+      "accepted_dt_ms": 35.62211990356445,
+      "fit_distance_m": 0.10852597953024912,
+      "last_command_speed": 3.207807,
+      "last_command_steer": 0.019182,
+      "last_est_speed": 3.060382,
+      "progress": 451.956909
+    },
+    "reference_xy": [
+      1.8075683577308628,
+      -14.883876749238208
+    ],
+    "reference_speed": 3.2518211759424007,
+    "expected_distance_approx_m": 0.0400910042,
+    "passes": [
+      {
+        "case": "armed-restored-clock/r1-901628773-3",
+        "offset_m": 0.04146813292362119,
+        "accepted_dt_ms": 20.111083984375,
+        "fit_distance_m": 0.06386564248482914,
+        "last_command_speed": 3.449653,
+        "last_command_steer": 0.08756,
+        "last_est_speed": 3.280427,
+        "progress": 451.856995
+      },
+      {
+        "case": "startup-only-restored-clock/r7-901628773-3",
+        "offset_m": 0.09290913970847131,
+        "accepted_dt_ms": 21.097898483276367,
+        "fit_distance_m": 0.07255035429272436,
+        "last_command_speed": 3.472005,
+        "last_command_steer": 0.09095,
+        "last_est_speed": 3.269022,
+        "progress": 451.85675
+      }
+    ],
+    "preceding_hold_ms": null,
+    "command_speed_at_rejection": 3.207807,
+    "reconstructed_predicted_distance_m": 0.04017533621416667,
+    "predicted_end_speed_mps": 3.073257116666667,
+    "map_fit_vs_end_speed_times_dt_min_abs_diff_m": 0.0393
+  }
+]

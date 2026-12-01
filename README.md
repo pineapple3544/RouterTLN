@@ -1,5 +1,7 @@
 # RouterTLN / v3 Scenario-Residual (experimental)
 
+Berlin 엄격 무정지 시험에서 v16은 종료 전 판정된 8회 중 6회가 180초·10랩 이상을 통과했다. 현재 코드인 v17은 스캔 정합과 회피 방향 선택을 추가로 수정했고, ROS 실주행 검증은 대기 상태다. [시드별 기록과 재현 방법](experiments/berlin-official/strict-checkpoint.md)
+
 **매 랩 장애물이 재배치되는 자율주행 레이싱에서, 장애물을 발견하기 전에 대표적인 회피 경로를 준비하고 발견 이후 경량 제어기로 실행할 수 있는가?**
 
 기존 v1.5의 RaceTLN을 유지하고 Avoid만 새로운 GPU 시나리오 경로 계획과 CPU 잔차 제어 구조로 대체한다. 최고 속도 초기값은 3.5 m/s이며, 목표는 불필요한 감속 및 온라인 경로 생성 비용 감소다. 이전의 고정 장애물 배치 기반 랩 계획은 새 모드에서 사용하지 않는다.
@@ -143,7 +145,7 @@ ros2 run race_manager scorer --ros-args --params-file "$cfg" \
   -p metrics:=/workspace/runs/v3-control.csv
 ~~~
 
-RaceTLN은 기본 활성화한다. 순수 로보틱스 비교군은 -p scenario_race_tln:=false를 추가한다. v3는 기본으로 `/workspace/models/v3/berlin.rcn`을 읽는다. 무잔차 비교에는 `-p "residual_checkpoint:=''"`를 사용한다. 공식 평가 시에는 원본 채점기의 180초 / 최대 10랩 조건에 맞춰 종료하고 채점기 로그로 판정한다. 위 명령의 seed는 개발 예시이며 시험 seed와 무관하다. 원본 race_manager의 설치 상태와 파라미터가 실제 이미지에서 일치하는지 확인해야 한다. 기존 고정 배치 smoke.sh와 혼용하지 않는다.
+RaceTLN은 기본 활성화한다. 순수 로보틱스 비교군은 -p scenario_race_tln:=false를 추가한다. v3 시나리오 모드는 기본으로 `/workspace/models/v3/berlin-path-residual.pt`를 사용하고 조향·속도 잔차망은 끈다. 무잔차 비교에는 `-p "residual_checkpoint:=''"`를 사용한다. 공식 평가 시에는 원본 채점기의 180초 / 최대 10랩 조건에 맞춰 종료하고 채점기 로그로 판정한다. 위 명령의 seed는 개발 예시이며 시험 seed와 무관하다. 원본 race_manager의 설치 상태와 파라미터가 실제 이미지에서 일치하는지 확인해야 한다. 기존 고정 배치 smoke.sh와 혼용하지 않는다.
 
 | 옵션 | 용도 |
 |---|---|
@@ -155,13 +157,14 @@ RaceTLN은 기본 활성화한다. 순수 로보틱스 비교군은 -p scenario_
 | scenario_visibility | 지도 가시성 기반 우선순위 사용 (기본 true) |
 | scenario_visibility_cost_weight | GPU 후보의 soft visibility 비용 가중치 (기본 0.12) |
 | scenario_race_tln | 기존 RaceTLN 활성화 |
-| residual_checkpoint | CPU 잔차 가중치. 원본 RCN1 또는 선택 탐색을 제어하는 WSP RCN2 경로 |
+| path_residual_checkpoint | 가로 방향 경로 보정망. v3 시나리오 기본값은 `models/v3/berlin-path-residual.pt` |
+| residual_checkpoint | 기존 조향·속도 보정 RCN1 또는 GPU 선택 탐색을 제어하는 WSP RCN2 경로. 명시하면 경로 보정망의 기본 로딩을 끈다 |
 | scenario_record | 별도 학습 기록 JSONL 경로 |
 | scenario_run_id | 학습용 실행 식별자 |
 
 ## 잔차 신경망 / 학습
 
-Berlin 가중치는 `models/v3/berlin.rcn`에 있다. v3 실행 시 기본 경로에서 가중치를 읽어 CPU에서 추론하며, `residual_checkpoint`로 경로를 지정할 수 있다. 비교 실험은 `scripts/official_berlin_trial.py`에 `--residual-checkpoint /workspace/models/v3/berlin.rcn --full-duration`을 추가한다. 기록에서 `residual_steer`와 `residual_speed`는 신경망 출력이고, `final_steer`와 `final_speed`는 보호 검사를 거친 명령이다.
+기존 조향·속도 보정망은 `models/v3/berlin.rcn`에 있다. `residual_checkpoint`로 이 파일을 지정하면 기존 보정망을 CPU에서 실행한다. 비교 실험은 `scripts/official_berlin_trial.py`에 `--residual-checkpoint /workspace/models/v3/berlin.rcn --full-duration`을 추가한다. 기록에서 `residual_steer`와 `residual_speed`는 신경망 출력이고, `final_steer`와 `final_speed`는 보호 검사를 거친 명령이다.
 
 가중치 SHA-256은 `ec271af7aac85ebaa275aaea1da3ec345c866568e8dbf8ae08abf4696c6dbcab`이다. 기준 커밋 `34d9587`의 교사 데이터로 학습했다. 보류 시드의 280개 프레임에서 무보정 대비 조향 MAE가 0.0531→0.0369 rad, 속도 MAE가 0.1200→0.1034 m/s였다.
 
@@ -196,6 +199,9 @@ python3 tools/train_scenario_residual.py /workspace/runs/labels-*.jsonl \
 학습은 오프라인에서만 수행한다. 교사의 로컬 격자/동역학 근사와 실제 Safety Guard는 다르므로, 가중치 검증 손실만으로 주행 적합성을 판정하지 않는다. 수집 모드의 추가 격자 계산/파일 기록은 주행 지연을 유발할 수 있어 공식 성능 측정에서는 끈다.
 
 가상 장애물에 쓸 GPU 연산을 줄이는 WSP 실험은 `models/v3/berlin-wsp.rcn`으로 선택 실행한다. 원본 잔차망의 조향·속도 출력은 유지한다. 시드 2026의 1·3·5개 배치에서 11랩을 마쳤고, 추가 시드에서는 위치 추정 상실이 발생했다. [GPU 시간과 실행별 결과](experiments/berlin-official/README.md#공식-폐루프-비교-결과)
+
+경로 잔차망은 `-p path_residual_checkpoint:=/workspace/models/v3/berlin-path-residual.pt`로 실행한다. 이 인자를 주면 조향·속도 잔차망과 WSP는 꺼진다. Race TLN과 최종 제동 보호는 계속 작동한다. 이전 GPU 탐색이 만든 같은 랩의 가상 장애물 경로와 현재 LiDAR 관측이 연결될 때, CPU에서 네 개 지점의 횡방향 보정량을 추론한다. 보정 후 같은 쪽으로 통과하고 현재 차량에서 안전하게 연결·제동할 수 있는 경로만 채택한다. 검증을 통과하면 해당 요청의 GPU 탐색 전체를 생략하고, 나머지는 기존 탐색기를 실행한다. [공식 주행 비교](experiments/berlin-official/path-residual.md)
+
 
 ## 검증 계획 및 지표
 

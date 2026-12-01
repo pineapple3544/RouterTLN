@@ -26,9 +26,9 @@ Scan synthesize(const Memory& walls, const State& truth, float noise, std::mt199
   return scan;
 }
 
-void synthetic(const Track& track, const Memory& walls) {
+void synthetic(const Track& track, const Memory& walls, bool verify_motion) {
   std::mt19937 random(1543);
-  ScanLocalizer estimator(walls);
+  ScanLocalizer estimator(walls, verify_motion);
   require(!estimator.update(Scan{}, track, {}).has_value(), "empty scan accepted");
   for (int k = 0; k < 4; ++k) {
     estimator.reset();
@@ -88,7 +88,10 @@ int main(int argc, char** argv) {
     Memory walls(argv[1]);
     Track track(argv[2]);
     if (argc == 4) replay(track, walls, argv[3]);
-    else synthetic(track, walls);
+    else {
+      synthetic(track, walls, false);
+      synthetic(track, walls, true);
+    }
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

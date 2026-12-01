@@ -1,0 +1,42 @@
+import argparse
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+import pristine_panel as panel
+from summarize_clock_repair import summarize
+
+def main():
+    parser=argparse.ArgumentParser(description="Evaluate one fixed binary against the Berlin regression panel.")
+    parser.add_argument('name')
+    parser.add_argument('seeds',nargs='*',type=int)
+    parser.add_argument('--stop-on-failure',action='store_true')
+    parser.add_argument('--max-speed',type=float,default=3.5)
+    a=parser.parse_args()
+    manifest=json.loads(Path(__file__).with_name('registration-holdout-seeds.json').read_text())
+    panel.root=panel.root/a.name
+    panel.root.mkdir(exist_ok=True)
+    binary=panel.root/'el_controller'
+    current=subprocess.check_output(['docker','exec','router-v3-official-1126','sha256sum','/build/el_controller'],text=True).split()[0]
+    if not binary.exists():
+        subprocess.run(['docker','cp','router-v3-official-1126:/build/el_controller',str(binary)],check=True)
+    assert hashlib.sha256(binary.read_bytes()).hexdigest()==current
+    cases={c['seed']:c['obstacles'] for c in manifest['cases']}
+    for seed in a.seeds or list(cases):
+        count=cases[seed]
+        folder=panel.root/f'r1-{seed}-{count}'
+        if not folder.exists():
+            panel.trial(1,seed,count,True,a.max_speed)
+        row=summarize(folder)
+        assert row['seed']==seed and row['binary']==current
+        actual=json.loads((folder/'drive/settings.json').read_text())
+        assert actual.get('max_speed',actual.get('params',{}).get('max_speed'))==a.max_speed, actual.keys()
+        row['obstacles']=count
+        row['max_speed']=a.max_speed
+        (folder/'verdict.json').write_text(json.dumps(row,indent=2)+'\n')
+        print(seed,count,row['passed'],row['laps'],row['outcome'],row['slow_s'],row['faults'],flush=True)
+        if a.stop_on_failure and not row['passed']:
+            break
+
+if __name__=='__main__':
+    main()

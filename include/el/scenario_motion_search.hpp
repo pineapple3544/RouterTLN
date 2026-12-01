@@ -1,5 +1,6 @@
 #pragma once
 #include "el/scenario_plan.hpp"
+#include "el/passage_field.hpp"
 #include <algorithm>
 #include <array>
 #include <vector>
@@ -8,10 +9,10 @@ namespace el::scenario {
 // Reconnect a failed full-horizon solve by searching steering sequences
 // directly. Keep different positions and headings at the same progress so an
 // initially slower side of a chicane survives until its exit becomes visible.
-inline Path search_motion(const Frame& f, MapView map){
+inline Path search_motion(const Frame& f, MapView map,const PassageField* passage=nullptr){
   constexpr int branches=7, beam=80, segments=(points-1)/3;
   struct Node {
-    float x,y,yaw,steer,lateral,cost;
+    float x,y,yaw,steer,lateral,cost,rank;
     int station,parent,action,key;
   };
   std::array<std::vector<Node>,segments+1> levels;
@@ -23,7 +24,7 @@ inline Path search_motion(const Frame& f, MapView map){
     const float turn=ds*tanf(n.steer)/.3302f;
     n.x+=ds*cosf(n.yaw+turn*.5f);n.y+=ds*sinf(n.yaw+turn*.5f);n.yaw=wrap(n.yaw+turn);
   };
-  levels[0].push_back({f.car.x,f.car.y,f.car.yaw,f.car.steer,f.offset,0,0,-1,3,0});
+  levels[0].push_back({f.car.x,f.car.y,f.car.yaw,f.car.steer,f.offset,0,0,0,-1,3,0});
   std::vector<Node> choices;choices.reserve(beam*branches);
   for(int level=1;level<=segments;++level){
     choices.clear();
@@ -35,9 +36,15 @@ inline Path search_motion(const Frame& f, MapView map){
         for(int sub=0;sub<3;++sub){
           move(n,action);
           PathPoint p{};p.x=n.x;p.y=n.y;p.yaw=n.yaw;
-          if(collision(map,{},p,.065f)){clear=false;break;}
+          if(collision(map,{},p,passage?.085f:.065f)){clear=false;break;}
           if(collision(map,{},p,.17f))risk+=.07f;
           if(collision(map,{},p,.23f))risk+=.02f;
+          if(passage){
+            const float c=cosf(n.yaw),s=sinf(n.yaw);
+            const float gap=fminf(passage->clearance(n.x+.22f*c,n.y+.22f*s),
+                                  passage->clearance(n.x-.22f*c,n.y-.22f*s));
+            risk+=1.8f*fmaxf(0.f,.46f-gap);
+          }
         }
         if(!clear)continue;
         float best=1.e10f;
@@ -51,6 +58,7 @@ inline Path search_motion(const Frame& f, MapView map){
         float error=n.lateral-(f.have_guide?f.guide[n.station]:0.f);
         n.cost+=risk+.043f*error*error+.045f*heading*heading+.05f*n.steer*n.steer+
                 .14f*(n.steer-parent.steer)*(n.steer-parent.steer)-.13f*(n.station-parent.station);
+        n.rank=n.cost+(passage?2.7f*passage->distance(n.x,n.y):0.f);
         const int lateral=int(std::lround(n.lateral/.14f))+32;
         const int angle=int(std::lround(heading/.16f))+16;
         n.key=((n.station/3)*64+lateral)*32+angle;
@@ -58,7 +66,7 @@ inline Path search_motion(const Frame& f, MapView map){
       }
     }
     if(choices.empty())return {};
-    std::sort(choices.begin(),choices.end(),[](const Node& a,const Node& b){return a.cost<b.cost;});
+    std::sort(choices.begin(),choices.end(),[](const Node& a,const Node& b){return a.rank<b.rank;});
     auto& kept=levels[level];kept.reserve(beam);
     for(const auto& n:choices){
       if(std::any_of(kept.begin(),kept.end(),[&](const Node& k){return k.key==n.key;}))continue;
@@ -68,7 +76,7 @@ inline Path search_motion(const Frame& f, MapView map){
   int index=-1;float best=invalid_cost;
   for(size_t i=0;i<levels.back().size();++i){
     const auto& n=levels.back()[i];if(n.station<points/2)continue;
-    float cost=n.cost+.15f*fabsf(n.lateral)+.35f*fabsf(wrap(n.yaw-f.ref[n.station].yaw));
+    float cost=n.rank+.15f*fabsf(n.lateral)+.35f*fabsf(wrap(n.yaw-f.ref[n.station].yaw));
     if(cost<best){best=cost;index=i;}
   }
   if(index<0)return {};

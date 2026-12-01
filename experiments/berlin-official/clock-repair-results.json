@@ -1,0 +1,692 @@
+{
+  "windows_wsl": {
+    "paired.txt": {
+      "samples": 4200,
+      "host_s": 103.6634159,
+      "guest_mono_s": 112.314198117,
+      "guest_raw_s": 103.674217771,
+      "wall_backsteps_s": [
+        -2.477301042,
+        -2.47249087,
+        -2.44956134
+      ]
+    },
+    "paired-restored.txt": {
+      "samples": 4200,
+      "host_s": 103.7287005,
+      "guest_mono_s": 112.040865483,
+      "guest_raw_s": 103.732013742,
+      "wall_backsteps_s": [
+        -2.478064261,
+        -2.465756577,
+        -2.173283433
+      ]
+    },
+    "paired-single-source.txt": {
+      "samples": 4200,
+      "host_s": 105.4815729,
+      "guest_mono_s": 105.484954851,
+      "guest_raw_s": 105.484965446,
+      "wall_backsteps_s": []
+    }
+  },
+  "groups": {
+    "before_clock_repair": [
+      {
+        "case": "armed-original-clock/r1-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 33.91417747000014,
+        "laps": 1,
+        "best_lap_s": 16.591,
+        "mean_lap_s": 16.591,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 0,
+        "slow_s": 6.039711026000077,
+        "stationary_s": 5.900406837463379,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2517.382677,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          },
+          "odom": {
+            "max_ms": 2517.664624,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-original-clock/r1-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 35.23251990800054,
+        "laps": 1,
+        "best_lap_s": 16.6,
+        "mean_lap_s": 16.6,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 0,
+        "slow_s": 6.0399406569995335,
+        "stationary_s": 5.899946689605713,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2503.115256,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 2503.267597,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-original-clock/r2-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 34.709070812999926,
+        "laps": 1,
+        "best_lap_s": 16.48,
+        "mean_lap_s": 16.48,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 1,
+        "slow_s": 6.039774846,
+        "stationary_s": 5.8800599575042725,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2512.713425,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 2512.883199,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-original-clock/r2-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 36.373249375999876,
+        "laps": 1,
+        "best_lap_s": 16.61,
+        "mean_lap_s": 16.61,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 0,
+        "slow_s": 6.050077980000424,
+        "stationary_s": 5.898632764816284,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2512.412192,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          },
+          "odom": {
+            "max_ms": 2512.563713,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-original-clock/r3-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 35.43654770500052,
+        "laps": 1,
+        "best_lap_s": 15.98,
+        "mean_lap_s": 15.98,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 0,
+        "slow_s": 6.049249231999966,
+        "stationary_s": 5.919670343399048,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2493.003218,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 2493.004825,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-original-clock/r3-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 34.850137937999534,
+        "laps": 1,
+        "best_lap_s": 16.729,
+        "mean_lap_s": 16.729,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "sensor_timeout"
+        ],
+        "rejected_frames": [],
+        "zero_command_holds": 0,
+        "slow_s": 6.049487506999867,
+        "stationary_s": 5.881305932998657,
+        "repeated_odom": 4,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 2491.768024,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          },
+          "odom": {
+            "max_ms": 2491.833116,
+            "over_150ms": 1,
+            "wall_backsteps_over_100ms": 1
+          }
+        },
+        "compute_over_25ms": 0
+      }
+    ],
+    "startup_only_after_clock_repair": [
+      {
+        "case": "armed-restored-clock/r1-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 23.38481369300007,
+        "laps": 1,
+        "best_lap_s": 16.329,
+        "mean_lap_s": 16.329,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "ambiguous_motion",
+            "0.0204"
+          ]
+        ],
+        "zero_command_holds": 0,
+        "slow_s": 6.040025850999882,
+        "stationary_s": 5.839999675750732,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 61.491552999999996,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 61.450295,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-restored-clock/r1-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.00098660000003,
+        "laps": 11,
+        "best_lap_s": 15.869,
+        "mean_lap_s": 16.24536363636364,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 1,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 83.15542599999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 83.230508,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-restored-clock/r2-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 144.71271027500006,
+        "laps": 8,
+        "best_lap_s": 16.04,
+        "mean_lap_s": 16.4375,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "ambiguous_motion",
+            "0.0302"
+          ]
+        ],
+        "zero_command_holds": 3,
+        "slow_s": 6.0497672339997735,
+        "stationary_s": 5.871709823608398,
+        "repeated_odom": 4,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 76.37223,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 76.301677,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "startup-only-restored-clock/r6-293540448-5",
+        "seed": 293540448,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.00090202700085,
+        "laps": 10,
+        "best_lap_s": 16.14,
+        "mean_lap_s": 16.597900000000003,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 3,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 89.061375,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 89.017392,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "startup-only-restored-clock/r6-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 157.3004329790001,
+        "laps": 9,
+        "best_lap_s": 16.05,
+        "mean_lap_s": 16.274555555555555,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "ambiguous_motion",
+            "0.0131"
+          ]
+        ],
+        "zero_command_holds": 1,
+        "slow_s": 6.05010442099956,
+        "stationary_s": 5.890100002288818,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 91.667186,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 91.61911599999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "startup-only-restored-clock/r7-901628773-3",
+        "seed": 901628773,
+        "binary": "eb3ac81da8a1c6e5573d4f5f61e689a9044c0fb3b79e7bbac5ff3c815e108eb6",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.00006606999978,
+        "laps": 11,
+        "best_lap_s": 16.031,
+        "mean_lap_s": 16.318909090909088,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 3,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 5,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 77.266351,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 77.391869,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      }
+    ],
+    "extra_retry_after_clock_repair": [
+      {
+        "case": "armed-restored-clock/r2-901628773-3",
+        "seed": 901628773,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 80.6392695909999,
+        "laps": 4,
+        "best_lap_s": 16.49,
+        "mean_lap_s": 16.623,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "residual",
+            "0.1022"
+          ]
+        ],
+        "zero_command_holds": 5,
+        "slow_s": 6.040115805999449,
+        "stationary_s": 5.830628156661987,
+        "repeated_odom": 6,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 90.07267,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 89.920891,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-restored-clock/r3-293540448-5",
+        "seed": 293540448,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 7.935806763000073,
+        "laps": 0,
+        "best_lap_s": null,
+        "mean_lap_s": null,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "ambiguous_motion",
+            "0.0369"
+          ]
+        ],
+        "zero_command_holds": 2,
+        "slow_s": 6.05018518199995,
+        "stationary_s": 5.9116339683532715,
+        "repeated_odom": 4,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 70.841521,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 70.928045,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "armed-restored-clock/r3-901628773-3",
+        "seed": 901628773,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 95.37556085699998,
+        "laps": 5,
+        "best_lap_s": 16.41,
+        "mean_lap_s": 16.6922,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "ambiguous_motion",
+            "0.0221"
+          ]
+        ],
+        "zero_command_holds": 10,
+        "slow_s": 6.039726578999762,
+        "stationary_s": 5.89971137046814,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 84.76358599999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 84.751713,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "final-restored-clock/r4-293540448-5",
+        "seed": 293540448,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 114.39653450099922,
+        "laps": 6,
+        "best_lap_s": 16.26,
+        "mean_lap_s": 16.61,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "residual",
+            "0.1346"
+          ]
+        ],
+        "zero_command_holds": 1,
+        "slow_s": 6.050117922999561,
+        "stationary_s": 5.939066171646118,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 123.361003,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 123.544321,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "final-restored-clock/r4-901628773-3",
+        "seed": 901628773,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 126.06102224699953,
+        "laps": 7,
+        "best_lap_s": 16.31,
+        "mean_lap_s": 16.701428571428572,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "residual",
+            "0.0914"
+          ]
+        ],
+        "zero_command_holds": 9,
+        "slow_s": 6.030246850999902,
+        "stationary_s": 5.887418508529663,
+        "repeated_odom": 7,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 83.67855,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 83.643705,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      {
+        "case": "final-restored-clock/r5-293540448-5",
+        "seed": 293540448,
+        "binary": "1efe1e680c9d3e919700e8f5f19dc2c5c85b6b75db618271197c90d81420c548",
+        "passed": false,
+        "outcome": "stopped",
+        "elapsed_s": 62.06438718699974,
+        "laps": 3,
+        "best_lap_s": 15.84,
+        "mean_lap_s": 16.099999999999998,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [
+          "localization_lost"
+        ],
+        "rejected_frames": [
+          [
+            "residual",
+            "0.0199"
+          ]
+        ],
+        "zero_command_holds": 1,
+        "slow_s": 6.049654858999929,
+        "stationary_s": 5.900541543960571,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 105.722614,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 105.51525,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+"""Run Berlin trials on fresh instances of the original simulator image."""
+import json
+import subprocess
+from pathlib import Path
+
+repo = Path(__file__).resolve().parents[2]
+root = repo / "runs/official-20261126/pristine-berlin"
+image = "sha256:55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1"
+dev = "el-migration:el-native-dev"
+base = "/home/misys/forza_ws/race_stack"
+maps = base + "/stack_master/maps/berlin"
+setup = f"source /opt/ros/humble/setup.bash && source {base}/install/setup.bash && "
+w = json.loads((repo/"maps/berlin/global_waypoints.json").read_text())["global_traj_wpnts_iqp"]["wpnts"][0]
+
+def docker(*args, **kwargs):
+    return subprocess.run(["docker",*args], check=True, **kwargs)
+
+def trial(rep, seed, count, trace_registration=False,max_speed=3.5):
+    case = f"r{rep}-{seed}-{count}"
+    folder = root / case
+    folder.mkdir()
+    folder.chmod(0o777)
+    sim = "pristine-berlin-" + case
+    common = ["-v", f"{repo/'maps/berlin'}:{maps}:ro", "-v",f"{folder}:/evidence"]
+    launch = (f"exec ros2 launch race_manager race_manager_launch.xml map_name:=berlin seed:={seed} "
+              f"num_obstacles:={count} plot:=false log_dir:=/evidence")
+    docker("run","--detach","--network","none","--ipc","shareable","--name",sim,*common,
+           "--entrypoint","bash", image, "-c",setup+launch,stdout=subprocess.DEVNULL)
+    try:
+        cfg = f"{base}/stack_master/config/SIM"
+        bridge = (f"exec ros2 run f1tenth_gym_ros gym_bridge --ros-args -r __node:=bridge "
+                  f"--params-file {cfg}/sim.yaml -p map_path:={maps}/berlin.yaml "
+                  f"-p sim_params:={cfg}/sim_params.yaml -p kb_teleop:=false "
+                  f"-p sx:={w['x_m']} -p sy:={w['y_m']} -p stheta:={w['psi_rad']}")
+        with (folder/"bridge.log").open("w") as log:
+            b = subprocess.Popen(["docker","exec",sim,"bash","-c",setup+bridge],stdout=log,stderr=subprocess.STDOUT)
+            try:
+                cmd = ("cd /workspace && exec python3 scripts/official_berlin_trial.py "
+                       f"v3 {count} /evidence/drive --seed {seed} --full-duration "
+                       "--path-residual-checkpoint models/v3/berlin-path-residual.pt "
+                       "--zero-path-delta --verify-track-join --external-race-stack")
+                if trace_registration:
+                    cmd += " --trace-registration"
+                cmd += f" --max-speed {float(max_speed)}"
+                with (folder/"observer.log").open("w") as obs:
+                    docker("run","--rm","--gpus","all","--network",f"container:{sim}",
+                           "--ipc",f"container:{sim}","--user","1000:1000","-e","ROS_DOMAIN_ID=0","-e","ROS_LOG_DIR=/tmp/ros-log","-e","OMP_NUM_THREADS=1","-e","OPENBLAS_NUM_THREADS=1",
+                           "-v",f"{repo}:/workspace:ro","-v",f"{folder}:/evidence",
+                           "-v",f"{root/'el_controller'}:/build/el_controller:ro",
+                           "--entrypoint","bash",dev,"-c",setup+cmd,stdout=obs,stderr=subprocess.STDOUT,timeout=390)
+            finally:
+                docker("stop","--signal","SIGINT","--timeout","15",sim,stdout=subprocess.DEVNULL)
+                b.wait(timeout=20)
+    finally:
+        with (folder/"race-manager.log").open("w") as log:
+            docker("logs",sim,stdout=log,stderr=subprocess.STDOUT)
+        docker("rm",sim,stdout=subprocess.DEVNULL)
+    obs = json.loads((folder/"drive/observations.json").read_text())
+    print(case,obs["reason"],round(obs["elapsed_s"],1),flush=True)
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="new panel directory containing the controller binary el_controller")
+    parser.add_argument("--trace-registration", action="store_true", help="save scans and previous controls for offline replay")
+    args = parser.parse_args()
+    if args.output:
+        root = args.output.resolve()
+    if not (root / "el_controller").is_file():
+        parser.error("el_controller missing from the panel directory")
+    for rep in range(1,4):
+        for seed,count in ((293540448,5),(901628773,3)):
+            trial(rep,seed,count,args.trace_registration)

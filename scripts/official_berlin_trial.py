@@ -28,8 +28,37 @@ def main():
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--full-duration", action="store_true", help="continue after lap 10 through 180 seconds")
     parser.add_argument("--residual-checkpoint", type=Path, help="RCN1 or RCN2 weights for the v3 tracker")
+    parser.add_argument("--latency-window", type=float, help="short diagnostic window in driving seconds, reported separately from duration runs")
+    parser.add_argument("--trace-spawner", action="store_true", help="time the installed spawner callbacks and publications in a diagnostic run")
     parser.add_argument("--gate-capture", action="store_true", help="record sensor features for offline calibration")
+    parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
+    parser.add_argument("--controller-default", action="store_true", help="exercise deployed v3 checkpoint defaults")
+    parser.add_argument("--path-reuse-mode", choices=["legacy","original_first","geometry"], default="legacy")
+    parser.add_argument("--verify-track-join", action="store_true", help="check closed-loop entry into obstacle bypass paths")
+    parser.add_argument("--exit-reaccel", action="store_true", help="enable bounded reacceleration after a sensor-confirmed pass")
+    parser.add_argument("--zero-path-delta",action="store_true",help="keep inference and safety checks, apply zero lateral displacement")
+    parser.add_argument("--capture-path-decisions",action="store_true",help="save same-state inputs for nonzero proposals that were accepted")
+    parser.add_argument("--external-race-stack", action="store_true",
+                        help="observe an independently launched simulator and official race manager")
+    parser.add_argument("--trace-registration", action="store_true", help="capture controller scan inputs for deterministic localization replay")
+    parser.add_argument("--max-speed",type=float,default=3.5)
     args = parser.parse_args()
+    if not 0 < args.max_speed <= 10:
+        parser.error("max-speed must be in (0, 10]")
+    if args.external_race_stack and args.trace_spawner:
+        parser.error("external race stack cannot use in-process spawner tracing")
+    if args.latency_window is not None and not 0 < args.latency_window < 180:
+        parser.error("latency-window must be between zero and 180 seconds")
+    if args.exit_reaccel and args.mode != "v3":
+        parser.error("exit-reaccel requires v3")
+    if args.path_reuse_mode!="legacy" and (not args.path_residual_checkpoint or args.zero_path_delta or args.capture_path_decisions):
+        parser.error("original-first modes require a path checkpoint and use request profiling instead of legacy captures")
+    if (args.zero_path_delta or args.capture_path_decisions) and not args.path_residual_checkpoint:
+        parser.error("path ablation/capture requires --path-residual-checkpoint")
+    if args.controller_default and (args.mode!="v3" or args.residual_checkpoint or args.path_residual_checkpoint):
+        parser.error("controller-default requires v3 with no explicit checkpoints")
+    if args.path_residual_checkpoint and (args.residual_checkpoint or args.mode!="v3" or not args.path_residual_checkpoint.is_file()):
+        parser.error("path residual requires v3, a readable path model and no control residual")
     if args.residual_checkpoint and (args.mode != "v3" or not args.residual_checkpoint.is_file()):
         parser.error("residual-checkpoint requires v3 and a readable weight file")
     out = args.output.resolve()
@@ -47,32 +76,45 @@ def main():
     node = rclpy.create_node("external_trial_observer")
     layouts, laps, passages = [], [], []
     poses=[]
+    pose_samples=[]
     odom = last_layout = first_s = prev_s = first_drive = last_motion = None
     scan_seen = False
+    previous_layout_rx = previous_layout_source = None
     last_speed = 0.
     slow_since = None
     longest_slow_s = 0.
     hit = None
     def layout(msg):
-        nonlocal last_layout, first_s
+        nonlocal last_layout, first_s, previous_layout_rx, previous_layout_source
+        now = time.time()
+        source = msg.header.stamp.sec + msg.header.stamp.nanosec*1e-9
+        prior_rx, prior_source = previous_layout_rx, previous_layout_source
+        previous_layout_rx, previous_layout_source = now, source
         boxes = [(p.position.x,p.position.y,p.orientation.z,p.orientation.w) for p in msg.poses]
         if boxes == last_layout:
             return
-        now = time.time()
-        layouts.append(dict(t=now,boxes=boxes))
+        layouts.append(dict(t=now,monotonic_s=time.monotonic(),boxes=boxes,source=source,previous_rx=prior_rx,previous_source=prior_source))
         last_layout = boxes
         start_s = prev_s if prev_s is not None else 0.
         if boxes:
             stations = [track.nearest_s(x,y) for x,y,_,_ in boxes]
             first_s = min(stations, key=lambda s:(s-start_s)%track.length)
 
+    timing = {"scan": [], "odom": [], "drive": []}
+    def arrival(topic, msg):
+        if args.external_race_stack:
+            stamp = msg.header.stamp
+            timing[topic].append((time.monotonic_ns(), time.time_ns(),
+                                  stamp.sec * 1_000_000_000 + stamp.nanosec))
     def pose(msg):
         nonlocal odom, prev_s, first_s, last_motion, last_speed, slow_since, longest_slow_s
+        arrival("odom", msg)
         p = msg.pose.pose.position
         odom = (p.x,p.y)
         t=time.time()
         if not poses or t-poses[-1][0]>=.05:
             poses.append((t,*odom))
+            pose_samples.append((msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9, float(msg.twist.twist.linear.x)))
         s = track.nearest_s(*odom)
         if prev_s is not None and first_s is not None:
             delta = track.arc_delta(prev_s,s)
@@ -91,6 +133,8 @@ def main():
             longest_slow_s = max(longest_slow_s, now-slow_since)
     def drive(msg):
         nonlocal first_drive
+        if args.external_race_stack:
+            timing["drive"].append((time.monotonic_ns(), time.time_ns(), msg.drive.speed))
         if msg.drive.speed > .05 and first_drive is None:
             first_drive=time.monotonic()
     def collision(msg):
@@ -99,10 +143,11 @@ def main():
             hit=msg.data
     def scan(msg):
         nonlocal scan_seen
+        arrival("scan", msg)
         scan_seen=True
     node.create_subscription(PoseArray,"/sim/obstacles",layout,10)
     node.create_subscription(Odometry,"/car_state/odom_GT",pose,10)
-    node.create_subscription(Int32,"/sim/lap_count",lambda m:laps.append(dict(lap=m.data,t=time.time())),10)
+    node.create_subscription(Int32,"/sim/lap_count",lambda m:laps.append(dict(lap=m.data,t=time.time(),monotonic_s=time.monotonic())),10)
     node.create_subscription(String,"/sim/collision",collision,10)
     node.create_subscription(AckermannDriveStamped,"/drive",drive,10)
     node.create_subscription(LaserScan,"/scan",scan,qos_profile_sensor_data)
@@ -113,19 +158,43 @@ def main():
                 raise RuntimeError(f"{name} exited {proc.returncode}")
     base=["--ros-args","--params-file",cfg,"-p",f"waypoints_file:={wp}","-p",f"seed:={args.seed}"]
     try:
-        launch("bridge",["bash","/workspace/scripts/run_sim.sh"])
-        launch("spawner",["ros2","run","race_manager","obstacle_spawner",*base,"-p",f"num_obstacles:={args.count}"])
-        launch("scorer",["ros2","run","race_manager","scorer",*base,"-p","map_name:=berlin","-p",f"log_dir:={out}"])
+        if not args.external_race_stack:
+            launch("bridge",["bash","/workspace/scripts/run_sim.sh"])
+            spawner = ["ros2","run","race_manager","obstacle_spawner"]
+            if args.trace_spawner:
+                probe = Path(__file__).resolve().parents[1]/"experiments/berlin-official/trace_spawner.py"
+                spawner = ["python3",str(probe),str(out/"spawner-trace.jsonl")]
+            launch("spawner",[*spawner,*base,"-p",f"num_obstacles:={args.count}"])
+            launch("scorer",["ros2","run","race_manager","scorer",*base,"-p","map_name:=berlin","-p",f"log_dir:={out}"])
         start=time.monotonic()
-        while not (scan_seen and odom and last_layout and len(last_layout)==args.count):
+        # The official spawner can publish fewer boxes when its clearance rule binds.
+        def layout_ready():
+            if not last_layout:
+                return False
+            if args.external_race_stack:
+                return len(last_layout) <= args.count
+            return len(last_layout) == args.count
+
+        while not (scan_seen and odom and layout_ready()):
             spin()
             if time.monotonic()-start>90:
                 raise RuntimeError(f"setup timeout: scan={scan_seen} odom={odom} layout={last_layout}")
         params = dict(mode="scenario" if args.mode=="v3" else "moe",inference_device="cpu",
-                      max_speed=3.5,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
+                      max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
         if args.mode=="v3":
-            params["residual_checkpoint"]=str(args.residual_checkpoint.resolve()) if args.residual_checkpoint else ""
+            if not args.controller_default:
+                params["residual_checkpoint"]=str(args.residual_checkpoint.resolve()) if args.residual_checkpoint else ""
+            if args.path_residual_checkpoint:
+                params["path_residual_checkpoint"]=str(args.path_residual_checkpoint.resolve())
+                params["path_reuse_mode"]=args.path_reuse_mode
+                params["apply_path_delta"]=not args.zero_path_delta
+                if args.capture_path_decisions:
+                    params["path_capture_prefix"]=str(out/"decision")
+            if args.verify_track_join:
+                params["scenario_verify_track_join"]=True
+            if args.exit_reaccel:
+                params["scenario_exit_reaccel"]=True
             params["scenario_gpu_profile"]=str(out/"gpu.csv")
             if args.gate_capture:
                 params["scenario_gate_capture"]=str(out/"features.jsonl")
@@ -137,6 +206,8 @@ def main():
                           avoid_corridor_steer_seed=True,avoid_policy_first=True,
                           shared_speed_band=True,whole_lap_path=True,avoid_exit_pace=True,
                           cluster_entry=True,entry_candidates="both")
+        if args.trace_registration:
+            params["trace_registration"]=True
         cmd=["/build/el_controller","--ros-args"]
         for k,v in params.items():
             if v=="":  # ROS CLI requires explicit quotes to denote an empty string.
@@ -146,6 +217,8 @@ def main():
         artifacts = {"/build/el_controller": hashlib.sha256(Path(cmd[0]).read_bytes()).hexdigest()}
         if args.residual_checkpoint:
             artifacts[str(args.residual_checkpoint)] = hashlib.sha256(args.residual_checkpoint.read_bytes()).hexdigest()
+        if args.path_residual_checkpoint:
+            artifacts[str(args.path_residual_checkpoint)] = hashlib.sha256(args.path_residual_checkpoint.read_bytes()).hexdigest()
         (out / "artifacts.json").write_text(json.dumps(dict(seed=args.seed, obstacle_count=args.count,
             files=artifacts), indent=2))
         launch("controller",cmd)
@@ -160,6 +233,9 @@ def main():
                 reason="ten_laps"
                 break
             if first_drive is not None:
+                if args.latency_window is not None and now-first_drive >= args.latency_window:
+                    reason="latency_window"
+                    break
                 if now-first_drive>=180:
                     reason="duration"
                     break
@@ -172,8 +248,10 @@ def main():
         for _ in range(20):
             rclpy.spin_once(node,timeout_sec=.01)
         (out/"observations.json").write_text(json.dumps(dict(reason=reason,first_drive_monotonic_s=first_drive,end_monotonic_s=now,elapsed_s=now-(first_drive or started),
-            longest_slow_s=longest_slow_s,full_duration=args.full_duration,
-            poses=poses,layouts=layouts,lap_events=laps,first_obstacle_station_passages=passages,final_speed=last_speed),indent=2))
+            longest_slow_s=longest_slow_s,full_duration=args.full_duration,latency_window=args.latency_window,
+            poses=poses,pose_samples=pose_samples,layouts=layouts,lap_events=laps,first_obstacle_station_passages=passages,final_speed=last_speed),indent=2))
+        if args.external_race_stack:
+            (out/"sensor-arrivals.json").write_text(json.dumps(timing))
         print(out.name,reason,len(laps),len(layouts),flush=True)
     finally:
         for _,proc in reversed(processes):

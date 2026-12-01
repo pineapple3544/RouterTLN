@@ -1,0 +1,1817 @@
+{
+  "cases": {
+    "2026-3": {
+      "wsp": {
+        "stop": "duration",
+        "elapsed_s": 180.0,
+        "consecutive": 11,
+        "best_s": 15.65,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 2.846871,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "completed_lap_times": [
+          16.19,
+          16.029,
+          16.71,
+          16.46,
+          16.63,
+          15.72,
+          15.68,
+          16.451,
+          15.709,
+          15.69,
+          15.65
+        ],
+        "mean_clean_lap_s": 16.083545454545455,
+        "scored_candidates": 11814375,
+        "optional_candidates": 8670000,
+        "kernel_s": 68.051765914,
+        "first_60s_kernel_ms_per_s": 400.98448836666665,
+        "first_60s_scored_candidates": 3468750,
+        "gpu_solves": 2894,
+        "gpu_requests": 1665,
+        "active_kernel_ms_per_s": 378.0645373895105,
+        "scored_candidates_per_s": 65635.27277992803,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 3,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+          }
+        },
+        "run": "path-residual-ab/2026-3-wsp"
+      },
+      "off": {
+        "stop": "duration",
+        "elapsed_s": 180.001,
+        "consecutive": 11,
+        "best_s": 15.5,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 2.424649,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "completed_lap_times": [
+          16.17,
+          16.23,
+          16.24,
+          16.35,
+          16.84,
+          15.68,
+          15.5,
+          16.18,
+          15.71,
+          16.561,
+          15.669
+        ],
+        "mean_clean_lap_s": 16.10272727272727,
+        "scored_candidates": 35508750,
+        "optional_candidates": 32506875,
+        "kernel_s": 52.704959497000004,
+        "first_60s_kernel_ms_per_s": 302.7209185333333,
+        "first_60s_scored_candidates": 11658750,
+        "gpu_solves": 6112,
+        "gpu_requests": 1582,
+        "active_kernel_ms_per_s": 292.80412643071537,
+        "scored_candidates_per_s": 197270.02209324294,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 3,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+          }
+        },
+        "run": "path-residual-off3-repeat/2026-3-off-a2"
+      },
+      "path": {
+        "stop": "duration",
+        "elapsed_s": 180.003,
+        "consecutive": 11,
+        "best_s": 15.43,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 2.83147,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "completed_lap_times": [
+          16.12,
+          16.57,
+          16.5,
+          16.32,
+          16.891,
+          15.989,
+          15.581,
+          16.38,
+          15.69,
+          15.79,
+          15.43
+        ],
+        "mean_clean_lap_s": 16.114636363636365,
+        "scored_candidates": 30592500,
+        "optional_candidates": 27551250,
+        "kernel_s": 52.032129855,
+        "first_60s_kernel_ms_per_s": 290.8050664,
+        "first_60s_scored_candidates": 10065000,
+        "gpu_solves": 5483,
+        "gpu_requests": 1611,
+        "active_kernel_ms_per_s": 289.06330624929507,
+        "scored_candidates_per_s": 169955.9334025951,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "path_model": {
+          "requests": 1664,
+          "requests_with_inference": 86,
+          "inferences": 107,
+          "accepted": 54,
+          "accepted_changed": 5,
+          "tracker_frames": 150
+        },
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 3,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+          }
+        },
+        "run": "path-residual-resume/2026-3-path-a1"
+      }
+    },
+    "2026-5": {
+      "off": {
+        "stop": "duration",
+        "elapsed_s": 180.001,
+        "consecutive": 11,
+        "best_s": 15.409,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 3.431978,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          5,
+          5,
+          4,
+          5,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "completed_lap_times": [
+          15.738,
+          16.21,
+          16.571,
+          15.95,
+          16.58,
+          15.791,
+          15.689,
+          16.02,
+          15.55,
+          15.409,
+          16.19
+        ],
+        "mean_clean_lap_s": 15.972545454545454,
+        "scored_candidates": 22605000,
+        "optional_candidates": 19447500,
+        "kernel_s": 70.550078228,
+        "first_60s_kernel_ms_per_s": 336.903771,
+        "first_60s_scored_candidates": 9568125,
+        "gpu_solves": 4426,
+        "gpu_requests": 1667,
+        "active_kernel_ms_per_s": 391.9420339198069,
+        "scored_candidates_per_s": 125582.4217249546,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+          }
+        },
+        "run": "path-residual-ab/2026-5-off"
+      },
+      "path": {
+        "stop": "duration",
+        "elapsed_s": 180.003,
+        "consecutive": 11,
+        "best_s": 15.549,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 3.490741,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0998446839985263,
+        "counts": [
+          5,
+          5,
+          4,
+          5,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "completed_lap_times": [
+          15.721,
+          16.019,
+          16.39,
+          15.97,
+          18.1,
+          15.809,
+          15.561,
+          16.03,
+          15.549,
+          15.82,
+          15.78
+        ],
+        "mean_clean_lap_s": 16.06809090909091,
+        "scored_candidates": 27286875,
+        "optional_candidates": 24148125,
+        "kernel_s": 55.003482954,
+        "first_60s_kernel_ms_per_s": 316.58337043333336,
+        "first_60s_scored_candidates": 8156250,
+        "gpu_solves": 5076,
+        "gpu_requests": 1632,
+        "active_kernel_ms_per_s": 305.5699648498966,
+        "scored_candidates_per_s": 151591.29907440086,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "path_model": {
+          "requests": 1665,
+          "requests_with_inference": 58,
+          "inferences": 66,
+          "accepted": 34,
+          "accepted_changed": 7,
+          "tracker_frames": 99
+        },
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+          }
+        },
+        "run": "path-residual-ab/2026-5-path"
+      },
+      "wsp": {
+        "stop": "stopped",
+        "elapsed_s": 153.925,
+        "consecutive": 9,
+        "best_s": 15.66,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 1.912784,
+        "fault": null,
+        "longest_measured_low_speed_s": 6.049748000001273,
+        "counts": [
+          5,
+          5,
+          4,
+          5,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "completed_lap_times": [
+          16.17,
+          16.25,
+          16.35,
+          16.0,
+          16.49,
+          15.86,
+          15.74,
+          16.26,
+          15.66
+        ],
+        "mean_clean_lap_s": 16.086666666666666,
+        "scored_candidates": 32347500,
+        "optional_candidates": 29491875,
+        "kernel_s": 42.690826671,
+        "first_60s_kernel_ms_per_s": 295.5833719166667,
+        "first_60s_scored_candidates": 10545000,
+        "gpu_solves": 5599,
+        "gpu_requests": 1347,
+        "active_kernel_ms_per_s": 277.3476541885316,
+        "scored_candidates_per_s": 210150.60947409322,
+        "last_control_reason": "scenario_wait",
+        "passed": false,
+        "longest_sampled_stationary_s": 5.790062189102173,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+          }
+        },
+        "run": "path-residual-resume/2026-5-wsp-a1"
+      }
+    },
+    "2026-1": {
+      "off": {
+        "stop": "duration",
+        "elapsed_s": 180.003,
+        "consecutive": 11,
+        "best_s": 15.531,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 2.472901,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "completed_lap_times": [
+          15.76,
+          15.919,
+          16.14,
+          15.531,
+          15.77,
+          15.54,
+          15.609,
+          15.731,
+          15.63,
+          15.68,
+          15.69
+        ],
+        "mean_clean_lap_s": 15.727272727272727,
+        "scored_candidates": 31134375,
+        "optional_candidates": 28066875,
+        "kernel_s": 53.947207257,
+        "first_60s_kernel_ms_per_s": 296.6669317833333,
+        "first_60s_scored_candidates": 10252500,
+        "gpu_solves": 5529,
+        "gpu_requests": 1637,
+        "active_kernel_ms_per_s": 299.7009806266632,
+        "scored_candidates_per_s": 172965.44516653375,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 1,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+          }
+        },
+        "run": "path-residual-resume/2026-1-off-a1"
+      },
+      "path": {
+        "stop": "duration",
+        "elapsed_s": 180.001,
+        "consecutive": 11,
+        "best_s": 15.58,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 2.054951,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "completed_lap_times": [
+          15.83,
+          15.9,
+          16.05,
+          15.58,
+          15.73,
+          15.67,
+          15.68,
+          16.21,
+          15.69,
+          15.69,
+          15.67
+        ],
+        "mean_clean_lap_s": 15.790909090909091,
+        "scored_candidates": 30907500,
+        "optional_candidates": 27973125,
+        "kernel_s": 53.219105606,
+        "first_60s_kernel_ms_per_s": 296.8600390666667,
+        "first_60s_scored_candidates": 10410000,
+        "gpu_solves": 5456,
+        "gpu_requests": 1566,
+        "active_kernel_ms_per_s": 295.6603321626063,
+        "scored_candidates_per_s": 171707.54022002037,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "path_model": {
+          "requests": 1571,
+          "requests_with_inference": 29,
+          "inferences": 54,
+          "accepted": 6,
+          "accepted_changed": 1,
+          "tracker_frames": 19
+        },
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 1,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+          }
+        },
+        "run": "path-residual-resume/2026-1-path-a1"
+      },
+      "wsp": {
+        "stop": "duration",
+        "elapsed_s": 180.0,
+        "consecutive": 11,
+        "best_s": 15.51,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 1.924437,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "completed_lap_times": [
+          15.82,
+          16.35,
+          16.01,
+          15.51,
+          15.879,
+          15.68,
+          15.631,
+          16.139,
+          15.73,
+          15.69,
+          15.69
+        ],
+        "mean_clean_lap_s": 15.82990909090909,
+        "scored_candidates": 28305000,
+        "optional_candidates": 25355625,
+        "kernel_s": 49.040077194,
+        "first_60s_kernel_ms_per_s": 269.3451718,
+        "first_60s_scored_candidates": 9436875,
+        "gpu_solves": 5068,
+        "gpu_requests": 1573,
+        "active_kernel_ms_per_s": 272.44471193402654,
+        "scored_candidates_per_s": 157249.9068626287,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2026,
+          "obstacle_count": 1,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+          }
+        },
+        "run": "path-residual-resume/2026-1-wsp-a1"
+      }
+    },
+    "2033-5": {
+      "off": {
+        "stop": "duration",
+        "elapsed_s": 180.008,
+        "consecutive": 11,
+        "best_s": 15.489,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 1.808697,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4,
+          5
+        ],
+        "completed_lap_times": [
+          16.86,
+          15.66,
+          15.71,
+          15.79,
+          15.691,
+          15.699,
+          16.06,
+          15.66,
+          16.08,
+          16.27,
+          15.489
+        ],
+        "mean_clean_lap_s": 15.906272727272727,
+        "scored_candidates": 34843125,
+        "optional_candidates": 31873125,
+        "kernel_s": 55.171164896,
+        "first_60s_kernel_ms_per_s": 310.4085155833333,
+        "first_60s_scored_candidates": 11880000,
+        "gpu_solves": 6047,
+        "gpu_requests": 1585,
+        "active_kernel_ms_per_s": 306.49306273130185,
+        "scored_candidates_per_s": 193564.44832205906,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2033,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+          }
+        },
+        "run": "path-residual-resume/2033-5-off-a1"
+      },
+      "path": {
+        "stop": "duration",
+        "elapsed_s": 180.001,
+        "consecutive": 11,
+        "best_s": 15.291,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 1.778527,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4,
+          5
+        ],
+        "completed_lap_times": [
+          16.68,
+          15.46,
+          15.64,
+          16.12,
+          15.781,
+          15.81,
+          16.099,
+          15.61,
+          16.231,
+          16.319,
+          15.291
+        ],
+        "mean_clean_lap_s": 15.912818181818182,
+        "scored_candidates": 34299375,
+        "optional_candidates": 31374375,
+        "kernel_s": 54.090798509,
+        "first_60s_kernel_ms_per_s": 305.65525683333334,
+        "first_60s_scored_candidates": 11655000,
+        "gpu_solves": 5953,
+        "gpu_requests": 1561,
+        "active_kernel_ms_per_s": 300.5027715493836,
+        "scored_candidates_per_s": 190551.02779073745,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "path_model": {
+          "requests": 1581,
+          "requests_with_inference": 44,
+          "inferences": 61,
+          "accepted": 21,
+          "accepted_changed": 5,
+          "tracker_frames": 33
+        },
+        "artifacts": {
+          "seed": 2033,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+          }
+        },
+        "run": "path-residual-resume/2033-5-path-a1"
+      },
+      "wsp": {
+        "stop": "duration",
+        "elapsed_s": 180.001,
+        "consecutive": 11,
+        "best_s": 15.39,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "max_compute_ms": 1.977751,
+        "fault": null,
+        "longest_measured_low_speed_s": 0.0,
+        "counts": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4,
+          5
+        ],
+        "completed_lap_times": [
+          16.83,
+          16.35,
+          15.7,
+          16.06,
+          15.88,
+          15.8,
+          16.2,
+          15.79,
+          15.39,
+          16.28,
+          15.65
+        ],
+        "mean_clean_lap_s": 15.993636363636364,
+        "scored_candidates": 32692500,
+        "optional_candidates": 29722500,
+        "kernel_s": 51.937492664,
+        "first_60s_kernel_ms_per_s": 298.4299717,
+        "first_60s_scored_candidates": 11480625,
+        "gpu_solves": 5717,
+        "gpu_requests": 1585,
+        "active_kernel_ms_per_s": 288.5398748748184,
+        "scored_candidates_per_s": 181623.89779519453,
+        "passed": true,
+        "longest_sampled_stationary_s": 0.0,
+        "artifacts": {
+          "seed": 2033,
+          "obstacle_count": 5,
+          "files": {
+            "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+            "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+          }
+        },
+        "run": "path-residual-resume/2033-5-wsp-a1"
+      }
+    }
+  },
+  "attempts": {
+    "path-residual-ab/2026-3-path": {
+      "completed": false,
+      "controller_started": false
+    },
+    "path-residual-ab/2026-3-wsp": {
+      "stop": "duration",
+      "elapsed_s": 180.0,
+      "consecutive": 11,
+      "best_s": 15.65,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.846871,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "completed_lap_times": [
+        16.19,
+        16.029,
+        16.71,
+        16.46,
+        16.63,
+        15.72,
+        15.68,
+        16.451,
+        15.709,
+        15.69,
+        15.65
+      ],
+      "mean_clean_lap_s": 16.083545454545455,
+      "scored_candidates": 11814375,
+      "optional_candidates": 8670000,
+      "kernel_s": 68.051765914,
+      "first_60s_kernel_ms_per_s": 400.98448836666665,
+      "first_60s_scored_candidates": 3468750,
+      "gpu_solves": 2894,
+      "gpu_requests": 1665,
+      "active_kernel_ms_per_s": 378.0645373895105,
+      "scored_candidates_per_s": 65635.27277992803,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 3,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+        }
+      },
+      "run": "path-residual-ab/2026-3-wsp"
+    },
+    "path-residual-ab/2026-5-off": {
+      "stop": "duration",
+      "elapsed_s": 180.001,
+      "consecutive": 11,
+      "best_s": 15.409,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 3.431978,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "completed_lap_times": [
+        15.738,
+        16.21,
+        16.571,
+        15.95,
+        16.58,
+        15.791,
+        15.689,
+        16.02,
+        15.55,
+        15.409,
+        16.19
+      ],
+      "mean_clean_lap_s": 15.972545454545454,
+      "scored_candidates": 22605000,
+      "optional_candidates": 19447500,
+      "kernel_s": 70.550078228,
+      "first_60s_kernel_ms_per_s": 336.903771,
+      "first_60s_scored_candidates": 9568125,
+      "gpu_solves": 4426,
+      "gpu_requests": 1667,
+      "active_kernel_ms_per_s": 391.9420339198069,
+      "scored_candidates_per_s": 125582.4217249546,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+        }
+      },
+      "run": "path-residual-ab/2026-5-off"
+    },
+    "path-residual-ab/2026-5-path": {
+      "stop": "duration",
+      "elapsed_s": 180.003,
+      "consecutive": 11,
+      "best_s": 15.549,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 3.490741,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0998446839985263,
+      "counts": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "completed_lap_times": [
+        15.721,
+        16.019,
+        16.39,
+        15.97,
+        18.1,
+        15.809,
+        15.561,
+        16.03,
+        15.549,
+        15.82,
+        15.78
+      ],
+      "mean_clean_lap_s": 16.06809090909091,
+      "scored_candidates": 27286875,
+      "optional_candidates": 24148125,
+      "kernel_s": 55.003482954,
+      "first_60s_kernel_ms_per_s": 316.58337043333336,
+      "first_60s_scored_candidates": 8156250,
+      "gpu_solves": 5076,
+      "gpu_requests": 1632,
+      "active_kernel_ms_per_s": 305.5699648498966,
+      "scored_candidates_per_s": 151591.29907440086,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "path_model": {
+        "requests": 1665,
+        "requests_with_inference": 58,
+        "inferences": 66,
+        "accepted": 34,
+        "accepted_changed": 7,
+        "tracker_frames": 99
+      },
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+        }
+      },
+      "run": "path-residual-ab/2026-5-path"
+    },
+    "path-residual-ab/2026-5-wsp": {
+      "stop": "no_start",
+      "elapsed_s": 35.006,
+      "consecutive": 0,
+      "best_s": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "layouts": 1,
+      "counts": [
+        5
+      ],
+      "first_passages": [],
+      "completed_lap_times": [],
+      "compute_over25": 0,
+      "max_compute_ms": 0.915321,
+      "fault": "localization_lost",
+      "final_control_reason": "scenario_wait",
+      "final_progress_m": 0.0,
+      "residual_checkpoint": "/workspace/models/v3/berlin-wsp.rcn",
+      "longest_measured_low_speed_s": 0.0,
+      "nonzero_residual_frames": 0,
+      "accepted_residual_steering_frames": 0,
+      "controller_epochs": [],
+      "scorer_laps_seen": [],
+      "epoch_minus_lap_received_ms": {},
+      "epoch_minus_layout_received_ms": {},
+      "passed": false,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+        }
+      },
+      "run": "path-residual-ab/2026-5-wsp"
+    },
+    "path-residual-resume/2026-1-off-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.003,
+      "consecutive": 11,
+      "best_s": 15.531,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.472901,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "completed_lap_times": [
+        15.76,
+        15.919,
+        16.14,
+        15.531,
+        15.77,
+        15.54,
+        15.609,
+        15.731,
+        15.63,
+        15.68,
+        15.69
+      ],
+      "mean_clean_lap_s": 15.727272727272727,
+      "scored_candidates": 31134375,
+      "optional_candidates": 28066875,
+      "kernel_s": 53.947207257,
+      "first_60s_kernel_ms_per_s": 296.6669317833333,
+      "first_60s_scored_candidates": 10252500,
+      "gpu_solves": 5529,
+      "gpu_requests": 1637,
+      "active_kernel_ms_per_s": 299.7009806266632,
+      "scored_candidates_per_s": 172965.44516653375,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 1,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+        }
+      },
+      "run": "path-residual-resume/2026-1-off-a1"
+    },
+    "path-residual-resume/2026-1-path-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.001,
+      "consecutive": 11,
+      "best_s": 15.58,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.054951,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "completed_lap_times": [
+        15.83,
+        15.9,
+        16.05,
+        15.58,
+        15.73,
+        15.67,
+        15.68,
+        16.21,
+        15.69,
+        15.69,
+        15.67
+      ],
+      "mean_clean_lap_s": 15.790909090909091,
+      "scored_candidates": 30907500,
+      "optional_candidates": 27973125,
+      "kernel_s": 53.219105606,
+      "first_60s_kernel_ms_per_s": 296.8600390666667,
+      "first_60s_scored_candidates": 10410000,
+      "gpu_solves": 5456,
+      "gpu_requests": 1566,
+      "active_kernel_ms_per_s": 295.6603321626063,
+      "scored_candidates_per_s": 171707.54022002037,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "path_model": {
+        "requests": 1571,
+        "requests_with_inference": 29,
+        "inferences": 54,
+        "accepted": 6,
+        "accepted_changed": 1,
+        "tracker_frames": 19
+      },
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 1,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+        }
+      },
+      "run": "path-residual-resume/2026-1-path-a1"
+    },
+    "path-residual-resume/2026-1-wsp-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.0,
+      "consecutive": 11,
+      "best_s": 15.51,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.924437,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "completed_lap_times": [
+        15.82,
+        16.35,
+        16.01,
+        15.51,
+        15.879,
+        15.68,
+        15.631,
+        16.139,
+        15.73,
+        15.69,
+        15.69
+      ],
+      "mean_clean_lap_s": 15.82990909090909,
+      "scored_candidates": 28305000,
+      "optional_candidates": 25355625,
+      "kernel_s": 49.040077194,
+      "first_60s_kernel_ms_per_s": 269.3451718,
+      "first_60s_scored_candidates": 9436875,
+      "gpu_solves": 5068,
+      "gpu_requests": 1573,
+      "active_kernel_ms_per_s": 272.44471193402654,
+      "scored_candidates_per_s": 157249.9068626287,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 1,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+        }
+      },
+      "run": "path-residual-resume/2026-1-wsp-a1"
+    },
+    "path-residual-resume/2026-3-off-a1": {
+      "stop": "stopped",
+      "elapsed_s": 21.328,
+      "consecutive": 0,
+      "best_s": null,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.082594,
+      "fault": "sensor_timeout",
+      "longest_measured_low_speed_s": 6.049958209001488,
+      "counts": [
+        3
+      ],
+      "completed_lap_times": [],
+      "mean_clean_lap_s": null,
+      "scored_candidates": 2790000,
+      "optional_candidates": 2536875,
+      "kernel_s": 4.654486972,
+      "gpu_solves": 484,
+      "gpu_requests": 136,
+      "active_kernel_ms_per_s": 218.23744103344023,
+      "scored_candidates_per_s": 130816.23477434846,
+      "last_control_reason": "scenario_race_tln",
+      "passed": false,
+      "longest_sampled_stationary_s": 5.930339336395264,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 3,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+        }
+      },
+      "run": "path-residual-resume/2026-3-off-a1"
+    },
+    "path-residual-resume/2026-3-path-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.003,
+      "consecutive": 11,
+      "best_s": 15.43,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.83147,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "completed_lap_times": [
+        16.12,
+        16.57,
+        16.5,
+        16.32,
+        16.891,
+        15.989,
+        15.581,
+        16.38,
+        15.69,
+        15.79,
+        15.43
+      ],
+      "mean_clean_lap_s": 16.114636363636365,
+      "scored_candidates": 30592500,
+      "optional_candidates": 27551250,
+      "kernel_s": 52.032129855,
+      "first_60s_kernel_ms_per_s": 290.8050664,
+      "first_60s_scored_candidates": 10065000,
+      "gpu_solves": 5483,
+      "gpu_requests": 1611,
+      "active_kernel_ms_per_s": 289.06330624929507,
+      "scored_candidates_per_s": 169955.9334025951,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "path_model": {
+        "requests": 1664,
+        "requests_with_inference": 86,
+        "inferences": 107,
+        "accepted": 54,
+        "accepted_changed": 5,
+        "tracker_frames": 150
+      },
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 3,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+        }
+      },
+      "run": "path-residual-resume/2026-3-path-a1"
+    },
+    "path-residual-resume/2026-5-wsp-a1": {
+      "stop": "stopped",
+      "elapsed_s": 153.925,
+      "consecutive": 9,
+      "best_s": 15.66,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.912784,
+      "fault": null,
+      "longest_measured_low_speed_s": 6.049748000001273,
+      "counts": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "completed_lap_times": [
+        16.17,
+        16.25,
+        16.35,
+        16.0,
+        16.49,
+        15.86,
+        15.74,
+        16.26,
+        15.66
+      ],
+      "mean_clean_lap_s": 16.086666666666666,
+      "scored_candidates": 32347500,
+      "optional_candidates": 29491875,
+      "kernel_s": 42.690826671,
+      "first_60s_kernel_ms_per_s": 295.5833719166667,
+      "first_60s_scored_candidates": 10545000,
+      "gpu_solves": 5599,
+      "gpu_requests": 1347,
+      "active_kernel_ms_per_s": 277.3476541885316,
+      "scored_candidates_per_s": 210150.60947409322,
+      "last_control_reason": "scenario_wait",
+      "passed": false,
+      "longest_sampled_stationary_s": 5.790062189102173,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+        }
+      },
+      "run": "path-residual-resume/2026-5-wsp-a1"
+    },
+    "path-residual-resume/2033-5-off-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.008,
+      "consecutive": 11,
+      "best_s": 15.489,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.808697,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "completed_lap_times": [
+        16.86,
+        15.66,
+        15.71,
+        15.79,
+        15.691,
+        15.699,
+        16.06,
+        15.66,
+        16.08,
+        16.27,
+        15.489
+      ],
+      "mean_clean_lap_s": 15.906272727272727,
+      "scored_candidates": 34843125,
+      "optional_candidates": 31873125,
+      "kernel_s": 55.171164896,
+      "first_60s_kernel_ms_per_s": 310.4085155833333,
+      "first_60s_scored_candidates": 11880000,
+      "gpu_solves": 6047,
+      "gpu_requests": 1585,
+      "active_kernel_ms_per_s": 306.49306273130185,
+      "scored_candidates_per_s": 193564.44832205906,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2033,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+        }
+      },
+      "run": "path-residual-resume/2033-5-off-a1"
+    },
+    "path-residual-resume/2033-5-path-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.001,
+      "consecutive": 11,
+      "best_s": 15.291,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.778527,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "completed_lap_times": [
+        16.68,
+        15.46,
+        15.64,
+        16.12,
+        15.781,
+        15.81,
+        16.099,
+        15.61,
+        16.231,
+        16.319,
+        15.291
+      ],
+      "mean_clean_lap_s": 15.912818181818182,
+      "scored_candidates": 34299375,
+      "optional_candidates": 31374375,
+      "kernel_s": 54.090798509,
+      "first_60s_kernel_ms_per_s": 305.65525683333334,
+      "first_60s_scored_candidates": 11655000,
+      "gpu_solves": 5953,
+      "gpu_requests": 1561,
+      "active_kernel_ms_per_s": 300.5027715493836,
+      "scored_candidates_per_s": 190551.02779073745,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "path_model": {
+        "requests": 1581,
+        "requests_with_inference": 44,
+        "inferences": 61,
+        "accepted": 21,
+        "accepted_changed": 5,
+        "tracker_frames": 33
+      },
+      "artifacts": {
+        "seed": 2033,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-path-residual.pt": "e7dff6443ba083040f9ea9ca95d7f3d522172460ff8c64a1820d465d3f717b2b"
+        }
+      },
+      "run": "path-residual-resume/2033-5-path-a1"
+    },
+    "path-residual-resume/2033-5-wsp-a1": {
+      "stop": "duration",
+      "elapsed_s": 180.001,
+      "consecutive": 11,
+      "best_s": 15.39,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.977751,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "completed_lap_times": [
+        16.83,
+        16.35,
+        15.7,
+        16.06,
+        15.88,
+        15.8,
+        16.2,
+        15.79,
+        15.39,
+        16.28,
+        15.65
+      ],
+      "mean_clean_lap_s": 15.993636363636364,
+      "scored_candidates": 32692500,
+      "optional_candidates": 29722500,
+      "kernel_s": 51.937492664,
+      "first_60s_kernel_ms_per_s": 298.4299717,
+      "first_60s_scored_candidates": 11480625,
+      "gpu_solves": 5717,
+      "gpu_requests": 1585,
+      "active_kernel_ms_per_s": 288.5398748748184,
+      "scored_candidates_per_s": 181623.89779519453,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2033,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961",
+          "models/v3/berlin-wsp.rcn": "d93aefef2a8ce7c0eac6dde020170faf32330870baa78456a95e3c8370ab020e"
+        }
+      },
+      "run": "path-residual-resume/2033-5-wsp-a1"
+    },
+    "path-residual-off3-repeat/2026-3-off-a2": {
+      "stop": "duration",
+      "elapsed_s": 180.001,
+      "consecutive": 11,
+      "best_s": 15.5,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 2.424649,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "completed_lap_times": [
+        16.17,
+        16.23,
+        16.24,
+        16.35,
+        16.84,
+        15.68,
+        15.5,
+        16.18,
+        15.71,
+        16.561,
+        15.669
+      ],
+      "mean_clean_lap_s": 16.10272727272727,
+      "scored_candidates": 35508750,
+      "optional_candidates": 32506875,
+      "kernel_s": 52.704959497000004,
+      "first_60s_kernel_ms_per_s": 302.7209185333333,
+      "first_60s_scored_candidates": 11658750,
+      "gpu_solves": 6112,
+      "gpu_requests": 1582,
+      "active_kernel_ms_per_s": 292.80412643071537,
+      "scored_candidates_per_s": 197270.02209324294,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "artifacts": {
+        "seed": 2026,
+        "obstacle_count": 3,
+        "files": {
+          "/build/el_controller": "710c624b7f709916edbeaed064966f18a5927fca3525a738f8e301b38068c961"
+        }
+      },
+      "run": "path-residual-off3-repeat/2026-3-off-a2"
+    },
+    "path-residual-deployment/2033-5-path-default": {
+      "stop": "duration",
+      "elapsed_s": 180.0,
+      "consecutive": 11,
+      "best_s": 15.48,
+      "collisions": {
+        "obstacle": 0,
+        "wall": 0,
+        "total": 0
+      },
+      "teleports": 0,
+      "compute_over25": 0,
+      "max_compute_ms": 1.876701,
+      "fault": null,
+      "longest_measured_low_speed_s": 0.0,
+      "counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "completed_lap_times": [
+        16.83,
+        15.82,
+        15.48,
+        15.84,
+        15.62,
+        15.58,
+        16.19,
+        15.57,
+        15.67,
+        16.25,
+        15.55
+      ],
+      "mean_clean_lap_s": 15.854545454545455,
+      "scored_candidates": 33920625,
+      "optional_candidates": 31008750,
+      "kernel_s": 53.747475939000005,
+      "first_60s_kernel_ms_per_s": 302.19776053333334,
+      "first_60s_scored_candidates": 11501250,
+      "gpu_solves": 5894,
+      "gpu_requests": 1554,
+      "active_kernel_ms_per_s": 298.59694889786346,
+      "scored_candidates_per_s": 188447.82853066266,
+      "passed": true,
+      "longest_sampled_stationary_s": 0.0,
+      "path_model": {
+        "requests": 1575,
+        "requests_with_inference": 40,
+        "inferences": 54,
+        "accepted": 22,
+        "accepted_changed": 1,
+        "tracker_frames": 26
+      },
+      "artifacts": {
+        "seed": 2033,
+        "obstacle_count": 5,
+        "files": {
+          "/build/el_controller": "9730e01132cbf9910da4cfa011f63ead131eca2f3a11fa3f13949d494d103960"
+        }
+      },
+      "run": "path-residual-deployment/2033-5-path-default"
+    }
+  },
+  "layout_comparisons": {
+    "2026-3-wsp-off": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-3-wsp-path": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-3-off-path": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-5-off-path": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-5-off-wsp": {
+      "common_layouts": 10,
+      "prefix_equal": true,
+      "same_length": false
+    },
+    "2026-5-path-wsp": {
+      "common_layouts": 10,
+      "prefix_equal": true,
+      "same_length": false
+    },
+    "2026-1-off-path": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-1-off-wsp": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2026-1-path-wsp": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2033-5-off-path": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2033-5-off-wsp": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    },
+    "2033-5-path-wsp": {
+      "common_layouts": 12,
+      "prefix_equal": true,
+      "same_length": true
+    }
+  }
+}

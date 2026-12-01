@@ -1,0 +1,278 @@
+{
+  "293540448": {
+    "gym_replay": {
+      "no_obstacles": {
+        "seconds": 0.0003392190001250128,
+        "cpu_s": 0.0003119919999985399,
+        "compiles": []
+      },
+      "first_with_obstacles": {
+        "seconds": 5.5692333940000935,
+        "cpu_s": 5.138579442999999,
+        "compiles": [
+          {
+            "name": "numpy_take.<locals>.take_impl",
+            "depth": 3,
+            "seconds": 0.06767907299990839,
+            "cpu_s": 0.062473102000000225
+          },
+          {
+            "name": "ol_bool.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.1041255000000092,
+            "cpu_s": 0.09611564800000139
+          },
+          {
+            "name": "array_argmin_impl_float",
+            "depth": 3,
+            "seconds": 0.05483763499978522,
+            "cpu_s": 0.05061995500000016
+          },
+          {
+            "name": "array_argmin.<locals>.array_argmin_impl",
+            "depth": 2,
+            "seconds": 0.06910183099989808,
+            "cpu_s": 0.06378603000000105
+          },
+          {
+            "name": "<lambda>",
+            "depth": 3,
+            "seconds": 0.05487905900008627,
+            "cpu_s": 0.050658353999999406
+          },
+          {
+            "name": "min_max_impl.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.09135861300001125,
+            "cpu_s": 0.08433054700000042
+          },
+          {
+            "name": "<lambda>",
+            "depth": 3,
+            "seconds": 0.012331451999671117,
+            "cpu_s": 0.01138281199999902
+          },
+          {
+            "name": "min_max_impl.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.0484303580001324,
+            "cpu_s": 0.04469619400000013
+          },
+          {
+            "name": "get_blocked_view_indices",
+            "depth": 1,
+            "seconds": 1.0405518019997544,
+            "cpu_s": 0.9604060180000005
+          },
+          {
+            "name": "cross",
+            "depth": 2,
+            "seconds": 0.03493962600032319,
+            "cpu_s": 0.03225246000000048
+          },
+          {
+            "name": "are_collinear",
+            "depth": 2,
+            "seconds": 0.18296947199996794,
+            "cpu_s": 0.16888411899999944
+          },
+          {
+            "name": "get_range",
+            "depth": 1,
+            "seconds": 1.137762477999786,
+            "cpu_s": 1.0496949789999999
+          },
+          {
+            "name": "ray_cast",
+            "depth": 0,
+            "seconds": 5.499915099000191,
+            "cpu_s": 5.075355342
+          }
+        ]
+      },
+      "second_with_obstacles": {
+        "seconds": 0.00047246300027836696,
+        "cpu_s": 0.00043711999999906936,
+        "compiles": []
+      }
+    },
+    "cold": {
+      "scan": {
+        "pre_command_max_age_ms": 0.665028,
+        "first_half_second_max_age_ms": 190.163814,
+        "first_postcommand_stamp_rx_ms": 10158.963069,
+        "longest_gap_monotonic_ms": 9969.271561,
+        "wall_elapsed_across_longest_gap_ms": 9969.272353
+      },
+      "odom": {
+        "pre_command_max_age_ms": 0.945071,
+        "first_half_second_max_age_ms": 190.387926,
+        "first_postcommand_stamp_rx_ms": 10159.278615,
+        "longest_gap_monotonic_ms": 9969.362832,
+        "wall_elapsed_across_longest_gap_ms": 9969.362897
+      }
+    },
+    "restart": {
+      "scan": {
+        "pre_command_max_age_ms": 1.138739,
+        "first_half_second_max_age_ms": 76.840541,
+        "first_postcommand_stamp_rx_ms": 79.69361,
+        "longest_gap_monotonic_ms": 2518.706759,
+        "wall_elapsed_across_longest_gap_ms": 37.260895
+      },
+      "odom": {
+        "pre_command_max_age_ms": 1.566495,
+        "first_half_second_max_age_ms": 77.096727,
+        "first_postcommand_stamp_rx_ms": 79.933624,
+        "longest_gap_monotonic_ms": 2518.872314,
+        "wall_elapsed_across_longest_gap_ms": 37.425886
+      }
+    },
+    "controller": {
+      "reason": "no_start",
+      "first_drive_speed": 0.0,
+      "fault": "scan_timeout",
+      "nearest_drive_rx_after_first_ms": 155.332537,
+      "nearest_drive_rx_minus_fault_wall_ms": 0.413546,
+      "minimum_wall_step_ms": -2483.135424
+    }
+  },
+  "901628773": {
+    "gym_replay": {
+      "no_obstacles": {
+        "seconds": 0.0003399570000510721,
+        "cpu_s": 0.00031262300000101106,
+        "compiles": []
+      },
+      "first_with_obstacles": {
+        "seconds": 5.568436411999755,
+        "cpu_s": 5.137442599,
+        "compiles": [
+          {
+            "name": "numpy_take.<locals>.take_impl",
+            "depth": 3,
+            "seconds": 0.06674609799983955,
+            "cpu_s": 0.061611607000001456
+          },
+          {
+            "name": "ol_bool.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.10240943400003744,
+            "cpu_s": 0.09412865000000004
+          },
+          {
+            "name": "array_argmin_impl_float",
+            "depth": 3,
+            "seconds": 0.05052642800001195,
+            "cpu_s": 0.04664032800000051
+          },
+          {
+            "name": "array_argmin.<locals>.array_argmin_impl",
+            "depth": 2,
+            "seconds": 0.06376734500008752,
+            "cpu_s": 0.05886207100000007
+          },
+          {
+            "name": "<lambda>",
+            "depth": 3,
+            "seconds": 0.05284833600035199,
+            "cpu_s": 0.04878351800000047
+          },
+          {
+            "name": "min_max_impl.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.08861274799983221,
+            "cpu_s": 0.08179586400000005
+          },
+          {
+            "name": "<lambda>",
+            "depth": 3,
+            "seconds": 0.012264624999716034,
+            "cpu_s": 0.01132109499999956
+          },
+          {
+            "name": "min_max_impl.<locals>.impl",
+            "depth": 2,
+            "seconds": 0.04898909300027299,
+            "cpu_s": 0.045213268999999556
+          },
+          {
+            "name": "get_blocked_view_indices",
+            "depth": 1,
+            "seconds": 1.0471116749999965,
+            "cpu_s": 0.9660838750000007
+          },
+          {
+            "name": "cross",
+            "depth": 2,
+            "seconds": 0.03579395299993848,
+            "cpu_s": 0.03304057499999935
+          },
+          {
+            "name": "are_collinear",
+            "depth": 2,
+            "seconds": 0.1820169170000554,
+            "cpu_s": 0.168016862
+          },
+          {
+            "name": "get_range",
+            "depth": 1,
+            "seconds": 1.1352062750002005,
+            "cpu_s": 1.047846797
+          },
+          {
+            "name": "ray_cast",
+            "depth": 0,
+            "seconds": 5.499347826000303,
+            "cpu_s": 5.07555756
+          }
+        ]
+      },
+      "second_with_obstacles": {
+        "seconds": 0.00038347100007740664,
+        "cpu_s": 0.0003544929999996782,
+        "compiles": []
+      }
+    },
+    "cold": {
+      "scan": {
+        "pre_command_max_age_ms": 0.899658,
+        "first_half_second_max_age_ms": 181.48537,
+        "first_postcommand_stamp_rx_ms": 9725.821449,
+        "longest_gap_monotonic_ms": 9544.827486,
+        "wall_elapsed_across_longest_gap_ms": 9544.828213
+      },
+      "odom": {
+        "pre_command_max_age_ms": 1.173484,
+        "first_half_second_max_age_ms": 181.767042,
+        "first_postcommand_stamp_rx_ms": 9726.105747,
+        "longest_gap_monotonic_ms": 9544.830004,
+        "wall_elapsed_across_longest_gap_ms": 9544.829949
+      }
+    },
+    "restart": {
+      "scan": {
+        "pre_command_max_age_ms": 0.767114,
+        "first_half_second_max_age_ms": 60.878537,
+        "first_postcommand_stamp_rx_ms": 69.969826,
+        "longest_gap_monotonic_ms": 2525.416888,
+        "wall_elapsed_across_longest_gap_ms": 44.469178
+      },
+      "odom": {
+        "pre_command_max_age_ms": 1.122343,
+        "first_half_second_max_age_ms": 61.066907,
+        "first_postcommand_stamp_rx_ms": 70.165903,
+        "longest_gap_monotonic_ms": 2525.489989,
+        "wall_elapsed_across_longest_gap_ms": 44.541996
+      }
+    },
+    "controller": {
+      "reason": "stopped",
+      "first_drive_speed": 0.0,
+      "fault": "sensor_timeout",
+      "nearest_drive_rx_after_first_ms": 751.580823,
+      "nearest_drive_rx_minus_fault_wall_ms": 0.435322,
+      "minimum_wall_step_ms": -2290.926709
+    }
+  }
+}

@@ -1,7 +1,11 @@
 #include "el/scenario_driver.hpp"
+#include "el/path_residual.hpp"
+#include "el/path_reuse_capture.hpp"
+#include <deque>
 #include "el/scenario_visibility.hpp"
 #include "el/scenario_guide.hpp"
 #include "el/scenario_motion_search.hpp"
+#include "el/passage_search.hpp"
 #include "el/avoid_corridor.hpp"
 #include <algorithm>
 #include <atomic>
@@ -144,6 +148,89 @@ bool path_valid(const Path& p,int n,const Memory& m,const State& car){
     if(footprint(m,s,margin)>.5f||gym_front_blocked(m,s,.02f))return false;
   }return true;
 }
+float pursuit_steer(const Path& path,int near,const State& car,bool tight=false){
+  int aim=near;
+  const float look=tight?clamp(.38f+.09f*car.v,.38f,.68f):clamp(.45f+.16f*car.v,.45f,1.f);
+  while(aim+1<points && path.p[aim].s-path.p[near].s<look)++aim;
+  const float dx=path.p[aim].x-car.x,dy=path.p[aim].y-car.y;
+  const float lateral=-sinf(car.yaw)*dx+cosf(car.yaw)*dy;
+  return clamp(atan2f(2*.3302f*lateral,fmaxf(.02f,dx*dx+dy*dy)),-.4f,.4f);
+}
+
+// Score the approach with the steering delay and lateral dynamics used by
+// the independent guard. Select the command before a wheel or rear corner
+// consumes the braking reserve on the next bend.
+Control track_with_clearance(const Memory& memory,const State& car,const Path& path,int near,
+                             Control nominal,float slip,Control committed){
+  if(car.v<.55f || nominal.speed<.4f)return nominal;
+  const float vref=nominal.speed;
+  float best=INFINITY;
+  Control chosen=nominal;
+  for(float delta:{0.f,-.07f,.07f,-.15f,.15f,-.26f,.26f,-.40f,.40f}){
+    Control first{clamp(nominal.steer+delta,-.4f,.4f),vref};
+    DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},{committed.steer,committed.steer}};
+    float risk=0,error=0,min_margin=.30f;int j=near;
+    for(int tick=0;tick<45;++tick){
+      State pose=basic(dyn);
+      while(j+1<points){
+        const auto& a=path.p[j];const auto& b=path.p[j+1];
+        if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+        ++j;
+      }
+      Control u=first;
+      if(tick>=13)u.steer=pursuit_steer(path,j,pose,true);
+      dyn=physics_step(dyn,u,Vehicle{});
+      if(tick%3!=2)continue;
+      pose=basic(dyn);
+      if(!std::isfinite(pose.x)||!std::isfinite(pose.y)||!std::isfinite(pose.yaw)){risk+=1.e4f;break;}
+      float margin=.28f;
+      for(float pad:{.055f,.10f,.15f,.21f}){
+        if(footprint(memory,pose,pad)>.5f||gym_front_blocked(memory,pose,pad-.025f)){
+          margin=pad;break;
+        }
+      }
+      min_margin=fminf(min_margin,margin);
+      if(margin<.06f){risk+=70.f+(45-tick);break;}
+      risk+=.5f*fmaxf(0.f,.22f-margin);
+      const auto& ref=path.p[j];
+      const float lateral=-(pose.x-ref.x)*sinf(ref.yaw)+(pose.y-ref.y)*cosf(ref.yaw);
+      const float heading=wrap(pose.yaw-ref.yaw);
+      error+=1.8f*lateral*lateral+.30f*heading*heading;
+    }
+    const float score=risk+11.f*fmaxf(0.f,.19f-min_margin)+error+
+                      .45f*fabsf(first.steer-committed.steer)+.32f*fabsf(delta);
+    if(score<best){
+      best=score;chosen=first;
+      if(min_margin<=.15f)chosen.speed=fminf(chosen.speed,1.6f+5.f*fmaxf(0.f,min_margin-.055f));
+    }
+  }
+  return chosen;
+}
+
+// Compare the connection from the measured pose, including actuator slew.
+// This ranks already valid paths. The independent braking guard is still final.
+int clear_join_steps(const Path& path,int near,const State& car,const Memory& memory){
+  constexpr int steps=16;
+  const float speed=fmaxf(.8f,car.v);
+  const float dt=fminf(.05f,.11f/speed),ds=speed*dt;
+  State predicted=car;
+  for(int i=0;i<steps;++i){
+    const float target=i*dt<.05f?car.steer:pursuit_steer(path,near,predicted,true);
+    predicted.steer+=clamp(target-predicted.steer,-3.f*dt,3.f*dt);
+    const float turn=ds*tanf(predicted.steer)/.3302f;
+    predicted.x+=ds*cosf(predicted.yaw+.5f*turn);
+    predicted.y+=ds*sinf(predicted.yaw+.5f*turn);
+    predicted.yaw=wrap(predicted.yaw+turn);
+    if(footprint(memory,predicted,.065f)>.5f||gym_front_blocked(memory,predicted,.025f))return i;
+    while(near+1<points){
+      const auto& a=path.p[near];const auto& b=path.p[near+1];
+      if(hypotf(predicted.x-a.x,predicted.y-a.y)<=hypotf(predicted.x-b.x,predicted.y-b.y))break;
+      ++near;
+    }
+    if(near==points-1)return i+1;
+  }
+  return steps;
+}
 bool recently_free(const Memory& m,float x,float y,double stamp){
   if(m.scenario_cell(x,y,stamp)==Occupied)return false;
   // Sparse lidar rays can leave a one-cell sampling gap; a nearby ray is evidence,
@@ -169,6 +256,238 @@ float braking_cap(float distance,float brake){
   constexpr float delay=.20f;
   float a=brake*delay;return fmaxf(0.f,sqrtf(a*a+2*brake*fmaxf(0.f,distance-.12f))-a);
 }
+// Roll out the steering that the tracker can actually apply. The first target
+// picks a side; the second can return to the line or continue past a second box.
+struct SeenBox {float x,y;double stamp;int side=0;};
+using SeenBoxes=std::vector<SeenBox>;
+
+// Cluster contiguous foreground returns. Move from the visible face towards
+// the centre using the nominal size; the final command still checks raw occupancy.
+void update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,float side){
+  const auto& car=scan.pose;
+  boxes.erase(std::remove_if(boxes.begin(),boxes.end(),[&](const SeenBox& b){
+    return scan.stamp-b.stamp>1.4;
+  }),boxes.end());
+  const float cs=cosf(car.yaw),sn=sinf(car.yaw);
+  float sx=car.x+.27f*cs,sy=car.y+.27f*sn;
+  int n=0;float x0=0,y0=0,x1=0,y1=0,min_r=0;
+  auto finish=[&]{
+    if(n>=2 && hypotf(x1-x0,y1-y0)<1.5f*side){
+      float x=.5f*(x0+x1),y=.5f*(y0+y1);
+      float range=hypotf(x-sx,y-sy);
+      if(range>.18f && map.base_free_disc(x,y,.095f)){
+        // Translate a sufficiently resolved face along its surface normal.
+        // The viewing ray is oblique on a bend and would displace the centre sideways.
+        float nx=(x-sx)/range,ny=(y-sy)/range;
+        const float width=hypotf(x1-x0,y1-y0);
+        if(n>=4 && width>.55f*side && width<1.18f*side){
+          float fx=-(y1-y0)/width,fy=(x1-x0)/width;
+          if(fx*nx+fy*ny<0){fx=-fx;fy=-fy;}
+          if(fx*nx+fy*ny>.5f){nx=fx;ny=fy;}
+        }
+        x+=.45f*side*nx;y+=.45f*side*ny;
+        auto closest=boxes.end();float best=side;
+        for(auto it=boxes.begin();it!=boxes.end();++it){
+          const float dist=hypotf(it->x-x,it->y-y);
+          if(dist<best){best=dist;closest=it;}
+        }
+        if(closest!=boxes.end()){
+          closest->x+=.28f*(x-closest->x);closest->y+=.28f*(y-closest->y);closest->stamp=scan.stamp;
+        }else boxes.push_back({x,y,scan.stamp});
+      }
+    }
+    n=0;
+  };
+  for(int b=0;b<beams;++b){
+    const float r=scan.ranges[b];
+    if(scan.valid[b]<.5f||r<.12f||r>4.8f){finish();continue;}
+    float angle=car.yaw+(scan.explicit_angles?scan.angles[b]:scan.angle_min+(scan.angle_max-scan.angle_min)*b/(beams-1));
+    float x=sx+r*cosf(angle),y=sy+r*sinf(angle);
+    if(map.obstacle_at(x,y)<.5f){finish();continue;}
+    if(n && (hypotf(x-x1,y-y1)>.18f || fabsf(r-min_r)>1.4f*side))finish();
+    if(!n){x0=x;y0=y;min_r=r;}
+    x1=x;y1=y;++n;
+  }
+  finish();
+}
+
+struct LocalPass {
+  Control command{};
+  float cost=INFINITY;
+  float offset=0;
+};
+LocalPass local_pass(const Frame& frame,const Memory& memory,double stamp,float previous_offset,const SeenBoxes& boxes,float side){
+  constexpr int steps=24, split=12;
+  constexpr float ds=.11f;
+  struct Branch {
+    State state;
+    int station=0;
+    float first=0, risk=0, visible=0, worst_curve=0, nearest_box=2.f;
+    bool visible_open=true;
+  };
+  auto extend=[&](Branch& branch,float offset,int begin,int end){
+    auto& car=branch.state;
+    for(int i=begin;i<end;++i){
+      while(branch.station+1<points){
+        const auto& a=frame.ref[branch.station];
+        const auto& b=frame.ref[branch.station+1];
+        if((car.x-.5f*(a.x+b.x))*(b.x-a.x)+(car.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+        ++branch.station;
+      }
+      const auto& ref=frame.ref[std::min(points-1,branch.station+5)];
+      const float d=.5f*(ref.hi+ref.lo)+offset*.5f*(ref.hi-ref.lo);
+      const float dx=ref.x-d*sinf(ref.yaw)-car.x,dy=ref.y+d*cosf(ref.yaw)-car.y;
+      const float target=clamp(atan2f(.6604f*(-sinf(car.yaw)*dx+cosf(car.yaw)*dy),
+                                     fmaxf(.04f,dx*dx+dy*dy)),-.39f,.39f);
+      if(i==0)branch.first=target;
+      // Include one command interval at the measured steering angle.
+      if(i>0){
+        const float slew=3.f*ds/fmaxf(1.5f,frame.car.v);
+        car.steer+=clamp(target-car.steer,-slew,slew);
+      }
+      const float curve=tanf(car.steer)/.3302f,turn=ds*curve;
+      car.x+=ds*cosf(car.yaw+.5f*turn);car.y+=ds*sinf(car.yaw+.5f*turn);car.yaw=wrap(car.yaw+turn);
+      if(footprint(memory,car,.075f)>.5f||gym_front_blocked(memory,car,.035f))return false;
+      const float c=cosf(car.yaw),s=sinf(car.yaw);
+      for(const auto& box:boxes){
+        const float dx=box.x-car.x,dy=box.y-car.y;
+        const float ex=fmaxf(0.f,fabsf(dx*c+dy*s)-.29f);
+        const float ey=fmaxf(0.f,fabsf(dy*c-dx*s)-.102f);
+        const float gap=hypotf(ex,ey)-.7071f*side;
+        if(gap<.035f)return false;
+        branch.nearest_box=fminf(branch.nearest_box,gap);
+      }
+      const float weight=1.f-.35f*i/steps;
+      if(footprint(memory,car,.16f)>.5f)branch.risk+=2.f*weight;
+      if(footprint(memory,car,.26f)>.5f)branch.risk+=.55f*weight;
+      branch.risk+=.25f*target*target+.20f*d*d;
+      if(i<split)branch.worst_curve=fmaxf(branch.worst_curve,fabsf(curve));
+      if(branch.visible_open){
+        const float c=cosf(car.yaw),s=sinf(car.yaw);
+        for(float lateral:{-.10f,0.f,.10f}){
+          if(!recently_free(memory,car.x+.29f*c-lateral*s,car.y+.29f*s+lateral*c,stamp)){
+            branch.visible_open=false;break;
+          }
+        }
+        if(branch.visible_open)branch.visible=(i+1)*ds;
+      }
+    }
+    return true;
+  };
+  LocalPass best;
+  for(float offset:{0.f,-.20f,.20f,-.40f,.40f,-.60f,.60f,-.85f,.85f}){
+    Branch first{frame.car};
+    if(!extend(first,offset,0,split))continue;
+    for(float exit:{offset,0.f,-.50f,.50f}){
+      Branch trial=first;
+      if(!extend(trial,exit,split,steps))continue;
+      const float speed=std::min({frame.cap,braking_cap(trial.visible,frame.brake),
+                                  sqrtf(frame.lateral_accel/fmaxf(.01f,trial.worst_curve))});
+      if(speed<.4f)continue;
+      const float cost=trial.risk-.65f*trial.station+18.f*fmaxf(0.f,.26f-trial.nearest_box)+.9f*fabsf(offset-previous_offset)+.4f*fabsf(exit)+.6f*fabsf(exit-offset)
+                      +.7f*fabsf(first.first-frame.car.steer)-.3f*speed;
+      if(cost<best.cost)best={{first.first,speed},cost,offset};
+    }
+  }
+  return best;
+}
+
+// Plan a smooth bypass around the measured centres in track coordinates.
+// Keeping a side choice through the next boxes avoids steering back onto
+// the racing line in the middle of a chicane.
+LocalPass joined_pass(const Frame& frame,const Memory& memory,double stamp,
+                      const SeenBoxes& boxes,float side,float previous_offset){
+  struct Block {float along,lateral;const SeenBox* box;};
+  std::vector<Block> blocks;
+  for(const auto& box:boxes){
+    int station=0;float best=INFINITY;
+    for(int j=0;j<points;++j){
+      const auto& r=frame.ref[j];
+      const float dx=box.x-r.x,dy=box.y-r.y,d2=dx*dx+dy*dy;
+      if(d2<best){best=d2;station=j;}
+    }
+    const auto& r=frame.ref[station];
+    const float dx=box.x-r.x,dy=box.y-r.y;
+    const float along=station*frame.spacing+dx*cosf(r.yaw)+dy*sinf(r.yaw);
+    const float lateral=-dx*sinf(r.yaw)+dy*cosf(r.yaw);
+    if(along<-.85f||along>5.4f||fabsf(lateral)>1.6f)continue;
+    blocks.push_back({along,lateral,&box});
+  }
+  LocalPass best;
+  if(blocks.empty())return best;
+  std::sort(blocks.begin(),blocks.end(),[](const Block& a,const Block& b){return a.along<b.along;});
+  if(blocks.size()>4)blocks.resize(4);
+  constexpr float ds=.12f;
+  constexpr int steps=36;
+  const float look=clamp(.45f+.065f*frame.car.v,.50f,.75f);
+  for(unsigned mask=0;mask<(1u<<blocks.size());++mask){
+    std::array<float,points> lane{};
+    for(int j=0;j<points;++j){
+      const auto& r=frame.ref[j];float lo=r.lo,hi=r.hi;
+      for(size_t k=0;k<blocks.size();++k){
+        const auto& b=blocks[k];const float delta=j*frame.spacing-b.along;
+        // A rounded longitudinal transition leaves a plateau over the full box.
+        const float q=clamp((fabsf(delta)-.35f)/1.65f,0.f,1.f);
+        const float influence=1.f-q*q*(3.f-2.f*q);
+        if(mask&(1u<<k))lo=fmaxf(lo,influence*fmaxf(0.f,b.lateral+.66f));
+        else hi=fminf(hi,influence*fminf(0.f,b.lateral-.66f));
+      }
+      lane[j]=lo<=hi?clamp(0.f,lo,hi):clamp(.5f*(lo+hi),r.lo,r.hi);
+    }
+    State car=frame.car;float cost=0,first=0,visible=0,min_gap=1.f,curve_cap=frame.cap;
+    bool open=true;int station=0,done=0;
+    for(int i=0;i<steps;++i){
+      while(station+1<points){
+        const auto& a=frame.ref[station];const auto& b=frame.ref[station+1];
+        if((car.x-.5f*(a.x+b.x))*(b.x-a.x)+(car.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+        ++station;
+      }
+      const int aim=std::min(points-1,station+int(look/frame.spacing+.5f));
+      const auto& ref=frame.ref[aim];const float offset=lane[aim];
+      const float dx=ref.x-offset*sinf(ref.yaw)-car.x,dy=ref.y+offset*cosf(ref.yaw)-car.y;
+      const float target=clamp(atan2f(.6604f*(-sinf(car.yaw)*dx+cosf(car.yaw)*dy),
+                                      fmaxf(.025f,dx*dx+dy*dy)),-.395f,.395f);
+      if(!i)first=target;
+      else{
+        const float slew=2.8f*ds/fmaxf(1.5f,frame.car.v);
+        car.steer+=clamp(target-car.steer,-slew,slew);
+      }
+      const float kappa=tanf(car.steer)/.3302f,turn=ds*kappa;
+      car.x+=ds*cosf(car.yaw+.5f*turn);car.y+=ds*sinf(car.yaw+.5f*turn);
+      car.yaw=wrap(car.yaw+turn);
+      const float c=cosf(car.yaw),s=sinf(car.yaw);
+      if(footprint(memory,car,.075f)>.5f||gym_front_blocked(memory,car,.035f))break;
+      float gap=2.f;
+      for(const auto& block:blocks){
+        const float bx=block.box->x-car.x,by=block.box->y-car.y;
+        const float ex=fmaxf(0.f,fabsf(c*bx+s*by)-.29f);
+        const float ey=fmaxf(0.f,fabsf(c*by-s*bx)-.102f);
+        gap=fminf(gap,hypotf(ex,ey)-.7071f*side);
+      }
+      if(gap<.045f)break;
+      min_gap=fminf(min_gap,gap);
+      if(footprint(memory,car,.16f)>.5f)cost+=.9f;
+      cost+=.14f*offset*offset+2.5f*fmaxf(0.f,.25f-gap);
+      const float curve=fmaxf(.01f,fabsf(kappa));
+      curve_cap=fminf(curve_cap,sqrtf(frame.lateral_accel/curve+2.f*frame.brake*fmaxf(0.f,i*ds-.30f)));
+      if(open){
+        for(float lateral:{-.10f,0.f,.10f})
+          if(!recently_free(memory,car.x+.29f*c-lateral*s,car.y+.29f*s+lateral*c,stamp)){open=false;break;}
+        if(open)visible=(i+1)*ds;
+      }
+      ++done;
+    }
+    if(done*ds<1.45f)continue;
+    const float speed=std::min({frame.cap,braking_cap(visible,frame.brake),curve_cap,
+                                2.65f+2.5f*min_gap});
+    if(speed<.5f)continue;
+    const float offset=lane[std::min(points-1,int(1.f/frame.spacing))];
+    cost+=4.f*(steps-done)-.30f*station+1.1f*fabsf(offset-previous_offset)-.3f*speed;
+    if(cost<best.cost)best={{first,speed},cost,offset};
+  }
+  return best;
+}
+
 struct Evidence {float x=0,y=0,width=0,length=0;bool valid=false;};
 std::vector<std::array<float,2>> hits(const Memory& m,const Scan& scan){
   std::vector<std::array<float,2>> out;const auto& car=scan.pose;
@@ -178,6 +497,41 @@ std::vector<std::array<float,2>> hits(const Memory& m,const Scan& scan){
     float x=car.x+.27f*cosf(car.yaw)+scan.ranges[b]*cosf(a),y=car.y+.27f*sinf(car.yaw)+scan.ranges[b]*sinf(a);
     if(m.obstacle_at(x,y)>.5f)out.push_back({x,y});
   }return out;
+}
+// Observe a compact foreground surface with a deeper beam on each side.
+// Use a map clearance check to discard wall edges shifted by localization error.
+bool isolated_side_return(const Memory& memory,const Scan& scan,std::array<float,2>& center){
+  const auto& car=scan.pose;
+  const float cs=cosf(car.yaw),sn=sinf(car.yaw);
+  float best=1.6f;
+  bool found=false;
+  for(int first=1;first+2<beams;++first){
+    float range=scan.ranges[first];
+    if(!scan.valid[first-1]||!scan.valid[first]||range<.18f||range>1.6f||
+       scan.ranges[first-1]-range<.30f)continue;
+    int last=first;
+    while(last+1<beams && scan.valid[last+1] &&
+          fabsf(scan.ranges[last+1]-range)<.28f &&
+          fabsf(scan.ranges[last+1]-scan.ranges[last])<.12f)++last;
+    if(last-first<2 || last+1>=beams || !scan.valid[last+1] ||
+       scan.ranges[last+1]-scan.ranges[last]<.30f)continue;
+    float lx=0,ly=0,ax=0,ay=0,bx=0,by=0;
+    for(int j=first;j<=last;++j){
+      float angle=scan.explicit_angles?scan.angles[j]:scan.angle_min+(scan.angle_max-scan.angle_min)*j/(beams-1);
+      bx=.27f+scan.ranges[j]*cosf(angle);by=scan.ranges[j]*sinf(angle);
+      if(j==first){ax=bx;ay=by;}
+      lx+=bx;ly+=by;
+    }
+    const float width=hypotf(bx-ax,by-ay);
+    lx/=last-first+1;ly/=last-first+1;
+    if(width<.07f || width>.40f || lx<-.15f || lx>1.2f || fabsf(ly)>1.25f)continue;
+    const float dist=hypotf(lx,ly);
+    if(dist>=best)continue;
+    const float x=car.x+cs*lx-sn*ly,y=car.y+sn*lx+cs*ly;
+    if(!memory.base_free_disc(x,y,.25f))continue;
+    best=dist;center={x,y};found=true;
+  }
+  return found;
 }
 // A square is first observed on its front face. Complete only the unknown
 // cells directly behind adjacent non-wall returns, for the planning snapshot.
@@ -261,9 +615,16 @@ Control Residual::infer(const Features& x,bool* defer)const{
   auto out=layer<2,32>(b,w3_,b3_,false);return {.08f*out[0],.5f*out[1]};
 }
 struct Driver::Impl {
+  SeenBoxes boxes;
+  std::deque<State> recent_poses;
+  Control previous_command{};
+  float pass_offset=0;
   bool saved_no_path=false;
+  double side_hit_stamp=-1,side_candidate_stamp=-1;
+  std::array<float,2> side_candidate{};
+  std::array<float,2> side_hit{};
   const Track& track;
-  Settings cfg;std::vector<Width> widths;Residual net;VisibilityAtlas atlas;
+  Settings cfg;std::vector<Width> widths;Residual net;PathResidual path_net;VisibilityAtlas atlas;
   std::mutex mutex;std::condition_variable cv;std::unique_ptr<Request> pending;
   std::shared_ptr<const Result> published;std::atomic<bool> stopping{false},failed{false};
   std::atomic<uint64_t> epoch{1};std::thread worker;
@@ -272,7 +633,8 @@ struct Driver::Impl {
   bool defer_speculation=false;
   double feature_time=-1;
   Features last_features{};int last_near=-1;std::ofstream log;int log_tick=0;
-  Impl(const Track& t,const Memory& m,Settings c):track(t),cfg(std::move(c)),widths(analyze(t,m)),net(cfg.residual_checkpoint){
+  Impl(const Track& t,const Memory& m,Settings c):track(t),cfg(std::move(c)),widths(analyze(t,m)),net(cfg.residual_checkpoint),path_net(cfg.path_checkpoint){
+    if(net.enabled()&&path_net.enabled())throw std::invalid_argument("choose a control residual or a path residual");
     if(!(cfg.request_period>=.05f&&cfg.request_period<=.5f&&cfg.optional_budget_ms>=0&&cfg.optional_budget_ms<=250&&
       cfg.plan_age>=cfg.request_period&&cfg.plan_age<=2&&cfg.lateral_accel>0&&cfg.accel>0&&cfg.brake>0&&
       cfg.nominal_size>=.08f&&cfg.nominal_size<=.4f&&cfg.position_step>=.08f&&cfg.position_step<=.5f&&cfg.visibility_cost_weight>=0&&cfg.visibility_cost_weight<=2.f))
@@ -286,10 +648,16 @@ struct Driver::Impl {
     try{
       Optimizer opt;bool previous_measured=false;
       std::vector<Path> cache;uint64_t cache_epoch=0,revision=0;
-      std::ofstream profile,capture;
+      std::ofstream profile,capture,path_log;
+      std::deque<std::pair<uint64_t,Frame>> sources;
       if(!cfg.gpu_profile.empty()){
         profile.open(cfg.gpu_profile);
         if(!profile)throw std::runtime_error("cannot open GPU profile");
+        if(path_net.enabled()){
+          path_log.open(cfg.gpu_profile+".path.csv");
+          if(!path_log)throw std::runtime_error("cannot open path residual profile");
+          path_log<<"monotonic_s,generation,inferences,changed_predictions,accepted,accepted_change,raw_checks,repair_checks,budget_expired,cache_size\n"<<std::fixed;
+        }
         profile<<"monotonic_s,generation,optional,candidates,kernel_ms\n"<<std::fixed;
       }
       if(!cfg.gate_capture.empty()){
@@ -299,11 +667,11 @@ struct Driver::Impl {
       while(!stopping){
         std::unique_ptr<Request> req;
         {std::unique_lock<std::mutex> lock(mutex);cv.wait(lock,[&]{return stopping||pending!=nullptr;});if(stopping)return;req=std::move(pending);}
-        auto begin=seconds();auto view=req->view();opt.upload(view);
+        auto begin=seconds();auto view=req->view();if(!path_net.enabled())opt.upload(view);
         if(req->measured_obstacle)build_observed_guide(req->frame,view);
         const bool new_obstacle=req->measured_obstacle&&(!previous_measured||cache_epoch!=req->epoch);
         previous_measured=req->measured_obstacle;
-        if(cache_epoch!=req->epoch){cache.clear();cache_epoch=req->epoch;}
+        if(cache_epoch!=req->epoch){cache.clear();sources.clear();cache_epoch=req->epoch;}
         cache.erase(std::remove_if(cache.begin(),cache.end(),[&](const Path& p){return begin-p.created>cfg.plan_age;}),cache.end());
         Result result;result.generation=req->generation;result.epoch=req->epoch;result.timestamp=req->timestamp;
         std::vector<VisibilityRank> jobs;
@@ -340,7 +708,79 @@ struct Driver::Impl {
           auto ready=std::make_shared<const Result>(result);
           if(epoch.load()==req->epoch)std::atomic_store(&published,std::move(ready));
         };
-        // Real-observation path remains the first CUDA solve.
+        if(req->box_pass){
+          PassageField passage(view,req->frame,req->pass_preferences);
+          auto motion=search_passage(req->frame,view,passage,
+                                     req->prior_near>=0?&req->prior_path:nullptr,req->prior_near);
+          if(motion.candidate<0)motion=search_motion(req->frame,view,&passage);
+          if(motion.candidate>=0){
+            save({motion});
+            continue;
+          }
+        }
+        if(path_net.enabled()){
+          int predictions=0,changes=0;
+          bool accepted=false,accepted_change=false;
+          std::array<double,48> checked_at{};
+          int raw_checks=0,repair_checks=0;
+          bool budget_expired=false;
+          if(cfg.path_reuse_mode!="legacy"){
+            std::vector<ReuseCandidate> candidates;
+            if(req->returns.size()>=2){
+              for(auto it=cache.rbegin();it!=cache.rend();++it){
+                auto frame=std::find_if(sources.rbegin(),sources.rend(),[&](const auto& source){return source.first==it->generation;});
+                if(frame!=sources.rend())candidates.push_back({&frame->second,&*it,int(it-cache.rbegin()),it->created+cfg.plan_age});
+              }
+            }
+            // Reserve time for a full search on this asynchronous worker.
+            const double deadline=std::min(begin+.004,req->timestamp+cfg.request_period);
+            auto d=original_first(*req,candidates,path_net,cfg.path_reuse_mode=="geometry"?Repair::geometry:Repair::network,
+                                  deadline,seconds);
+            predictions=d.inferences;changes=d.changes;raw_checks=d.raw_checks;
+            repair_checks=d.repair_checks;budget_expired=d.budget_expired;
+            if(d.rank>=0 && epoch.load()==req->epoch){
+              result.paths={d.path};result.revision=++revision;
+              result.compute_ms=float((seconds()-begin)*1000);
+              std::atomic_store(&published,std::make_shared<const Result>(result));
+              accepted=true;accepted_change=d.repaired;
+            }
+          }else
+          // Each cached cubic belongs to its generating frame. Use that frame,
+          // even though the association and validation use the newest scan.
+          for(auto it=cache.rbegin();it!=cache.rend()&&!accepted&&predictions<4;++it){
+            if(req->returns.size()<2)break;
+            auto frame=std::find_if(sources.rbegin(),sources.rend(),[&](const auto& s){return s.first==it->generation;});
+            if(frame==sources.rend())continue;
+            PathFeatures inputs;Hypothesis observed;std::array<int,2> sides{};
+            if(!path_inputs(frame->second,*req,*it,inputs,observed,sides))continue;
+            ++predictions;
+            std::array<float,4> delta{};bool changed=false;
+            if(!path_net.predict(inputs,delta,changed))continue;
+            changes+=changed;
+            if(!cfg.apply_path_delta)delta.fill(0);
+            Path corrected;
+            bool valid=validate_correction(frame->second,*req,*it,observed,sides,delta,corrected);
+            const double decision=seconds();
+            const auto rank=it-cache.rbegin();
+            if(!cfg.path_capture_prefix.empty())checked_at.at(rank)=decision;
+            if(!valid||decision-it->created>cfg.plan_age||epoch.load()!=req->epoch)continue;
+            corrected.created=it->created;corrected.generation=req->generation;
+            result.paths={corrected};result.revision=++revision;
+            result.compute_ms=float((seconds()-begin)*1000);
+            std::atomic_store(&published,std::make_shared<const Result>(result));
+            accepted=true;accepted_change=changed&&cfg.apply_path_delta;
+            if(changed&&!cfg.path_capture_prefix.empty())capture::save(cfg.path_capture_prefix,*req,cache,sources,
+                int(rank),cfg.apply_path_delta,checked_at,decision,cfg.plan_age);
+          }
+          if(path_log.is_open())path_log<<req->timestamp<<','<<req->generation<<','<<predictions<<','
+            <<changes<<','<<accepted<<','<<accepted_change<<','<<raw_checks<<','<<repair_checks<<','
+            <<budget_expired<<','<<cache.size()<<'\n';
+          if(accepted)continue;
+          opt.upload(view);
+          sources.emplace_back(req->generation,req->frame);
+          if(sources.size()>16)sources.pop_front();
+        }
+        // Run the full observed search whenever there is no validated path.
         if(capture.is_open())capture<<nlohmann::json{{"t",req->timestamp},{"epoch",req->epoch},
           {"valid",req->gate_features_valid},{"obstacle",req->measured_obstacle},{"x",req->gate_features}}.dump()<<'\n';
         auto solve=[&](const Frame& frame,const std::vector<Hypothesis>& hypotheses,bool optional=false){
@@ -459,13 +899,66 @@ void Driver::invalidate(){
   auto& a=*impl_;a.epoch.fetch_add(1);
   {std::lock_guard<std::mutex> lock(a.mutex);a.pending.reset();}
   std::atomic_store(&a.published,std::shared_ptr<const Result>{});
-  a.active=Path{};a.active_stamp=0;a.last_request=-1;a.used_revision=0;a.last_near=-1;a.feature_time=-1;
+  a.recent_poses.clear();a.previous_command={};a.boxes.clear();a.pass_offset=0;a.side_candidate_stamp=-1;a.side_hit_stamp=-1;a.active=Path{};a.active_stamp=0;a.last_request=-1;a.used_revision=0;a.last_near=-1;a.feature_time=-1;
 }
 Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   auto& a=*impl_;const auto& car=scan.pose;Action out;out.command=out.base={car.steer,0};a.last_near=-1;
   if(a.failed){out.reason="scenario_gpu_error";return out;}
   double now=seconds();auto observed=hits(m,scan);
+  update_boxes(a.boxes,m,scan,a.cfg.nominal_size);
+  // Keep a single nearby non-wall return only until the car clears it.
+  bool approaching_obstacle=false;
+  const float cs=cosf(car.yaw),sn=sinf(car.yaw);
+  bool forward_obstacle=false;
+  float approach_cap=cap;
+  bool tight_pass=false;
+  for(const auto& hit:observed){
+    const float x=hit[0]-car.x,y=hit[1]-car.y;
+    const float along=cs*x+sn*y,across=fabsf(cs*y-sn*x);
+    if(along>-.35f && along<3.f && across<1.2f){
+      approaching_obstacle=true;
+      // Reserve steering response before entering the clearance bottleneck.
+      if(!m.base_free_disc(hit[0],hit[1],.13f) || across>.85f)continue;
+      tight_pass=true;
+      const float entry_speed=3.25f;
+      const float distance=fmaxf(0.f,along-1.f);
+      approach_cap=fminf(approach_cap,sqrtf(entry_speed*entry_speed+2.f*a.cfg.brake*distance));
+    }
+    if(along>0 && along<3.5f && across<.85f)forward_obstacle=true;
+  }
+  std::array<float,2> center{};
+  if(isolated_side_return(m,scan,center)){
+    if(a.side_candidate_stamp>=0 && scan.stamp-a.side_candidate_stamp>0 &&
+       scan.stamp-a.side_candidate_stamp<=.12 &&
+       hypotf(center[0]-a.side_candidate[0],center[1]-a.side_candidate[1])<.18f){
+      a.side_hit=center;a.side_hit_stamp=now;
+    }
+    a.side_candidate=center;a.side_candidate_stamp=scan.stamp;
+  }
+  if(a.side_hit_stamp>=0 && now-a.side_hit_stamp<1.25 && !forward_obstacle){
+    const float behind=cs*(car.x-a.side_hit[0])+sn*(car.y-a.side_hit[1]);
+    out.obstacle_exit=behind>.45f && behind<3.f;
+  }
+  a.recent_poses.push_back(car);
+  while(a.recent_poses.size()>5)a.recent_poses.pop_front();
+  const State& old=a.recent_poses.front();
+  const float dx=car.x-old.x,dy=car.y-old.y;
+  const float slip=hypotf(dx,dy)>.16f?clamp(wrap(atan2f(dy,dx)-old.yaw-.5f*wrap(car.yaw-old.yaw)),-.32f,.32f):0.f;
   const auto frame=frame_for(t,a.widths,car,cap,a.cfg);
+  // On a bend the next obstacle may already be in the corridor while it
+  // is well outside a straight rectangle in the current vehicle frame.
+  for(const auto& box:a.boxes){
+    int nearest=0;float dist=INFINITY;
+    for(int j=0;j<points && j*frame.spacing<3.4f;++j){
+      float d=hypotf(box.x-frame.ref[j].x,box.y-frame.ref[j].y);
+      if(d<dist){dist=d;nearest=j;}
+    }
+    const float along=(box.x-car.x)*cs+(box.y-car.y)*sn;
+    if(dist<1.35f && (nearest>0 || along>-.55f)){
+      tight_pass=true;
+      approach_cap=fminf(approach_cap,sqrtf(3.25f*3.25f+2.f*a.cfg.brake*fmaxf(0.f,nearest*frame.spacing-1.f)));
+    }
+  }
   if(a.last_request<0||now-a.last_request>=a.cfg.request_period){
     auto req=std::make_unique<Request>();req->frame=frame;
     req->generation=++a.generation;req->epoch=a.epoch;req->timestamp=now;req->optional_budget_ms=a.cfg.optional_budget_ms;
@@ -477,6 +970,49 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     req->frame.sensor.range=scan.range_max;
     m.scenario_snapshot(req->cells,req->map.width,req->map.height,req->map.resolution,req->map.x0,req->map.y0,car,scan.stamp);
     complete_returns(*req,observed,car,a.cfg.nominal_size);
+    req->box_pass=tight_pass && !a.boxes.empty();
+    if(req->box_pass){
+      const int prior_near=nearest_path(a.active,car);
+      if(prior_near>=0 && now-a.active_stamp<=a.cfg.plan_age && a.active.candidate>=0){
+        req->prior_near=prior_near;req->prior_path=a.active;
+      }
+      for(const auto& box:a.boxes){
+        const int j=t.closest({box.x,box.y,0});
+        const auto& row=t.points[j];
+        const float tx=cosf(row.yaw),ty=sinf(row.yaw);
+        const float d=-(box.x-row.x)*ty+(box.y-row.y)*tx;
+        const float left=a.widths[j].hi-d,right=d-a.widths[j].lo;
+        // On the local cross-section, the difference in usable lane width
+        // matters most when the narrow side leaves little tracking reserve.
+        // The centre-to-wall distance includes half the obstacle. Once
+        // both sides fit the box, swept vehicle and tracking reserve, extra
+        // width alone does not justify crossing a clear racing line.
+        const float needed=.71f*a.cfg.nominal_size+.13f+.32f+.09f;
+        const float squeeze=clamp((needed-fminf(left,right))/.24f,0.f,1.f);
+        float bias=squeeze*clamp(8.f*(left-right),-6.f,6.f);
+        const float free_line=fabsf(d)-.71f*a.cfg.nominal_size-.13f;
+        if(free_line>0)
+          bias-=(1.f-squeeze)*copysignf(clamp(10.f*free_line,0.f,2.5f),d);
+        if(box.side)bias+=.7f*box.side;
+        if(bias)req->pass_preferences.push_back({box.x,box.y,tx,ty,bias});
+      }
+      // Reserve only the supported core. The measured surfaces and the
+      // extrusion into unknown space above already constrain the boundary.
+      // A circumscribed disk at a partial-face estimate closes real gaps.
+      const float radius=.32f*a.cfg.nominal_size;
+      for(const auto& box:a.boxes){
+        const auto& grid=req->map;
+        int cx=int((box.x-grid.x0)/grid.resolution),cy=int((box.y-grid.y0)/grid.resolution);
+        const int n=int(ceilf(radius/grid.resolution));
+        for(int y=std::max(0,cy-n);y<=std::min(grid.height-1,cy+n);++y)
+          for(int x=std::max(0,cx-n);x<=std::min(grid.width-1,cx+n);++x){
+            const float dx=grid.x0+(x+.5f)*grid.resolution-box.x;
+            const float dy=grid.y0+(y+.5f)*grid.resolution-box.y;
+            if(dx*dx+dy*dy<radius*radius)req->cells[y*grid.width+x]=Occupied;
+          }
+      }
+    }
+    if(a.path_net.enabled())req->returns=observed;
     for(int i=2;i<points && !req->measured_obstacle;i+=3){
       const auto& row=frame.ref[i];
       for(auto h:observed)if(hypotf(h[0]-row.x,h[1]-row.y)<.85f){req->measured_obstacle=true;break;}
@@ -507,7 +1043,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
       if(visibility_open)race_visible=i*station_step;
     }
   }
-  out.race_speed_cap=fminf(curve_cap,braking_cap(race_visible,a.cfg.brake));
+  out.race_speed_cap=std::min({curve_cap,approach_cap,braking_cap(race_visible,a.cfg.brake)});
   // Allow the planner to set up the approach while the box is still outside
   // the immediate braking footprint of the racing line.
   for(int i=2;race_clear&&i<points&&i*station_step<=2.2f+.65f*car.v;i+=2){
@@ -544,33 +1080,78 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
         rank.emplace_back(p.cost/std::max(1.f,p.p[points-1].s)+penalty,i);
       }
       std::sort(rank.begin(),rank.end());
-      int tried=0;for(auto r:rank){
-        if(tried++>=8)break;const auto& p=ready->paths[r.second];int n=nearest_path(p,car);
+      const bool check_join=a.cfg.verify_track_join && approaching_obstacle;
+      const Path* chosen=nullptr;
+      int chosen_near=-1,best_steps=-1,tried=0;
+      bool considered=false;
+      for(auto r:rank){
+        if(tried++>=8)break;
+        const auto& p=ready->paths[r.second];int n=nearest_path(p,car);
         if(!path_valid(p,n,m,car))continue;
-        // Avoid swapping to a different tangent/offset mid-command.
-        if(active_ok&&fabsf(wrap(p.p[n].yaw-a.active.p[near].yaw))>.20f)continue;
-        a.active=p;a.active_stamp=p.created;a.active_generation=p.generation;
-        active_ok=true;near=n;break;
+        if(active_ok && !tight_pass && fabsf(wrap(p.p[n].yaw-a.active.p[near].yaw))>.20f)continue;
+        const int clear=check_join?clear_join_steps(p,n,car,m):16;
+        if(clear>best_steps){
+          chosen=&p;chosen_near=n;best_steps=clear;
+          out.join_changed=considered;
+        }
+        considered=true;
+        if(clear==16)break;
+      }
+      if(check_join && chosen && best_steps<16 && active_ok &&
+         clear_join_steps(a.active,near,car,m)>best_steps){
+        chosen=nullptr;out.join_changed=true;
+      }
+      if(chosen){
+        a.active=*chosen;a.active_stamp=chosen->created;a.active_generation=chosen->generation;
+        active_ok=true;near=chosen_near;
       }
       a.used_revision=ready->revision;
     }
   }
+  if(tight_pass)out.race_clear=false;
+  const bool motion_path=active_ok && a.active.candidate>=candidates;
+  if(!motion_path && (tight_pass || (!active_ok && approaching_obstacle))){
+    auto pass=joined_pass(frame,m,scan.stamp,a.boxes,a.cfg.nominal_size,a.pass_offset);
+    const bool joined=std::isfinite(pass.cost);
+    if(!joined)pass=local_pass(frame,m,scan.stamp,a.pass_offset,a.boxes,a.cfg.nominal_size);
+    if(std::isfinite(pass.cost)){
+      a.pass_offset=pass.offset;
+      if(!joined)pass.command.speed=fminf(pass.command.speed,approach_cap);
+      out.command=out.base=pass.command;
+      out.track_envelope=out.tracking_cap=pass.command.speed;
+      out.valid_plan=true;out.race_clear=false;out.reason=joined?"scenario_joined_pass":"scenario_local_pass";
+      return out;
+    }
+  }else a.pass_offset=0;
   if(!active_ok)return out;
   const auto& p=a.active;const auto& q=p.p[near];
-  int aim=near;float look=clamp(.45f+.16f*car.v,.45f,1.0f);
-  while(aim+1<points&&p.p[aim].s-q.s<look)++aim;
-  const auto& target=p.p[aim];
+  if(motion_path){
+    for(auto& box:a.boxes){
+      if(box.side)continue;
+      const auto& ref=t.points[t.closest({box.x,box.y,0})];
+      const float tx=cosf(ref.yaw),ty=sinf(ref.yaw);
+      for(int j=near+1;j<points;++j){
+        const auto& from=p.p[j-1];const auto& to=p.p[j];
+        const float s0=(from.x-box.x)*tx+(from.y-box.y)*ty,s1=(to.x-box.x)*tx+(to.y-box.y)*ty;
+        if(s0>0 || s1<0 || s1<=s0 || to.s-p.p[near].s>3.25f)continue;
+        const float q=-s0/(s1-s0);
+        const float lateral=(from.y+q*(to.y-from.y)-box.y)*tx-(from.x+q*(to.x-from.x)-box.x)*ty;
+        if(fabsf(lateral)>.28f)box.side=lateral>0?1:-1;
+        break;
+      }
+    }
+  }
   float ey=-sinf(q.yaw)*(car.x-q.x)+cosf(q.yaw)*(car.y-q.y),heading=wrap(car.yaw-q.yaw);
-  // Follow the position of the lookahead point. The plan is re-anchored at
-  // each request, so near-point tracking errors alone miss a departing curve.
-  const float dx=target.x-car.x,dy=target.y-car.y;
-  const float lateral=-sinf(car.yaw)*dx+cosf(car.yaw)*dy;
-  float steer=atan2f(2*.3302f*lateral,fmaxf(.02f,dx*dx+dy*dy));
+  const float steer=pursuit_steer(p,near,car,approaching_obstacle);
   float visibility=visible_distance(p,near,m,scan.stamp);
   float profile=std::min(p.p[near].speed,p.p[std::min(points-1,near+2)].speed);
-  float safe=std::min({cap,profile,braking_cap(visibility,a.cfg.brake),
+  float safe=std::min({approach_cap,profile,braking_cap(visibility,a.cfg.brake),
                        sqrtf(a.cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(car.steer))))});
-  safe=fminf(safe,fmaxf(.3f,cap-3.f*fabsf(ey)-.8f*fabsf(heading)));
+  if(p.candidate==candidates+1 && tight_pass && p.passage_reserve<.075f)
+    safe=fminf(safe,2.35f);
+  out.track_envelope=safe;
+  out.tracking_cap=fmaxf(.3f,cap-3.f*fabsf(ey)-.8f*fabsf(heading));
+  safe=fminf(safe,out.tracking_cap);
   out.base={clamp(steer,-.4f,.4f),fmaxf(0.f,safe)};
   a.last_features=features(scan,m,p,near,out.base,observed);a.last_near=near;
   a.feature_time=now;
@@ -578,9 +1159,24 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   out.command={clamp(out.base.steer+out.correction.steer,-.4f,.4f),
     clamp(out.base.speed+out.correction.speed,0.f,safe)};
   out.command.speed=fminf(out.command.speed,sqrtf(a.cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(out.command.steer)))));
+  if(tight_pass && motion_path)
+    out.command=track_with_clearance(m,car,p,near,out.command,slip,a.previous_command);
   out.valid_plan=true;out.chosen=p.candidate;out.visible_m=visibility;out.age_ms=float((now-a.active_stamp)*1000);
-  out.generation=a.active_generation;out.reason=p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
+  out.generation=a.active_generation;out.reason=motion_path?"scenario_motion_track":p.path_corrected?"scenario_path_residual":p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
 }
+void Driver::applied(Control command){impl_->previous_command=command;}
+float Driver::exit_race_speed(const Action& path,Control race,float measured_speed) const{
+  if(!path.valid_plan || !path.race_clear || !path.obstacle_exit ||
+     fabsf(path.command.steer-race.steer)>.10f)return race.speed;
+  const auto& cfg=impl_->cfg;
+  const float steer_cap=sqrtf(cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(race.steer))));
+  // Allow one planner interval of acceleration inside both validated speed envelopes.
+  const float increment=cfg.accel*cfg.request_period;
+  const float supported=std::min({path.command.speed,path.race_speed_cap,steer_cap,
+                                  measured_speed+increment,race.speed+increment});
+  return std::max(race.speed,supported);
+}
+
 void Driver::record(const Memory& memory,const Scan& scan,const Action& action,const std::string& run){
   auto& a=*impl_;if(!a.log.is_open()||!action.valid_plan||a.last_near<0||a.log_tick++%8)return;
   const auto& car=scan.pose;const auto& p=a.active;const int n=a.last_near;

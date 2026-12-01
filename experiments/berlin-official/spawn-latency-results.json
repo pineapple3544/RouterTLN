@@ -1,0 +1,2742 @@
+{
+  "summary": {
+    "previous/293540448-5": {
+      "runs": 6,
+      "runs_with_lap_change": 6,
+      "no_start": 0,
+      "lap_changes": 57,
+      "late_runs": 2,
+      "overdue_unobserved": 0,
+      "late_laps": 4,
+      "median_ms": 4.709720611572266,
+      "max_ms": 17280.173301696777
+    },
+    "new/293540448-5": {
+      "runs": 5,
+      "runs_with_lap_change": 5,
+      "no_start": 0,
+      "lap_changes": 31,
+      "late_runs": 0,
+      "overdue_unobserved": 0,
+      "late_laps": 0,
+      "median_ms": 4.797935485839844,
+      "max_ms": 26.155948638916016
+    },
+    "new_180s/293540448-5": {
+      "runs": 2,
+      "runs_with_lap_change": 2,
+      "no_start": 0,
+      "lap_changes": 22,
+      "late_runs": 0,
+      "overdue_unobserved": 0,
+      "late_laps": 0,
+      "median_ms": 4.810333251953125,
+      "max_ms": 26.155948638916016
+    },
+    "new_55s/293540448-5": {
+      "runs": 3,
+      "runs_with_lap_change": 3,
+      "no_start": 0,
+      "lap_changes": 9,
+      "late_runs": 0,
+      "overdue_unobserved": 0,
+      "late_laps": 0,
+      "median_ms": 4.780769348144531,
+      "max_ms": 6.933450698852539
+    },
+    "previous/901628773-3": {
+      "runs": 5,
+      "runs_with_lap_change": 5,
+      "no_start": 0,
+      "lap_changes": 55,
+      "late_runs": 2,
+      "overdue_unobserved": 0,
+      "late_laps": 4,
+      "median_ms": 4.405498504638672,
+      "max_ms": 25826.30705833435
+    },
+    "new/901628773-3": {
+      "runs": 5,
+      "runs_with_lap_change": 4,
+      "no_start": 1,
+      "lap_changes": 26,
+      "late_runs": 1,
+      "overdue_unobserved": 0,
+      "late_laps": 1,
+      "median_ms": 4.3915510177612305,
+      "max_ms": 4203.925132751465
+    },
+    "new_180s/901628773-3": {
+      "runs": 2,
+      "runs_with_lap_change": 2,
+      "no_start": 0,
+      "lap_changes": 22,
+      "late_runs": 0,
+      "overdue_unobserved": 0,
+      "late_laps": 0,
+      "median_ms": 4.461050033569336,
+      "max_ms": 5.190134048461914
+    },
+    "new_55s/901628773-3": {
+      "runs": 3,
+      "runs_with_lap_change": 2,
+      "no_start": 1,
+      "lap_changes": 4,
+      "late_runs": 1,
+      "overdue_unobserved": 0,
+      "late_laps": 1,
+      "median_ms": 4.177451133728027,
+      "max_ms": 4203.925132751465
+    }
+  },
+  "runs": {
+    "previous/baseline/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.44,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00299618699955,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795963441.3741133,
+          "spawn_log_s": 1795963441.378067,
+          "lap_observer_ms": 0.26702880859375,
+          "score_to_spawn_log_ms": 3.953695297241211,
+          "score_to_layout_observer_ms": 3.2470226287841797
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795963456.814123,
+          "spawn_log_s": 1795963456.8190427,
+          "lap_observer_ms": 0.3261566162109375,
+          "score_to_spawn_log_ms": 4.919767379760742,
+          "score_to_layout_observer_ms": 4.127740859985352
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795963472.8844564,
+          "spawn_log_s": 1795963472.889318,
+          "lap_observer_ms": 0.30612945556640625,
+          "score_to_spawn_log_ms": 4.861593246459961,
+          "score_to_layout_observer_ms": 4.013299942016602
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795963488.7845476,
+          "spawn_log_s": 1795963488.7897277,
+          "lap_observer_ms": 0.36406517028808594,
+          "score_to_spawn_log_ms": 5.180120468139648,
+          "score_to_layout_observer_ms": 4.1637420654296875
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795963504.3343334,
+          "spawn_log_s": 1795963504.3602295,
+          "lap_observer_ms": 0.30922889709472656,
+          "score_to_spawn_log_ms": 25.896072387695312,
+          "score_to_layout_observer_ms": 25.302886962890625
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795963520.2540503,
+          "spawn_log_s": 1795963520.2582233,
+          "lap_observer_ms": 0.3070831298828125,
+          "score_to_spawn_log_ms": 4.173040390014648,
+          "score_to_layout_observer_ms": 3.3795833587646484
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795963537.0437517,
+          "spawn_log_s": 1795963537.048258,
+          "lap_observer_ms": 0.30612945556640625,
+          "score_to_spawn_log_ms": 4.506349563598633,
+          "score_to_layout_observer_ms": 3.809690475463867
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795963552.9940403,
+          "spawn_log_s": 1795963552.9981253,
+          "lap_observer_ms": 0.30803680419921875,
+          "score_to_spawn_log_ms": 4.085063934326172,
+          "score_to_layout_observer_ms": 3.3872127532958984
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795963569.2446039,
+          "spawn_log_s": 1795963569.2489443,
+          "lap_observer_ms": 0.2944469451904297,
+          "score_to_spawn_log_ms": 4.340410232543945,
+          "score_to_layout_observer_ms": 3.621816635131836
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795963584.933387,
+          "spawn_log_s": 1795963584.937967,
+          "lap_observer_ms": 0.30732154846191406,
+          "score_to_spawn_log_ms": 4.580020904541016,
+          "score_to_layout_observer_ms": 3.7164688110351562
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795963600.9045172,
+          "spawn_log_s": 1795963600.9113371,
+          "lap_observer_ms": 0.2815723419189453,
+          "score_to_spawn_log_ms": 6.819963455200195,
+          "score_to_layout_observer_ms": 5.9719085693359375
+        }
+      ]
+    },
+    "previous/final-off/293540448-5": {
+      "driving": {
+        "consecutive": 2,
+        "best_s": 15.39,
+        "collisions": {
+          "obstacle": 1,
+          "wall": 0,
+          "total": 1
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": "command_footprint"
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "obstacle",
+      "seconds": 33.15346715499982,
+      "laps_completed": 2,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795967913.0617151,
+          "spawn_log_s": 1795967930.3418884,
+          "lap_observer_ms": 0.2932548522949219,
+          "score_to_spawn_log_ms": 17280.173301696777,
+          "score_to_layout_observer_ms": 17279.308319091797
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795967928.4520082,
+          "spawn_log_s": 1795967930.3456612,
+          "lap_observer_ms": 0.30350685119628906,
+          "score_to_spawn_log_ms": 1893.6529159545898,
+          "score_to_layout_observer_ms": 1892.9781913757324
+        }
+      ]
+    },
+    "previous/isolated/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.43,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00603198099998,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795966629.6405044,
+          "spawn_log_s": 1795966629.6452136,
+          "lap_observer_ms": 0.316619873046875,
+          "score_to_spawn_log_ms": 4.7092437744140625,
+          "score_to_layout_observer_ms": 3.9823055267333984
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795966645.0707355,
+          "spawn_log_s": 1795966645.0753455,
+          "lap_observer_ms": 0.32019615173339844,
+          "score_to_spawn_log_ms": 4.6100616455078125,
+          "score_to_layout_observer_ms": 3.8657188415527344
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795966660.9999275,
+          "spawn_log_s": 1795966661.0043452,
+          "lap_observer_ms": 0.2799034118652344,
+          "score_to_spawn_log_ms": 4.417657852172852,
+          "score_to_layout_observer_ms": 3.674030303955078
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795966676.85994,
+          "spawn_log_s": 1795966676.8647377,
+          "lap_observer_ms": 0.3178119659423828,
+          "score_to_spawn_log_ms": 4.797697067260742,
+          "score_to_layout_observer_ms": 4.234075546264648
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795966692.3805108,
+          "spawn_log_s": 1795966692.4065614,
+          "lap_observer_ms": 0.3063678741455078,
+          "score_to_spawn_log_ms": 26.050567626953125,
+          "score_to_layout_observer_ms": 25.467872619628906
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795966708.23048,
+          "spawn_log_s": 1795966708.235424,
+          "lap_observer_ms": 0.30112266540527344,
+          "score_to_spawn_log_ms": 4.944086074829102,
+          "score_to_layout_observer_ms": 4.211664199829102
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795966725.03057,
+          "spawn_log_s": 1795966725.0354779,
+          "lap_observer_ms": 0.3230571746826172,
+          "score_to_spawn_log_ms": 4.907846450805664,
+          "score_to_layout_observer_ms": 3.8919448852539062
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795966741.020335,
+          "spawn_log_s": 1795966741.025103,
+          "lap_observer_ms": 0.3218650817871094,
+          "score_to_spawn_log_ms": 4.768133163452148,
+          "score_to_layout_observer_ms": 3.94439697265625
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795966757.4003987,
+          "spawn_log_s": 1795966757.4050417,
+          "lap_observer_ms": 0.49042701721191406,
+          "score_to_spawn_log_ms": 4.642963409423828,
+          "score_to_layout_observer_ms": 3.729581832885742
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795966773.1001997,
+          "spawn_log_s": 1795966773.1048892,
+          "lap_observer_ms": 0.2884864807128906,
+          "score_to_spawn_log_ms": 4.689455032348633,
+          "score_to_layout_observer_ms": 3.7004947662353516
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795966789.2501285,
+          "spawn_log_s": 1795966789.257633,
+          "lap_observer_ms": 0.33092498779296875,
+          "score_to_spawn_log_ms": 7.504463195800781,
+          "score_to_layout_observer_ms": 6.721735000610352
+        }
+      ]
+    },
+    "previous/join/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.58,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00341060999926,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795965360.058764,
+          "spawn_log_s": 1795965376.7851477,
+          "lap_observer_ms": 0.28777122497558594,
+          "score_to_spawn_log_ms": 16726.383686065674,
+          "score_to_layout_observer_ms": 16725.67582130432
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795965375.6387467,
+          "spawn_log_s": 1795965376.7887502,
+          "lap_observer_ms": 0.31375885009765625,
+          "score_to_spawn_log_ms": 1150.003433227539,
+          "score_to_layout_observer_ms": 1149.3494510650635
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795965391.6484485,
+          "spawn_log_s": 1795965391.653039,
+          "lap_observer_ms": 0.3120899200439453,
+          "score_to_spawn_log_ms": 4.590511322021484,
+          "score_to_layout_observer_ms": 3.6978721618652344
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795965407.4986088,
+          "spawn_log_s": 1795965407.503466,
+          "lap_observer_ms": 0.33736228942871094,
+          "score_to_spawn_log_ms": 4.857063293457031,
+          "score_to_layout_observer_ms": 4.034280776977539
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795965423.138065,
+          "spawn_log_s": 1795965423.1626692,
+          "lap_observer_ms": 0.30517578125,
+          "score_to_spawn_log_ms": 24.604082107543945,
+          "score_to_layout_observer_ms": 23.97012710571289
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795965439.0382779,
+          "spawn_log_s": 1795965439.0425212,
+          "lap_observer_ms": 0.25844573974609375,
+          "score_to_spawn_log_ms": 4.243373870849609,
+          "score_to_layout_observer_ms": 3.5352706909179688
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795965455.8985326,
+          "spawn_log_s": 1795965455.9027395,
+          "lap_observer_ms": 0.3037452697753906,
+          "score_to_spawn_log_ms": 4.20689582824707,
+          "score_to_layout_observer_ms": 3.540515899658203
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795965471.7680774,
+          "spawn_log_s": 1795965471.7719803,
+          "lap_observer_ms": 0.31566619873046875,
+          "score_to_spawn_log_ms": 3.902912139892578,
+          "score_to_layout_observer_ms": 3.2846927642822266
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795965488.1184165,
+          "spawn_log_s": 1795965488.1229873,
+          "lap_observer_ms": 0.27298927307128906,
+          "score_to_spawn_log_ms": 4.570722579956055,
+          "score_to_layout_observer_ms": 3.825664520263672
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795965504.638418,
+          "spawn_log_s": 1795965504.6429749,
+          "lap_observer_ms": 0.34332275390625,
+          "score_to_spawn_log_ms": 4.556894302368164,
+          "score_to_layout_observer_ms": 3.810882568359375
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795965520.778693,
+          "spawn_log_s": 1795965520.7854588,
+          "lap_observer_ms": 0.31113624572753906,
+          "score_to_spawn_log_ms": 6.765842437744141,
+          "score_to_layout_observer_ms": 5.969524383544922
+        }
+      ]
+    },
+    "previous/spawn-off-repeat/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.42,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00031607200071,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795968272.2141032,
+          "spawn_log_s": 1795968272.2191005,
+          "lap_observer_ms": 0.34499168395996094,
+          "score_to_spawn_log_ms": 4.99725341796875,
+          "score_to_layout_observer_ms": 3.9947032928466797,
+          "score_to_layout_stamp_ms": 3.542661666870117,
+          "layout_delivery_ms": 0.4520416259765625
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795968287.6734679,
+          "spawn_log_s": 1795968287.6777518,
+          "lap_observer_ms": 0.2529621124267578,
+          "score_to_spawn_log_ms": 4.283905029296875,
+          "score_to_layout_observer_ms": 3.5696029663085938,
+          "score_to_layout_stamp_ms": 3.1647682189941406,
+          "layout_delivery_ms": 0.4048347473144531
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795968303.7437062,
+          "spawn_log_s": 1795968303.7479346,
+          "lap_observer_ms": 0.3046989440917969,
+          "score_to_spawn_log_ms": 4.228353500366211,
+          "score_to_layout_observer_ms": 3.4949779510498047,
+          "score_to_layout_stamp_ms": 3.1456947326660156,
+          "layout_delivery_ms": 0.34928321838378906
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795968319.5739596,
+          "spawn_log_s": 1795968319.5791569,
+          "lap_observer_ms": 0.2789497375488281,
+          "score_to_spawn_log_ms": 5.197286605834961,
+          "score_to_layout_observer_ms": 4.302024841308594,
+          "score_to_layout_stamp_ms": 3.849506378173828,
+          "layout_delivery_ms": 0.4525184631347656
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795968334.9938202,
+          "spawn_log_s": 1795968335.0215383,
+          "lap_observer_ms": 0.335693359375,
+          "score_to_spawn_log_ms": 27.718067169189453,
+          "score_to_layout_observer_ms": 27.032852172851562,
+          "score_to_layout_stamp_ms": 26.62801742553711,
+          "layout_delivery_ms": 0.4048347473144531
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795968351.0539925,
+          "spawn_log_s": 1795968351.0586467,
+          "lap_observer_ms": 0.32591819763183594,
+          "score_to_spawn_log_ms": 4.654169082641602,
+          "score_to_layout_observer_ms": 3.8263797760009766,
+          "score_to_layout_stamp_ms": 3.3941268920898438,
+          "layout_delivery_ms": 0.4322528839111328
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795968368.003798,
+          "spawn_log_s": 1795968368.0085223,
+          "lap_observer_ms": 0.2734661102294922,
+          "score_to_spawn_log_ms": 4.724264144897461,
+          "score_to_layout_observer_ms": 3.9980411529541016,
+          "score_to_layout_stamp_ms": 3.538370132446289,
+          "layout_delivery_ms": 0.4596710205078125
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795968383.844042,
+          "spawn_log_s": 1795968383.8487027,
+          "lap_observer_ms": 0.3032684326171875,
+          "score_to_spawn_log_ms": 4.660606384277344,
+          "score_to_layout_observer_ms": 3.9424896240234375,
+          "score_to_layout_stamp_ms": 3.4742355346679688,
+          "layout_delivery_ms": 0.46825408935546875
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795968400.6338887,
+          "spawn_log_s": 1795968400.6386442,
+          "lap_observer_ms": 0.3235340118408203,
+          "score_to_spawn_log_ms": 4.755496978759766,
+          "score_to_layout_observer_ms": 3.833293914794922,
+          "score_to_layout_stamp_ms": 3.3795833587646484,
+          "layout_delivery_ms": 0.45371055603027344
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795968416.5034428,
+          "spawn_log_s": 1795968416.5081525,
+          "lap_observer_ms": 0.2949237823486328,
+          "score_to_spawn_log_ms": 4.709720611572266,
+          "score_to_layout_observer_ms": 3.961324691772461,
+          "score_to_layout_stamp_ms": 3.509998321533203,
+          "layout_delivery_ms": 0.4513263702392578
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795968432.5737934,
+          "spawn_log_s": 1795968432.5814064,
+          "lap_observer_ms": 0.29468536376953125,
+          "score_to_spawn_log_ms": 7.612943649291992,
+          "score_to_layout_observer_ms": 6.858110427856445,
+          "score_to_layout_stamp_ms": 6.371498107910156,
+          "layout_delivery_ms": 0.48661231994628906
+        }
+      ]
+    },
+    "previous/spawn-on-repeat/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.45,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00716275700142,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795968456.076236,
+          "spawn_log_s": 1795968456.0804856,
+          "lap_observer_ms": 0.2856254577636719,
+          "score_to_spawn_log_ms": 4.24957275390625,
+          "score_to_layout_observer_ms": 3.4062862396240234,
+          "score_to_layout_stamp_ms": 3.0121803283691406,
+          "layout_delivery_ms": 0.3941059112548828
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795968471.5264633,
+          "spawn_log_s": 1795968471.5308115,
+          "lap_observer_ms": 0.31256675720214844,
+          "score_to_spawn_log_ms": 4.348278045654297,
+          "score_to_layout_observer_ms": 3.59344482421875,
+          "score_to_layout_stamp_ms": 3.1375885009765625,
+          "layout_delivery_ms": 0.4558563232421875
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795968487.4768,
+          "spawn_log_s": 1795968487.481645,
+          "lap_observer_ms": 0.2856254577636719,
+          "score_to_spawn_log_ms": 4.845142364501953,
+          "score_to_layout_observer_ms": 4.006385803222656,
+          "score_to_layout_stamp_ms": 3.6077499389648438,
+          "layout_delivery_ms": 0.3986358642578125
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795968503.2665741,
+          "spawn_log_s": 1795968503.2719557,
+          "lap_observer_ms": 0.3986358642578125,
+          "score_to_spawn_log_ms": 5.381584167480469,
+          "score_to_layout_observer_ms": 4.602670669555664,
+          "score_to_layout_stamp_ms": 4.024028778076172,
+          "layout_delivery_ms": 0.5786418914794922
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795968519.0075388,
+          "spawn_log_s": 1795968519.0339353,
+          "lap_observer_ms": 0.28133392333984375,
+          "score_to_spawn_log_ms": 26.396512985229492,
+          "score_to_layout_observer_ms": 25.71272850036621,
+          "score_to_layout_stamp_ms": 25.35390853881836,
+          "layout_delivery_ms": 0.35881996154785156
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795968534.9274652,
+          "spawn_log_s": 1795968534.9319944,
+          "lap_observer_ms": 0.3230571746826172,
+          "score_to_spawn_log_ms": 4.529237747192383,
+          "score_to_layout_observer_ms": 3.643035888671875,
+          "score_to_layout_stamp_ms": 3.177165985107422,
+          "layout_delivery_ms": 0.4658699035644531
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795968551.7169344,
+          "spawn_log_s": 1795968551.721473,
+          "lap_observer_ms": 0.30922889709472656,
+          "score_to_spawn_log_ms": 4.538536071777344,
+          "score_to_layout_observer_ms": 3.8013458251953125,
+          "score_to_layout_stamp_ms": 3.3922195434570312,
+          "layout_delivery_ms": 0.40912628173828125
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795968567.5875218,
+          "spawn_log_s": 1795968567.592021,
+          "lap_observer_ms": 0.3070831298828125,
+          "score_to_spawn_log_ms": 4.499197006225586,
+          "score_to_layout_observer_ms": 3.7446022033691406,
+          "score_to_layout_stamp_ms": 3.245115280151367,
+          "layout_delivery_ms": 0.49948692321777344
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795968583.7870097,
+          "spawn_log_s": 1795968583.7910492,
+          "lap_observer_ms": 0.2760887145996094,
+          "score_to_spawn_log_ms": 4.039525985717773,
+          "score_to_layout_observer_ms": 3.2279491424560547,
+          "score_to_layout_stamp_ms": 2.8514862060546875,
+          "layout_delivery_ms": 0.3764629364013672
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795968599.7964478,
+          "spawn_log_s": 1795968599.8008773,
+          "lap_observer_ms": 0.30803680419921875,
+          "score_to_spawn_log_ms": 4.42957878112793,
+          "score_to_layout_observer_ms": 3.709077835083008,
+          "score_to_layout_stamp_ms": 3.337383270263672,
+          "layout_delivery_ms": 0.37169456481933594
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795968615.8872097,
+          "spawn_log_s": 1795968615.8943753,
+          "lap_observer_ms": 0.30422210693359375,
+          "score_to_spawn_log_ms": 7.165670394897461,
+          "score_to_layout_observer_ms": 6.3838958740234375,
+          "score_to_layout_stamp_ms": 5.953311920166016,
+          "layout_delivery_ms": 0.4305839538574219
+        }
+      ]
+    },
+    "new/controlled-lead/293540448-5": {
+      "driving": {
+        "consecutive": 3,
+        "best_s": 15.4,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 3,
+          "start": 1796028626.5207798,
+          "end": 1796028626.5237825,
+          "wall_ms": 3.0029029999241175,
+          "cpu_ms": 2.772168999999991
+        },
+        "/sim/obstacles": {
+          "method": "/sim/obstacles",
+          "lap": 0,
+          "start": 1796028561.6515708,
+          "end": 1796028561.651892,
+          "wall_ms": 0.3213100001175917,
+          "cpu_ms": 0.296462999999747
+        },
+        "/sim/obstacles/markers": {
+          "method": "/sim/obstacles/markers",
+          "lap": 0,
+          "start": 1796028593.6471386,
+          "end": 1796028593.6474705,
+          "wall_ms": 0.3318389999549254,
+          "cpu_ms": 0.30659100000018924
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 2,
+          "start": 1796028625.646294,
+          "end": 1796028625.6477036,
+          "wall_ms": 1.4091160001044045,
+          "cpu_ms": 1.29934399999998
+        },
+        "place": {
+          "method": "place",
+          "lap": 2,
+          "start": 1796028610.4606948,
+          "end": 1796028610.465237,
+          "wall_ms": 4.542189999938273,
+          "cpu_ms": 4.1930140000001614
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 2,
+          "start": 1796028610.4606535,
+          "end": 1796028610.4652588,
+          "wall_ms": 4.604426000014428,
+          "cpu_ms": 4.248689999999833
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "latency_window",
+      "seconds": 55.00259060600001,
+      "laps_completed": 3,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028595.0603645,
+          "spawn_log_s": 1796028595.064988,
+          "lap_observer_ms": 0.3249645233154297,
+          "score_to_spawn_log_ms": 4.6234130859375,
+          "score_to_layout_observer_ms": 3.786325454711914,
+          "score_to_layout_stamp_ms": 3.2749176025390625,
+          "layout_delivery_ms": 0.5114078521728516,
+          "score_to_callback_ms": 0.3902912139892578,
+          "callback_to_layout_stamp_ms": 2.8846263885498047,
+          "pick_wall_ms": 2.7328869998655136,
+          "pick_cpu_ms": 2.522995999999722,
+          "place_wall_ms": 4.264599000180169,
+          "place_cpu_ms": 3.936817000000037,
+          "lap_callback_wall_ms": 4.315862000112247,
+          "lap_callback_cpu_ms": 3.9830659999999796
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796028610.4601984,
+          "spawn_log_s": 1796028610.4651797,
+          "lap_observer_ms": 0.3032684326171875,
+          "score_to_spawn_log_ms": 4.981279373168945,
+          "score_to_layout_observer_ms": 3.980875015258789,
+          "score_to_layout_stamp_ms": 3.560781478881836,
+          "layout_delivery_ms": 0.4200935363769531,
+          "score_to_callback_ms": 0.4551410675048828,
+          "callback_to_layout_stamp_ms": 3.105640411376953,
+          "pick_wall_ms": 2.938342999868837,
+          "pick_cpu_ms": 2.7132170000001565,
+          "place_wall_ms": 4.542189999938273,
+          "place_cpu_ms": 4.1930140000001614,
+          "lap_callback_wall_ms": 4.604426000014428,
+          "lap_callback_cpu_ms": 4.248689999999833
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796028626.520265,
+          "spawn_log_s": 1796028626.5251513,
+          "lap_observer_ms": 0.29087066650390625,
+          "score_to_spawn_log_ms": 4.886150360107422,
+          "score_to_layout_observer_ms": 4.132509231567383,
+          "score_to_layout_stamp_ms": 3.5963058471679688,
+          "layout_delivery_ms": 0.5362033843994141,
+          "score_to_callback_ms": 0.45013427734375,
+          "callback_to_layout_stamp_ms": 3.1461715698242188,
+          "pick_wall_ms": 3.0029029999241175,
+          "pick_cpu_ms": 2.772168999999991,
+          "place_wall_ms": 4.447664000053919,
+          "place_cpu_ms": 4.106800999999827,
+          "lap_callback_wall_ms": 4.519473000073049,
+          "lap_callback_cpu_ms": 4.170650999999914
+        }
+      ]
+    },
+    "new/early-fresh/293540448-5": {
+      "driving": {
+        "consecutive": 3,
+        "best_s": 15.3,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 2,
+          "start": 1796028322.9292653,
+          "end": 1796028322.933789,
+          "wall_ms": 4.524145000004864,
+          "cpu_ms": 4.176737999999958
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 0,
+          "start": 1796028295.4547582,
+          "end": 1796028295.4560943,
+          "wall_ms": 1.3357540001379675,
+          "cpu_ms": 1.2327690000000224
+        },
+        "place": {
+          "method": "place",
+          "lap": 2,
+          "start": 1796028322.9292433,
+          "end": 1796028322.9357128,
+          "wall_ms": 6.469415000083245,
+          "cpu_ms": 5.972144000000235
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 2,
+          "start": 1796028322.9291968,
+          "end": 1796028322.9357345,
+          "wall_ms": 6.536492999885013,
+          "cpu_ms": 6.0321370000000485
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "latency_window",
+      "seconds": 55.005977480999945,
+      "laps_completed": 3,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028307.6289914,
+          "spawn_log_s": 1796028307.6335752,
+          "lap_observer_ms": 0.32138824462890625,
+          "score_to_spawn_log_ms": 4.583835601806641,
+          "score_to_layout_observer_ms": 3.813505172729492,
+          "score_to_layout_stamp_ms": 3.383636474609375,
+          "layout_delivery_ms": 0.4298686981201172,
+          "score_to_callback_ms": 0.37097930908203125,
+          "callback_to_layout_stamp_ms": 3.0126571655273438,
+          "pick_wall_ms": 2.9118699999344244,
+          "pick_cpu_ms": 2.68826000000022,
+          "place_wall_ms": 4.242870000098264,
+          "place_cpu_ms": 3.916770000000014,
+          "lap_callback_wall_ms": 4.285949999939476,
+          "lap_callback_cpu_ms": 3.955814000000224
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796028322.9287143,
+          "spawn_log_s": 1796028322.9356477,
+          "lap_observer_ms": 0.31685829162597656,
+          "score_to_spawn_log_ms": 6.933450698852539,
+          "score_to_layout_observer_ms": 5.716562271118164,
+          "score_to_layout_stamp_ms": 5.180835723876953,
+          "layout_delivery_ms": 0.5357265472412109,
+          "score_to_callback_ms": 0.4825592041015625,
+          "callback_to_layout_stamp_ms": 4.698276519775391,
+          "pick_wall_ms": 4.524145000004864,
+          "pick_cpu_ms": 4.176737999999958,
+          "place_wall_ms": 6.469415000083245,
+          "place_cpu_ms": 5.972144000000235,
+          "lap_callback_wall_ms": 6.536492999885013,
+          "lap_callback_cpu_ms": 6.0321370000000485
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796028338.8986115,
+          "spawn_log_s": 1796028338.9031355,
+          "lap_observer_ms": 0.3559589385986328,
+          "score_to_spawn_log_ms": 4.523992538452148,
+          "score_to_layout_observer_ms": 3.7221908569335938,
+          "score_to_layout_stamp_ms": 3.333568572998047,
+          "layout_delivery_ms": 0.3886222839355469,
+          "score_to_callback_ms": 0.45871734619140625,
+          "callback_to_layout_stamp_ms": 2.8748512268066406,
+          "pick_wall_ms": 2.738386999908471,
+          "pick_cpu_ms": 2.528262999999864,
+          "place_wall_ms": 4.082434000110879,
+          "place_cpu_ms": 3.768675999999971,
+          "lap_callback_wall_ms": 4.136259000006248,
+          "lap_callback_cpu_ms": 3.8172670000000686
+        }
+      ]
+    },
+    "new/early-retained/293540448-5": {
+      "driving": {
+        "consecutive": 3,
+        "best_s": 15.53,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 2,
+          "start": 1796028513.6061978,
+          "end": 1796028513.6091483,
+          "wall_ms": 2.9508899999655114,
+          "cpu_ms": 2.724177000000161
+        },
+        "/sim/obstacles": {
+          "method": "/sim/obstacles",
+          "lap": 1,
+          "start": 1796028500.6486568,
+          "end": 1796028500.6488886,
+          "wall_ms": 0.23179699996944692,
+          "cpu_ms": 0.21433599999998165
+        },
+        "/sim/obstacles/markers": {
+          "method": "/sim/obstacles/markers",
+          "lap": 0,
+          "start": 1796028482.6493402,
+          "end": 1796028482.6496089,
+          "wall_ms": 0.2687109999897075,
+          "cpu_ms": 0.24809100000000583
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 2,
+          "start": 1796028518.6484797,
+          "end": 1796028518.6498003,
+          "wall_ms": 1.3198100000408886,
+          "cpu_ms": 1.21702800000012
+        },
+        "place": {
+          "method": "place",
+          "lap": 2,
+          "start": 1796028513.6061785,
+          "end": 1796028513.6105473,
+          "wall_ms": 4.377154999929189,
+          "cpu_ms": 4.040583999999736
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 2,
+          "start": 1796028513.6061385,
+          "end": 1796028513.6105728,
+          "wall_ms": 4.4339870000840165,
+          "cpu_ms": 4.091772000000216
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "latency_window",
+      "seconds": 55.00632888500013,
+      "laps_completed": 3,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028498.0757368,
+          "spawn_log_s": 1796028498.0801387,
+          "lap_observer_ms": 0.26869773864746094,
+          "score_to_spawn_log_ms": 4.401922225952148,
+          "score_to_layout_observer_ms": 3.5390853881835938,
+          "score_to_layout_stamp_ms": 3.1485557556152344,
+          "layout_delivery_ms": 0.3905296325683594,
+          "score_to_callback_ms": 0.34999847412109375,
+          "callback_to_layout_stamp_ms": 2.7985572814941406,
+          "pick_wall_ms": 2.684403000102975,
+          "pick_cpu_ms": 2.4783820000000567,
+          "place_wall_ms": 4.075034999914351,
+          "place_cpu_ms": 3.7613140000001266,
+          "lap_callback_wall_ms": 4.122378999909415,
+          "lap_callback_cpu_ms": 3.8046669999998173
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796028513.6056988,
+          "spawn_log_s": 1796028513.6104946,
+          "lap_observer_ms": 0.2918243408203125,
+          "score_to_spawn_log_ms": 4.79578971862793,
+          "score_to_layout_observer_ms": 3.9179325103759766,
+          "score_to_layout_stamp_ms": 3.525257110595703,
+          "layout_delivery_ms": 0.39267539978027344,
+          "score_to_callback_ms": 0.43964385986328125,
+          "callback_to_layout_stamp_ms": 3.085613250732422,
+          "pick_wall_ms": 2.9508899999655114,
+          "pick_cpu_ms": 2.724177000000161,
+          "place_wall_ms": 4.377154999929189,
+          "place_cpu_ms": 4.040583999999736,
+          "lap_callback_wall_ms": 4.4339870000840165,
+          "lap_callback_cpu_ms": 4.091772000000216
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796028529.5757463,
+          "spawn_log_s": 1796028529.580527,
+          "lap_observer_ms": 0.33164024353027344,
+          "score_to_spawn_log_ms": 4.780769348144531,
+          "score_to_layout_observer_ms": 3.916501998901367,
+          "score_to_layout_stamp_ms": 3.5223960876464844,
+          "layout_delivery_ms": 0.3941059112548828,
+          "score_to_callback_ms": 0.46133995056152344,
+          "callback_to_layout_stamp_ms": 3.061056137084961,
+          "pick_wall_ms": 2.9252350000206206,
+          "pick_cpu_ms": 2.700527000000008,
+          "place_wall_ms": 4.332658000066658,
+          "place_cpu_ms": 3.999610999999792,
+          "lap_callback_wall_ms": 4.391920999978538,
+          "lap_callback_cpu_ms": 4.053081999999986
+        }
+      ]
+    },
+    "new/ordinary/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.49,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.003361949,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796027433.6770313,
+          "spawn_log_s": 1796027433.6816857,
+          "lap_observer_ms": 0.2872943878173828,
+          "score_to_spawn_log_ms": 4.654407501220703,
+          "score_to_layout_observer_ms": 3.831624984741211,
+          "score_to_layout_stamp_ms": 3.3197402954101562,
+          "layout_delivery_ms": 0.5118846893310547
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796027449.1669576,
+          "spawn_log_s": 1796027449.1714177,
+          "lap_observer_ms": 0.3147125244140625,
+          "score_to_spawn_log_ms": 4.46009635925293,
+          "score_to_layout_observer_ms": 3.554105758666992,
+          "score_to_layout_stamp_ms": 3.0851364135742188,
+          "layout_delivery_ms": 0.46896934509277344
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796027465.2265563,
+          "spawn_log_s": 1796027465.2311897,
+          "lap_observer_ms": 0.3063678741455078,
+          "score_to_spawn_log_ms": 4.633426666259766,
+          "score_to_layout_observer_ms": 3.7927627563476562,
+          "score_to_layout_stamp_ms": 3.3571720123291016,
+          "layout_delivery_ms": 0.4355907440185547
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1796027481.3475983,
+          "spawn_log_s": 1796027481.3526168,
+          "lap_observer_ms": 0.3066062927246094,
+          "score_to_spawn_log_ms": 5.018472671508789,
+          "score_to_layout_observer_ms": 4.271745681762695,
+          "score_to_layout_stamp_ms": 3.7908554077148438,
+          "layout_delivery_ms": 0.48089027404785156
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1796027497.036497,
+          "spawn_log_s": 1796027497.0620956,
+          "lap_observer_ms": 0.27251243591308594,
+          "score_to_spawn_log_ms": 25.598526000976562,
+          "score_to_layout_observer_ms": 25.002002716064453,
+          "score_to_layout_stamp_ms": 24.57141876220703,
+          "layout_delivery_ms": 0.4305839538574219
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1796027513.0765786,
+          "spawn_log_s": 1796027513.0822961,
+          "lap_observer_ms": 0.29969215393066406,
+          "score_to_spawn_log_ms": 5.71751594543457,
+          "score_to_layout_observer_ms": 4.389047622680664,
+          "score_to_layout_stamp_ms": 3.972291946411133,
+          "layout_delivery_ms": 0.41675567626953125
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1796027529.8967526,
+          "spawn_log_s": 1796027529.9013565,
+          "lap_observer_ms": 0.29778480529785156,
+          "score_to_spawn_log_ms": 4.603862762451172,
+          "score_to_layout_observer_ms": 3.821849822998047,
+          "score_to_layout_stamp_ms": 3.423452377319336,
+          "layout_delivery_ms": 0.39839744567871094
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1796027545.7662117,
+          "spawn_log_s": 1796027545.7710338,
+          "lap_observer_ms": 0.3376007080078125,
+          "score_to_spawn_log_ms": 4.822015762329102,
+          "score_to_layout_observer_ms": 3.983736038208008,
+          "score_to_layout_stamp_ms": 3.509521484375,
+          "layout_delivery_ms": 0.4742145538330078
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1796027562.0663292,
+          "spawn_log_s": 1796027562.0708013,
+          "lap_observer_ms": 0.33164024353027344,
+          "score_to_spawn_log_ms": 4.472017288208008,
+          "score_to_layout_observer_ms": 3.600597381591797,
+          "score_to_layout_stamp_ms": 3.1855106353759766,
+          "layout_delivery_ms": 0.4150867462158203
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1796027578.016769,
+          "spawn_log_s": 1796027578.021107,
+          "lap_observer_ms": 0.30159950256347656,
+          "score_to_spawn_log_ms": 4.33802604675293,
+          "score_to_layout_observer_ms": 3.513336181640625,
+          "score_to_layout_stamp_ms": 3.1135082244873047,
+          "layout_delivery_ms": 0.3998279571533203
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1796027594.017009,
+          "spawn_log_s": 1796027594.024897,
+          "lap_observer_ms": 0.35452842712402344,
+          "score_to_spawn_log_ms": 7.888078689575195,
+          "score_to_layout_observer_ms": 6.662845611572266,
+          "score_to_layout_stamp_ms": 6.236076354980469,
+          "layout_delivery_ms": 0.4267692565917969
+        }
+      ]
+    },
+    "new/traced/293540448-5": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.34,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 5,
+          "start": 1796028094.3709037,
+          "end": 1796028094.3951802,
+          "wall_ms": 24.277233000020715,
+          "cpu_ms": 22.410230999999836
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 0,
+          "start": 1796027995.2765691,
+          "end": 1796027995.2782218,
+          "wall_ms": 1.6519079999852693,
+          "cpu_ms": 1.5240510000000818
+        },
+        "place": {
+          "method": "place",
+          "lap": 5,
+          "start": 1796028094.3708885,
+          "end": 1796028094.3967133,
+          "wall_ms": 25.824705000104586,
+          "cpu_ms": 23.838209999999638
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 5,
+          "start": 1796028094.370867,
+          "end": 1796028094.396727,
+          "wall_ms": 25.85989299996072,
+          "cpu_ms": 23.870159999999974
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.0029310819998,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028031.5302794,
+          "spawn_log_s": 1796028031.535735,
+          "lap_observer_ms": 0.3497600555419922,
+          "score_to_spawn_log_ms": 5.455493927001953,
+          "score_to_layout_observer_ms": 4.528999328613281,
+          "score_to_layout_stamp_ms": 4.069805145263672,
+          "layout_delivery_ms": 0.4591941833496094,
+          "score_to_callback_ms": 0.4208087921142578,
+          "callback_to_layout_stamp_ms": 3.648996353149414,
+          "pick_wall_ms": 3.4606579999945097,
+          "pick_cpu_ms": 3.194590999999747,
+          "place_wall_ms": 5.056506999835619,
+          "place_cpu_ms": 4.6677250000000114,
+          "lap_callback_wall_ms": 5.108268999947541,
+          "lap_callback_cpu_ms": 4.714443999999762
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796028046.8705928,
+          "spawn_log_s": 1796028046.8753908,
+          "lap_observer_ms": 0.33092498779296875,
+          "score_to_spawn_log_ms": 4.797935485839844,
+          "score_to_layout_observer_ms": 3.961801528930664,
+          "score_to_layout_stamp_ms": 3.515005111694336,
+          "layout_delivery_ms": 0.4467964172363281,
+          "score_to_callback_ms": 0.42557716369628906,
+          "callback_to_layout_stamp_ms": 3.089427947998047,
+          "pick_wall_ms": 2.9527130000133184,
+          "pick_cpu_ms": 2.7260609999997243,
+          "place_wall_ms": 4.387324000163062,
+          "place_cpu_ms": 4.0499729999998735,
+          "lap_callback_wall_ms": 4.442983999979333,
+          "lap_callback_cpu_ms": 4.099685999999991
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796028062.8898735,
+          "spawn_log_s": 1796028062.8944244,
+          "lap_observer_ms": 0.29730796813964844,
+          "score_to_spawn_log_ms": 4.550933837890625,
+          "score_to_layout_observer_ms": 3.788471221923828,
+          "score_to_layout_stamp_ms": 3.3261775970458984,
+          "layout_delivery_ms": 0.4622936248779297,
+          "score_to_callback_ms": 0.42700767517089844,
+          "callback_to_layout_stamp_ms": 2.899169921875,
+          "pick_wall_ms": 2.775510999981634,
+          "pick_cpu_ms": 2.562471000000066,
+          "place_wall_ms": 4.150654999875769,
+          "place_cpu_ms": 3.8316780000000605,
+          "lap_callback_wall_ms": 4.205683999998655,
+          "lap_callback_cpu_ms": 3.881452999999979
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1796028078.7304757,
+          "spawn_log_s": 1796028078.7355342,
+          "lap_observer_ms": 0.33402442932128906,
+          "score_to_spawn_log_ms": 5.058526992797852,
+          "score_to_layout_observer_ms": 3.7949085235595703,
+          "score_to_layout_stamp_ms": 3.3309459686279297,
+          "layout_delivery_ms": 0.4639625549316406,
+          "score_to_callback_ms": 0.4477500915527344,
+          "callback_to_layout_stamp_ms": 2.8831958770751953,
+          "pick_wall_ms": 2.7666759999647184,
+          "pick_cpu_ms": 2.554356000000091,
+          "place_wall_ms": 4.634882000118523,
+          "place_cpu_ms": 4.2786169999997625,
+          "lap_callback_wall_ms": 4.684887000166782,
+          "lap_callback_cpu_ms": 4.323670999999862
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1796028094.370538,
+          "spawn_log_s": 1796028094.396694,
+          "lap_observer_ms": 0.31113624572753906,
+          "score_to_spawn_log_ms": 26.155948638916016,
+          "score_to_layout_observer_ms": 25.577306747436523,
+          "score_to_layout_stamp_ms": 25.19679069519043,
+          "layout_delivery_ms": 0.38051605224609375,
+          "score_to_callback_ms": 0.32901763916015625,
+          "callback_to_layout_stamp_ms": 24.867773056030273,
+          "pick_wall_ms": 24.277233000020715,
+          "pick_cpu_ms": 22.410230999999836,
+          "place_wall_ms": 25.824705000104586,
+          "place_cpu_ms": 23.838209999999638,
+          "lap_callback_wall_ms": 25.85989299996072,
+          "lap_callback_cpu_ms": 23.870159999999974
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1796028110.2705512,
+          "spawn_log_s": 1796028110.2749393,
+          "lap_observer_ms": 0.32782554626464844,
+          "score_to_spawn_log_ms": 4.388093948364258,
+          "score_to_layout_observer_ms": 3.6253929138183594,
+          "score_to_layout_stamp_ms": 3.2150745391845703,
+          "layout_delivery_ms": 0.41031837463378906,
+          "score_to_callback_ms": 0.3991127014160156,
+          "callback_to_layout_stamp_ms": 2.8159618377685547,
+          "pick_wall_ms": 2.7316360001350404,
+          "pick_cpu_ms": 2.522090999999893,
+          "place_wall_ms": 4.0326890000415005,
+          "place_cpu_ms": 3.7228089999996605,
+          "lap_callback_wall_ms": 4.068692000146257,
+          "lap_callback_cpu_ms": 3.7554709999998437
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1796028127.010478,
+          "spawn_log_s": 1796028127.0152767,
+          "lap_observer_ms": 0.3077983856201172,
+          "score_to_spawn_log_ms": 4.798650741577148,
+          "score_to_layout_observer_ms": 4.071712493896484,
+          "score_to_layout_stamp_ms": 3.580808639526367,
+          "layout_delivery_ms": 0.4909038543701172,
+          "score_to_callback_ms": 0.4584789276123047,
+          "callback_to_layout_stamp_ms": 3.1223297119140625,
+          "pick_wall_ms": 2.9835509999429632,
+          "pick_cpu_ms": 2.754445999999966,
+          "place_wall_ms": 4.350912000063545,
+          "place_cpu_ms": 4.01632999999979,
+          "lap_callback_wall_ms": 4.410847999906764,
+          "lap_callback_cpu_ms": 4.070583000000294
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1796028142.8302717,
+          "spawn_log_s": 1796028142.8344653,
+          "lap_observer_ms": 0.29277801513671875,
+          "score_to_spawn_log_ms": 4.193544387817383,
+          "score_to_layout_observer_ms": 3.5543441772460938,
+          "score_to_layout_stamp_ms": 3.0930042266845703,
+          "layout_delivery_ms": 0.46133995056152344,
+          "score_to_callback_ms": 0.37360191345214844,
+          "callback_to_layout_stamp_ms": 2.719402313232422,
+          "pick_wall_ms": 2.609966999898461,
+          "pick_cpu_ms": 2.4096810000000524,
+          "place_wall_ms": 3.8457890000245243,
+          "place_cpu_ms": 3.5502439999999247,
+          "lap_callback_wall_ms": 3.9222439997956826,
+          "lap_callback_cpu_ms": 3.619835999999932
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1796028159.1401663,
+          "spawn_log_s": 1796028159.1454477,
+          "lap_observer_ms": 0.3459453582763672,
+          "score_to_spawn_log_ms": 5.2814483642578125,
+          "score_to_layout_observer_ms": 4.455327987670898,
+          "score_to_layout_stamp_ms": 4.00090217590332,
+          "layout_delivery_ms": 0.4544258117675781,
+          "score_to_callback_ms": 0.47779083251953125,
+          "callback_to_layout_stamp_ms": 3.523111343383789,
+          "pick_wall_ms": 3.358659000014086,
+          "pick_cpu_ms": 3.100448000000089,
+          "place_wall_ms": 4.81832199989185,
+          "place_cpu_ms": 4.447803999999778,
+          "lap_callback_wall_ms": 4.876141000067946,
+          "lap_callback_cpu_ms": 4.499892000000116
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1796028175.0800087,
+          "spawn_log_s": 1796028175.0848765,
+          "lap_observer_ms": 0.3612041473388672,
+          "score_to_spawn_log_ms": 4.867792129516602,
+          "score_to_layout_observer_ms": 3.973245620727539,
+          "score_to_layout_stamp_ms": 3.5483837127685547,
+          "layout_delivery_ms": 0.4248619079589844,
+          "score_to_callback_ms": 0.4603862762451172,
+          "callback_to_layout_stamp_ms": 3.0879974365234375,
+          "pick_wall_ms": 2.929539999968256,
+          "pick_cpu_ms": 2.704480000000231,
+          "place_wall_ms": 4.429841000046508,
+          "place_cpu_ms": 4.089396999999995,
+          "lap_callback_wall_ms": 4.487105999942287,
+          "lap_callback_cpu_ms": 4.141165999999696
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1796028191.3102708,
+          "spawn_log_s": 1796028191.3176024,
+          "lap_observer_ms": 0.3261566162109375,
+          "score_to_spawn_log_ms": 7.331609725952148,
+          "score_to_layout_observer_ms": 6.699562072753906,
+          "score_to_layout_stamp_ms": 6.260156631469727,
+          "layout_delivery_ms": 0.4394054412841797,
+          "score_to_callback_ms": 0.3573894500732422,
+          "callback_to_layout_stamp_ms": 5.902767181396484,
+          "pick_wall_ms": 5.7949060001192265,
+          "pick_cpu_ms": 5.349531999999879,
+          "place_wall_ms": 7.009149999930742,
+          "place_cpu_ms": 6.47007799999999,
+          "lap_callback_wall_ms": 7.056472999920516,
+          "lap_callback_cpu_ms": 6.513138999999946
+        }
+      ]
+    },
+    "previous/baseline/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.531,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00526071700006,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795963625.9104207,
+          "spawn_log_s": 1795963651.7367277,
+          "lap_observer_ms": 0.29730796813964844,
+          "score_to_spawn_log_ms": 25826.30705833435,
+          "score_to_layout_observer_ms": 25825.583696365356
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795963641.8199642,
+          "spawn_log_s": 1795963651.740316,
+          "lap_observer_ms": 0.2913475036621094,
+          "score_to_spawn_log_ms": 9920.35174369812,
+          "score_to_layout_observer_ms": 9919.663906097412
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795963657.849646,
+          "spawn_log_s": 1795963657.8534503,
+          "lap_observer_ms": 0.24700164794921875,
+          "score_to_spawn_log_ms": 3.8042068481445312,
+          "score_to_layout_observer_ms": 3.2203197479248047
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795963673.6101506,
+          "spawn_log_s": 1795963673.6142507,
+          "lap_observer_ms": 0.32138824462890625,
+          "score_to_spawn_log_ms": 4.10008430480957,
+          "score_to_layout_observer_ms": 3.4914016723632812
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795963689.530203,
+          "spawn_log_s": 1795963689.5343933,
+          "lap_observer_ms": 0.2579689025878906,
+          "score_to_spawn_log_ms": 4.190206527709961,
+          "score_to_layout_observer_ms": 3.4716129302978516
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795963705.3594282,
+          "spawn_log_s": 1795963705.3633928,
+          "lap_observer_ms": 0.2913475036621094,
+          "score_to_spawn_log_ms": 3.964662551879883,
+          "score_to_layout_observer_ms": 3.3829212188720703
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795963720.8901649,
+          "spawn_log_s": 1795963720.8943949,
+          "lap_observer_ms": 0.3046989440917969,
+          "score_to_spawn_log_ms": 4.230022430419922,
+          "score_to_layout_observer_ms": 3.5507678985595703
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795963736.869995,
+          "spawn_log_s": 1795963736.8745081,
+          "lap_observer_ms": 0.2932548522949219,
+          "score_to_spawn_log_ms": 4.513025283813477,
+          "score_to_layout_observer_ms": 3.9284229278564453
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795963752.5893936,
+          "spawn_log_s": 1795963752.593996,
+          "lap_observer_ms": 0.3037452697753906,
+          "score_to_spawn_log_ms": 4.6024322509765625,
+          "score_to_layout_observer_ms": 3.975391387939453
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795963768.5301647,
+          "spawn_log_s": 1795963768.5343301,
+          "lap_observer_ms": 0.2796649932861328,
+          "score_to_spawn_log_ms": 4.165410995483398,
+          "score_to_layout_observer_ms": 3.584623336791992
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795963784.4498096,
+          "spawn_log_s": 1795963784.454288,
+          "lap_observer_ms": 0.3085136413574219,
+          "score_to_spawn_log_ms": 4.47845458984375,
+          "score_to_layout_observer_ms": 4.016399383544922
+        }
+      ]
+    },
+    "previous/final-off/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.639,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00692409000112,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795967950.413047,
+          "spawn_log_s": 1795967950.4174607,
+          "lap_observer_ms": 0.3275871276855469,
+          "score_to_spawn_log_ms": 4.413604736328125,
+          "score_to_layout_observer_ms": 3.725767135620117
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795967966.1636202,
+          "spawn_log_s": 1795967966.1677053,
+          "lap_observer_ms": 0.2942085266113281,
+          "score_to_spawn_log_ms": 4.085063934326172,
+          "score_to_layout_observer_ms": 3.4079551696777344
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795967981.8023474,
+          "spawn_log_s": 1795967981.8063824,
+          "lap_observer_ms": 0.2541542053222656,
+          "score_to_spawn_log_ms": 4.034996032714844,
+          "score_to_layout_observer_ms": 3.3805370330810547
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795967997.6622806,
+          "spawn_log_s": 1795967997.6666133,
+          "lap_observer_ms": 0.3287792205810547,
+          "score_to_spawn_log_ms": 4.332780838012695,
+          "score_to_layout_observer_ms": 3.735780715942383
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795968013.7125425,
+          "spawn_log_s": 1795968013.7165165,
+          "lap_observer_ms": 0.3063678741455078,
+          "score_to_spawn_log_ms": 3.9739608764648438,
+          "score_to_layout_observer_ms": 3.2792091369628906
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795968029.4730859,
+          "spawn_log_s": 1795968029.4773176,
+          "lap_observer_ms": 0.3237724304199219,
+          "score_to_spawn_log_ms": 4.231691360473633,
+          "score_to_layout_observer_ms": 3.4208297729492188
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795968045.1736257,
+          "spawn_log_s": 1795968045.1782117,
+          "lap_observer_ms": 0.3376007080078125,
+          "score_to_spawn_log_ms": 4.585981369018555,
+          "score_to_layout_observer_ms": 3.8487911224365234
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795968061.2123413,
+          "spawn_log_s": 1795968061.217124,
+          "lap_observer_ms": 0.3159046173095703,
+          "score_to_spawn_log_ms": 4.782676696777344,
+          "score_to_layout_observer_ms": 4.141807556152344
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795968076.9022546,
+          "spawn_log_s": 1795968076.9065278,
+          "lap_observer_ms": 0.24819374084472656,
+          "score_to_spawn_log_ms": 4.273176193237305,
+          "score_to_layout_observer_ms": 3.6797523498535156
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795968092.813529,
+          "spawn_log_s": 1795968092.8179345,
+          "lap_observer_ms": 0.31375885009765625,
+          "score_to_spawn_log_ms": 4.405498504638672,
+          "score_to_layout_observer_ms": 3.709077835083008
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795968108.7731507,
+          "spawn_log_s": 1795968108.7782695,
+          "lap_observer_ms": 0.2903938293457031,
+          "score_to_spawn_log_ms": 5.118846893310547,
+          "score_to_layout_observer_ms": 4.222393035888672
+        }
+      ]
+    },
+    "previous/isolated/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.441,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00834887400106,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795966446.1834486,
+          "spawn_log_s": 1795966446.1874235,
+          "lap_observer_ms": 0.293731689453125,
+          "score_to_spawn_log_ms": 3.97491455078125,
+          "score_to_layout_observer_ms": 3.334522247314453
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795966461.9340813,
+          "spawn_log_s": 1795966461.9380522,
+          "lap_observer_ms": 0.3235340118408203,
+          "score_to_spawn_log_ms": 3.9708614349365234,
+          "score_to_layout_observer_ms": 3.3588409423828125
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795966477.543885,
+          "spawn_log_s": 1795966477.5481677,
+          "lap_observer_ms": 0.3750324249267578,
+          "score_to_spawn_log_ms": 4.282712936401367,
+          "score_to_layout_observer_ms": 3.6444664001464844
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795966493.46382,
+          "spawn_log_s": 1795966493.4682698,
+          "lap_observer_ms": 0.34427642822265625,
+          "score_to_spawn_log_ms": 4.4498443603515625,
+          "score_to_layout_observer_ms": 3.644227981567383
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795966509.4436727,
+          "spawn_log_s": 1795966509.4480684,
+          "lap_observer_ms": 0.2589225769042969,
+          "score_to_spawn_log_ms": 4.395723342895508,
+          "score_to_layout_observer_ms": 3.8149356842041016
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795966525.2231193,
+          "spawn_log_s": 1795966525.2272902,
+          "lap_observer_ms": 0.2605915069580078,
+          "score_to_spawn_log_ms": 4.170894622802734,
+          "score_to_layout_observer_ms": 3.377199172973633
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795966540.6639419,
+          "spawn_log_s": 1795966540.668114,
+          "lap_observer_ms": 0.3135204315185547,
+          "score_to_spawn_log_ms": 4.172086715698242,
+          "score_to_layout_observer_ms": 3.4666061401367188
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795966556.6133943,
+          "spawn_log_s": 1795966556.6182988,
+          "lap_observer_ms": 0.2834796905517578,
+          "score_to_spawn_log_ms": 4.904508590698242,
+          "score_to_layout_observer_ms": 4.10914421081543
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795966572.2942827,
+          "spawn_log_s": 1795966572.2991817,
+          "lap_observer_ms": 0.2834796905517578,
+          "score_to_spawn_log_ms": 4.899024963378906,
+          "score_to_layout_observer_ms": 4.309415817260742
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795966588.2635853,
+          "spawn_log_s": 1795966588.2678146,
+          "lap_observer_ms": 0.3249645233154297,
+          "score_to_spawn_log_ms": 4.229307174682617,
+          "score_to_layout_observer_ms": 3.591775894165039
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795966604.2740405,
+          "spawn_log_s": 1795966604.278813,
+          "lap_observer_ms": 0.3199577331542969,
+          "score_to_spawn_log_ms": 4.772424697875977,
+          "score_to_layout_observer_ms": 4.261970520019531
+        }
+      ]
+    },
+    "previous/join/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.58,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00277298899982,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795965544.6926868,
+          "spawn_log_s": 1795965570.3948014,
+          "lap_observer_ms": 0.37407875061035156,
+          "score_to_spawn_log_ms": 25702.114582061768,
+          "score_to_layout_observer_ms": 25701.501607894897
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795965560.693317,
+          "spawn_log_s": 1795965570.3980381,
+          "lap_observer_ms": 0.2601146697998047,
+          "score_to_spawn_log_ms": 9704.721212387085,
+          "score_to_layout_observer_ms": 9704.066753387451
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795965576.7226155,
+          "spawn_log_s": 1795965576.726586,
+          "lap_observer_ms": 0.3559589385986328,
+          "score_to_spawn_log_ms": 3.970623016357422,
+          "score_to_layout_observer_ms": 3.2858848571777344
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795965592.7026033,
+          "spawn_log_s": 1795965592.7062325,
+          "lap_observer_ms": 0.2586841583251953,
+          "score_to_spawn_log_ms": 3.6292076110839844,
+          "score_to_layout_observer_ms": 3.0426979064941406
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795965608.7124975,
+          "spawn_log_s": 1795965608.7161546,
+          "lap_observer_ms": 0.3056526184082031,
+          "score_to_spawn_log_ms": 3.657102584838867,
+          "score_to_layout_observer_ms": 3.1065940856933594
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795965624.4627876,
+          "spawn_log_s": 1795965624.4669805,
+          "lap_observer_ms": 0.2994537353515625,
+          "score_to_spawn_log_ms": 4.192829132080078,
+          "score_to_layout_observer_ms": 3.533601760864258
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795965640.0427518,
+          "spawn_log_s": 1795965640.0469778,
+          "lap_observer_ms": 0.32138824462890625,
+          "score_to_spawn_log_ms": 4.225969314575195,
+          "score_to_layout_observer_ms": 3.518819808959961
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795965656.1623642,
+          "spawn_log_s": 1795965656.167286,
+          "lap_observer_ms": 0.29397010803222656,
+          "score_to_spawn_log_ms": 4.921674728393555,
+          "score_to_layout_observer_ms": 4.326343536376953
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795965671.9028666,
+          "spawn_log_s": 1795965671.9076107,
+          "lap_observer_ms": 0.3113746643066406,
+          "score_to_spawn_log_ms": 4.744052886962891,
+          "score_to_layout_observer_ms": 4.112482070922852
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795965687.8627148,
+          "spawn_log_s": 1795965687.8673077,
+          "lap_observer_ms": 0.38313865661621094,
+          "score_to_spawn_log_ms": 4.5928955078125,
+          "score_to_layout_observer_ms": 4.056215286254883
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795965704.0925567,
+          "spawn_log_s": 1795965704.0973277,
+          "lap_observer_ms": 0.3142356872558594,
+          "score_to_spawn_log_ms": 4.770994186401367,
+          "score_to_layout_observer_ms": 4.255056381225586
+        }
+      ]
+    },
+    "previous/speed/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.601,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00439808299961,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1795966056.7025363,
+          "spawn_log_s": 1795966056.7071633,
+          "lap_observer_ms": 0.34999847412109375,
+          "score_to_spawn_log_ms": 4.626989364624023,
+          "score_to_layout_observer_ms": 3.910064697265625
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1795966072.3722773,
+          "spawn_log_s": 1795966072.376509,
+          "lap_observer_ms": 0.24271011352539062,
+          "score_to_spawn_log_ms": 4.231691360473633,
+          "score_to_layout_observer_ms": 3.572225570678711
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1795966087.9729145,
+          "spawn_log_s": 1795966087.9772174,
+          "lap_observer_ms": 0.28443336486816406,
+          "score_to_spawn_log_ms": 4.302978515625,
+          "score_to_layout_observer_ms": 3.6907196044921875
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1795966103.882068,
+          "spawn_log_s": 1795966103.886552,
+          "lap_observer_ms": 0.3268718719482422,
+          "score_to_spawn_log_ms": 4.4841766357421875,
+          "score_to_layout_observer_ms": 3.8433074951171875
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1795966119.7628415,
+          "spawn_log_s": 1795966119.76779,
+          "lap_observer_ms": 0.3383159637451172,
+          "score_to_spawn_log_ms": 4.948616027832031,
+          "score_to_layout_observer_ms": 4.257917404174805
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1795966135.4624343,
+          "spawn_log_s": 1795966135.466708,
+          "lap_observer_ms": 0.270843505859375,
+          "score_to_spawn_log_ms": 4.273653030395508,
+          "score_to_layout_observer_ms": 3.682374954223633
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1795966151.1330373,
+          "spawn_log_s": 1795966151.137877,
+          "lap_observer_ms": 0.3445148468017578,
+          "score_to_spawn_log_ms": 4.839658737182617,
+          "score_to_layout_observer_ms": 4.443168640136719
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1795966167.3525944,
+          "spawn_log_s": 1795966167.3574405,
+          "lap_observer_ms": 0.25916099548339844,
+          "score_to_spawn_log_ms": 4.846096038818359,
+          "score_to_layout_observer_ms": 4.282236099243164
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1795966183.0228052,
+          "spawn_log_s": 1795966183.0275776,
+          "lap_observer_ms": 0.3066062927246094,
+          "score_to_spawn_log_ms": 4.772424697875977,
+          "score_to_layout_observer_ms": 4.2209625244140625
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1795966198.8830097,
+          "spawn_log_s": 1795966198.887849,
+          "lap_observer_ms": 0.3249645233154297,
+          "score_to_spawn_log_ms": 4.839420318603516,
+          "score_to_layout_observer_ms": 4.05120849609375
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1795966214.9729812,
+          "spawn_log_s": 1795966214.9780097,
+          "lap_observer_ms": 0.286102294921875,
+          "score_to_spawn_log_ms": 5.028486251831055,
+          "score_to_layout_observer_ms": 4.350423812866211
+        }
+      ]
+    },
+    "new/controlled-lead/901628773-3": {
+      "driving": {
+        "consecutive": 1,
+        "best_s": 16.129,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 5.918924331665039,
+        "fault": "sensor_timeout"
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 1,
+          "start": 1796028651.298188,
+          "end": 1796028651.301092,
+          "wall_ms": 2.904352999848925,
+          "cpu_ms": 2.681460999999885
+        },
+        "/sim/obstacles": {
+          "method": "/sim/obstacles",
+          "lap": 1,
+          "start": 1796028654.2213483,
+          "end": 1796028654.2215548,
+          "wall_ms": 0.20637799980249838,
+          "cpu_ms": 0.19067200000000284
+        },
+        "/sim/obstacles/markers": {
+          "method": "/sim/obstacles/markers",
+          "lap": 0,
+          "start": 1796028637.2217517,
+          "end": 1796028637.221956,
+          "wall_ms": 0.2040220001617854,
+          "cpu_ms": 0.18822699999976322
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 1,
+          "start": 1796028654.2211642,
+          "end": 1796028654.2221467,
+          "wall_ms": 0.9818710000217834,
+          "cpu_ms": 0.9050359999998037
+        },
+        "place": {
+          "method": "place",
+          "lap": 1,
+          "start": 1796028651.2981732,
+          "end": 1796028651.302213,
+          "wall_ms": 4.039624000142794,
+          "cpu_ms": 3.7291380000001872
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 1,
+          "start": 1796028651.2981586,
+          "end": 1796028651.3022306,
+          "wall_ms": 4.071609999982684,
+          "cpu_ms": 3.7581430000002136
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "stopped",
+      "seconds": 27.288264543999958,
+      "laps_completed": 1,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028647.0982282,
+          "spawn_log_s": 1796028651.3021533,
+          "lap_observer_ms": 0.3211498260498047,
+          "score_to_spawn_log_ms": 4203.925132751465,
+          "score_to_layout_observer_ms": 4203.273296356201,
+          "score_to_layout_stamp_ms": 4202.92592048645,
+          "layout_delivery_ms": 0.34737586975097656,
+          "score_to_callback_ms": 4199.930429458618,
+          "callback_to_layout_stamp_ms": 2.9954910278320312,
+          "pick_wall_ms": 2.904352999848925,
+          "pick_cpu_ms": 2.681460999999885,
+          "place_wall_ms": 4.039624000142794,
+          "place_cpu_ms": 3.7291380000001872,
+          "lap_callback_wall_ms": 4.071609999982684,
+          "lap_callback_cpu_ms": 3.7581430000002136
+        }
+      ]
+    },
+    "new/early-fresh/901628773-3": {
+      "driving": {
+        "consecutive": 3,
+        "best_s": 15.55,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.6703505516052246,
+        "fault": "localization_lost"
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 1,
+          "start": 1796028362.6999996,
+          "end": 1796028362.7026672,
+          "wall_ms": 2.668078999931822,
+          "cpu_ms": 2.463042999999665
+        },
+        "/sim/obstacles": {
+          "method": "/sim/obstacles",
+          "lap": 2,
+          "start": 1796028378.4945579,
+          "end": 1796028378.4947696,
+          "wall_ms": 0.21191299993006396,
+          "cpu_ms": 0.1955009999998758
+        },
+        "/sim/obstacles/markers": {
+          "method": "/sim/obstacles/markers",
+          "lap": 1,
+          "start": 1796028370.4954531,
+          "end": 1796028370.4956656,
+          "wall_ms": 0.21220600001470302,
+          "cpu_ms": 0.19575199999977144
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 2,
+          "start": 1796028384.494689,
+          "end": 1796028384.4958308,
+          "wall_ms": 1.1414679997869825,
+          "cpu_ms": 1.052936999999865
+        },
+        "place": {
+          "method": "place",
+          "lap": 1,
+          "start": 1796028362.6999803,
+          "end": 1796028362.7038066,
+          "wall_ms": 3.826305000075081,
+          "cpu_ms": 3.532099999999705
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 1,
+          "start": 1796028362.6999462,
+          "end": 1796028362.703824,
+          "wall_ms": 3.877265000028274,
+          "cpu_ms": 3.5782879999999295
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "latency_window",
+      "seconds": 55.00818027200012,
+      "laps_completed": 3,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796028362.699553,
+          "spawn_log_s": 1796028362.7037544,
+          "lap_observer_ms": 0.32973289489746094,
+          "score_to_spawn_log_ms": 4.201412200927734,
+          "score_to_layout_observer_ms": 3.551483154296875,
+          "score_to_layout_stamp_ms": 3.175020217895508,
+          "layout_delivery_ms": 0.3764629364013672,
+          "score_to_callback_ms": 0.39315223693847656,
+          "callback_to_layout_stamp_ms": 2.7818679809570312,
+          "pick_wall_ms": 2.668078999931822,
+          "pick_cpu_ms": 2.463042999999665,
+          "place_wall_ms": 3.826305000075081,
+          "place_cpu_ms": 3.532099999999705,
+          "lap_callback_wall_ms": 3.877265000028274,
+          "lap_callback_cpu_ms": 3.5782879999999295
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796028378.2492607,
+          "spawn_log_s": 1796028378.2534142,
+          "lap_observer_ms": 0.3020763397216797,
+          "score_to_spawn_log_ms": 4.15349006652832,
+          "score_to_layout_observer_ms": 3.4508705139160156,
+          "score_to_layout_stamp_ms": 3.0705928802490234,
+          "layout_delivery_ms": 0.3802776336669922,
+          "score_to_callback_ms": 0.45013427734375,
+          "callback_to_layout_stamp_ms": 2.6204586029052734,
+          "pick_wall_ms": 2.494957999942926,
+          "pick_cpu_ms": 2.303509999999953,
+          "place_wall_ms": 3.742155000054481,
+          "place_cpu_ms": 3.4546330000000403,
+          "lap_callback_wall_ms": 3.7967070002196124,
+          "lap_callback_cpu_ms": 3.503585999999892
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796028393.8286562,
+          "spawn_log_s": 1796028393.8326867,
+          "lap_observer_ms": 0.2601146697998047,
+          "score_to_spawn_log_ms": 4.030466079711914,
+          "score_to_layout_observer_ms": 3.3926963806152344,
+          "score_to_layout_stamp_ms": 2.962350845336914,
+          "layout_delivery_ms": 0.4303455352783203,
+          "score_to_callback_ms": 0.3268718719482422,
+          "callback_to_layout_stamp_ms": 2.635478973388672,
+          "pick_wall_ms": 2.5368070000695297,
+          "pick_cpu_ms": 2.3422300000000007,
+          "place_wall_ms": 3.733554000064032,
+          "place_cpu_ms": 3.446674000000094,
+          "lap_callback_wall_ms": 3.776721000122052,
+          "lap_callback_cpu_ms": 3.485708000000365
+        }
+      ]
+    },
+    "new/early-retained/901628773-3": {
+      "driving": {},
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 0,
+          "start": 1796028219.44037,
+          "end": 1796028219.4426794,
+          "wall_ms": 2.3092250000900094,
+          "cpu_ms": 2.1208980000002597
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 0,
+          "start": 1796028286.4447432,
+          "end": 1796028360.086845,
+          "wall_ms": 73642.1013270001,
+          "cpu_ms": 1.3684099999999866
+        },
+        "place": {
+          "method": "place",
+          "lap": 0,
+          "start": 1796028219.4403226,
+          "end": 1796028219.4441166,
+          "wall_ms": 3.7935150000976137,
+          "cpu_ms": 3.484103999999988
+        }
+      },
+      "trace_blocks": [
+        {
+          "method": "republish",
+          "lap": 0,
+          "start": 1796028286.4447432,
+          "end": 1796028360.086845,
+          "wall_ms": 73642.1013270001,
+          "cpu_ms": 1.3684099999999866
+        }
+      ],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": 55.0,
+      "outcome": "no_start",
+      "seconds": 74.63684209199982,
+      "laps_completed": 0,
+      "timing": []
+    },
+    "new/ordinary/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.63,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {},
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00790930899996,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796027803.0867422,
+          "spawn_log_s": 1796027803.0909753,
+          "lap_observer_ms": 0.31948089599609375,
+          "score_to_spawn_log_ms": 4.233121871948242,
+          "score_to_layout_observer_ms": 3.5147666931152344,
+          "score_to_layout_stamp_ms": 3.1523704528808594,
+          "layout_delivery_ms": 0.362396240234375
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796027818.786898,
+          "spawn_log_s": 1796027818.791188,
+          "lap_observer_ms": 0.3123283386230469,
+          "score_to_spawn_log_ms": 4.290103912353516,
+          "score_to_layout_observer_ms": 3.5490989685058594,
+          "score_to_layout_stamp_ms": 3.136873245239258,
+          "layout_delivery_ms": 0.41222572326660156
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796027834.4163373,
+          "spawn_log_s": 1796027834.4203696,
+          "lap_observer_ms": 0.27489662170410156,
+          "score_to_spawn_log_ms": 4.032373428344727,
+          "score_to_layout_observer_ms": 3.3838748931884766,
+          "score_to_layout_stamp_ms": 3.031492233276367,
+          "layout_delivery_ms": 0.3523826599121094
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1796027850.2763467,
+          "spawn_log_s": 1796027850.2811828,
+          "lap_observer_ms": 0.33473968505859375,
+          "score_to_spawn_log_ms": 4.836082458496094,
+          "score_to_layout_observer_ms": 3.9768218994140625,
+          "score_to_layout_stamp_ms": 3.548860549926758,
+          "layout_delivery_ms": 0.4279613494873047
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1796027866.156901,
+          "spawn_log_s": 1796027866.1609588,
+          "lap_observer_ms": 0.32520294189453125,
+          "score_to_spawn_log_ms": 4.057884216308594,
+          "score_to_layout_observer_ms": 3.429412841796875,
+          "score_to_layout_stamp_ms": 3.0379295349121094,
+          "layout_delivery_ms": 0.3914833068847656
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1796027881.9267912,
+          "spawn_log_s": 1796027881.9308236,
+          "lap_observer_ms": 0.301361083984375,
+          "score_to_spawn_log_ms": 4.032373428344727,
+          "score_to_layout_observer_ms": 3.4067630767822266,
+          "score_to_layout_stamp_ms": 2.9981136322021484,
+          "layout_delivery_ms": 0.4086494445800781
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1796027897.7165258,
+          "spawn_log_s": 1796027897.7206,
+          "lap_observer_ms": 0.33092498779296875,
+          "score_to_spawn_log_ms": 4.0740966796875,
+          "score_to_layout_observer_ms": 3.3795833587646484,
+          "score_to_layout_stamp_ms": 2.9959678649902344,
+          "layout_delivery_ms": 0.38361549377441406
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1796027913.6459944,
+          "spawn_log_s": 1796027913.6505237,
+          "lap_observer_ms": 0.2689361572265625,
+          "score_to_spawn_log_ms": 4.529237747192383,
+          "score_to_layout_observer_ms": 3.942728042602539,
+          "score_to_layout_stamp_ms": 3.507852554321289,
+          "layout_delivery_ms": 0.43487548828125
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1796027929.4674256,
+          "spawn_log_s": 1796027929.472194,
+          "lap_observer_ms": 0.2903938293457031,
+          "score_to_spawn_log_ms": 4.76837158203125,
+          "score_to_layout_observer_ms": 4.210710525512695,
+          "score_to_layout_stamp_ms": 3.8022994995117188,
+          "layout_delivery_ms": 0.40841102600097656
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1796027945.7062397,
+          "spawn_log_s": 1796027945.710361,
+          "lap_observer_ms": 0.41031837463378906,
+          "score_to_spawn_log_ms": 4.121303558349609,
+          "score_to_layout_observer_ms": 3.542661666870117,
+          "score_to_layout_stamp_ms": 3.11279296875,
+          "layout_delivery_ms": 0.4298686981201172
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1796027961.7367237,
+          "spawn_log_s": 1796027961.7413237,
+          "lap_observer_ms": 0.3006458282470703,
+          "score_to_spawn_log_ms": 4.600048065185547,
+          "score_to_layout_observer_ms": 4.043102264404297,
+          "score_to_layout_stamp_ms": 3.6487579345703125,
+          "layout_delivery_ms": 0.3943443298339844
+        }
+      ]
+    },
+    "new/traced/901628773-3": {
+      "driving": {
+        "consecutive": 11,
+        "best_s": 15.55,
+        "collisions": {
+          "obstacle": 0,
+          "wall": 0,
+          "total": 0
+        },
+        "teleports": 0,
+        "compute_over25": 0,
+        "longest_sampled_stationary_s": 0.0,
+        "fault": null
+      },
+      "trace_longest_calls": {
+        "pick": {
+          "method": "pick",
+          "lap": 1,
+          "start": 1796027618.4517403,
+          "end": 1796027618.4551158,
+          "wall_ms": 3.3758219999526773,
+          "cpu_ms": 3.1164210000000914
+        },
+        "republish": {
+          "method": "republish",
+          "lap": 1,
+          "start": 1796027633.5783124,
+          "end": 1796027633.5795202,
+          "wall_ms": 1.207244000056562,
+          "cpu_ms": 1.113683000000254
+        },
+        "place": {
+          "method": "place",
+          "lap": 1,
+          "start": 1796027618.45172,
+          "end": 1796027618.456437,
+          "wall_ms": 4.717046999985541,
+          "cpu_ms": 4.354309000000001
+        },
+        "lap_callback": {
+          "method": "lap_callback",
+          "lap": 1,
+          "start": 1796027618.4516785,
+          "end": 1796027618.4564545,
+          "wall_ms": 4.774704000055863,
+          "cpu_ms": 4.406307999999637
+        }
+      },
+      "trace_blocks": [],
+      "unobserved_laps_at_end_ms": {},
+      "window_s": null,
+      "outcome": "duration",
+      "seconds": 180.00922812099998,
+      "laps_completed": 11,
+      "timing": [
+        {
+          "lap": 1,
+          "score_log_s": 1796027618.451175,
+          "spawn_log_s": 1796027618.456365,
+          "lap_observer_ms": 0.3886222839355469,
+          "score_to_spawn_log_ms": 5.190134048461914,
+          "score_to_layout_observer_ms": 4.4879913330078125,
+          "score_to_layout_stamp_ms": 4.021167755126953,
+          "layout_delivery_ms": 0.4668235778808594,
+          "score_to_callback_ms": 0.5035400390625,
+          "callback_to_layout_stamp_ms": 3.517627716064453,
+          "pick_wall_ms": 3.3758219999526773,
+          "pick_cpu_ms": 3.1164210000000914,
+          "place_wall_ms": 4.717046999985541,
+          "place_cpu_ms": 4.354309000000001,
+          "lap_callback_wall_ms": 4.774704000055863,
+          "lap_callback_cpu_ms": 4.406307999999637
+        },
+        {
+          "lap": 2,
+          "score_log_s": 1796027634.2506945,
+          "spawn_log_s": 1796027634.2551346,
+          "lap_observer_ms": 0.29730796813964844,
+          "score_to_spawn_log_ms": 4.440069198608398,
+          "score_to_layout_observer_ms": 3.5941600799560547,
+          "score_to_layout_stamp_ms": 3.1173229217529297,
+          "layout_delivery_ms": 0.476837158203125,
+          "score_to_callback_ms": 0.4425048828125,
+          "callback_to_layout_stamp_ms": 2.6748180389404297,
+          "pick_wall_ms": 2.5191029999405146,
+          "pick_cpu_ms": 2.3256370000002136,
+          "place_wall_ms": 4.00864600010209,
+          "place_cpu_ms": 3.70028400000022,
+          "lap_callback_wall_ms": 4.078643999946507,
+          "lap_callback_cpu_ms": 3.7634539999999994
+        },
+        {
+          "lap": 3,
+          "score_log_s": 1796027649.9306514,
+          "spawn_log_s": 1796027649.935364,
+          "lap_observer_ms": 0.33354759216308594,
+          "score_to_spawn_log_ms": 4.712581634521484,
+          "score_to_layout_observer_ms": 4.039764404296875,
+          "score_to_layout_stamp_ms": 3.6051273345947266,
+          "layout_delivery_ms": 0.43463706970214844,
+          "score_to_callback_ms": 0.4858970642089844,
+          "callback_to_layout_stamp_ms": 3.119230270385742,
+          "pick_wall_ms": 3.0000360000030923,
+          "pick_cpu_ms": 2.7695429999998744,
+          "place_wall_ms": 4.243574999918565,
+          "place_cpu_ms": 3.917289999999962,
+          "lap_callback_wall_ms": 4.335702999924251,
+          "lap_callback_cpu_ms": 4.002292000000018
+        },
+        {
+          "lap": 4,
+          "score_log_s": 1796027665.8401349,
+          "spawn_log_s": 1796027665.844453,
+          "lap_observer_ms": 0.2970695495605469,
+          "score_to_spawn_log_ms": 4.3182373046875,
+          "score_to_layout_observer_ms": 3.682374954223633,
+          "score_to_layout_stamp_ms": 3.270387649536133,
+          "layout_delivery_ms": 0.4119873046875,
+          "score_to_callback_ms": 0.4544258117675781,
+          "callback_to_layout_stamp_ms": 2.8159618377685547,
+          "pick_wall_ms": 2.680049999980838,
+          "pick_cpu_ms": 2.474112999999889,
+          "place_wall_ms": 3.8799239999889323,
+          "place_cpu_ms": 3.5816830000001687,
+          "lap_callback_wall_ms": 3.939088000038282,
+          "lap_callback_cpu_ms": 3.635075000000043
+        },
+        {
+          "lap": 5,
+          "score_log_s": 1796027681.740423,
+          "spawn_log_s": 1796027681.7450185,
+          "lap_observer_ms": 0.3161430358886719,
+          "score_to_spawn_log_ms": 4.595518112182617,
+          "score_to_layout_observer_ms": 3.813505172729492,
+          "score_to_layout_stamp_ms": 3.484010696411133,
+          "layout_delivery_ms": 0.3294944763183594,
+          "score_to_callback_ms": 0.3993511199951172,
+          "callback_to_layout_stamp_ms": 3.0846595764160156,
+          "pick_wall_ms": 2.9783939999106224,
+          "pick_cpu_ms": 2.7498459999999447,
+          "place_wall_ms": 4.225774000019555,
+          "place_cpu_ms": 3.9009989999998496,
+          "lap_callback_wall_ms": 4.2736619999459435,
+          "lap_callback_cpu_ms": 3.944262000000087
+        },
+        {
+          "lap": 6,
+          "score_log_s": 1796027697.44024,
+          "spawn_log_s": 1796027697.4447625,
+          "lap_observer_ms": 0.3218650817871094,
+          "score_to_spawn_log_ms": 4.522562026977539,
+          "score_to_layout_observer_ms": 3.7958621978759766,
+          "score_to_layout_stamp_ms": 3.387451171875,
+          "layout_delivery_ms": 0.40841102600097656,
+          "score_to_callback_ms": 0.42438507080078125,
+          "callback_to_layout_stamp_ms": 2.9630661010742188,
+          "pick_wall_ms": 2.814954999962538,
+          "pick_cpu_ms": 2.599131000000199,
+          "place_wall_ms": 4.11115700001119,
+          "place_cpu_ms": 3.795299999999724,
+          "lap_callback_wall_ms": 4.168585999991592,
+          "lap_callback_cpu_ms": 3.8470379999999693
+        },
+        {
+          "lap": 7,
+          "score_log_s": 1796027712.9899974,
+          "spawn_log_s": 1796027712.9943404,
+          "lap_observer_ms": 0.34356117248535156,
+          "score_to_spawn_log_ms": 4.3430328369140625,
+          "score_to_layout_observer_ms": 3.7016868591308594,
+          "score_to_layout_stamp_ms": 3.3130645751953125,
+          "layout_delivery_ms": 0.3886222839355469,
+          "score_to_callback_ms": 0.4572868347167969,
+          "callback_to_layout_stamp_ms": 2.8557777404785156,
+          "pick_wall_ms": 2.67590399994333,
+          "pick_cpu_ms": 2.4702049999998366,
+          "place_wall_ms": 3.8986779999277132,
+          "place_cpu_ms": 3.5989569999999027,
+          "lap_callback_wall_ms": 3.9688279999836595,
+          "lap_callback_cpu_ms": 3.6624770000002194
+        },
+        {
+          "lap": 8,
+          "score_log_s": 1796027729.1097724,
+          "spawn_log_s": 1796027729.1145933,
+          "lap_observer_ms": 0.3426074981689453,
+          "score_to_spawn_log_ms": 4.820823669433594,
+          "score_to_layout_observer_ms": 4.257678985595703,
+          "score_to_layout_stamp_ms": 3.8688182830810547,
+          "layout_delivery_ms": 0.38886070251464844,
+          "score_to_callback_ms": 0.5052089691162109,
+          "callback_to_layout_stamp_ms": 3.3636093139648438,
+          "pick_wall_ms": 2.678957999933118,
+          "pick_cpu_ms": 2.473255000000396,
+          "place_wall_ms": 4.292596000027515,
+          "place_cpu_ms": 3.9620889999998354,
+          "lap_callback_wall_ms": 4.351848000055725,
+          "lap_callback_cpu_ms": 4.015861000000065
+        },
+        {
+          "lap": 9,
+          "score_log_s": 1796027744.690544,
+          "spawn_log_s": 1796027744.695026,
+          "lap_observer_ms": 0.29754638671875,
+          "score_to_spawn_log_ms": 4.482030868530273,
+          "score_to_layout_observer_ms": 3.814697265625,
+          "score_to_layout_stamp_ms": 3.4761428833007812,
+          "layout_delivery_ms": 0.33855438232421875,
+          "score_to_callback_ms": 0.3933906555175781,
+          "callback_to_layout_stamp_ms": 3.082752227783203,
+          "pick_wall_ms": 2.4755950000781013,
+          "pick_cpu_ms": 2.2857670000000496,
+          "place_wall_ms": 4.079257000057623,
+          "place_cpu_ms": 3.7655940000003163,
+          "lap_callback_wall_ms": 4.121392999991258,
+          "lap_callback_cpu_ms": 3.803755999999936
+        },
+        {
+          "lap": 10,
+          "score_log_s": 1796027760.630081,
+          "spawn_log_s": 1796027760.6340995,
+          "lap_observer_ms": 0.32329559326171875,
+          "score_to_spawn_log_ms": 4.018545150756836,
+          "score_to_layout_observer_ms": 3.299236297607422,
+          "score_to_layout_stamp_ms": 2.964019775390625,
+          "layout_delivery_ms": 0.3352165222167969,
+          "score_to_callback_ms": 0.4000663757324219,
+          "callback_to_layout_stamp_ms": 2.563953399658203,
+          "pick_wall_ms": 2.449224999963917,
+          "pick_cpu_ms": 2.2613250000000917,
+          "place_wall_ms": 3.6652490000506077,
+          "place_cpu_ms": 3.3839239999999826,
+          "lap_callback_wall_ms": 3.714700000045923,
+          "lap_callback_cpu_ms": 3.428148000000242
+        },
+        {
+          "lap": 11,
+          "score_log_s": 1796027776.380294,
+          "spawn_log_s": 1796027776.3848784,
+          "lap_observer_ms": 0.3590583801269531,
+          "score_to_spawn_log_ms": 4.584312438964844,
+          "score_to_layout_observer_ms": 3.943920135498047,
+          "score_to_layout_stamp_ms": 3.5736560821533203,
+          "layout_delivery_ms": 0.37026405334472656,
+          "score_to_callback_ms": 0.438690185546875,
+          "callback_to_layout_stamp_ms": 3.1349658966064453,
+          "pick_wall_ms": 2.4975189999167924,
+          "pick_cpu_ms": 2.305824000000012,
+          "place_wall_ms": 4.130465999992339,
+          "place_cpu_ms": 3.8130730000003332,
+          "lap_callback_wall_ms": 4.185723000091457,
+          "lap_callback_cpu_ms": 3.862757000000272
+        }
+      ]
+    }
+  },
+  "clock_measurements": [
+    {
+      "arm": "early-retained",
+      "domain": "155",
+      "virtual_lead_s": 62.22036147117615,
+      "start": 1796028216.654736
+    },
+    {
+      "arm": "early-fresh",
+      "domain": "154",
+      "virtual_lead_s": 0.004727840423583984,
+      "start": 1796028288.6934772
+    },
+    {
+      "arm": "early-fresh",
+      "domain": "155",
+      "virtual_lead_s": 0.006188154220581055,
+      "start": 1796028342.709699
+    },
+    {
+      "arm": "early-retained",
+      "domain": "154",
+      "virtual_lead_s": 82.17853999137878,
+      "start": 1796028478.8918028
+    },
+    {
+      "arm": "controlled-lead",
+      "domain": "154",
+      "virtual_lead_s": 20.00675892829895,
+      "start": 1796028554.8831143
+    },
+    {
+      "arm": "controlled-lead",
+      "domain": "155",
+      "virtual_lead_s": 20.002506494522095,
+      "start": 1796028627.4090562
+    }
+  ]
+}

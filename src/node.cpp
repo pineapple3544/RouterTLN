@@ -30,10 +30,10 @@ class Controller:public rclcpp::Node {
     const auto& start=track_->points.front();
     finish_={start.x,start.y,start.yaw,track_->start_left,track_->start_right,track_->points.back().s};
     orient_track(*track_,false);
-    localizer_=std::make_unique<ScanLocalizer>(*memory_);
     router_settings_=map_router_settings(root);
     const auto mode=declare_parameter<std::string>("mode","moe");
     scenario_mode_=mode=="scenario";
+    localizer_=std::make_unique<ScanLocalizer>(*memory_,scenario_mode_);
     if(mode!="moe"&&!scenario_mode_)throw std::runtime_error("mode must be moe or scenario");
     local_sim_clock_=declare_parameter<bool>("local_steady_sim_clock",false);
     if (local_sim_clock_ && !get_parameter("use_sim_time").as_bool())
@@ -44,6 +44,7 @@ class Controller:public rclcpp::Node {
     RCLCPP_INFO(get_logger(),"TLN inference device: %s",device_name.c_str());
     const auto shared_path=declare_parameter<std::string>("unified_checkpoint","");
     scenario_race_=scenario_mode_&&declare_parameter<bool>("scenario_race_tln",true);
+    scenario_exit_reaccel_=scenario_mode_&&declare_parameter<bool>("scenario_exit_reaccel",false);
     if(scenario_mode_&&scenario_race_){
       if(device_name!="cpu")throw std::runtime_error("scenario RaceTLN must use CPU inference");
       race_=std::make_shared<Policy>(declare_parameter<std::string>("race_checkpoint","/workspace/models/v1.5/race.pt"),InferenceDevice::cpu);
@@ -103,17 +104,31 @@ class Controller:public rclcpp::Node {
       cfg.assume_passable=declare_parameter<bool>("scenario_assume_passable",false);
       cfg.visibility_enabled=declare_parameter<bool>("scenario_visibility",true);
       cfg.visibility_cost_weight=declare_parameter<double>("scenario_visibility_cost_weight",.12);
-      cfg.residual_checkpoint=declare_parameter<std::string>("residual_checkpoint","/workspace/models/v3/berlin.rcn");
+      const auto& overrides=get_node_parameters_interface()->get_parameter_overrides();
+      // An explicit legacy checkpoint also preserves the existing empty/off override.
+      cfg.verify_track_join=declare_parameter<bool>("scenario_verify_track_join",false);
+      cfg.apply_path_delta=declare_parameter<bool>("apply_path_delta",true);
+      cfg.path_reuse_mode=declare_parameter<std::string>("path_reuse_mode","legacy");
+      if(cfg.path_reuse_mode!="legacy" && cfg.path_reuse_mode!="original_first" && cfg.path_reuse_mode!="geometry")
+        throw std::invalid_argument("unknown path_reuse_mode");
+      cfg.path_capture_prefix=declare_parameter<std::string>("path_capture_prefix","");
+      cfg.path_checkpoint=declare_parameter<std::string>("path_residual_checkpoint",
+        overrides.count("residual_checkpoint")?"":"/workspace/models/v3/berlin-path-residual.pt");
+      cfg.residual_checkpoint=declare_parameter<std::string>("residual_checkpoint","");
       cfg.no_path_snapshot=declare_parameter<std::string>("scenario_no_path_snapshot","");
       cfg.gpu_profile=declare_parameter<std::string>("scenario_gpu_profile","");
       cfg.gate_capture=declare_parameter<std::string>("scenario_gate_capture","");
       cfg.record_path=declare_parameter<std::string>("scenario_record","");
       scenario_run_=declare_parameter<std::string>("scenario_run_id","local");
       scenario_=std::make_unique<scenario::Driver>(*track_,*memory_,cfg);
-      RCLCPP_INFO(get_logger(),"scenario planner: asynchronous CUDA, CPU RaceTLN %s, deterministic Avoid tracker, RCN %s",scenario_race_?"enabled":"disabled",cfg.residual_checkpoint.empty()?"disabled":"enabled");
+      RCLCPP_INFO(get_logger(),"scenario planner: asynchronous CUDA, CPU RaceTLN %s, deterministic Avoid tracker, control residual %s, path residual %s",scenario_race_?"enabled":"disabled",cfg.residual_checkpoint.empty()?"disabled":"enabled",cfg.path_checkpoint.empty()?"disabled":"enabled");
     }
     auto metrics=declare_parameter<std::string>("metrics","/workspace/runs/control.csv");
     std::filesystem::create_directories(std::filesystem::path(metrics).parent_path());metrics_.open(metrics);
+    if(declare_parameter<bool>("trace_registration",false)){
+      registration_log_.open(metrics+".registration.bin",std::ios::binary);
+      if(!registration_log_)throw std::runtime_error("cannot create registration trace");
+    }
     if(declare_parameter<bool>("trace_corridor",false)){
       corridor_log_.open(metrics+".corridor.jsonl");
       scan_log_.open(metrics+".receive.csv");scan_log_.precision(15);
@@ -124,7 +139,7 @@ class Controller:public rclcpp::Node {
     ControlTiming::header(metrics_);
     metrics_<<",scan_source_age_ms,pose_source_age_ms,policy_speed,lap_cap,corridor_cap,before_guard_speed,preview_brake,curve_cap,sight_cap,steering_cap,race_plan_cap,avoid_policy_steer,avoid_policy_verified,whole_lap_path_ready,cluster_evaluated,cluster_changed,exit_evaluated,exit_smoothed\n";
     if(scenario_mode_){scenario_metrics_.open(metrics+".scenario.csv");if(!scenario_metrics_)throw std::runtime_error("cannot create scenario metrics");
-      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s\n";}
+      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed\n";}
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
@@ -154,10 +169,55 @@ class Controller:public rclcpp::Node {
     }
     last_={0,0};publish(last_);
   }
+  // The stock bridge starts stepping physics on the first /drive, even at zero.
+  // Arm the scenario controller only after that command and a continuous second
+  // of fresh, advancing scans. Once armed, the normal latched 150 ms guard owns failures.
+  bool startup_scans_ready(double received, double stamp, double age) {
+    if (!startup_command_sent_ || age < 0 || age > .15 ||
+        drive_->get_subscription_count() == 0) {
+      startup_command_sent_ = drive_->get_subscription_count() > 0;
+      startup_begin_ = -1;
+      startup_stamp_ = -1;
+      return false;
+    }
+    if (stamp == startup_stamp_) return false;
+    if (startup_begin_ < 0 || stamp < startup_stamp_ || stamp-startup_stamp_ > .15 ||
+        received-startup_received_ > .15) startup_begin_ = received;
+    startup_stamp_ = stamp;
+    startup_received_ = received;
+    return received-startup_begin_ >= 1.;
+  }
+  bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
+    current.stamp=rclcpp::Time(msg.header.stamp).seconds();
+    current.angle_min=msg.angle_min;current.angle_max=msg.angle_max;
+    if(msg.ranges.size()<beams)return false;
+    current.explicit_angles=true;current.range_max=18;
+    int good=0;
+    for(int b=0;b<beams;++b){
+      const size_t index=std::lround(double(b)*(msg.ranges.size()-1)/(beams-1));
+      current.angles[b]=msg.angle_min+msg.angle_increment*index;
+      const float r=msg.ranges[index];
+      const bool valid=!std::isnan(r)&&r>msg.range_min&&r!=-INFINITY;
+      current.ranges[b]=valid?clamp(r,0,18):18;current.valid[b]=valid;good+=valid;
+    }
+    return good>=beams*.8;
+  }
   void tick(){try{
     if(finished_){publish({0,0});return;}
     const auto tick_time=steady();
     const double scan_age=tick_time-scan_received_;
+    if (scenario_mode_ && !startup_ready_) {
+      if (count_publishers("/drive") > 1) {refuse("drive_publisher_conflict"); return;}
+      if (pending_scans_.empty() || scan_age > .15) {
+        startup_begin_ = -1;
+        startup_stamp_ = -1;
+      } else {
+        const double stamp = rclcpp::Time(pending_scans_.back()->header.stamp).seconds();
+        startup_ready_ = startup_scans_ready(scan_received_, stamp, source_now()-stamp);
+      }
+      publish({0,0});
+      return;
+    }
     if(pending_scans_.empty() || scan_age>.15){
       if(last_scan_>=0)refuse("sensor_timeout");else publish({0,0});
       return;
@@ -170,24 +230,41 @@ class Controller:public rclcpp::Node {
     }
     if(stamp<=last_scan_ || stamp==held_scan_)return;
     auto begin=steady();ControlTiming timing;
-    Scan current;current.stamp=stamp;current.angle_min=scan_->angle_min;current.angle_max=scan_->angle_max;
-    if(scan_->ranges.size()<beams){refuse("missing_beams");return;}
-    current.explicit_angles=true;
-    int good=0;for(int b=0;b<beams;++b){size_t index=std::lround(double(b)*(scan_->ranges.size()-1)/(beams-1));float r=scan_->ranges[index];current.angles[b]=scan_->angle_min+scan_->angle_increment*index;
-      bool valid=!std::isnan(r)&&r>scan_->range_min&&r!= -INFINITY;
-      current.range_max=18;current.ranges[b]=valid?clamp(r,0,18):18;current.valid[b]=valid;good+=valid;}
-    if(good<beams*.8){refuse("invalid_ranges");return;}
+    Scan current;
+    if(!decode_scan(*scan_,current)){refuse("invalid_ranges");return;}
+    // A callback burst may contain an intermediate frame needed for scan-to-scan
+    // registration. Only the newest fresh frame is eligible for a drive command.
+    if(scenario_mode_ && last_scan_>=0 && stamp-last_scan_>.15){
+      for(const auto& msg:pending_scans_){
+        const double intermediate=rclcpp::Time(msg->header.stamp).seconds();
+        if(intermediate<=last_scan_ || intermediate-last_scan_>.15 ||
+           intermediate>=stamp || stamp-intermediate>.15)continue;
+        Scan bridge;
+        if(decode_scan(*msg,bridge) && localizer_->update(bridge,*track_,last_)){
+          last_scan_=intermediate;break;
+        }
+      }
+    }
+    if(registration_log_.is_open()){
+      registration_log_.write(reinterpret_cast<const char*>(&current.stamp),sizeof(current.stamp));
+      for(float value:{last_.steer,last_.speed,current.range_max})
+        registration_log_.write(reinterpret_cast<const char*>(&value),sizeof(value));
+      for(const auto* values:{&current.ranges,&current.valid,&current.angles})
+        registration_log_.write(reinterpret_cast<const char*>(values->data()),beams*sizeof(float));
+    }
     const bool initializing=!localizer_->locked();
     const auto estimate=localizer_->update(current,*track_,last_);
     if(!estimate){
       if(!initializing){
         const std::string reason=localizer_->rejection();
-        if(scenario_ && reason=="constrained_residual" && held_scan_<0 &&
-           source_now()-last_scan_<=.15){
+        // Reject the current estimate and brake. An isolated bad registration
+        // need not permanently disable a controller with a recent verified pose.
+        const double last_pose_age=source_now()-last_scan_;
+        if(scenario_ && last_pose_age>=0 && last_pose_age<=.15){
           // A single ambiguous longitudinal fit cannot authorize motion.
           // Brake now. Only an independently accepted subsequent scan may resume.
           held_scan_=stamp;last_={last_.steer,0};publish(last_);
-          RCLCPP_WARN(get_logger(),"holding for fresh scan after constrained wall fit");
+          RCLCPP_WARN(get_logger(),"holding for fresh scan after %s",reason.c_str());
           return;
         }
         if(!reported_fault_)RCLCPP_ERROR(get_logger(),"scan localizer rejected frame: %s dt=%.4f",reason.c_str(),stamp-last_scan_);
@@ -210,9 +287,12 @@ class Controller:public rclcpp::Node {
     timing.mark(ControlTiming::memory);
     CorridorTrace trace;
     scenario::Action action;
+    float learned_race_speed=-1,exit_increment=0;
+    Control track_proposal{};
     SectionDecision result{};
     if(scenario_){
       action=scenario_->step(*track_,*memory_,current,vmax_);
+      track_proposal=action.command;
       timing.mark(ControlTiming::corridor);
       Mode proposed=Mode::Avoid;
       if(scenario_race_&&action.race_clear){
@@ -221,7 +301,19 @@ class Controller:public rclcpp::Node {
           auto input=observe(scans_,state,*memory_,*track_,0,0);
           auto cmd=race_->infer(input,&timing);
           if(std::isfinite(cmd.steer)&&std::isfinite(cmd.speed)){
-            cmd.speed=std::min({cmd.speed*router_settings_.race_speed_scale,float(vmax_),action.race_speed_cap});
+            learned_race_speed=cmd.speed*router_settings_.race_speed_scale;
+            cmd.speed=std::min({learned_race_speed,float(vmax_),action.race_speed_cap});
+            // Let a fresh geometric path support acceleration on a straight
+            // when both speed envelopes have room above the learned proposal.
+            if(action.valid_plan && std::abs(cmd.steer)<.16f && action.visible_m>2.5f){
+              const float verified=std::min({float(vmax_),action.race_speed_cap,action.track_envelope});
+              cmd.speed=std::max(cmd.speed,std::min(verified,learned_race_speed+.85f));
+            }
+            if(scenario_exit_reaccel_){
+              const float supported=scenario_->exit_race_speed(action,cmd,state.v);
+              exit_increment=supported-cmd.speed;
+              cmd.speed=supported;
+            }
             // Avoid the learned correction when the Race expert is in charge.
             action.base=cmd;action.correction={};action.command=cmd;action.reason="scenario_race_tln";
             proposed=Mode::Race;
@@ -239,15 +331,18 @@ class Controller:public rclcpp::Node {
     else if(source_time-stamp>.15) refusal="scan_timeout";
     else if(local_sim_clock_ && stamp>source_time) refusal="sensor_clock_mismatch";
     if(refusal){
-      router_.stop(refusal);
+      if(scenario_mode_ && std::string(refusal)=="deadline")
+        router_.record_withheld_command(state);
+      else router_.stop(refusal);
       if(selected!=Mode::Emergency)result.reason=refusal;
       candidate={state.steer,0};selected=Mode::Emergency;valid=false;
     }
     if(last_progress_>=0){float delta=position-last_progress_;if(delta< -length/2)delta+=length;if(delta>length/2)delta-=length;if(fabs(delta)<2)progress_+=delta;}last_progress_=position;
     if(stop_laps_>0&&progress_>=length*stop_laps_){finished_=true;candidate={state.steer,0};valid=false;}
     last_=candidate;publish(candidate);
+    if(scenario_)scenario_->applied(candidate);
     if(scenario_){
-      scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<'\n';
+      scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<','<<action.race_speed_cap<<','<<learned_race_speed<<','<<action.track_envelope<<','<<action.tracking_cap<<','<<state.steer<<','<<track_proposal.speed<<','<<track_proposal.steer<<','<<action.obstacle_exit<<','<<exit_increment<<','<<action.join_changed<<'\n';
       if(step_%40==0)scenario_metrics_.flush();
       if(valid&&selected==Mode::Avoid)scenario_->record(*memory_,current,action,scenario_run_);
     }
@@ -272,16 +367,18 @@ class Controller:public rclcpp::Node {
   }catch(const std::exception& e){refuse("control_exception");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),2000,"control rejected: %s",e.what());}}
   std::unique_ptr<Track> track_;std::unique_ptr<Memory> memory_;std::shared_ptr<Policy> race_,avoid_;
   rclcpp::Clock sim_clock_{RCL_STEADY_TIME};
-  bool local_sim_clock_=false,scenario_mode_=false,scenario_race_=false;
+  bool local_sim_clock_=false,scenario_mode_=false,scenario_race_=false,scenario_exit_reaccel_=false;
   double scenario_clear_since_=-1;
   std::unique_ptr<scenario::Driver> scenario_;std::string scenario_run_;uint64_t scenario_epoch_=1;
   std::ofstream scenario_metrics_;
   double held_scan_=-1;
   LapEpoch finish_;
+  bool startup_ready_=false, startup_command_sent_=false;
+  double startup_begin_=-1, startup_stamp_=-1, startup_received_=-1;
   SectionRouter router_;RouterSettings router_settings_;double vmax_=0,deadline_=0,last_scan_=-1,scan_received_=0;Control last_;
   std::unique_ptr<ScanLocalizer> localizer_;std::deque<Scan> scans_;std::deque<sensor_msgs::msg::LaserScan::ConstSharedPtr> pending_scans_;
   int stop_laps_=0;bool finished_=false,reported_fault_=false;uint64_t step_=0;float progress_=0,last_progress_=-1;
-  std::ofstream metrics_,corridor_log_,scan_log_;std::atomic<bool> alive_{true};std::atomic<double> last_publish_{0};std::thread watchdog_;
+  std::ofstream metrics_,corridor_log_,scan_log_,registration_log_;std::atomic<bool> alive_{true};std::atomic<double> last_publish_{0};std::thread watchdog_;
   rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr drive_;rclcpp::Publisher<std_msgs::msg::String>::SharedPtr debug_;
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr reset_;rclcpp::TimerBase::SharedPtr timer_;

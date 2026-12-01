@@ -8,6 +8,7 @@ models/*
 models/v3/*
 !models/v3/berlin.rcn
 !models/v3/berlin-wsp.rcn
+!models/v3/berlin-path-residual.pt
 runs/
 
 /results/

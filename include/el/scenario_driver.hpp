@@ -25,12 +25,16 @@ struct Settings {
   float nominal_size=default_obstacle_size,position_step=.20f;
   bool assume_passable=false,visibility_enabled=true;
   float visibility_cost_weight=.12f;
-  std::string residual_checkpoint,record_path,no_path_snapshot,gpu_profile,gate_capture;
+  bool apply_path_delta=true,verify_track_join=false;
+  std::string path_reuse_mode="legacy";
+  std::string path_capture_prefix;
+  std::string residual_checkpoint,record_path,no_path_snapshot,gpu_profile,gate_capture,path_checkpoint;
 };
 struct Action {
   Control base{},correction{},command{};
   bool valid_plan=false,race_clear=false;int hypotheses=0,chosen=-1;
-  float race_speed_cap=0;
+  bool obstacle_exit=false,join_changed=false;
+  float race_speed_cap=0,track_envelope=0,tracking_cap=0;
   float planner_ms=0,age_ms=-1,visible_m=0;
   uint64_t generation=0;
   int visibility_candidates=0,visibility_completed=0;
@@ -42,6 +46,8 @@ class Driver {
   Driver(const Track&,const Memory&,Settings);~Driver();
   Driver(const Driver&)=delete;Driver& operator=(const Driver&)=delete;
   void invalidate();
+  void applied(Control command);
+  float exit_race_speed(const Action& path,Control race,float measured_speed) const;
   Action step(const Track&,const Memory&,const Scan&,float cap);
   // Only for data collection, after publication; not a scored timing run.
   void record(const Memory&,const Scan&,const Action&,const std::string& run);

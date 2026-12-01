@@ -1,0 +1,35 @@
+{
+  "drawn_utc": "2026-11-29T14:34:17.273800+00:00",
+  "cases": [
+    {
+      "seed": 723089762,
+      "obstacles": 1
+    },
+    {
+      "seed": 109420809,
+      "obstacles": 3
+    },
+    {
+      "seed": 331200231,
+      "obstacles": 5
+    },
+    {
+      "seed": 293540448,
+      "obstacles": 5
+    },
+    {
+      "seed": 901628773,
+      "obstacles": 3
+    },
+    {
+      "seed": 178404076,
+      "obstacles": 1
+    }
+  ],
+  "method": "OS randomness, distinct seeds, prior archived trial seeds excluded",
+  "duration_s": 180,
+  "required_clean_laps": 10,
+  "max_speed_mps": 3.5,
+  "sensor_timeout_ms": 150,
+  "apply_path_delta": false
+}
