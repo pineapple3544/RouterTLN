@@ -41,7 +41,7 @@ class SectionRouter {
   // is evaluated here; keep the same measured actuator and braking envelopes.
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
                                  float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
-                                 const Control* tracker_fallback=nullptr){
+                                 const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false){
     auto emergency=[&](const char* why){stop(why);return SectionDecision{Mode::Emergency,{car.steer,0},why,true};};
     if(stop_reason_)return emergency(stop_reason_);
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
@@ -73,7 +73,24 @@ class SectionRouter {
           }
         }
       }
-      if(!found)command.speed=0;
+      // A narrow bend can reject half speed even when a slower trajectory
+      // can stop clear. Use the same two brakes plus a longer held preview.
+      if(!found && allow_low_speed_preview){
+        for(float scale:{.35f,.22f}){
+          for(float steer:{command.steer,car.steer,committed.steer}){
+            const Control trial{clamp(steer,-.4f,.4f),command.speed*scale};
+            if(preview_safe(trial) &&
+               !command_refusal(memory,car,committed,trial,dyn,.30f,30,nullptr,.025f)){
+              command=trial;reason="scenario_verified_low_speed";found=true;break;
+            }
+          }
+          if(found)break;
+        }
+      }
+      if(!found){
+        command.speed=0;
+        if(allow_low_speed_preview)reason="scenario_guard_hold";
+      }
     }
     const char* refusal=command_refusal(memory,car,committed,command,dyn,dt,ticks,nullptr);
     if(refusal){

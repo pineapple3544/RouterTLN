@@ -117,7 +117,8 @@ class Controller:public rclcpp::Node {
       cfg.path_checkpoint=declare_parameter<std::string>("path_residual_checkpoint",
         (cfg.hybrid_control || overrides.count("residual_checkpoint"))?"":"/workspace/models/v3/berlin-path-residual.pt");
       cfg.residual_checkpoint=declare_parameter<std::string>("residual_checkpoint",
-        cfg.hybrid_control?"/workspace/models/v3/berlin.rcn":"");
+        "");
+      scenario_tracker_only_=cfg.hybrid_control && cfg.residual_checkpoint.empty();
       if(cfg.hybrid_control && !cfg.path_checkpoint.empty())
         throw std::invalid_argument("scenario_hybrid_control uses a control residual; clear path_residual_checkpoint");
       cfg.no_path_snapshot=declare_parameter<std::string>("scenario_no_path_snapshot","");
@@ -314,6 +315,8 @@ class Controller:public rclcpp::Node {
               const float verified=std::min({float(vmax_),action.race_speed_cap,action.track_envelope});
               cmd.speed=std::max(cmd.speed,std::min(verified,learned_race_speed+.85f));
             }
+            if(scenario_tracker_only_)
+              cmd.speed=scenario_->tracker_race_speed(action,cmd,state.v);
             if(scenario_exit_reaccel_){
               const float supported=scenario_->exit_race_speed(action,cmd,state.v);
               exit_increment=supported-cmd.speed;
@@ -330,7 +333,7 @@ class Controller:public rclcpp::Node {
         scenario_->correct_selected_avoid(action);
         if(action.residual_evaluated)tracker_fallback=&action.base;
       }
-      result=router_.guard_external(*memory_,state,action.command,vmax_,.025f,action.valid_plan||proposed==Mode::Race,action.reason,proposed,tracker_fallback);
+      result=router_.guard_external(*memory_,state,action.command,vmax_,.025f,action.valid_plan||proposed==Mode::Race,action.reason,proposed,tracker_fallback,scenario_tracker_only_ && proposed==Mode::Avoid);
     }else result=router_.step(*track_,*memory_,state,scans_,*race_,*avoid_,vmax_,.025f,stamp,router_settings_,&timing,corridor_log_.is_open()?&trace:nullptr);
     timing.mark(ControlTiming::safety);
     auto selected=result.mode;auto candidate=result.command;bool hazard=result.blocked,valid=selected!=Mode::Emergency;
@@ -377,7 +380,7 @@ class Controller:public rclcpp::Node {
   }catch(const std::exception& e){refuse("control_exception");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),2000,"control rejected: %s",e.what());}}
   std::unique_ptr<Track> track_;std::unique_ptr<Memory> memory_;std::shared_ptr<Policy> race_,avoid_;
   rclcpp::Clock sim_clock_{RCL_STEADY_TIME};
-  bool local_sim_clock_=false,scenario_mode_=false,scenario_hybrid_control_=false,scenario_race_=false,scenario_exit_reaccel_=false;
+  bool local_sim_clock_=false,scenario_mode_=false,scenario_hybrid_control_=false,scenario_tracker_only_=false,scenario_race_=false,scenario_exit_reaccel_=false;
   double scenario_clear_since_=-1;
   std::unique_ptr<scenario::Driver> scenario_;std::string scenario_run_;uint64_t scenario_epoch_=1;
   std::ofstream scenario_metrics_;

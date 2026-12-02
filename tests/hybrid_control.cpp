@@ -48,4 +48,17 @@ int main(int argc,char** argv){
   require(std::string(legacy.reason)==rejected.reason && legacy.command.steer==rejected.command.steer &&
           legacy.command.speed==rejected.command.speed,"unverified tracker bypassed the guard");
   require(decide(corrected,&base,false).command.speed==0,"missing plan produced motion");
+  // At this bend even half speed fails the braking preview. A slower arc
+  // fits the known wall and still requires a valid geometric plan.
+  State bend{-1.275f,-4.325f,2.55f,.55f,.25f,0};
+  auto bend_command=[&](bool allow_low_speed,bool valid){
+    SectionRouter router;
+    return router.guard_external(map,bend,{.28f,2.f},4.6f,.025f,valid,"tracker",
+                                 Mode::Avoid,nullptr,allow_low_speed);
+  };
+  require(bend_command(false,true).command.speed==0,"expected ordinary preview to brake");
+  auto slow=bend_command(true,true);
+  require(std::string(slow.reason)=="scenario_verified_low_speed" &&
+          slow.command.speed>0 && slow.command.speed<1.f,"safe low-speed trajectory missing");
+  require(bend_command(true,false).command.speed==0,"low-speed check requires a valid plan");
 }

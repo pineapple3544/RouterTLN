@@ -1,0 +1,462 @@
+{
+  "runs": [
+    {
+      "case": "residual/r1-178876957-5",
+      "seed": 178876957,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00169837700003,
+      "laps": 10,
+      "best_lap_s": 16.01,
+      "mean_lap_s": 17.315,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 108.642743,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 108.42602199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "residual",
+      "obstacles": 5,
+      "residual_evaluations": 5045,
+      "race_evaluations": 0,
+      "fallback": 97,
+      "control_cycles": 7044,
+      "positive_speed_delta": 2302,
+      "race_cycles": 1481,
+      "mean_abs_applied_steer_delta": 0.02394662418235877,
+      "mean_applied_speed_delta": -0.053328620218037665,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_track",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 11
+    },
+    {
+      "case": "residual/r1-1796309020-3",
+      "seed": 1796309020,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.02267338499996,
+      "laps": 10,
+      "best_lap_s": 15.92,
+      "mean_lap_s": 16.5441,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 4,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 96.946075,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 96.81844199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "residual",
+      "obstacles": 3,
+      "residual_evaluations": 3874,
+      "race_evaluations": 0,
+      "fallback": 66,
+      "control_cycles": 6997,
+      "positive_speed_delta": 1744,
+      "race_cycles": 2703,
+      "mean_abs_applied_steer_delta": 0.022700835054207537,
+      "mean_applied_speed_delta": -0.05820501239029427,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_track",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 11
+    },
+    {
+      "case": "residual/r1-249728287-1",
+      "seed": 249728287,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00390340600006,
+      "laps": 11,
+      "best_lap_s": 15.049,
+      "mean_lap_s": 15.641818181818183,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 89.74364299999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 89.857129,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "residual",
+      "obstacles": 1,
+      "residual_evaluations": 2634,
+      "race_evaluations": 0,
+      "fallback": 36,
+      "control_cycles": 6977,
+      "positive_speed_delta": 1130,
+      "race_cycles": 4022,
+      "mean_abs_applied_steer_delta": 0.022441088838268793,
+      "mean_applied_speed_delta": -0.061285614274867124,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_race_tln",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 12
+    },
+    {
+      "case": "tracker/r1-178876957-5",
+      "seed": 178876957,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00221276699995,
+      "laps": 10,
+      "best_lap_s": 16.07,
+      "mean_lap_s": 16.710900000000002,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 70.532045,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 70.541523,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "tracker",
+      "obstacles": 5,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7094,
+      "positive_speed_delta": 0,
+      "race_cycles": 1648,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_guard_preview",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 11
+    },
+    {
+      "case": "tracker/r1-1796309020-3",
+      "seed": 1796309020,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00558477200002,
+      "laps": 11,
+      "best_lap_s": 15.5,
+      "mean_lap_s": 16.173454545454543,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 91.17199199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 91.184294,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "tracker",
+      "obstacles": 3,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7064,
+      "positive_speed_delta": 0,
+      "race_cycles": 2799,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_race_tln",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 12
+    },
+    {
+      "case": "tracker/r1-249728287-1",
+      "seed": 249728287,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.01132099000006,
+      "laps": 11,
+      "best_lap_s": 14.76,
+      "mean_lap_s": 15.369,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 5,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 120.114412,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 120.14388699999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "tracker",
+      "obstacles": 1,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7082,
+      "positive_speed_delta": 0,
+      "race_cycles": 4170,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_race_tln",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 12
+    },
+    {
+      "case": "v17/r1-178876957-5",
+      "seed": 178876957,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": false,
+      "outcome": "duration",
+      "elapsed_s": 180.0064234240001,
+      "laps": 10,
+      "best_lap_s": 15.55,
+      "mean_lap_s": 16.5798,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.018976870000187773,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 93.313867,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 93.2154,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "v17",
+      "obstacles": 5,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7088,
+      "positive_speed_delta": 0,
+      "race_cycles": 1394,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_track",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 11
+    },
+    {
+      "case": "v17/r1-1796309020-3",
+      "seed": 1796309020,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00717824000003,
+      "laps": 11,
+      "best_lap_s": 15.389,
+      "mean_lap_s": 16.117363636363635,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 132.222412,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 132.231099,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "v17",
+      "obstacles": 3,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7086,
+      "positive_speed_delta": 0,
+      "race_cycles": 2841,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_track",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 12
+    },
+    {
+      "case": "v17/r1-249728287-1",
+      "seed": 249728287,
+      "binary": "21bd6660727d1d98aa3d8161ffb13670d71164b587af10f5182574862a0cd568",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00325295499988,
+      "laps": 11,
+      "best_lap_s": 14.8,
+      "mean_lap_s": 15.371818181818183,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 88.07098099999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 88.086311,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "profile": "v17",
+      "obstacles": 1,
+      "residual_evaluations": 0,
+      "race_evaluations": 0,
+      "fallback": 0,
+      "control_cycles": 7100,
+      "positive_speed_delta": 0,
+      "race_cycles": 4196,
+      "mean_abs_applied_steer_delta": null,
+      "mean_applied_speed_delta": null,
+      "net_creep_commands": 0,
+      "last_reason": "scenario_race_tln",
+      "minimum_distinct_speed_s": 0.0,
+      "layout_count": 12
+    }
+  ],
+  "layout_pairs": {
+    "178876957": {
+      "residual vs tracker": {
+        "common_layouts": 11,
+        "identical": 11
+      },
+      "residual vs v17": {
+        "common_layouts": 11,
+        "identical": 11
+      },
+      "tracker vs v17": {
+        "common_layouts": 11,
+        "identical": 11
+      }
+    },
+    "1796309020": {
+      "residual vs tracker": {
+        "common_layouts": 11,
+        "identical": 11
+      },
+      "residual vs v17": {
+        "common_layouts": 11,
+        "identical": 11
+      },
+      "tracker vs v17": {
+        "common_layouts": 12,
+        "identical": 12
+      }
+    },
+    "249728287": {
+      "residual vs tracker": {
+        "common_layouts": 12,
+        "identical": 12
+      },
+      "residual vs v17": {
+        "common_layouts": 12,
+        "identical": 12
+      },
+      "tracker vs v17": {
+        "common_layouts": 12,
+        "identical": 12
+      }
+    }
+  }
+}

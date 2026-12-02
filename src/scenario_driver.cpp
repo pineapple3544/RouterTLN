@@ -25,6 +25,24 @@ template<size_t O,size_t I> std::array<float,O> layer(const std::array<float,I>&
   std::array<float,O> out{};for(size_t i=0;i<O;++i){float y=b[i];for(size_t j=0;j<I;++j)y+=w[i*I+j]*x[j];out[i]=relu?fmaxf(0.f,y):tanhf(y);}return out;
 }
 struct Width {float lo=0,hi=0;};
+// The track normal can pass beside a wall tip at the entry to a bend.
+Width passage_room(const Memory& memory,const MapView& grid,float x,float y,
+                   float tx,float ty,float radius,float left,float right){
+  const float cell=grid.resolution;
+  const float cx=grid.x0+(floorf((x-grid.x0)/cell)+.5f)*cell;
+  const float cy=grid.y0+(floorf((y-grid.y0)/cell)+.5f)*cell;
+  const int n=int(ceilf(radius/cell));
+  for(int i=-n;i<=n;++i)for(int j=-n;j<=n;++j){
+    const float wx=cx+j*cell,wy=cy+i*cell,dx=wx-x,dy=wy-y;
+    const float sq=dx*dx+dy*dy;
+    if(sq>radius*radius || !memory.static_blocked(wx,wy))continue;
+    const float lat=tx*dy-ty*dx;
+    if(lat*lat<.04f*sq)continue;
+    const float gap=fmaxf(0.f,sqrtf(sq)-.71f*cell);
+    if(lat>0)left=fminf(left,gap);else right=fminf(right,gap);
+  }
+  return {-right,left};
+}
 std::vector<Width> analyze(const Track& t,const Memory& m){
   std::vector<Width> out;out.reserve(t.points.size());
   for(const auto& p:t.points){
@@ -157,53 +175,98 @@ float pursuit_steer(const Path& path,int near,const State& car,bool tight=false)
   return clamp(atan2f(2*.3302f*lateral,fmaxf(.02f,dx*dx+dy*dy)),-.4f,.4f);
 }
 
+// Project the delayed axle position onto the path before measuring lookahead.
+float delayed_pursuit(const Path& path,int near,const State& car,bool tight,Control previous,float slip){
+  DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},
+                   {previous.steer,previous.steer}};
+  for(int i=0;i<4;++i)dyn=physics_step(dyn,previous,Vehicle{});
+  const State axle=basic(dyn);
+  int j=std::max(0,near-1);
+  float fraction=0;
+  for(;j<points-1;++j){
+    const auto& a=path.p[j];const auto& b=path.p[j+1];
+    const float dx=b.x-a.x,dy=b.y-a.y,ds=dx*dx+dy*dy;
+    if(ds<1.e-7f)continue;
+    fraction=((axle.x-a.x)*dx+(axle.y-a.y)*dy)/ds;
+    if(fraction<1.f)break;
+  }
+  j=std::min(j,points-2);
+  const float look=tight?clamp(.38f+.09f*axle.v,.38f,.68f):clamp(.45f+.16f*axle.v,.45f,1.f);
+  const float aim=path.p[j].s+clamp(fraction,0.f,1.f)*(path.p[j+1].s-path.p[j].s)+look;
+  while(j<points-2 && path.p[j+1].s<aim)++j;
+  const auto& a=path.p[j];const auto& b=path.p[j+1];
+  const float q=clamp((aim-a.s)/fmaxf(.001f,b.s-a.s),0.f,1.f);
+  const float dx=a.x+q*(b.x-a.x)-axle.x,dy=a.y+q*(b.y-a.y)-axle.y;
+  return clamp(atan2f(.6604f*(-sinf(axle.yaw)*dx+cosf(axle.yaw)*dy),fmaxf(.02f,dx*dx+dy*dy)),-.4f,.4f);
+}
+
+// A trajectory can clear the next box while its stopping arc clips the
+// inside of the turn. Test the held-wheel braking arc at future rollout poses.
+bool stopping_arc_clear(const Memory& memory,State pose){
+  const Control braking{pose.steer,0};
+  for(int i=0;pose.v>.045f && i<100;++i){
+    pose=advance(pose,braking,.01f);
+    if(i%3!=2 && pose.v>.045f)continue;
+    if(footprint(memory,pose,.075f)>.5f || gym_front_blocked(memory,pose,.035f))return false;
+  }
+  return pose.v<=.045f;
+}
+
 // Score the approach with the steering delay and lateral dynamics used by
 // the independent guard. Select the command before a wheel or rear corner
 // consumes the braking reserve on the next bend.
 Control track_with_clearance(const Memory& memory,const State& car,const Path& path,int near,
-                             Control nominal,float slip,Control committed){
+                             Control nominal,float slip,Control committed,bool preview_stop){
   if(car.v<.55f || nominal.speed<.4f)return nominal;
-  const float vref=nominal.speed;
   float best=INFINITY;
+  bool best_can_stop=false;
   Control chosen=nominal;
-  for(float delta:{0.f,-.07f,.07f,-.15f,.15f,-.26f,.26f,-.40f,.40f}){
-    Control first{clamp(nominal.steer+delta,-.4f,.4f),vref};
-    DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},{committed.steer,committed.steer}};
-    float risk=0,error=0,min_margin=.30f;int j=near;
-    for(int tick=0;tick<45;++tick){
-      State pose=basic(dyn);
-      while(j+1<points){
-        const auto& a=path.p[j];const auto& b=path.p[j+1];
-        if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
-        ++j;
-      }
-      Control u=first;
-      if(tick>=13)u.steer=pursuit_steer(path,j,pose,true);
-      dyn=physics_step(dyn,u,Vehicle{});
-      if(tick%3!=2)continue;
-      pose=basic(dyn);
-      if(!std::isfinite(pose.x)||!std::isfinite(pose.y)||!std::isfinite(pose.yaw)){risk+=1.e4f;break;}
-      float margin=.28f;
-      for(float pad:{.055f,.10f,.15f,.21f}){
-        if(footprint(memory,pose,pad)>.5f||gym_front_blocked(memory,pose,pad-.025f)){
-          margin=pad;break;
+  auto evaluate=[&](float vref){
+    for(float delta:{0.f,-.07f,.07f,-.15f,.15f,-.26f,.26f,-.40f,.40f}){
+      Control first{clamp(nominal.steer+delta,-.4f,.4f),vref};
+      DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},{committed.steer,committed.steer}};
+      float risk=0,error=0,min_margin=.30f;int j=near;bool can_stop=true;
+      for(int tick=0;tick<45;++tick){
+        State pose=basic(dyn);
+        while(j+1<points){
+          const auto& a=path.p[j];const auto& b=path.p[j+1];
+          if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+          ++j;
         }
+        Control u=first;
+        if(tick>=13)u.steer=pursuit_steer(path,j,pose,true);
+        dyn=physics_step(dyn,u,Vehicle{});
+        if(tick%3!=2)continue;
+        pose=basic(dyn);
+        if(!std::isfinite(pose.x)||!std::isfinite(pose.y)||!std::isfinite(pose.yaw)){risk+=1.e4f;break;}
+        if(preview_stop && (tick==17 || tick==32) && !stopping_arc_clear(memory,pose)){
+          can_stop=false;risk+=26.f;
+        }
+        float margin=.28f;
+        for(float pad:{.055f,.10f,.15f,.21f}){
+          if(footprint(memory,pose,pad)>.5f||gym_front_blocked(memory,pose,pad-.025f)){
+            margin=pad;break;
+          }
+        }
+        min_margin=fminf(min_margin,margin);
+        if(margin<.06f){can_stop=false;risk+=70.f+(45-tick);break;}
+        risk+=.5f*fmaxf(0.f,.22f-margin);
+        const auto& ref=path.p[j];
+        const float lateral=-(pose.x-ref.x)*sinf(ref.yaw)+(pose.y-ref.y)*cosf(ref.yaw);
+        const float heading=wrap(pose.yaw-ref.yaw);
+        error+=1.8f*lateral*lateral+.30f*heading*heading;
       }
-      min_margin=fminf(min_margin,margin);
-      if(margin<.06f){risk+=70.f+(45-tick);break;}
-      risk+=.5f*fmaxf(0.f,.22f-margin);
-      const auto& ref=path.p[j];
-      const float lateral=-(pose.x-ref.x)*sinf(ref.yaw)+(pose.y-ref.y)*cosf(ref.yaw);
-      const float heading=wrap(pose.yaw-ref.yaw);
-      error+=1.8f*lateral*lateral+.30f*heading*heading;
+      const float score=risk+11.f*fmaxf(0.f,.19f-min_margin)+error+
+                        .45f*fabsf(first.steer-committed.steer)+.32f*fabsf(delta)+.45f*(nominal.speed-vref);
+      if(score<best){
+        best=score;chosen=first;best_can_stop=can_stop;
+        if(min_margin<=.15f)chosen.speed=fminf(chosen.speed,1.6f+5.f*fmaxf(0.f,min_margin-.055f));
+      }
     }
-    const float score=risk+11.f*fmaxf(0.f,.19f-min_margin)+error+
-                      .45f*fabsf(first.steer-committed.steer)+.32f*fabsf(delta);
-    if(score<best){
-      best=score;chosen=first;
-      if(min_margin<=.15f)chosen.speed=fminf(chosen.speed,1.6f+5.f*fmaxf(0.f,min_margin-.055f));
-    }
-  }
+  };
+  evaluate(nominal.speed);
+  if(preview_stop && !best_can_stop && nominal.speed>1.4f)
+    evaluate(.70f*nominal.speed);
   return chosen;
 }
 
@@ -944,7 +1007,8 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   const State& old=a.recent_poses.front();
   const float dx=car.x-old.x,dy=car.y-old.y;
   const float slip=hypotf(dx,dy)>.16f?clamp(wrap(atan2f(dy,dx)-old.yaw-.5f*wrap(car.yaw-old.yaw)),-.32f,.32f):0.f;
-  const auto frame=frame_for(t,a.widths,car,cap,a.cfg);
+  auto frame=frame_for(t,a.widths,car,cap,a.cfg);
+  const bool tracker_only=a.cfg.hybrid_control && !a.net.enabled();
   // On a bend the next obstacle may already be in the corridor while it
   // is well outside a straight rectangle in the current vehicle frame.
   for(const auto& box:a.boxes){
@@ -958,6 +1022,22 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
       tight_pass=true;
       approach_cap=fminf(approach_cap,sqrtf(3.25f*3.25f+2.f*a.cfg.brake*fmaxf(0.f,nearest*frame.spacing-1.f)));
     }
+  }
+  // Use extra cornering capacity only on a well observed, wide reference
+  // line. At obstacles and during a large tracking error use the nominal limit.
+  if(tracker_only && !tight_pass && fabsf(frame.offset)<.18f && fabsf(slip)<.12f){
+    float verified=0;
+    for(int j=1;j<points && j*frame.spacing<=2.8f;++j){
+      const auto& r=frame.ref[j];State pose{r.x,r.y,r.yaw};
+      if(footprint(m,pose,.23f)>.5f || gym_front_blocked(m,pose,.16f))break;
+      const float nx=-sinf(r.yaw),ny=cosf(r.yaw);
+      if(!recently_free(m,r.x+.20f*nx,r.y+.20f*ny,scan.stamp) ||
+         !recently_free(m,r.x-.20f*nx,r.y-.20f*ny,scan.stamp))break;
+      verified=j*frame.spacing;
+    }
+    const float room=clamp((verified-1.f)/1.6f,0.f,1.f);
+    frame.lateral_accel+=room*fmaxf(0.f,fminf(.22f*a.cfg.lateral_accel,
+                            .72f*Vehicle{}.mu*9.81f-a.cfg.lateral_accel));
   }
   if(a.last_request<0||now-a.last_request>=a.cfg.request_period){
     auto req=std::make_unique<Request>();req->frame=frame;
@@ -981,13 +1061,17 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
         const auto& row=t.points[j];
         const float tx=cosf(row.yaw),ty=sinf(row.yaw);
         const float d=-(box.x-row.x)*ty+(box.y-row.y)*tx;
-        const float left=a.widths[j].hi-d,right=d-a.widths[j].lo;
+        float left=a.widths[j].hi-d,right=d-a.widths[j].lo;
         // On the local cross-section, the difference in usable lane width
         // matters most when the narrow side leaves little tracking reserve.
         // The centre-to-wall distance includes half the obstacle. Once
         // both sides fit the box, swept vehicle and tracking reserve, extra
         // width alone does not justify crossing a clear racing line.
         const float needed=.71f*a.cfg.nominal_size+.13f+.32f+.09f;
+        if(tracker_only){
+          const auto room=passage_room(m,req->map,box.x,box.y,tx,ty,needed+.32f,left,right);
+          left=room.hi;right=-room.lo;
+        }
         const float squeeze=clamp((needed-fminf(left,right))/.24f,0.f,1.f);
         float bias=squeeze*clamp(8.f*(left-right),-6.f,6.f);
         const float free_line=fabsf(d)-.71f*a.cfg.nominal_size-.13f;
@@ -1031,7 +1115,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     if(footprint(m,s,.11f)>.5f||gym_front_blocked(m,s,.06f)){race_clear=false;break;}
     if(i<points-1){
       const float k=wrap(frame.ref[i+1].yaw-r.yaw)/station_step;
-      const float local=sqrtf(a.cfg.lateral_accel/fmaxf(.01f,fabsf(k)));
+      const float local=sqrtf(frame.lateral_accel/fmaxf(.01f,fabsf(k)));
       curve_cap=fminf(curve_cap,sqrtf(local*local+2*a.cfg.brake*fmaxf(0.f,i*station_step-.20f*car.v)));
     }
     if(i>=2&&visibility_open){
@@ -1142,11 +1226,12 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     }
   }
   float ey=-sinf(q.yaw)*(car.x-q.x)+cosf(q.yaw)*(car.y-q.y),heading=wrap(car.yaw-q.yaw);
-  const float steer=pursuit_steer(p,near,car,approaching_obstacle);
+  const float steer=tracker_only && !tight_pass?delayed_pursuit(p,near,car,approaching_obstacle,a.previous_command,slip):
+                                 pursuit_steer(p,near,car,approaching_obstacle);
   float visibility=visible_distance(p,near,m,scan.stamp);
   float profile=std::min(p.p[near].speed,p.p[std::min(points-1,near+2)].speed);
   float safe=std::min({approach_cap,profile,braking_cap(visibility,a.cfg.brake),
-                       sqrtf(a.cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(car.steer))))});
+                       sqrtf(frame.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(car.steer))))});
   if(p.candidate==candidates+1 && tight_pass && p.passage_reserve<.075f)
     safe=fminf(safe,2.35f);
   out.track_envelope=safe;
@@ -1163,14 +1248,14 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     delta=a.net.infer(a.last_features,&a.defer_speculation);
     out.residual_evaluated=a.net.enabled();
   }
-  out.set_tracking_command(delta,a.cfg.lateral_accel);
+  out.set_tracking_command(delta,frame.lateral_accel);
   if(tight_pass && motion_path)
-    out.command=track_with_clearance(m,car,p,near,out.command,slip,a.previous_command);
+    out.command=track_with_clearance(m,car,p,near,out.command,slip,a.previous_command,tracker_only);
   if(a.cfg.hybrid_control){
     // Clearance search may change steering. Apply its corner speed cap to
     // the tracker arm as well, so a zero residual reproduces that arm.
     out.base=out.command;
-    out.set_tracking_command({},a.cfg.lateral_accel);
+    out.set_tracking_command({},frame.lateral_accel);
     out.base=out.command;
     a.last_features=features(scan,m,p,near,out.base,observed);
   }
@@ -1185,6 +1270,17 @@ void Driver::correct_selected_avoid(Action& action){
   action.residual_evaluated=true;
 }
 void Driver::applied(Control command){impl_->previous_command=command;}
+float Driver::tracker_race_speed(const Action& action,Control race,float measured_speed)const{
+  if(!action.valid_plan || action.visible_m<=2.5f)return race.speed;
+  // The proposed tracker speed already includes the vehicle speed ceiling.
+  const auto& cfg=impl_->cfg;
+  const float steer_cap=sqrtf(cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(race.steer))));
+  const float supported=std::min({action.race_speed_cap,action.command.speed,action.track_envelope,steer_cap});
+  const float agreement=clamp(1.f-std::abs(race.steer-action.command.steer)/.10f,0.f,1.f);
+  const float increase=agreement*fmaxf(0.f,supported-race.speed);
+  const float next_speed=std::max(race.speed,measured_speed)+cfg.accel*cfg.request_period;
+  return fminf(race.speed+increase,next_speed);
+}
 float Driver::exit_race_speed(const Action& path,Control race,float measured_speed) const{
   if(!path.valid_plan || !path.race_clear || !path.obstacle_exit ||
      fabsf(path.command.steer-race.steer)>.10f)return race.speed;
