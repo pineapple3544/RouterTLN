@@ -1,0 +1,354 @@
+[
+  {
+    "order": 27,
+    "seed": 515178196,
+    "obstacles": 1,
+    "path": "r1-515178196-1/rosbag2",
+    "messages": 164755,
+    "size_bytes": 117522432,
+    "duration_s": 194.4801218509674,
+    "seconds_before_first_drive": 14.065534830093384,
+    "seconds_after_run_end": 0.41457319259643555,
+    "topics": {
+      "/tf": {
+        "messages": 69480,
+        "first_ns": 1796221991440556543,
+        "last_ns": 1796222172922306913
+      },
+      "/car_state/pose_GT": {
+        "messages": 17370,
+        "first_ns": 1796221991440406929,
+        "last_ns": 1796222172921952275
+      },
+      "/car_state/odom_GT": {
+        "messages": 17370,
+        "first_ns": 1796221991440297026,
+        "last_ns": 1796222172921832953
+      },
+      "/drive": {
+        "messages": 7599,
+        "first_ns": 1796221978442308159,
+        "last_ns": 1796222172618211070
+      },
+      "/el/status": {
+        "messages": 176,
+        "first_ns": 1796221992508305908,
+        "last_ns": 1796222171807988779
+      },
+      "/events/write_split": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/parameter_events": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/rosout": {
+        "messages": 224,
+        "first_ns": 1796221978442332195,
+        "last_ns": 1796222171808011542
+      },
+      "/scan": {
+        "messages": 17370,
+        "first_ns": 1796221991439887794,
+        "last_ns": 1796222172921609067
+      },
+      "/sim/lap_count": {
+        "messages": 12,
+        "first_ns": 1796221992523128637,
+        "last_ns": 1796222158292888057
+      },
+      "/vesc/sensors/imu/raw": {
+        "messages": 17370,
+        "first_ns": 1796221991441036415,
+        "last_ns": 1796222172922430011
+      },
+      "/sim/collision": {
+        "messages": 17370,
+        "first_ns": 1796221991439999741,
+        "last_ns": 1796222172921641729
+      },
+      "/initialpose": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/sim/obstacles": {
+        "messages": 207,
+        "first_ns": 1796221978448744378,
+        "last_ns": 1796222172797918748
+      },
+      "/sim/obstacles/markers": {
+        "messages": 207,
+        "first_ns": 1796221978452389141,
+        "last_ns": 1796222172798173633
+      }
+    }
+  },
+  {
+    "order": 28,
+    "seed": 980679339,
+    "obstacles": 5,
+    "path": "r1-980679339-5/rosbag2",
+    "messages": 160661,
+    "size_bytes": 115150848,
+    "duration_s": 203.83126831054688,
+    "seconds_before_first_drive": 23.480031967163086,
+    "seconds_after_run_end": 0.35108375549316406,
+    "topics": {
+      "/sim/lap_count": {
+        "messages": 11,
+        "first_ns": 1796222199228044546,
+        "last_ns": 1796222368647825644
+      },
+      "/sim/collision": {
+        "messages": 16927,
+        "first_ns": 1796222184827986357,
+        "last_ns": 1796222379557193672
+      },
+      "/rosout": {
+        "messages": 221,
+        "first_ns": 1796222175726696225,
+        "last_ns": 1796222378481134299
+      },
+      "/parameter_events": {
+        "messages": 61,
+        "first_ns": 1796222184823596998,
+        "last_ns": 1796222185186947395
+      },
+      "/events/write_split": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/car_state/odom_GT": {
+        "messages": 16927,
+        "first_ns": 1796222184828311080,
+        "last_ns": 1796222379557360473
+      },
+      "/drive": {
+        "messages": 7435,
+        "first_ns": 1796222185229873371,
+        "last_ns": 1796222379309719549
+      },
+      "/scan": {
+        "messages": 16927,
+        "first_ns": 1796222184827945861,
+        "last_ns": 1796222379557100971
+      },
+      "/sim/obstacles": {
+        "messages": 212,
+        "first_ns": 1796222177736894696,
+        "last_ns": 1796222378738508947
+      },
+      "/sim/obstacles/markers": {
+        "messages": 212,
+        "first_ns": 1796222177790213118,
+        "last_ns": 1796222378739162552
+      },
+      "/car_state/pose_GT": {
+        "messages": 16926,
+        "first_ns": 1796222184836657428,
+        "last_ns": 1796222379557438211
+      },
+      "/tf": {
+        "messages": 67704,
+        "first_ns": 1796222184836811294,
+        "last_ns": 1796222379557807282
+      },
+      "/vesc/sensors/imu/raw": {
+        "messages": 16926,
+        "first_ns": 1796222184837205148,
+        "last_ns": 1796222379557964665
+      },
+      "/initialpose": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/el/status": {
+        "messages": 172,
+        "first_ns": 1796222199207280886,
+        "last_ns": 1796222378481093852
+      }
+    }
+  },
+  {
+    "order": 29,
+    "seed": 2101423260,
+    "obstacles": 3,
+    "path": "r1-2101423260-3/rosbag2",
+    "messages": 165969,
+    "size_bytes": 118620160,
+    "duration_s": 204.27803134918213,
+    "seconds_before_first_drive": 23.929203271865845,
+    "seconds_after_run_end": 0.3407571315765381,
+    "topics": {
+      "/sim/obstacles": {
+        "messages": 214,
+        "first_ns": 1796222384478483449,
+        "last_ns": 1796222586479901415
+      },
+      "/sim/collision": {
+        "messages": 17493,
+        "first_ns": 1796222391567878881,
+        "last_ns": 1796222586644817065
+      },
+      "/sim/lap_count": {
+        "messages": 12,
+        "first_ns": 1796222406316403161,
+        "last_ns": 1796222582645803043
+      },
+      "/scan": {
+        "messages": 17493,
+        "first_ns": 1796222391567790778,
+        "last_ns": 1796222586644726319
+      },
+      "/rosout": {
+        "messages": 229,
+        "first_ns": 1796222382367551004,
+        "last_ns": 1796222585971121167
+      },
+      "/parameter_events": {
+        "messages": 64,
+        "first_ns": 1796222391563442242,
+        "last_ns": 1796222391950175649
+      },
+      "/events/write_split": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/drive": {
+        "messages": 7634,
+        "first_ns": 1796222391995228395,
+        "last_ns": 1796222586417632508
+      },
+      "/car_state/odom_GT": {
+        "messages": 17493,
+        "first_ns": 1796222391568158252,
+        "last_ns": 1796222586644995700
+      },
+      "/sim/obstacles/markers": {
+        "messages": 214,
+        "first_ns": 1796222384532533887,
+        "last_ns": 1796222586480353118
+      },
+      "/initialpose": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/vesc/sensors/imu/raw": {
+        "messages": 17491,
+        "first_ns": 1796222391585490786,
+        "last_ns": 1796222586645582369
+      },
+      "/tf": {
+        "messages": 69964,
+        "first_ns": 1796222391585032857,
+        "last_ns": 1796222586645464830
+      },
+      "/car_state/pose_GT": {
+        "messages": 17491,
+        "first_ns": 1796222391584904629,
+        "last_ns": 1796222586645085987
+      },
+      "/el/status": {
+        "messages": 177,
+        "first_ns": 1796222406297182796,
+        "last_ns": 1796222585971073817
+      }
+    }
+  },
+  {
+    "order": 30,
+    "seed": 1596154559,
+    "obstacles": 1,
+    "path": "r1-1596154559-1/rosbag2",
+    "messages": 168878,
+    "size_bytes": 120492032,
+    "duration_s": 204.61429142951965,
+    "seconds_before_first_drive": 24.23617148399353,
+    "seconds_after_run_end": 0.3710038661956787,
+    "topics": {
+      "/sim/obstacles": {
+        "messages": 215,
+        "first_ns": 1796222591490284291,
+        "last_ns": 1796222793491483249
+      },
+      "/sim/collision": {
+        "messages": 17809,
+        "first_ns": 1796222598528134327,
+        "last_ns": 1796222794016931905
+      },
+      "/sim/lap_count": {
+        "messages": 13,
+        "first_ns": 1796222613658083798,
+        "last_ns": 1796222789117961805
+      },
+      "/scan": {
+        "messages": 17809,
+        "first_ns": 1796222598528038839,
+        "last_ns": 1796222794016832888
+      },
+      "/rosout": {
+        "messages": 240,
+        "first_ns": 1796222589403584301,
+        "last_ns": 1796222793614826943
+      },
+      "/parameter_events": {
+        "messages": 91,
+        "first_ns": 1796222589468962880,
+        "last_ns": 1796222598894104917
+      },
+      "/events/write_split": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/drive": {
+        "messages": 7675,
+        "first_ns": 1796222598938338637,
+        "last_ns": 1796222793759241350
+      },
+      "/car_state/odom_GT": {
+        "messages": 17809,
+        "first_ns": 1796222598528399681,
+        "last_ns": 1796222794017128152
+      },
+      "/sim/obstacles/markers": {
+        "messages": 215,
+        "first_ns": 1796222591523159680,
+        "last_ns": 1796222793491863971
+      },
+      "/initialpose": {
+        "messages": 0,
+        "first_ns": null,
+        "last_ns": null
+      },
+      "/vesc/sensors/imu/raw": {
+        "messages": 17804,
+        "first_ns": 1796222598577399859,
+        "last_ns": 1796222794017875681
+      },
+      "/tf": {
+        "messages": 71216,
+        "first_ns": 1796222598577024137,
+        "last_ns": 1796222794017700064
+      },
+      "/car_state/pose_GT": {
+        "messages": 17804,
+        "first_ns": 1796222598576913666,
+        "last_ns": 1796222794017260659
+      },
+      "/el/status": {
+        "messages": 178,
+        "first_ns": 1796222613640077908,
+        "last_ns": 1796222793614746565
+      }
+    }
+  }
+]

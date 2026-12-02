@@ -1,0 +1,2177 @@
+{
+  "manifest": {
+    "drawn_utc": "2026-12-02T13:05:10.910482+00:00",
+    "git_commit": "4df217f861f40146031657ffe44f5a9a38c56784",
+    "controller_sha256": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+    "race_model_sha256": "bdf35c2e543223762824eaa80be40af9832a737806e3fb4e93a1c77f4aef822a",
+    "profile": "tracker",
+    "max_speed_mps": 4.6,
+    "sensor_guard_ms": 150,
+    "duration_s": 180,
+    "laps_required": 10,
+    "scoring": "first driving attempt per seed; existing strict criteria",
+    "order": "random permutation of 1,3,5 per block",
+    "cases": [
+      {
+        "order": 1,
+        "seed": 106913319,
+        "obstacles": 5
+      },
+      {
+        "order": 2,
+        "seed": 151778363,
+        "obstacles": 1
+      },
+      {
+        "order": 3,
+        "seed": 37849578,
+        "obstacles": 3
+      },
+      {
+        "order": 4,
+        "seed": 1898908823,
+        "obstacles": 1
+      },
+      {
+        "order": 5,
+        "seed": 295997308,
+        "obstacles": 3
+      },
+      {
+        "order": 6,
+        "seed": 42700831,
+        "obstacles": 5
+      },
+      {
+        "order": 7,
+        "seed": 1908472910,
+        "obstacles": 5
+      },
+      {
+        "order": 8,
+        "seed": 208269981,
+        "obstacles": 1
+      },
+      {
+        "order": 9,
+        "seed": 450905266,
+        "obstacles": 3
+      },
+      {
+        "order": 10,
+        "seed": 1615339823,
+        "obstacles": 3
+      },
+      {
+        "order": 11,
+        "seed": 141043473,
+        "obstacles": 1
+      },
+      {
+        "order": 12,
+        "seed": 760104065,
+        "obstacles": 5
+      },
+      {
+        "order": 13,
+        "seed": 596891896,
+        "obstacles": 3
+      },
+      {
+        "order": 14,
+        "seed": 166057320,
+        "obstacles": 1
+      },
+      {
+        "order": 15,
+        "seed": 1553642613,
+        "obstacles": 5
+      },
+      {
+        "order": 16,
+        "seed": 1598740890,
+        "obstacles": 5
+      },
+      {
+        "order": 17,
+        "seed": 261855724,
+        "obstacles": 1
+      },
+      {
+        "order": 18,
+        "seed": 989167805,
+        "obstacles": 3
+      },
+      {
+        "order": 19,
+        "seed": 719989180,
+        "obstacles": 3
+      },
+      {
+        "order": 20,
+        "seed": 747400912,
+        "obstacles": 5
+      },
+      {
+        "order": 21,
+        "seed": 509460624,
+        "obstacles": 1
+      },
+      {
+        "order": 22,
+        "seed": 1013504735,
+        "obstacles": 1
+      },
+      {
+        "order": 23,
+        "seed": 1743882722,
+        "obstacles": 5
+      },
+      {
+        "order": 24,
+        "seed": 646444459,
+        "obstacles": 3
+      },
+      {
+        "order": 25,
+        "seed": 740390914,
+        "obstacles": 3
+      },
+      {
+        "order": 26,
+        "seed": 1251265638,
+        "obstacles": 5
+      },
+      {
+        "order": 27,
+        "seed": 515178196,
+        "obstacles": 1
+      },
+      {
+        "order": 28,
+        "seed": 980679339,
+        "obstacles": 5
+      },
+      {
+        "order": 29,
+        "seed": 2101423260,
+        "obstacles": 3
+      },
+      {
+        "order": 30,
+        "seed": 1596154559,
+        "obstacles": 1
+      }
+    ]
+  },
+  "metrics": {
+    "1": {
+      "all": {
+        "runs": 10,
+        "passed": 9,
+        "full_180s": 10,
+        "ten_laps": 10,
+        "laps": 116,
+        "min_laps": 11,
+        "max_laps": 12,
+        "best_lap_runs": 10,
+        "mean_best_s": 14.4149,
+        "mean_seed_lap_s": 14.890107575757575,
+        "pooled_lap_mean_s": 14.881827586206896,
+        "fastest_s": 13.96,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 1,
+        "stationary_runs": 0,
+        "faults": {}
+      },
+      "strict_passes": {
+        "runs": 9,
+        "passed": 9,
+        "full_180s": 9,
+        "ten_laps": 9,
+        "laps": 104,
+        "min_laps": 11,
+        "max_laps": 12,
+        "best_lap_runs": 9,
+        "mean_best_s": 14.424333333333333,
+        "mean_seed_lap_s": 14.9104898989899,
+        "pooled_lap_mean_s": 14.902038461538462,
+        "fastest_s": 13.96,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 0,
+        "stationary_runs": 0,
+        "faults": {}
+      }
+    },
+    "3": {
+      "all": {
+        "runs": 10,
+        "passed": 6,
+        "full_180s": 8,
+        "ten_laps": 8,
+        "laps": 102,
+        "min_laps": 5,
+        "max_laps": 11,
+        "best_lap_runs": 10,
+        "mean_best_s": 15.2013,
+        "mean_seed_lap_s": 15.81907898989899,
+        "pooled_lap_mean_s": 15.83406862745098,
+        "fastest_s": 14.989,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 4,
+        "stationary_runs": 2,
+        "faults": {
+          "scan_timeout": 1
+        }
+      },
+      "strict_passes": {
+        "runs": 6,
+        "passed": 6,
+        "full_180s": 6,
+        "ten_laps": 6,
+        "laps": 66,
+        "min_laps": 11,
+        "max_laps": 11,
+        "best_lap_runs": 6,
+        "mean_best_s": 15.155666666666667,
+        "mean_seed_lap_s": 15.763,
+        "pooled_lap_mean_s": 15.763,
+        "fastest_s": 14.989,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 0,
+        "stationary_runs": 0,
+        "faults": {}
+      }
+    },
+    "5": {
+      "all": {
+        "runs": 10,
+        "passed": 9,
+        "full_180s": 9,
+        "ten_laps": 9,
+        "laps": 98,
+        "min_laps": 6,
+        "max_laps": 11,
+        "best_lap_runs": 10,
+        "mean_best_s": 15.6181,
+        "mean_seed_lap_s": 16.62654787878788,
+        "pooled_lap_mean_s": 16.629295918367347,
+        "fastest_s": 15.041,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 1,
+        "stationary_runs": 1,
+        "faults": {}
+      },
+      "strict_passes": {
+        "runs": 9,
+        "passed": 9,
+        "full_180s": 9,
+        "ten_laps": 9,
+        "laps": 92,
+        "min_laps": 10,
+        "max_laps": 11,
+        "best_lap_runs": 9,
+        "mean_best_s": 15.642333333333333,
+        "mean_seed_lap_s": 16.652627272727273,
+        "pooled_lap_mean_s": 16.644782608695653,
+        "fastest_s": 15.041,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 0,
+        "stationary_runs": 0,
+        "faults": {}
+      }
+    },
+    "all": {
+      "all": {
+        "runs": 30,
+        "passed": 24,
+        "full_180s": 27,
+        "ten_laps": 27,
+        "laps": 316,
+        "min_laps": 5,
+        "max_laps": 12,
+        "best_lap_runs": 30,
+        "mean_best_s": 15.0781,
+        "mean_seed_lap_s": 15.778578148148148,
+        "pooled_lap_mean_s": 15.731132911392406,
+        "fastest_s": 13.96,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 6,
+        "stationary_runs": 3,
+        "faults": {
+          "scan_timeout": 1
+        }
+      },
+      "strict_passes": {
+        "runs": 24,
+        "passed": 24,
+        "full_180s": 24,
+        "ten_laps": 24,
+        "laps": 262,
+        "min_laps": 10,
+        "max_laps": 12,
+        "best_lap_runs": 24,
+        "mean_best_s": 15.063916666666668,
+        "mean_seed_lap_s": 15.776918939393939,
+        "pooled_lap_mean_s": 15.73087786259542,
+        "fastest_s": 13.96,
+        "collisions": 0,
+        "teleports": 0,
+        "control_over_25ms": 0,
+        "slow_runs": 0,
+        "stationary_runs": 0,
+        "faults": {}
+      }
+    }
+  },
+  "runs": [
+    {
+      "case": "main-tracker-holdout30-20261202/r1-106913319-5",
+      "seed": 106913319,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00095712800248,
+      "laps": 10,
+      "best_lap_s": 15.2,
+      "mean_lap_s": 16.706,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 5,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 84.867522,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 84.928068,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 1,
+      "obstacles": 5,
+      "completed_lap_times": [
+        17.67,
+        17.71,
+        16.33,
+        16.36,
+        17.41,
+        17.2,
+        15.93,
+        16.22,
+        15.2,
+        17.03
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-151778363-1",
+      "seed": 151778363,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00373513300292,
+      "laps": 12,
+      "best_lap_s": 14.449,
+      "mean_lap_s": 14.82425,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 96.336884,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 96.391688,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 2,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.92,
+        14.54,
+        14.9,
+        15.23,
+        15.13,
+        14.53,
+        14.449,
+        14.74,
+        14.56,
+        15.19,
+        14.91,
+        14.792
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-37849578-3",
+      "seed": 37849578,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "stopped",
+      "elapsed_s": 87.84706987399841,
+      "laps": 5,
+      "best_lap_s": 15.02,
+      "mean_lap_s": 15.485800000000001,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 6.050043505998474,
+      "stationary_s": 5.9402549266815186,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 81.305151,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 81.56039,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 3,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.489,
+        15.62,
+        16.01,
+        15.02,
+        15.29
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1898908823-1",
+      "seed": 1898908823,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00001758699727,
+      "laps": 12,
+      "best_lap_s": 14.37,
+      "mean_lap_s": 14.69675,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 73.698058,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 73.756469,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 4,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.74,
+        14.6,
+        15.02,
+        14.74,
+        14.44,
+        14.59,
+        14.88,
+        14.37,
+        14.81,
+        14.88,
+        14.61,
+        14.681
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-295997308-3",
+      "seed": 295997308,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.01397519700186,
+      "laps": 11,
+      "best_lap_s": 14.989,
+      "mean_lap_s": 15.549090909090909,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 0,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 66.082056,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 66.093057,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 5,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.98,
+        16.221,
+        14.989,
+        15.12,
+        15.71,
+        15.57,
+        16.18,
+        15.27,
+        15.64,
+        15.36,
+        15.0
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-42700831-5",
+      "seed": 42700831,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00571457799742,
+      "laps": 11,
+      "best_lap_s": 15.041,
+      "mean_lap_s": 16.29081818181818,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 95.36784,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 95.466567,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 6,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.47,
+        17.02,
+        16.28,
+        16.1,
+        16.959,
+        17.031,
+        15.959,
+        15.55,
+        15.49,
+        15.041,
+        17.299
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1908472910-5",
+      "seed": 1908472910,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00884282100014,
+      "laps": 10,
+      "best_lap_s": 15.84,
+      "mean_lap_s": 17.271,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 9,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 109.543115,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 109.478743,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 7,
+      "obstacles": 5,
+      "completed_lap_times": [
+        15.84,
+        17.4,
+        16.38,
+        17.69,
+        18.099,
+        16.78,
+        17.86,
+        18.2,
+        17.38,
+        17.081
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-208269981-1",
+      "seed": 208269981,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0016311069994,
+      "laps": 12,
+      "best_lap_s": 14.33,
+      "mean_lap_s": 14.813333333333333,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 8,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 101.984443,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 102.027526,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 8,
+      "obstacles": 1,
+      "completed_lap_times": [
+        15.11,
+        15.161,
+        15.349,
+        14.95,
+        14.34,
+        14.51,
+        14.86,
+        14.33,
+        15.01,
+        14.83,
+        14.39,
+        14.92
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-450905266-3",
+      "seed": 450905266,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "duration",
+      "elapsed_s": 180.00786945099753,
+      "laps": 11,
+      "best_lap_s": 15.46,
+      "mean_lap_s": 15.85090909090909,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 0,
+      "slow_s": 0.019261536999692908,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 66.84574599999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 66.882094,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 9,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.94,
+        15.801,
+        15.719,
+        15.752,
+        15.838,
+        15.68,
+        16.56,
+        16.08,
+        15.79,
+        15.74,
+        15.46
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1615339823-3",
+      "seed": 1615339823,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0033643989991,
+      "laps": 11,
+      "best_lap_s": 15.059,
+      "mean_lap_s": 15.617545454545455,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 4,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 77.153506,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 77.11119599999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 10,
+      "obstacles": 3,
+      "completed_lap_times": [
+        16.351,
+        15.059,
+        15.09,
+        15.18,
+        15.73,
+        15.63,
+        15.369,
+        16.501,
+        15.96,
+        15.08,
+        15.843
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-141043473-1",
+      "seed": 141043473,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0000156749993,
+      "laps": 11,
+      "best_lap_s": 14.85,
+      "mean_lap_s": 15.221909090909092,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 7,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 104.031722,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 103.92460799999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 11,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.89,
+        15.29,
+        14.85,
+        14.911,
+        15.09,
+        15.48,
+        15.93,
+        15.26,
+        15.39,
+        14.87,
+        15.48
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-760104065-5",
+      "seed": 760104065,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0021264620009,
+      "laps": 11,
+      "best_lap_s": 15.63,
+      "mean_lap_s": 16.292727272727273,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 77.952741,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 78.035297,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 12,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.34,
+        16.51,
+        17.03,
+        16.38,
+        15.9,
+        16.0,
+        15.67,
+        16.19,
+        16.63,
+        15.63,
+        16.94
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-596891896-3",
+      "seed": 596891896,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0001115030027,
+      "laps": 11,
+      "best_lap_s": 15.059,
+      "mean_lap_s": 15.559,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 90.836959,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 90.82665,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 13,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.71,
+        15.26,
+        15.17,
+        16.61,
+        15.059,
+        15.86,
+        15.26,
+        15.76,
+        15.19,
+        15.221,
+        16.049
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-166057320-1",
+      "seed": 166057320,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "duration",
+      "elapsed_s": 180.0078507299986,
+      "laps": 12,
+      "best_lap_s": 14.33,
+      "mean_lap_s": 14.706666666666665,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.033237460997042945,
+      "stationary_s": 0.0,
+      "repeated_odom": 5,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 90.402845,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 90.343443,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 14,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.86,
+        14.8,
+        14.921,
+        14.989,
+        14.811,
+        14.33,
+        14.599,
+        14.37,
+        14.72,
+        14.44,
+        15.02,
+        14.62
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1553642613-5",
+      "seed": 1553642613,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00868119500228,
+      "laps": 10,
+      "best_lap_s": 15.69,
+      "mean_lap_s": 16.4621,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 4,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 86.96416599999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 87.127005,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 15,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.761,
+        17.31,
+        16.28,
+        15.69,
+        16.05,
+        16.62,
+        16.41,
+        16.61,
+        16.21,
+        16.68
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1598740890-5",
+      "seed": 1598740890,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "stopped",
+      "elapsed_s": 113.45313619199806,
+      "laps": 6,
+      "best_lap_s": 15.4,
+      "mean_lap_s": 16.391833333333334,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 6.049853716001962,
+      "stationary_s": 5.860718250274658,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 98.06097199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 97.82153699999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 16,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.68,
+        16.801,
+        16.61,
+        16.36,
+        16.5,
+        15.4
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-261855724-1",
+      "seed": 261855724,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.02830052400168,
+      "laps": 11,
+      "best_lap_s": 14.88,
+      "mean_lap_s": 15.17,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 6,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 11,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 77.444952,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 77.370109,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 17,
+      "obstacles": 1,
+      "completed_lap_times": [
+        15.41,
+        15.36,
+        14.91,
+        14.88,
+        15.52,
+        14.96,
+        15.31,
+        15.21,
+        15.02,
+        15.18,
+        15.11
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-989167805-3",
+      "seed": 989167805,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0024284630017,
+      "laps": 11,
+      "best_lap_s": 15.159,
+      "mean_lap_s": 15.86890909090909,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 4,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 87.253509,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 87.322561,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 18,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.7,
+        16.36,
+        17.02,
+        15.159,
+        15.361,
+        15.559,
+        15.331,
+        15.569,
+        16.58,
+        15.829,
+        16.09
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-719989180-3",
+      "seed": 719989180,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "duration",
+      "elapsed_s": 180.00503312100045,
+      "laps": 11,
+      "best_lap_s": 15.289,
+      "mean_lap_s": 16.221636363636364,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.029677139998966595,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 102.383854,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 102.39734999999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 19,
+      "obstacles": 3,
+      "completed_lap_times": [
+        16.88,
+        15.74,
+        15.53,
+        16.36,
+        15.69,
+        16.61,
+        16.63,
+        17.82,
+        16.109,
+        15.78,
+        15.289
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-747400912-5",
+      "seed": 747400912,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.01030414200068,
+      "laps": 10,
+      "best_lap_s": 16.09,
+      "mean_lap_s": 16.572,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 11,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 6,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 108.91588399999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 108.835511,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 20,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.09,
+        16.19,
+        16.47,
+        16.57,
+        16.63,
+        16.58,
+        17.02,
+        16.21,
+        16.14,
+        17.82
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-509460624-1",
+      "seed": 509460624,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0047865339984,
+      "laps": 11,
+      "best_lap_s": 14.48,
+      "mean_lap_s": 15.059,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 8,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 121.279955,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 121.290234,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 21,
+      "obstacles": 1,
+      "completed_lap_times": [
+        15.42,
+        15.11,
+        14.48,
+        15.029,
+        15.596,
+        15.364,
+        14.6,
+        15.09,
+        15.19,
+        14.55,
+        15.22
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1013504735-1",
+      "seed": 1013504735,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00711907700315,
+      "laps": 12,
+      "best_lap_s": 13.96,
+      "mean_lap_s": 14.717500000000001,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 65.671661,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 65.53645399999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 22,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.83,
+        14.78,
+        14.56,
+        14.79,
+        13.96,
+        15.14,
+        14.65,
+        15.082,
+        14.468,
+        14.41,
+        15.47,
+        14.47
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1743882722-5",
+      "seed": 1743882722,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00001710799916,
+      "laps": 10,
+      "best_lap_s": 15.76,
+      "mean_lap_s": 16.801,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 5,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 106.402846,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 106.439138,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 23,
+      "obstacles": 5,
+      "completed_lap_times": [
+        15.78,
+        17.53,
+        15.76,
+        18.43,
+        17.04,
+        16.64,
+        16.3,
+        16.3,
+        17.2,
+        17.03
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-646444459-3",
+      "seed": 646444459,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "stopped",
+      "elapsed_s": 159.69449625299967,
+      "laps": 9,
+      "best_lap_s": 15.31,
+      "mean_lap_s": 16.054444444444446,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [
+        "scan_timeout"
+      ],
+      "rejected_frames": [],
+      "zero_command_holds": 6,
+      "slow_s": 6.050204959999974,
+      "stationary_s": 5.920713663101196,
+      "repeated_odom": 7,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 202.278012,
+          "over_150ms": 1,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 202.427527,
+          "over_150ms": 1,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 24,
+      "obstacles": 3,
+      "completed_lap_times": [
+        15.57,
+        15.97,
+        16.91,
+        15.31,
+        15.86,
+        17.241,
+        15.799,
+        15.63,
+        16.2
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-740390914-3",
+      "seed": 740390914,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0498314710021,
+      "laps": 11,
+      "best_lap_s": 15.369,
+      "mean_lap_s": 15.953454545454546,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 6,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 82.00879499999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 81.985721,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 25,
+      "obstacles": 3,
+      "completed_lap_times": [
+        16.11,
+        15.72,
+        15.51,
+        15.369,
+        16.23,
+        15.56,
+        15.769,
+        16.491,
+        16.219,
+        16.32,
+        16.19
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1251265638-5",
+      "seed": 1251265638,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.005732824,
+      "laps": 10,
+      "best_lap_s": 15.73,
+      "mean_lap_s": 16.536,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 82.15219599999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 82.093034,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 26,
+      "obstacles": 5,
+      "completed_lap_times": [
+        16.56,
+        16.78,
+        16.38,
+        17.28,
+        16.471,
+        17.329,
+        16.65,
+        16.32,
+        15.86,
+        15.73
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-515178196-1",
+      "seed": 515178196,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00001388999954,
+      "laps": 11,
+      "best_lap_s": 14.53,
+      "mean_lap_s": 15.07,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 9,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 92.09026899999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 92.32332199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 27,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.76,
+        15.24,
+        15.141,
+        15.34,
+        15.07,
+        15.322,
+        15.037,
+        15.25,
+        14.88,
+        14.53,
+        15.2
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-980679339-5",
+      "seed": 980679339,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00015257199993,
+      "laps": 10,
+      "best_lap_s": 15.8,
+      "mean_lap_s": 16.942,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 8,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 105.43352399999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 105.48456,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 28,
+      "obstacles": 5,
+      "completed_lap_times": [
+        17.2,
+        16.666,
+        16.795,
+        17.79,
+        15.94,
+        17.0,
+        15.8,
+        17.51,
+        17.619,
+        17.1
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-2101423260-3",
+      "seed": 2101423260,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0080708889982,
+      "laps": 11,
+      "best_lap_s": 15.299,
+      "mean_lap_s": 16.03,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 85.24365,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 85.401169,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 29,
+      "obstacles": 3,
+      "completed_lap_times": [
+        16.03,
+        15.96,
+        16.28,
+        15.299,
+        15.491,
+        15.47,
+        15.87,
+        17.11,
+        15.99,
+        16.23,
+        16.6
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "main-tracker-holdout30-20261202/r1-1596154559-1",
+      "seed": 1596154559,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00711610000144,
+      "laps": 12,
+      "best_lap_s": 13.97,
+      "mean_lap_s": 14.621666666666668,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 0,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 80.598078,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 80.59034299999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0,
+      "order": 30,
+      "obstacles": 1,
+      "completed_lap_times": [
+        14.65,
+        14.94,
+        14.76,
+        14.13,
+        14.329,
+        14.841,
+        15.39,
+        14.29,
+        14.76,
+        14.44,
+        13.97,
+        14.96
+      ],
+      "residual_evaluations": 0,
+      "observed_layout_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

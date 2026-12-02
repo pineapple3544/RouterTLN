@@ -1,0 +1,165 @@
+{
+  "drawn_utc": "2026-12-02T13:05:10.910482+00:00",
+  "git_commit": "4df217f861f40146031657ffe44f5a9a38c56784",
+  "controller_sha256": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+  "race_model_sha256": "bdf35c2e543223762824eaa80be40af9832a737806e3fb4e93a1c77f4aef822a",
+  "profile": "tracker",
+  "max_speed_mps": 4.6,
+  "sensor_guard_ms": 150,
+  "duration_s": 180,
+  "laps_required": 10,
+  "scoring": "first driving attempt per seed; existing strict criteria",
+  "order": "random permutation of 1,3,5 per block",
+  "cases": [
+    {
+      "order": 1,
+      "seed": 106913319,
+      "obstacles": 5
+    },
+    {
+      "order": 2,
+      "seed": 151778363,
+      "obstacles": 1
+    },
+    {
+      "order": 3,
+      "seed": 37849578,
+      "obstacles": 3
+    },
+    {
+      "order": 4,
+      "seed": 1898908823,
+      "obstacles": 1
+    },
+    {
+      "order": 5,
+      "seed": 295997308,
+      "obstacles": 3
+    },
+    {
+      "order": 6,
+      "seed": 42700831,
+      "obstacles": 5
+    },
+    {
+      "order": 7,
+      "seed": 1908472910,
+      "obstacles": 5
+    },
+    {
+      "order": 8,
+      "seed": 208269981,
+      "obstacles": 1
+    },
+    {
+      "order": 9,
+      "seed": 450905266,
+      "obstacles": 3
+    },
+    {
+      "order": 10,
+      "seed": 1615339823,
+      "obstacles": 3
+    },
+    {
+      "order": 11,
+      "seed": 141043473,
+      "obstacles": 1
+    },
+    {
+      "order": 12,
+      "seed": 760104065,
+      "obstacles": 5
+    },
+    {
+      "order": 13,
+      "seed": 596891896,
+      "obstacles": 3
+    },
+    {
+      "order": 14,
+      "seed": 166057320,
+      "obstacles": 1
+    },
+    {
+      "order": 15,
+      "seed": 1553642613,
+      "obstacles": 5
+    },
+    {
+      "order": 16,
+      "seed": 1598740890,
+      "obstacles": 5
+    },
+    {
+      "order": 17,
+      "seed": 261855724,
+      "obstacles": 1
+    },
+    {
+      "order": 18,
+      "seed": 989167805,
+      "obstacles": 3
+    },
+    {
+      "order": 19,
+      "seed": 719989180,
+      "obstacles": 3
+    },
+    {
+      "order": 20,
+      "seed": 747400912,
+      "obstacles": 5
+    },
+    {
+      "order": 21,
+      "seed": 509460624,
+      "obstacles": 1
+    },
+    {
+      "order": 22,
+      "seed": 1013504735,
+      "obstacles": 1
+    },
+    {
+      "order": 23,
+      "seed": 1743882722,
+      "obstacles": 5
+    },
+    {
+      "order": 24,
+      "seed": 646444459,
+      "obstacles": 3
+    },
+    {
+      "order": 25,
+      "seed": 740390914,
+      "obstacles": 3
+    },
+    {
+      "order": 26,
+      "seed": 1251265638,
+      "obstacles": 5
+    },
+    {
+      "order": 27,
+      "seed": 515178196,
+      "obstacles": 1
+    },
+    {
+      "order": 28,
+      "seed": 980679339,
+      "obstacles": 5
+    },
+    {
+      "order": 29,
+      "seed": 2101423260,
+      "obstacles": 3
+    },
+    {
+      "order": 30,
+      "seed": 1596154559,
+      "obstacles": 1
+    }
+  ]
+}
