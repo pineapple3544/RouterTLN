@@ -5,6 +5,7 @@
 #include "el/lap_plan.hpp"
 #include "el/policy.hpp"
 #include "el/avoid_corridor.hpp"
+#include "el/scenario_transition.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -24,6 +25,7 @@ struct SectionDecision {
   bool avoid_policy_verified=false;
   bool cluster_evaluated=false,cluster_changed=false,isolated_exit=false,exit_evaluated=false,exit_smoothed=false;
   float entry_blend=0.f;
+  bool transition_tested=false,transition_smoothed=false;
 };
 class SectionRouter {
   friend struct OfflineSnapshot;
@@ -32,16 +34,19 @@ class SectionRouter {
   bool avoiding() const {return avoiding_;}
   float distance_past_section()const{return position_-end_;}
   int side() const {return side_;}
+  void reset_transition(){transition_={};}
   void record_withheld_command(const State& car){
+    reset_transition();
     last_pose_=car;last_command_={car.steer,0};have_pose_=true;
   }
   void reset() { *this = SectionRouter{}; }
-  void stop(const char* reason) { if(!stop_reason_)stop_reason_=reason; }
+  void stop(const char* reason) { reset_transition(); if(!stop_reason_)stop_reason_=reason; }
   // Independent safety wrapper for the experimental planner. No TLN or lap plan
   // is evaluated here; keep the same measured actuator and braking envelopes.
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
                                  float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
-                                 const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false){
+                                 const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false,
+                                 const scenario::TransitionOptions& smoothing={},double stamp=-1,bool passing_exit=false){
     auto emergency=[&](const char* why){stop(why);return SectionDecision{Mode::Emergency,{car.steer,0},why,true};};
     if(stop_reason_)return emergency(stop_reason_);
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
@@ -56,7 +61,28 @@ class SectionRouter {
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
              !command_refusal(memory,car,committed,u,dyn,.18f,18,nullptr,.025f);
     };
-    if(plan_valid && command.speed>0 && !preview_safe(command)){
+    bool tested=false,smoothed=false;
+    if(plan_valid && command.speed>0 && stamp>=0 && (smoothing.entry || smoothing.exit)){
+      const float elapsed=transition_.update(mode,stamp,passing_exit,smoothing);
+      const float step=scenario::transition_steer_rate*std::min(elapsed,.05f);
+      const float diff=command.steer-committed.steer;
+      if(step>0 && std::abs(diff)>step){
+        tested=true;
+        Control gentle{committed.steer+clamp(diff,-step,step),command.speed};
+        const float lateral=gentle.speed*gentle.speed*fabsf(tanf(gentle.steer))/.3302f;
+        // Keep the destination controller's speed and braking authority. If
+        // the wider, longer preview fails, feed its original command to the
+        // unchanged guard below before considering any other alternatives.
+        if(lateral<=smoothing.lateral_accel &&
+           scenario::transition_join_clear(memory,dyn,gentle,command,stamp,transition_.until-stamp) &&
+           !command_refusal(memory,car,committed,gentle,dyn,.30f,30,nullptr,.08f) &&
+           preview_safe(gentle)){
+          command=gentle;
+          smoothed=true;
+        }else transition_.until=-1;
+      }
+    }else reset_transition();
+    if(plan_valid && command.speed>0 && !smoothed && !preview_safe(command)){
       // Check the unmodified tracker against both braking envelopes before
       // searching steering offsets around an unsafe learned proposal.
       bool found=tracker_fallback && tracker_fallback->speed>=0 && tracker_fallback->speed<=cap &&
@@ -114,6 +140,8 @@ class SectionRouter {
     }
     last_pose_=car;last_command_=command;have_pose_=true;
     SectionDecision d{mode,command,reason,mode==Mode::Avoid||!plan_valid};
+    d.transition_tested=tested;d.transition_smoothed=smoothed;
+    if(command.speed<=0)reset_transition();
     d.speed_limits.before_guard=command.speed;return d;
   }
 
@@ -472,6 +500,7 @@ class SectionRouter {
     float last_obstacle=-INFINITY,second_obstacle=INFINITY;
     bool cluster_evaluated=false,cluster_changed=false,isolated_exit=false;
     float entry_blend=0.f;
+  bool transition_tested=false,transition_smoothed=false;
     bool merge_clear = true;
     for (size_t i=0; i<points.size(); ++i) {
       auto& w = points[(n+i)%points.size()];
@@ -710,6 +739,7 @@ class SectionRouter {
     if(!std::isfinite(dyn.z[3]) || dyn.z[3]>=.045f) return "braking_horizon";
     return nullptr;
   }
+  scenario::TransitionWindow transition_{};
   State last_pose_{};
   Control last_command_{};
   bool have_pose_=false;

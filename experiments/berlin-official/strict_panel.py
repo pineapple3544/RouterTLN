@@ -13,7 +13,9 @@ def main():
     parser.add_argument('--stop-on-failure',action='store_true')
     parser.add_argument('--max-speed',type=float,default=3.5)
     parser.add_argument('--control-profile',choices=['v17','tracker','residual'],default='v17')
+    parser.add_argument('--transition-smoothing',choices=['off','entry','exit','both'])
     a=parser.parse_args()
+    smoothing=a.transition_smoothing or ('both' if a.control_profile=='tracker' else 'off')
     manifest=json.loads(Path(__file__).with_name('registration-holdout-seeds.json').read_text())
     panel.root=panel.root/a.name
     panel.root.mkdir(parents=True,exist_ok=True)
@@ -27,7 +29,7 @@ def main():
         count=cases[seed]
         folder=panel.root/f'r1-{seed}-{count}'
         if not folder.exists():
-            panel.trial(1,seed,count,True,a.max_speed,a.control_profile)
+            panel.trial(1,seed,count,True,a.max_speed,a.control_profile,smoothing)
         row=summarize(folder)
         assert row['seed']==seed and row['binary']==current
         actual=json.loads((folder/'drive/settings.json').read_text())
@@ -37,6 +39,10 @@ def main():
         with_residual=bool(actual.get('residual_checkpoint'))
         if (hybrid,with_residual)!=(a.control_profile!='v17',a.control_profile=='residual'):
             raise ValueError(f"{folder} already contains a different control profile")
+        actual_smoothing=(actual.get('scenario_smooth_entry',False),actual.get('scenario_smooth_exit',False))
+        if actual_smoothing!=(smoothing in ('entry','both'),smoothing in ('exit','both')):
+            raise ValueError(f"{folder} already contains a different transition setting")
+        row['transition_smoothing']=smoothing
         row['control_profile']=a.control_profile
         row['obstacles']=count
         row['max_speed']=a.max_speed

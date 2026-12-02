@@ -102,6 +102,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models/v3/berlin-path-residual.pt")
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/path-residual/outputs.json")
 endif()
 add_test(NAME scenario_lap_epoch COMMAND el_lap_epoch_test)
+add_executable(el_transition_test tests/scenario_transition.cpp)
+target_link_libraries(el_transition_test PRIVATE el_core)
+add_test(NAME scenario_clearance_transition COMMAND el_transition_test
+  "${CMAKE_CURRENT_SOURCE_DIR}/maps/berlin/berlin.yaml")
 add_executable(el_hybrid_control_test tests/hybrid_control.cpp)
 target_link_libraries(el_hybrid_control_test PRIVATE el_scenario_driver)
 add_test(NAME scenario_hybrid_control COMMAND el_hybrid_control_test

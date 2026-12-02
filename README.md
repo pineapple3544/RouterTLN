@@ -2,7 +2,22 @@
 
 RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 장애물을 피하며 달리도록 만든 ROS 2 제어기다. 학습된 RaceTLN은 익숙한 레이싱 라인에서 빠르지만, 처음 만난 장애물 옆에 차체가 지나갈 공간이나 제동 거리가 충분한지 조향 출력만으로 판단하기 어렵다. RouterTLN은 LiDAR로 기준선이 열려 있는지 확인해 RaceTLN에 주행을 맡기고, 회피가 필요하면 관측한 통로를 기하 제어기로 추종한다.
 
-**현재 설정은 잔차망을 끈 하이브리드 `tracker`이며 속도 상한은 4.6 m/s다.** Berlin 정방향에서 사전 추첨한 새 시드 30개 중 **27개(90%)가 180초 무충돌 10랩 이상**, **24개(80%)가 엄격 무정지 기준까지** 충족했다. 총 316랩을 완주했고 공식 충돌은 0건이었다. [30개 시드별 결과와 실패 기록](experiments/berlin-official/tracker-holdout30/README.md)
+**전환 수정 전 기준은 잔차망을 끈 하이브리드 `tracker`이며 속도 상한은 4.6 m/s다.** Berlin 정방향에서 사전 추첨한 새 시드 30개 중 **27개(90%)가 180초 무충돌 10랩 이상**, **24개(80%)가 엄격 무정지 기준까지** 충족했다. 총 316랩을 완주했고 공식 충돌은 0건이었다. [30개 시드별 결과와 실패 기록](experiments/berlin-official/tracker-holdout30/README.md)
+
+## 회피 진입과 복귀
+
+이 브랜치의 `tracker`는 Race→Avoid, 장애물 통과가 관측되어 Avoid에서 기준선 복귀를 시작하는 시점, Avoid→Race에서 최대 0.25초 동안 완만한 조향 후보를 확인한다. 모드 전환과 목적 모드의 속도 명령은 즉시 적용한다. 후보 조향은 직전에 발행한 명령에서 초당 1.2 rad 이내로 움직인다. 조향 지연을 반영한 0.35초 예측이 원래 명령의 궤적에 가까워지는지, 차폭 양쪽과 중앙에 최근 LiDAR 자유 공간이 있는지, 벽과 장애물을 피해 제동할 여유가 있는지 확인한다. 한 검사라도 실패하면 해당 전환의 완화를 중단하고 그 주기부터 원래 명령과 보호 절차를 사용한다.
+
+`scenario_smooth_entry`와 `scenario_smooth_exit`는 독립적인 ROS 파라미터다. 잔차 없는 하이브리드 추종기는 둘 다 기본으로 켠다. `control.csv.scenario.csv`의 `transition_tested`와 `transition_smoothed`는 후보 검사와 채택 여부를 기록한다. 아래는 같은 회귀 시드에서 네 설정을 비교하는 명령이다. 호스트에서 아래 빌드 절차를 먼저 마쳐야 한다.
+
+```bash
+for arm in off entry exit both; do
+  python3 experiments/berlin-official/strict_panel.py "transition-$arm" 178876957 \
+    --control-profile tracker --max-speed 4.6 --transition-smoothing "$arm"
+done
+```
+
+새 후보의 ROS 180초 완주율과 랩타임은 아직 미측정이다.
 
 ## 새 시드 30개 주행 결과
 
@@ -50,7 +65,7 @@ RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 �
 검증 환경은 WSL Ubuntu, Docker의 NVIDIA GPU 지원, ROS 2 Humble, RTX 5070 Ti다. 개발 이미지는 강사 제공 `misys:forza_full`에서 CUDA 12.8과 LibTorch를 사용해 빌드한다. 공식 평가 실행기는 원본 이미지 ID를 고정한다. 아래 명령은 해당 원본 이미지가 로컬에 있는 새 환경을 기준으로 한다. [Dockerfile](docker/Dockerfile) · [공식 실행기와 이미지 ID](experiments/berlin-official/pristine_panel.py)
 
 ```bash
-git clone https://github.com/pineapple3544/RouterTLN.git
+git clone --branch codex/clearance-aware-transitions https://github.com/pineapple3544/RouterTLN.git
 cd RouterTLN
 bash scripts/dev.sh image
 docker tag el-native:cuda12.8 el-migration:el-native-dev

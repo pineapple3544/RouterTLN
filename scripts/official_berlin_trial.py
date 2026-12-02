@@ -34,6 +34,8 @@ def main():
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
     parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
                         help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
+    parser.add_argument("--transition-smoothing", choices=["off","entry","exit","both"],
+                        help="compare steering transitions; tracker defaults to both")
     parser.add_argument("--controller-default", action="store_true", help="exercise deployed v3 checkpoint defaults")
     parser.add_argument("--path-reuse-mode", choices=["legacy","original_first","geometry"], default="legacy")
     parser.add_argument("--verify-track-join", action="store_true", help="check closed-loop entry into obstacle bypass paths")
@@ -51,6 +53,10 @@ def main():
         parser.error("external race stack cannot use in-process spawner tracing")
     if args.latency_window is not None and not 0 < args.latency_window < 180:
         parser.error("latency-window must be between zero and 180 seconds")
+    if args.transition_smoothing is not None and args.mode != "v3":
+        parser.error("transition-smoothing requires v3")
+    if args.transition_smoothing is None and args.hybrid_control == "tracker":
+        args.transition_smoothing = "both"
     if args.hybrid_control:
         if args.mode != "v3" or args.controller_default or args.path_residual_checkpoint:
             parser.error("hybrid-control requires v3 with control checkpoints only")
@@ -192,6 +198,9 @@ def main():
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
         if args.mode=="v3":
+            if args.transition_smoothing is not None:
+                params["scenario_smooth_entry"] = args.transition_smoothing in ("entry","both")
+                params["scenario_smooth_exit"] = args.transition_smoothing in ("exit","both")
             if args.hybrid_control:
                 params["scenario_hybrid_control"] = True
             if not args.controller_default:

@@ -15,7 +15,9 @@ w = json.loads((repo/"maps/berlin/global_waypoints.json").read_text())["global_t
 def docker(*args, **kwargs):
     return subprocess.run(["docker",*args], check=True, **kwargs)
 
-def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profile="v17"):
+def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profile="v17",transition_smoothing=None):
+    if transition_smoothing not in (None,"off","entry","exit","both"):
+        raise ValueError("unknown transition smoothing setting")
     case = f"r{rep}-{seed}-{count}"
     folder = root / case
     folder.mkdir()
@@ -44,6 +46,8 @@ def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profi
                     cmd += f" --hybrid-control {control_profile}"
                 else:
                     raise ValueError(f"unknown control profile: {control_profile}")
+                if transition_smoothing is not None:
+                    cmd += f" --transition-smoothing {transition_smoothing}"
                 if trace_registration:
                     cmd += " --trace-registration"
                 cmd += f" --max-speed {float(max_speed)}"
