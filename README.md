@@ -15,7 +15,7 @@ RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 �
 
 기본 `race_manager`가 매 랩 장애물을 다시 배치했다. 중복을 제외하면 **308개 배치에서 한 랩 이상 완주**했고, 각 주행의 마지막 미완주 랩까지 포함하면 336개 배치를 관측했다. 180초 완주율의 표본은 30개 시드다. 랩타임은 실패 시드가 완주한 랩도 포함해 시드별로 평균을 낸 값이다. [랩별 배치 ID](experiments/berlin-official/tracker-holdout30/layouts.csv) · [사전 추첨 순서와 실행 조건](experiments/berlin-official/tracker-holdout30/manifest.json)
 
-두 수동 주행에서 장애물을 통과한 뒤 기준선 쪽으로 조향하면서 속도가 떨어지는 구간을 확인했다. 다음 비교 대상은 현재의 즉시 복귀와 잠시 진행 방향을 유지한 뒤 완만하게 합류하는 경로다. [구간별 근거·다음 수정 계획·ROS 2 bag](experiments/berlin-official/avoid-exit-review/README.md)
+두 수동 주행에서 장애물을 통과한 뒤 기준선 쪽으로 조향하면서 속도가 떨어지는 구간을 확인했다. 시드 1001에서는 회피 진입 때도 조향 명령이 한 번에 0.245 rad 바뀌었다. 다음 실험에서 진입 곡률을 완만하게 잇는 효과와 장애물 통과 후 복귀를 늦추는 효과를 각각 비교한다. [구간별 근거·다음 수정 계획·ROS 2 bag](experiments/berlin-official/avoid-exit-review/README.md)
 
 ## 추종기 수정 전후 비교 · 기존 9개 시드
 
