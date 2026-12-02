@@ -1,0 +1,392 @@
+[
+  {
+    "kind": "holdout",
+    "seed": 515178196,
+    "obstacles": 1,
+    "max_speed_mps": 4.6,
+    "asset": "holdout-27-seed-515178196.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/holdout-27-seed-515178196.zip",
+    "bytes": 62258569,
+    "sha256": "3208ee4b628d21c6fdeabc11ddc9b91791560af83148e424d2b0030b95a19ce3",
+    "bag_duration_s": 194.48,
+    "messages": 164755,
+    "topics": {
+      "/tf": 69480,
+      "/car_state/pose_GT": 17370,
+      "/car_state/odom_GT": 17370,
+      "/drive": 7599,
+      "/el/status": 176,
+      "/events/write_split": 0,
+      "/parameter_events": 0,
+      "/rosout": 224,
+      "/scan": 17370,
+      "/sim/lap_count": 12,
+      "/vesc/sensors/imu/raw": 17370,
+      "/sim/collision": 17370,
+      "/initialpose": 0,
+      "/sim/obstacles": 207,
+      "/sim/obstacles/markers": 207
+    },
+    "first_drive_offset_s": 14.066,
+    "corresponding_pass": null,
+    "evaluation": {
+      "case": "main-tracker-holdout30-20261202/r1-515178196-1",
+      "seed": 515178196,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00001388999954,
+      "laps": 11,
+      "best_lap_s": 14.53,
+      "mean_lap_s": 15.07,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 3,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 9,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 92.09026899999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 92.32332199999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  },
+  {
+    "kind": "holdout",
+    "seed": 980679339,
+    "obstacles": 5,
+    "max_speed_mps": 4.6,
+    "asset": "holdout-28-seed-980679339.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/holdout-28-seed-980679339.zip",
+    "bytes": 63298714,
+    "sha256": "3587653da9fa960f28c350be6175346408ebf8195eac1f098af7690c4b07f25b",
+    "bag_duration_s": 203.831,
+    "messages": 160661,
+    "topics": {
+      "/sim/lap_count": 11,
+      "/sim/collision": 16927,
+      "/rosout": 221,
+      "/parameter_events": 61,
+      "/events/write_split": 0,
+      "/car_state/odom_GT": 16927,
+      "/drive": 7435,
+      "/scan": 16927,
+      "/sim/obstacles": 212,
+      "/sim/obstacles/markers": 212,
+      "/car_state/pose_GT": 16926,
+      "/tf": 67704,
+      "/vesc/sensors/imu/raw": 16926,
+      "/initialpose": 0,
+      "/el/status": 172
+    },
+    "first_drive_offset_s": 23.48,
+    "corresponding_pass": null,
+    "evaluation": {
+      "case": "main-tracker-holdout30-20261202/r1-980679339-5",
+      "seed": 980679339,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00015257199993,
+      "laps": 10,
+      "best_lap_s": 15.8,
+      "mean_lap_s": 16.942,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 8,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 105.43352399999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 105.48456,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  },
+  {
+    "kind": "holdout",
+    "seed": 2101423260,
+    "obstacles": 3,
+    "max_speed_mps": 4.6,
+    "asset": "holdout-29-seed-2101423260.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/holdout-29-seed-2101423260.zip",
+    "bytes": 65316059,
+    "sha256": "a84f0e3b68747888d53c1b485457d2688bacb783d9fb973fa671f44c3375fd0f",
+    "bag_duration_s": 204.278,
+    "messages": 165969,
+    "topics": {
+      "/sim/obstacles": 214,
+      "/sim/collision": 17493,
+      "/sim/lap_count": 12,
+      "/scan": 17493,
+      "/rosout": 229,
+      "/parameter_events": 64,
+      "/events/write_split": 0,
+      "/drive": 7634,
+      "/car_state/odom_GT": 17493,
+      "/sim/obstacles/markers": 214,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17491,
+      "/tf": 69964,
+      "/car_state/pose_GT": 17491,
+      "/el/status": 177
+    },
+    "first_drive_offset_s": 23.929,
+    "corresponding_pass": null,
+    "evaluation": {
+      "case": "main-tracker-holdout30-20261202/r1-2101423260-3",
+      "seed": 2101423260,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.0080708889982,
+      "laps": 11,
+      "best_lap_s": 15.299,
+      "mean_lap_s": 16.03,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 2,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 85.24365,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 85.401169,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  },
+  {
+    "kind": "holdout",
+    "seed": 1596154559,
+    "obstacles": 1,
+    "max_speed_mps": 4.6,
+    "asset": "holdout-30-seed-1596154559.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/holdout-30-seed-1596154559.zip",
+    "bytes": 66706513,
+    "sha256": "0fe28a9165ab6e377d553e459f4a3ea0e85606e123dcfa14cf1ae0ea0b0815fa",
+    "bag_duration_s": 204.614,
+    "messages": 168878,
+    "topics": {
+      "/sim/obstacles": 215,
+      "/sim/collision": 17809,
+      "/sim/lap_count": 13,
+      "/scan": 17809,
+      "/rosout": 240,
+      "/parameter_events": 91,
+      "/events/write_split": 0,
+      "/drive": 7675,
+      "/car_state/odom_GT": 17809,
+      "/sim/obstacles/markers": 215,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17804,
+      "/tf": 71216,
+      "/car_state/pose_GT": 17804,
+      "/el/status": 178
+    },
+    "first_drive_offset_s": 24.236,
+    "corresponding_pass": null,
+    "evaluation": {
+      "case": "main-tracker-holdout30-20261202/r1-1596154559-1",
+      "seed": 1596154559,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00711610000144,
+      "laps": 12,
+      "best_lap_s": 13.97,
+      "mean_lap_s": 14.621666666666668,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 0,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 80.598078,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 80.59034299999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  },
+  {
+    "kind": "repeat",
+    "seed": 1001,
+    "obstacles": 5,
+    "max_speed_mps": 4.6,
+    "asset": "repeat-1001-4.6mps.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/repeat-1001-4.6mps.zip",
+    "bytes": 65583713,
+    "sha256": "23553dbedc7d03ca834d0f21de6d983b8098cc39d5c05e1cb9eda9252297fdef",
+    "bag_duration_s": 205.14,
+    "messages": 167970,
+    "topics": {
+      "/sim/obstacles": 214,
+      "/sim/collision": 17713,
+      "/sim/lap_count": 11,
+      "/scan": 17713,
+      "/rosout": 225,
+      "/parameter_events": 57,
+      "/events/write_split": 0,
+      "/drive": 7689,
+      "/car_state/odom_GT": 17713,
+      "/sim/obstacles/markers": 214,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17708,
+      "/tf": 70828,
+      "/car_state/pose_GT": 17707,
+      "/el/status": 178
+    },
+    "first_drive_offset_s": 24.822,
+    "corresponding_pass": {
+      "lap": 10,
+      "box_x_m": 6.713806215669059,
+      "box_y_m": -7.379703834829032,
+      "closest_approach_m": 0.65,
+      "bag_offset_s": 190.02
+    },
+    "evaluation": {
+      "case": "recorded-repeats/r1-1001-5",
+      "seed": 1001,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": true,
+      "outcome": "duration",
+      "elapsed_s": 180.00666146099684,
+      "laps": 10,
+      "best_lap_s": 15.07,
+      "mean_lap_s": 16.573,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 1,
+      "slow_s": 0.0,
+      "stationary_s": 0.0,
+      "repeated_odom": 2,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 70.115747,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 70.115306,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  },
+  {
+    "kind": "repeat",
+    "seed": 99912391,
+    "obstacles": 5,
+    "max_speed_mps": 5.5,
+    "asset": "repeat-99912391-5.5mps.zip",
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-rosbags-20261203/repeat-99912391-5.5mps.zip",
+    "bytes": 65521580,
+    "sha256": "e55e23badb5e629ff9b7bc7123783bd949a39294162c3c2ff2cb9d1bdbf39189",
+    "bag_duration_s": 204.331,
+    "messages": 166966,
+    "topics": {
+      "/sim/obstacles": 213,
+      "/sim/collision": 17608,
+      "/sim/lap_count": 11,
+      "/scan": 17608,
+      "/rosout": 228,
+      "/parameter_events": 58,
+      "/events/write_split": 0,
+      "/drive": 7629,
+      "/car_state/odom_GT": 17608,
+      "/sim/obstacles/markers": 213,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17603,
+      "/tf": 70408,
+      "/car_state/pose_GT": 17602,
+      "/el/status": 177
+    },
+    "first_drive_offset_s": 23.973,
+    "corresponding_pass": {
+      "lap": 1,
+      "box_x_m": 0.3564076907870354,
+      "box_y_m": 0.29254821866207625,
+      "closest_approach_m": 0.571,
+      "bag_offset_s": 36.98
+    },
+    "evaluation": {
+      "case": "recorded-repeats/r1-99912391-5",
+      "seed": 99912391,
+      "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+      "passed": false,
+      "outcome": "duration",
+      "elapsed_s": 180.0073540129997,
+      "laps": 10,
+      "best_lap_s": 15.45,
+      "mean_lap_s": 16.413,
+      "collisions": 0,
+      "teleports": [],
+      "faults": [],
+      "rejected_frames": [],
+      "zero_command_holds": 5,
+      "slow_s": 0.02004799200221896,
+      "stationary_s": 0.0,
+      "repeated_odom": 3,
+      "sensor_rx": {
+        "scan": {
+          "max_ms": 89.32385599999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        },
+        "odom": {
+          "max_ms": 89.40993999999999,
+          "over_150ms": 0,
+          "wall_backsteps_over_100ms": 0
+        }
+      },
+      "compute_over_25ms": 0
+    }
+  }
+]

@@ -91,7 +91,7 @@ JSON의 `observed_layout_counts`는 외부 관측기가 받은 각 배치의 실
 |29|3|2101423260|204.28|165,969|`r1-2101423260-3/rosbag2`|
 |30|1|1596154559|204.61|168,878|`r1-1596154559-1/rosbag2`|
 
-녹화 원본은 실험 PC의 `runs/main-tracker-holdout30-20261202/`에 저장했다. 해당 폴더에서 ROS 2 Humble로 재생한다. [RViz2 표시 설정](berlin.rviz)
+[GitHub Releases에서 네 녹화 원본 ZIP을 다운로드할 수 있다](https://github.com/pineapple3544/RouterTLN/releases/tag/berlin-rosbags-20261203). 실험 PC에서는 `runs/main-tracker-holdout30-20261202/`에 저장했다. 해당 폴더에서 ROS 2 Humble로 재생한다. [RViz2 표시 설정](berlin.rviz)
 
 ```sh
 ros2 bag play r1-515178196-1/rosbag2
