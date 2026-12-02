@@ -25,6 +25,7 @@ struct Settings {
   float nominal_size=default_obstacle_size,position_step=.20f;
   bool assume_passable=false,visibility_enabled=true;
   float visibility_cost_weight=.12f;
+  bool hybrid_control=false;
   bool apply_path_delta=true,verify_track_join=false;
   std::string path_reuse_mode="legacy";
   std::string path_capture_prefix;
@@ -32,6 +33,7 @@ struct Settings {
 };
 struct Action {
   Control base{},correction{},command{};
+  bool residual_evaluated=false;
   bool valid_plan=false,race_clear=false;int hypotheses=0,chosen=-1;
   bool obstacle_exit=false,join_changed=false;
   float race_speed_cap=0,track_envelope=0,tracking_cap=0;
@@ -40,6 +42,13 @@ struct Action {
   int visibility_candidates=0,visibility_completed=0;
   float first_visible_lead=-1,response_slack=-1,reveal_eta=-1;
   const char* reason="scenario_wait";
+
+  void set_tracking_command(Control delta,float lateral_accel){
+    correction=delta;
+    const float steer=clamp(base.steer+delta.steer,-.4f,.4f);
+    const float steer_cap=sqrtf(lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(steer))));
+    command={steer,clamp(base.speed+delta.speed,0.f,fminf(base.speed,steer_cap))};
+  }
 };
 class Driver {
  public:
@@ -49,6 +58,7 @@ class Driver {
   void applied(Control command);
   float exit_race_speed(const Action& path,Control race,float measured_speed) const;
   Action step(const Track&,const Memory&,const Scan&,float cap);
+  void correct_selected_avoid(Action&);
   // Only for data collection, after publication; not a scored timing run.
   void record(const Memory&,const Scan&,const Action&,const std::string& run);
  private:

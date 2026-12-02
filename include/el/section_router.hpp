@@ -40,7 +40,8 @@ class SectionRouter {
   // Independent safety wrapper for the experimental planner. No TLN or lap plan
   // is evaluated here; keep the same measured actuator and braking envelopes.
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
-                                 float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid){
+                                 float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
+                                 const Control* tracker_fallback=nullptr){
     auto emergency=[&](const char* why){stop(why);return SectionDecision{Mode::Emergency,{car.steer,0},why,true};};
     if(stop_reason_)return emergency(stop_reason_);
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
@@ -56,15 +57,21 @@ class SectionRouter {
              !command_refusal(memory,car,committed,u,dyn,.18f,18,nullptr,.025f);
     };
     if(plan_valid && command.speed>0 && !preview_safe(command)){
-      bool found=false;
+      // Check the unmodified tracker against both braking envelopes before
+      // searching steering offsets around an unsafe learned proposal.
+      bool found=tracker_fallback && tracker_fallback->speed>=0 && tracker_fallback->speed<=cap &&
+                 std::abs(tracker_fallback->steer)<=.4f &&
+                 (tracker_fallback->steer!=command.steer || tracker_fallback->speed!=command.speed) &&
+                 preview_safe(*tracker_fallback);
+      if(found){command=*tracker_fallback;reason="scenario_tracker_fallback";}
       for(float delta:{0.f,.08f,-.08f,.16f,-.16f,.28f,-.28f}){
+        if(found)break;
         for(float scale:{1.f,.75f,.5f}){
           Control trial{clamp(command.steer+delta,-.4f,.4f),command.speed*scale};
           if(preview_safe(trial)){
             command=trial;reason="scenario_guard_preview";found=true;break;
           }
         }
-        if(found)break;
       }
       if(!found)command.speed=0;
     }

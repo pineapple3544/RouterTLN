@@ -32,6 +32,8 @@ def main():
     parser.add_argument("--trace-spawner", action="store_true", help="time the installed spawner callbacks and publications in a diagnostic run")
     parser.add_argument("--gate-capture", action="store_true", help="record sensor features for offline calibration")
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
+    parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
+                        help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
     parser.add_argument("--controller-default", action="store_true", help="exercise deployed v3 checkpoint defaults")
     parser.add_argument("--path-reuse-mode", choices=["legacy","original_first","geometry"], default="legacy")
     parser.add_argument("--verify-track-join", action="store_true", help="check closed-loop entry into obstacle bypass paths")
@@ -49,6 +51,13 @@ def main():
         parser.error("external race stack cannot use in-process spawner tracing")
     if args.latency_window is not None and not 0 < args.latency_window < 180:
         parser.error("latency-window must be between zero and 180 seconds")
+    if args.hybrid_control:
+        if args.mode != "v3" or args.controller_default or args.path_residual_checkpoint:
+            parser.error("hybrid-control requires v3 with control checkpoints only")
+        if args.hybrid_control == "tracker" and args.residual_checkpoint:
+            parser.error("hybrid-control tracker runs with the control residual disabled")
+        if args.hybrid_control == "residual" and not args.residual_checkpoint:
+            args.residual_checkpoint = Path(__file__).resolve().parents[1] / "models/v3/berlin.rcn"
     if args.exit_reaccel and args.mode != "v3":
         parser.error("exit-reaccel requires v3")
     if args.path_reuse_mode!="legacy" and (not args.path_residual_checkpoint or args.zero_path_delta or args.capture_path_decisions):
@@ -183,6 +192,8 @@ def main():
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
         if args.mode=="v3":
+            if args.hybrid_control:
+                params["scenario_hybrid_control"] = True
             if not args.controller_default:
                 params["residual_checkpoint"]=str(args.residual_checkpoint.resolve()) if args.residual_checkpoint else ""
             if args.path_residual_checkpoint:

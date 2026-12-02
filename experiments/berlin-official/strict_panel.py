@@ -12,10 +12,11 @@ def main():
     parser.add_argument('seeds',nargs='*',type=int)
     parser.add_argument('--stop-on-failure',action='store_true')
     parser.add_argument('--max-speed',type=float,default=3.5)
+    parser.add_argument('--control-profile',choices=['v17','tracker','residual'],default='v17')
     a=parser.parse_args()
     manifest=json.loads(Path(__file__).with_name('registration-holdout-seeds.json').read_text())
     panel.root=panel.root/a.name
-    panel.root.mkdir(exist_ok=True)
+    panel.root.mkdir(parents=True,exist_ok=True)
     binary=panel.root/'el_controller'
     current=subprocess.check_output(['docker','exec','router-v3-official-1126','sha256sum','/build/el_controller'],text=True).split()[0]
     if not binary.exists():
@@ -26,11 +27,17 @@ def main():
         count=cases[seed]
         folder=panel.root/f'r1-{seed}-{count}'
         if not folder.exists():
-            panel.trial(1,seed,count,True,a.max_speed)
+            panel.trial(1,seed,count,True,a.max_speed,a.control_profile)
         row=summarize(folder)
         assert row['seed']==seed and row['binary']==current
         actual=json.loads((folder/'drive/settings.json').read_text())
-        assert actual.get('max_speed',actual.get('params',{}).get('max_speed'))==a.max_speed, actual.keys()
+        actual=actual.get('params',actual)
+        assert actual['max_speed']==a.max_speed
+        hybrid=actual.get('scenario_hybrid_control',False)
+        with_residual=bool(actual.get('residual_checkpoint'))
+        if (hybrid,with_residual)!=(a.control_profile!='v17',a.control_profile=='residual'):
+            raise ValueError(f"{folder} already contains a different control profile")
+        row['control_profile']=a.control_profile
         row['obstacles']=count
         row['max_speed']=a.max_speed
         (folder/'verdict.json').write_text(json.dumps(row,indent=2)+'\n')

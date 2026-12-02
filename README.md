@@ -13,6 +13,21 @@ Berlin 엄격 무정지 시험에서 v16은 종료 전 판정된 8회 중 6회�
 - 기존 mode=moe 및 v1.5 CPU Docker Compose는 유지한다. 새 mode=scenario는 CUDA 개발 이미지가 필요하다.
 - 수업 매뉴얼 ADP_Project_Manual.pdf 15–16쪽: race_manager는 랩마다 정적 장애물을 다시 배치한다. 확인한 배치기의 기본 장애물은 한 변 0.30 m의 회전 가능한 정사각형이다. 실제 배치 개수는 스포너 로그에 기록된다.
 
+## RaceTLN 기본 주행 / 회피 잔차 비교
+
+`scenario_hybrid_control:=true`는 v17 위에서 선택할 수 있는 실험 모드다. 맵과 LiDAR로 기준선 전방이 비었는지 확인한 뒤 RaceTLN에 제어를 넘긴다. 회피 구간에서는 GPU가 준비하고 현재 점유 지도로 재검증한 경로를 로보틱스 제어기가 추종한다. 좁은 통로의 조향 탐색과 속도 제한을 먼저 끝내고, Avoid가 실제 선택된 주기에만 기존 `models/v3/berlin.rcn`으로 조향·속도 잔차를 계산한다. 별도 학습 없이 같은 가중치를 사용한다.
+
+예측 잔차 범위는 조향 ±0.08 rad, 속도 ±0.5 m/s다. 최종 목표 속도는 기본 추종 속도와 보정 조향의 횡가속도 상한 안에 둔다. 양의 주행 명령이 제동 궤적 검사에서 거부되면 같은 검사로 기본 추종 명령을 확인한 뒤 기존 보호 절차를 따른다. 로컬 통과 경로처럼 잔차망 입력을 구성할 수 없는 구간은 기하 제어기가 직접 주행한다.
+
+공식 ROS 개발 컨테이너에서 이 브랜치의 `/build/el_controller`를 빌드한 뒤, 기존 엄격 무정지 패널의 같은 30개 Berlin 시드·4.6 m/s 상한으로 다음 두 설정을 비교할 수 있다.
+
+```sh
+python3 experiments/berlin-official/strict_panel.py hybrid-tracker --control-profile tracker --max-speed 4.6
+python3 experiments/berlin-official/strict_panel.py hybrid-residual --control-profile residual --max-speed 4.6
+```
+
+각 시드의 `verdict.json`에서 180초 무정지·무충돌 및 10랩 이상 여부를 확인하고, 양쪽 모두 통과한 시드에서 베스트랩을 짝비교한다. `control.csv.scenario.csv`의 `residual_evaluated`는 CPU 잔차 추론 여부, `scenario_tracker_fallback`은 보호기가 기본 추종 명령을 채택한 사유다. 이 모드의 ROS 완주율·랩타임은 아직 미측정이다. 일반 `mode:=scenario`의 기본 설정과 기존 v17 엄격 패널은 명시적으로 새 옵션을 줄 때까지 종전 설정으로 실행한다.
+
 ## 구조
 
     LiDAR + 정적 지도 + scan-only localization
@@ -87,7 +102,7 @@ Atlas는 정적 벽 정보를 사용하므로 랩 사이에도 재사용한다. 
 기존 강사 제공 misys:forza_full 이미지가 있는 PC에서 CUDA 개발 이미지를 사용한다. CUDA 12.8 / LibTorch cu128이며 RTX 3080 (sm_86), RTX 5070 Ti (sm_120)를 빌드 대상으로 한다. 호스트 NVIDIA 드라이버와 Docker GPU 접근은 별도로 준비한다.
 
 ~~~bash
-git clone --branch v3-scenario-residual --single-branch https://github.com/pineapple3544/RouterTLN.git
+git clone --branch codex/hybrid-control-authority --single-branch https://github.com/pineapple3544/RouterTLN.git
 cd RouterTLN
 bash scripts/dev.sh image
 docker run -d --name routertln-v3-dev --gpus all --shm-size=2g \

@@ -15,7 +15,7 @@ w = json.loads((repo/"maps/berlin/global_waypoints.json").read_text())["global_t
 def docker(*args, **kwargs):
     return subprocess.run(["docker",*args], check=True, **kwargs)
 
-def trial(rep, seed, count, trace_registration=False,max_speed=3.5):
+def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profile="v17"):
     case = f"r{rep}-{seed}-{count}"
     folder = root / case
     folder.mkdir()
@@ -37,8 +37,13 @@ def trial(rep, seed, count, trace_registration=False,max_speed=3.5):
             try:
                 cmd = ("cd /workspace && exec python3 scripts/official_berlin_trial.py "
                        f"v3 {count} /evidence/drive --seed {seed} --full-duration "
-                       "--path-residual-checkpoint models/v3/berlin-path-residual.pt "
-                       "--zero-path-delta --verify-track-join --external-race-stack")
+                       "--verify-track-join --external-race-stack")
+                if control_profile == "v17":
+                    cmd += " --path-residual-checkpoint models/v3/berlin-path-residual.pt --zero-path-delta"
+                elif control_profile in ("tracker", "residual"):
+                    cmd += f" --hybrid-control {control_profile}"
+                else:
+                    raise ValueError(f"unknown control profile: {control_profile}")
                 if trace_registration:
                     cmd += " --trace-registration"
                 cmd += f" --max-speed {float(max_speed)}"

@@ -1153,16 +1153,36 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   out.tracking_cap=fmaxf(.3f,cap-3.f*fabsf(ey)-.8f*fabsf(heading));
   safe=fminf(safe,out.tracking_cap);
   out.base={clamp(steer,-.4f,.4f),fmaxf(0.f,safe)};
-  a.last_features=features(scan,m,p,near,out.base,observed);a.last_near=near;
+  a.last_near=near;
   a.feature_time=now;
-  out.correction=a.net.infer(a.last_features,&a.defer_speculation);
-  out.command={clamp(out.base.steer+out.correction.steer,-.4f,.4f),
-    clamp(out.base.speed+out.correction.speed,0.f,safe)};
-  out.command.speed=fminf(out.command.speed,sqrtf(a.cfg.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(out.command.steer)))));
+  // In hybrid mode finish the geometric command before Race/Avoid selection.
+  a.defer_speculation=false;
+  Control delta{};
+  if(!a.cfg.hybrid_control){
+    a.last_features=features(scan,m,p,near,out.base,observed);
+    delta=a.net.infer(a.last_features,&a.defer_speculation);
+    out.residual_evaluated=a.net.enabled();
+  }
+  out.set_tracking_command(delta,a.cfg.lateral_accel);
   if(tight_pass && motion_path)
     out.command=track_with_clearance(m,car,p,near,out.command,slip,a.previous_command);
+  if(a.cfg.hybrid_control){
+    // Clearance search may change steering. Apply its corner speed cap to
+    // the tracker arm as well, so a zero residual reproduces that arm.
+    out.base=out.command;
+    out.set_tracking_command({},a.cfg.lateral_accel);
+    out.base=out.command;
+    a.last_features=features(scan,m,p,near,out.base,observed);
+  }
   out.valid_plan=true;out.chosen=p.candidate;out.visible_m=visibility;out.age_ms=float((now-a.active_stamp)*1000);
   out.generation=a.active_generation;out.reason=motion_path?"scenario_motion_track":p.path_corrected?"scenario_path_residual":p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
+}
+void Driver::correct_selected_avoid(Action& action){
+  auto& a=*impl_;
+  // Local passes and planner waits have no matching path features.
+  if(!a.cfg.hybrid_control || !a.net.enabled() || !action.valid_plan || a.last_near<0)return;
+  action.set_tracking_command(a.net.infer(a.last_features,&a.defer_speculation),a.cfg.lateral_accel);
+  action.residual_evaluated=true;
 }
 void Driver::applied(Control command){impl_->previous_command=command;}
 float Driver::exit_race_speed(const Action& path,Control race,float measured_speed) const{
