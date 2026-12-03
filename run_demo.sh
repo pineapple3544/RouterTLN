@@ -9,7 +9,8 @@
 # container: `race_manager_launch.xml map_name:=berlin` places the obstacles (re-drawn every lap) and
 # scores laps/collisions; scripts/official_berlin_trial.py starts the controller with the final
 # settings and ends the run after 10 laps or 180 s of driving (official competition window).
-# Ctrl-C ends it early. DEMO_HEADLESS=1 runs without windows.
+# Ctrl-C ends it early. DEMO_HEADLESS=1 runs without windows. DEMO_NOISE=1 feeds the controller the
+# team's evaluation-only lidar noise channel (experiments/berlin-official/noisy_scan.py), for testing.
 #
 # The controller subscribes to /scan only. Ground truth (/car_state/odom_GT) is read by the
 # race_manager scorer and the trial observer for judging, never by the controller.
@@ -118,4 +119,5 @@ cd "$ROOT"
 python3 scripts/official_berlin_trial.py v3 "$obstacles" "$out/drive" --seed "$seed" \
   --competition-window --external-race-stack --hybrid-control tracker --verify-track-join \
   --transition-smoothing both --same-side-pairs on --adaptive-compute on --max-speed 9.0 \
+  ${DEMO_NOISE:+--lidar-noise} \
   2>&1 | tee "$out/trial.log" || true
