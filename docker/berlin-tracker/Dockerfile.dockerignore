@@ -1,0 +1,15 @@
+**
+!maps/
+!maps/berlin/
+!maps/berlin/**
+!models/
+!models/v1.5/
+!models/v1.5/race.pt
+!docker/
+!docker/berlin-tracker/
+!docker/berlin-tracker/el_controller
+!docker/berlin-tracker/entrypoint.sh
+!experiments/
+!experiments/berlin-official/
+!experiments/berlin-official/noisy_scan.py
+!docker/berlin-tracker/el_controller.portable

@@ -1,0 +1,221 @@
+{
+  "seed": 228855975,
+  "lap": 6,
+  "occupancy": {
+    "snapshot": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          5,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    },
+    "remove_local_extra_wall_cells": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          6,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    },
+    "retain_local_extra_wall_cells": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          5,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    },
+    "only_physical_occupied_cells": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          6,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    },
+    "known_wall_and_boxes": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          6,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    },
+    "known_walls_only": {
+      "full": {
+        "footprint": 911,
+        "heading": 144,
+        "offset": 481,
+        "progress": 339
+      },
+      "full_footprint_by_row": [
+        [
+          5,
+          911
+        ]
+      ],
+      "full_motion": false,
+      "short": {
+        "footprint": 439,
+        "heading": 154,
+        "offset": 451,
+        "progress": 831
+      },
+      "short_footprint_by_row": [
+        [
+          6,
+          20
+        ],
+        [
+          9,
+          419
+        ]
+      ],
+      "short_motion": false
+    }
+  },
+  "near_first_wait": {
+    "median_xy_error_m": 0.018533996870766914,
+    "max_xy_error_m": 0.038195092520978434,
+    "max_odom_time_mismatch_ms": 0.0007152557373046875,
+    "n": 80,
+    "closest_to_wait": {
+      "from_first_wait_s": 0.0,
+      "pose_error_m": 0.01727269133673193,
+      "odom_stamp_error_ms": 0.0,
+      "distance_to_clean_path_m": 0.7265213262974463
+    }
+  },
+  "first_wait": {
+    "stamp": "1796304482.411071",
+    "speed": "1.905624",
+    "scan_source_age_ms": "13.364553",
+    "pose_source_age_ms": "13.364553",
+    "steer": "0.198639",
+    "paths": "1",
+    "plan_valid": "0",
+    "candidate": "-1"
+  },
+  "extra_occupied_near_wall_within_1m": 4
+}

@@ -1,0 +1,5 @@
+/evaluation/scan_noise:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 50

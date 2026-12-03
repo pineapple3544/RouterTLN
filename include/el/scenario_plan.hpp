@@ -27,7 +27,7 @@ struct SensorGeometry {
 struct VisibilityWatch {Obstacle obstacle{};float ahead=0,weight=0;};
 constexpr int visibility_watches=2;
 struct Frame {
-  State car{}; Row ref[points]{}; float spacing=station_step,lattice_radius=1.e6f; bool recovery_sweep=false; float offset=0,slope=0,cap=3.5f;
+  State car{}; Row ref[points]{}; float spacing=station_step,lattice_radius=1.e6f; bool recovery_sweep=false; float offset=0,slope=0,cap=3.5f,slip=0;
   float lateral_accel=3.f,accel=2.5f,brake=3.f,station=0;
   float guide[points]{};bool have_guide=false;
   SensorGeometry sensor{};
@@ -88,7 +88,7 @@ struct Hypothesis {int count=0;Obstacle boxes[2]{};};
 struct PathPoint {float x=0,y=0,yaw=0,kappa=0,speed=0,s=0;};
 struct Path {
   PathPoint p[points]{}; Hypothesis hypothesis{};float cost=invalid_cost;
-  bool short_horizon=false,refined_lattice=false,recovery_sweep=false,path_corrected=false;
+  bool tight_dynamic=false,short_horizon=false,refined_lattice=false,recovery_sweep=false,path_corrected=false;
   int candidate=-1;
   float passage_reserve=0;
   double created=0;uint64_t generation=0;

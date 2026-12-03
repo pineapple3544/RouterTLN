@@ -12,3 +12,7 @@ models/v3/*
 runs/
 
 /results/
+
+/docker/berlin-tracker/el_controller
+/docker/berlin-tracker/el_controller.portable
+/.routertln-images/

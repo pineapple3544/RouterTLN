@@ -1,0 +1,20 @@
+[
+  {
+    "stamp": 1796305242.4036431,
+    "reason": "scan_timeout",
+    "preceding_reason": "scenario_wait",
+    "reason_s_before_fault": 1.5549800395965576,
+    "/scan": {
+      "last_receipt_age_ms": 3.613710403442383,
+      "last_source_age_ms": 153.8703441619873,
+      "next_receipt_after_ms": 5.029439926147461,
+      "largest_gap_in_window_ms": 151.43775939941406
+    },
+    "/evaluation/scan_noise": {
+      "last_receipt_age_ms": 3.232240676879883,
+      "last_source_age_ms": 153.8703441619873,
+      "next_receipt_after_ms": 5.315303802490234,
+      "largest_gap_in_window_ms": 151.41630172729492
+    }
+  }
+]

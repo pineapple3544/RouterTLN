@@ -1,4 +1,5 @@
 #include "el/pair_passage.hpp"
+#include "el/passage_dynamics.hpp"
 #include <iostream>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -6,6 +7,21 @@
 
 using namespace el::scenario;
 void check(bool condition,const char* msg){if(!condition)throw std::runtime_error(msg);}
+
+// A spatial planning step must predict the heading and velocity direction of
+// the simulated centre of mass, including the initial yaw rate and sideslip.
+void check_passage_dynamics(){
+  for(float steer:{-.35f,0.f,.35f}){
+    el::DynamicState car{};
+    car.z[2]=steer;car.z[3]=2.35f;car.z[5]=.18f;car.z[6]=.04f;
+    car.delay[0]=car.delay[1]=steer;
+    const auto predicted=PassageDynamics(car.z[3],car.z[3]*.1f).step(car.z[5],car.z[6],steer);
+    for(int i=0;i<10;++i)car=el::physics_step(car,{steer,car.z[3]},el::Vehicle{});
+    check(fabsf(predicted.rate-car.z[5])<.004f,"passage yaw rate");
+    check(fabsf(predicted.slip-car.z[6])<.001f,"passage slip");
+    check(fabsf(predicted.turn-car.z[4])<.001f,"passage heading");
+  }
+}
 
 // A scan-derived occupancy snapshot, measured boxes and a freshly replanned
 // Hybrid A* path at a fixed bag timestamp. Simulator box poses are not inputs.
@@ -40,6 +56,7 @@ void replay(const char* file,bool expect_pair){
   }
 }
 int main(int argc,char** argv){
+  check_passage_dynamics();
   check(argc==3,"expected two bag fixtures");replay(argv[1],true);replay(argv[2],false);
   for(int side:{-1,1}){
     Frame f;f.car.y=f.offset=.66f*side;f.car.v=2.4f;f.cap=3.25f;

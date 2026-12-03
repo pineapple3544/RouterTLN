@@ -20,9 +20,10 @@ EL_HD inline void derivative(const DynamicState& s,float sv,float a,const Vehicl
   f[6]=(p.mu/(v*v*l)*(p.cr*rear*p.lr-p.cf*front*p.lf)-1)*x[5]
     -p.mu/(v*l)*(p.cr*rear+p.cf*front)*x[6]+p.mu/(v*l)*p.cf*front*x[2];
 }
+constexpr float gym_forward_accel_gain=4.755f;
 EL_HD inline float drive_acceleration(float speed,float target){
   const float error=target-speed;
-  const float gain=speed>0 ? (error>0?4.755f:19.02f) : (error>0?.951f:3.804f);
+  const float gain=speed>0 ? (error>0?gym_forward_accel_gain:19.02f) : (error>0?.951f:3.804f);
   return gain*error;
 }
 inline State predict_command_tick(State state,Control command,float dt){

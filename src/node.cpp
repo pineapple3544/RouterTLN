@@ -102,9 +102,9 @@ class Controller:public rclcpp::Node {
       cfg.request_period=declare_parameter<double>("scenario_period_s",.10);
       cfg.optional_budget_ms=declare_parameter<double>("scenario_optional_budget_ms",55.);
       cfg.plan_age=declare_parameter<double>("scenario_max_age_s",.55);
-      cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",5.5);
-      cfg.accel=declare_parameter<double>("scenario_accel",2.5);
-      cfg.brake=declare_parameter<double>("scenario_brake",3.);
+      cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",scenario_tracker_only_?9.2:cfg.lateral_accel);
+      cfg.accel=declare_parameter<double>("scenario_accel",scenario_tracker_only_?8.0:cfg.accel);
+      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?6.0:cfg.brake);
       cfg.nominal_size=declare_parameter<double>("scenario_nominal_size_m",cfg.nominal_size);
       cfg.position_step=declare_parameter<double>("scenario_position_step_m",.20);
       cfg.assume_passable=declare_parameter<bool>("scenario_assume_passable",false);
@@ -265,7 +265,24 @@ class Controller:public rclcpp::Node {
         registration_log_.write(reinterpret_cast<const char*>(values->data()),beams*sizeof(float));
     }
     const bool initializing=!localizer_->locked();
-    const auto estimate=localizer_->update(current,*track_,last_);
+    auto estimate=localizer_->update(current,*track_,last_);
+    // A high yaw rate can take a 40 Hz pair outside the map fit basin even
+    // when the intervening lidar frames all agree. Only the newest accepted
+    // pose may issue a drive command. Keep the last control stamp for the watchdog.
+    if(!estimate && scenario_ && !initializing && stamp-last_scan_<=.15 &&
+       source_now()-last_scan_<=.15){
+      double bridged=last_scan_;
+      for(const auto& pending:pending_scans_){
+        const double t=rclcpp::Time(pending->header.stamp).seconds();
+        if(t<=bridged || t>=stamp)continue;
+        if((steady()-begin)*1000>deadline_*.5 || source_now()-last_scan_>.15)break;
+        Scan intermediate;
+        if(decode_scan(*pending,intermediate) && localizer_->update(intermediate,*track_,last_))
+          bridged=t;
+      }
+      if(bridged>last_scan_ && source_now()-last_scan_<=.15)
+        estimate=localizer_->update(current,*track_,last_);
+    }
     if(!estimate){
       if(!initializing){
         const std::string reason=localizer_->rejection();

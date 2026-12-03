@@ -34,7 +34,7 @@ inline float approach_speed(float distance,float speed,float brake){
 // Distances follow the faster of the measured speed and the speed reachable
 // before the next plan. Lowering the requested ceiling cannot shorten a stop.
 struct TrackerEnvelope {
-  float speed=0,command_cap=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
+  float speed=0,command_cap=0,accel=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
   float plan_age=0,preview=0,race_dwell=0,transition_window=0;
 };
 inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,float brake,
@@ -45,6 +45,7 @@ inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,flo
   e.period=fminf(period,fmaxf(.05f,.58f/fmaxf(.1f,v)));
   e.command_cap=std::min({cap,tracker_cruise_cap,braking_cap(fminf(18.f,sensor_range)-.75f,brake)});
   e.speed=fmaxf(v,fminf(e.command_cap,v+accel*e.period));
+  e.accel=accel;
   e.brake=brake;
   e.stop=stopping_distance(e.speed,brake);
   e.approach=approach_distance(e.speed,brake);

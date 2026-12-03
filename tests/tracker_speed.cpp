@@ -58,26 +58,42 @@ int main(int argc,char** argv){
   check(evaluate(f,snapshot.view(),{},0,straight)<invalid_cost && straight.p[2].speed==f.cap,
         "geometric path cannot support cruise after terminal braking");
   check(stopping_arc_clear(map,f.car),"bounded high-speed braking horizon");
+  check(verified_passage_cap(straight,0,map,5.5f,3.25f,f.cap,f.brake,2.)>4.f,
+        "room on a tracked passage should support acceleration above the entry speed");
+  check(verified_passage_cap(straight,0,map,.6f,3.25f,f.cap,f.brake,2.)==3.25f,
+        "short observed distance cannot raise the entry speed");
   auto guard=[&](){
     SectionRouter router;const auto e=envelope();
     return router.guard_external(map,f.car,{0,f.cap},f.cap,.025f,true,"cruise",Mode::Race,nullptr,false,{},2.,false,&e);
   };
   check(guard().command.speed==f.cap,"independent guard on open straight");
   f.car.v=2.f;
-  check(guard().command.speed==envelope().speed,"reachable acceleration on open straight");
+  const auto accelerating=guard().command;
+  check(fabsf(drive_acceleration(f.car.v,accelerating.speed)-2.5f)<.001f,
+        "open straight setpoint must request the configured Gym acceleration");
+  f.car.v=f.cap-.1f;
+  check(guard().command.speed==f.cap,"acceleration setpoint exceeds requested ceiling");
   f.car.v=f.cap;
   // A synthetic return on the centre beam is inside the measured braking trajectory.
   scan.stamp=2.;scan.ranges[beams/2]=1.25f;map.update(scan);
+  check(verified_passage_cap(straight,0,map,5.5f,3.25f,f.cap,f.brake,2.)==3.25f,
+        "foreground hit cannot unlock passage acceleration");
   check(!race().clear,"foreground hit on line retained Race");
   check(!stopping_arc_clear(map,f.car),"unsafe held-wheel stopping arc");
   check(guard().command.speed<f.cap,"guard accepted blocked stopping path");
   // A more distant return permits one verified preview interval of deceleration.
-  map.reset();observe_straight(15.f);scan.ranges[beams/2]=3.34f;map.update(scan);
+  map.reset();observe_straight(15.f);scan.ranges[beams/2]=3.60f;map.update(scan);
   f.car.v=4.f;
   const auto reduced=guard();
   const float first_reduction=envelope().speed-envelope().brake*envelope().preview;
-  check(fabsf(reduced.command.speed-first_reduction)<.0001f && reduced.command.steer==0 &&
-        std::string(reduced.reason)=="scenario_guard_preview","verified speed reduction on intended steering");
+  // A smaller speed cut on this same steering still clears the observed return.
+  SectionRouter probe;
+  const auto e=envelope();
+  const auto feasible=probe.guard_external(map,f.car,{0,first_reduction+.12f},f.cap,.025f,
+      true,"probe",Mode::Race,nullptr,false,{},2.,false,&e);
+  check(fabsf(feasible.command.speed-first_reduction-.12f)<.001f,"fixture has a faster verified command");
+  check(reduced.command.speed>=feasible.command.speed-.02f && reduced.command.steer==0 &&
+        std::string(reduced.reason)=="scenario_guard_preview","excessive braking despite a verified intermediate speed");
   map.reset();
   check(guard().command.speed==0,"motion into an unobserved stopping corridor");
   // Run the same detection, plan materialization and final guard on a

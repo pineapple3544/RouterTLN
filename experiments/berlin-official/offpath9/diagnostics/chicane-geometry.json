@@ -1,0 +1,26 @@
+{
+  "seed": 228855975,
+  "wall_resolution_m": 0.04,
+  "wall_point_uncertainty_m": 0.028284271247461905,
+  "side_length": 0.3,
+  "centers_distance_m": 1.0264043653425543,
+  "boxes": [
+    {
+      "x": -1.4822078332908941,
+      "y": -3.9795839612984367,
+      "yaw": 2.9321141665233106,
+      "box_face_to_wall_cell_center_left_m": 0.3995679890599195,
+      "box_face_to_wall_cell_center_right_m": 0.8402580583836416
+    },
+    {
+      "x": -2.4766130836475377,
+      "y": -3.7252925551176683,
+      "yaw": 3.524077662863029,
+      "box_face_to_wall_cell_center_left_m": 1.1095335183389292,
+      "box_face_to_wall_cell_center_right_m": 0.30216647832097815
+    }
+  ],
+  "lidar_beams": 1080,
+  "first_three_consecutive_frames_with_three_beams_s_before_wait": 1.0313894748687744,
+  "motion_from_detection_to_wait_m": 2.3483712767019154
+}

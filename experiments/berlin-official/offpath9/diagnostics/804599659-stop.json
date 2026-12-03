@@ -1,0 +1,159 @@
+{
+  "lap": 5,
+  "seed": 804599659,
+  "same_layout": true,
+  "centers_in_map": [
+    [
+      -2.4766130836475377,
+      -3.7252925551176683,
+      0.981768819107276,
+      -0.19007889369602488
+    ],
+    [
+      -0.5632156672568434,
+      -5.0247704875468635,
+      0.9476325067294891,
+      0.3193628534904849
+    ],
+    [
+      5.670048125622658,
+      -3.561945240670431,
+      -0.5278553588542425,
+      0.849334280556754
+    ],
+    [
+      5.425511966539087,
+      -2.5555990676446076,
+      0.10510670428110655,
+      0.9944609498191289
+    ],
+    [
+      4.7527524253415345,
+      -15.925284793443367,
+      -0.46751808040323806,
+      0.8839835091765409
+    ]
+  ],
+  "min_pair_spacing_m": 1.0356305099131955,
+  "pair_indices": [
+    3,
+    2
+  ],
+  "onset": {
+    "x": "-0.949136",
+    "y": "-4.403524",
+    "speed": "2.383598",
+    "target_speed": "0.000000",
+    "steer": "0.395000",
+    "reason": "scenario_wait",
+    "scan_source_age_ms": "8.571863",
+    "pose_source_age_ms": "8.571863"
+  },
+  "original_at_nearest_position": {
+    "x": "-0.876786",
+    "y": "-3.992274",
+    "speed": "2.877375",
+    "target_speed": "3.172731",
+    "steer": "0.232550",
+    "reason": "scenario_guard_preview",
+    "scan_source_age_ms": "20.998478",
+    "pose_source_age_ms": "20.998478"
+  },
+  "trace_distance_m": 0.41756566549466195,
+  "vehicle_to_each_center_m": [
+    1.6712821826057869,
+    0.731356070265301,
+    6.672469804881074,
+    6.637089968722859,
+    12.855446448738078
+  ],
+  "duration_wait_s": 102.1725070476532,
+  "original_approach": [
+    {
+      "x": "-0.555183",
+      "y": "-6.195632",
+      "speed": "3.161160",
+      "target_speed": "3.508617",
+      "steer": "-0.106852",
+      "reason": "scenario_guard_preview",
+      "scan_source_age_ms": "19.694090",
+      "pose_source_age_ms": "19.694090"
+    },
+    {
+      "x": "-0.016424",
+      "y": "-4.811540",
+      "speed": "2.855916",
+      "target_speed": "2.680516",
+      "steer": "0.379534",
+      "reason": "scenario_motion_track",
+      "scan_source_age_ms": "27.866364",
+      "pose_source_age_ms": "27.866364"
+    },
+    {
+      "x": "-0.293187",
+      "y": "-4.247431",
+      "speed": "2.649379",
+      "target_speed": "2.391666",
+      "steer": "0.394797",
+      "reason": "scenario_guard_preview",
+      "scan_source_age_ms": "19.270897",
+      "pose_source_age_ms": "19.270897"
+    },
+    {
+      "x": "-0.876786",
+      "y": "-3.992274",
+      "speed": "2.877375",
+      "target_speed": "3.172731",
+      "steer": "0.232550",
+      "reason": "scenario_guard_preview",
+      "scan_source_age_ms": "20.998478",
+      "pose_source_age_ms": "20.998478"
+    }
+  ],
+  "updated_approach": [
+    {
+      "x": "-1.122279",
+      "y": "-6.102152",
+      "speed": "1.915379",
+      "target_speed": "2.350000",
+      "steer": "-0.258279",
+      "reason": "scenario_motion_track",
+      "scan_source_age_ms": "9.357214",
+      "pose_source_age_ms": "9.357214"
+    },
+    {
+      "x": "-1.156861",
+      "y": "-5.344494",
+      "speed": "1.745566",
+      "target_speed": "2.075000",
+      "steer": "-0.172976",
+      "reason": "scenario_motion_track",
+      "scan_source_age_ms": "32.812357",
+      "pose_source_age_ms": "32.812357"
+    },
+    {
+      "x": "-1.045351",
+      "y": "-4.976814",
+      "speed": "2.184478",
+      "target_speed": "2.740494",
+      "steer": "0.384371",
+      "reason": "scenario_joined_pass",
+      "scan_source_age_ms": "8.190870",
+      "pose_source_age_ms": "8.190870"
+    },
+    {
+      "x": "-0.949136",
+      "y": "-4.403524",
+      "speed": "2.383598",
+      "target_speed": "0.000000",
+      "steer": "0.395000",
+      "reason": "scenario_wait",
+      "scan_source_age_ms": "8.571863",
+      "pose_source_age_ms": "8.571863"
+    }
+  ],
+  "signed_lateral_distance_at_box_center_plane_m": {
+    "old": -0.5501689968188049,
+    "new": 0.5368111010937336
+  }
+}

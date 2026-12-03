@@ -11,7 +11,7 @@ import time
 
 import rclpy
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseArray
+from geometry_msgs.msg import PoseArray, PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Int32, String
@@ -49,6 +49,9 @@ def main():
                         help="observe an independently launched simulator and official race manager")
     parser.add_argument("--trace-registration", action="store_true", help="capture controller scan inputs for deterministic localization replay")
     parser.add_argument("--max-speed",type=float,help="tracker default 9.0 m/s, other profiles 3.5 m/s")
+    parser.add_argument("--competition-window", action="store_true", help="score through 180 s or lap 10, including resumable stops")
+    parser.add_argument("--start-file", type=Path, help="preselected off-path poses; requires an active rosbag recorder")
+    parser.add_argument("--lidar-noise", action="store_true", help="feed the evaluation-only perturbed lidar to the controller")
     args = parser.parse_args()
     if args.max_speed is None:
         args.max_speed=9.0 if args.hybrid_control=="tracker" else 3.5
@@ -92,7 +95,7 @@ def main():
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     wp = "/workspace/maps/berlin/global_waypoints.json"
-    cfg = str(Path(get_package_share_directory("race_manager")) / "config/race_manager_params.yaml")
+    cfg = None if args.external_race_stack else str(Path(get_package_share_directory("race_manager")) / "config/race_manager_params.yaml")
     track = Track(wp)
     processes = []
     def launch(name, cmd):
@@ -108,6 +111,7 @@ def main():
     odom = last_layout = first_s = prev_s = first_drive = last_motion = None
     scan_seen = False
     previous_layout_rx = previous_layout_source = None
+    observed_heading = None
     last_speed = 0.
     slow_since = None
     longest_slow_s = 0.
@@ -137,6 +141,9 @@ def main():
     def pose(msg):
         nonlocal odom, prev_s, first_s, last_motion, last_speed, slow_since, longest_slow_s
         arrival("odom", msg)
+        nonlocal observed_heading
+        q = msg.pose.pose.orientation
+        observed_heading = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
         p = msg.pose.pose.position
         odom = (p.x,p.y)
         t=time.time()
@@ -207,6 +214,39 @@ def main():
             spin()
             if time.monotonic()-start>90:
                 raise RuntimeError(f"setup timeout: scan={scan_seen} odom={odom} layout={last_layout}")
+        if args.start_file:
+            item=json.loads(args.start_file.read_text())[str(args.seed)]
+            if item["count"] != args.count:
+                raise ValueError("start file obstacle count mismatch")
+            index,target=item["candidate"],item["requested"]
+            pub = node.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
+            deadline = time.monotonic()+12
+            while (pub.get_subscription_count()<2 or not any("recorder" in sub.node_name for sub in node.get_subscriptions_info_by_topic("/initialpose"))):
+                spin()
+                if time.monotonic()>deadline:
+                    raise RuntimeError("initialpose subscriber discovery timed out")
+            msg = PoseWithCovarianceStamped()
+            msg.header.frame_id = "map"
+            msg.header.stamp = node.get_clock().now().to_msg()
+            msg.pose.pose.position.x, msg.pose.pose.position.y = target["x"], target["y"]
+            msg.pose.pose.orientation.z = math.sin(target["yaw"]/2)
+            msg.pose.pose.orientation.w = math.cos(target["yaw"]/2)
+            msg.pose.covariance[0] = msg.pose.covariance[7] = .25
+            msg.pose.covariance[35] = math.radians(15)**2
+            sent = time.time()
+            pub.publish(msg)
+            while True:
+                spin()
+                pose_error = math.dist(odom, (target["x"],target["y"]))
+                yaw_error = math.remainder(observed_heading - target["yaw"],2*math.pi)
+                if pose_error<.04 and abs(yaw_error)<math.radians(2):
+                    break
+                if time.monotonic()>deadline:
+                    raise RuntimeError(f"requested start not confirmed: {pose_error=} {yaw_error=}")
+            (out/"start-pose.json").write_text(json.dumps(dict(candidate=index,requested=target,
+                observed_xy=odom,observed_yaw=observed_heading,xy_error_m=pose_error,yaw_error_rad=yaw_error,
+                setup_obstacle_clearance_center_m=min((math.hypot(odom[0]-b[0],odom[1]-b[1]) for b in last_layout),default=None),
+                sent_wall_s=sent,confirmed_wall_s=time.time()),indent=2))
         params = dict(mode="scenario" if args.mode=="v3" else "moe",inference_device="cpu",
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
@@ -258,12 +298,21 @@ def main():
             artifacts[str(args.path_residual_checkpoint)] = hashlib.sha256(args.path_residual_checkpoint.read_bytes()).hexdigest()
         (out / "artifacts.json").write_text(json.dumps(dict(seed=args.seed, obstacle_count=args.count,
             files=artifacts), indent=2))
+        if args.lidar_noise:
+            launch("lidar-noise",["python3","/workspace/experiments/berlin-official/noisy_scan.py",str(args.seed)])
+            noisy_seen=[]
+            node.create_subscription(LaserScan,"/evaluation/scan_noise",lambda m:noisy_seen.append(m.header.stamp.sec),qos_profile_sensor_data)
+            noise_start=time.monotonic()
+            while not noisy_seen:
+                spin()
+                if time.monotonic()-noise_start>20:raise RuntimeError("no noisy scan received")
+            cmd.extend(["-r","/scan:=/evaluation/scan_noise"])
         launch("controller",cmd)
         started=time.monotonic()
         while True:
             spin()
             now=time.monotonic()
-            if hit:
+            if hit and not args.competition_window:
                 reason=hit
                 break
             if not args.full_duration and laps and laps[-1]["lap"]>=10:
@@ -276,10 +325,10 @@ def main():
                 if now-first_drive>=180:
                     reason="duration"
                     break
-                if now-max(last_motion or first_drive,first_drive)>6:
+                if not args.competition_window and now-max(last_motion or first_drive,first_drive)>6:
                     reason="stopped"
                     break
-            elif now-started>35:
+            elif now-started >= (180 if args.competition_window else 35):
                 reason="no_start"
                 break
         for _ in range(20):

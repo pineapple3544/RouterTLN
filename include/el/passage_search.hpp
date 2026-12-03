@@ -1,28 +1,38 @@
 #pragma once
 #include "el/passage_field.hpp"
+#include "el/passage_dynamics.hpp"
 #include <array>
 #include <unordered_map>
 namespace el::scenario {
 // Hybrid A* may take a longer arc than the reference at an occluded hairpin.
 // Its terminal section, collision checks and speed profile are map-relative.
-inline Path search_clearance_class(const Frame& frame,MapView map,const PassageField& field,float reserve,const Path* prior,int prior_near){
-  struct Node {float x,y,yaw,steer,cost,length;int parent;float target;};
+inline Path search_clearance_class(const Frame& frame,MapView map,const PassageField& field,float reserve,const Path* prior,int prior_near,bool fine=false,bool dynamic=false){
+  struct Node {float x,y,yaw,steer,cost,length;int parent;float target;float rate=0,slip=0;};
   using Open=std::pair<float,int>;
   std::priority_queue<Open,std::vector<Open>,std::greater<Open>> open;
   std::vector<Node> nodes;nodes.reserve(9000);
   std::unordered_map<uint64_t,float> visited;visited.reserve(8000);
-  const float ds=.10f,sel_speed=fmaxf(1.8f,frame.car.v);
+  const float ds=fine?.045f:.10f,sel_speed=fmaxf(fine?.55f:1.8f,frame.car.v);
+  const float cell=fine?.06f:.12f,angle_bin=fine?.08f:.14f,steer_bin=fine?.105f:.17f;
+  const PassageDynamics dynamics(dynamic?sel_speed:3.f,dynamic?ds:0.f);
   auto advance=[&](Node& n,float target,bool delayed){
+    const float initial=n.steer;
     if(!delayed)n.steer+=clamp(target-n.steer,-2.9f*ds/sel_speed,2.9f*ds/sel_speed);
+    if(dynamic){
+      const auto end=dynamics.step(n.rate,n.slip,.5f*(initial+n.steer));
+      const float direction=n.yaw+.5f*(end.turn+n.slip+end.slip);
+      n.x+=ds*cosf(direction);n.y+=ds*sinf(direction);n.yaw=wrap(n.yaw+end.turn);
+      n.length+=ds;n.rate=end.rate;n.slip=end.slip;return;
+    }
     const float turn=ds*tanf(n.steer)/.3302f;
     n.x+=ds*cosf(n.yaw+.5f*turn);n.y+=ds*sinf(n.yaw+.5f*turn);n.yaw=wrap(n.yaw+turn);n.length+=ds;
   };
   auto key=[&](const Node& n){
-    const unsigned x=unsigned(fmaxf(0.f,(n.x-map.x0)/.12f)),y=unsigned(fmaxf(0.f,(n.y-map.y0)/.12f));
-    const unsigned yaw=unsigned((wrap(n.yaw)+3.14160f)/.14f),steer=unsigned((n.steer+.42f)/.17f);
+    const unsigned x=unsigned(fmaxf(0.f,(n.x-map.x0)/cell)),y=unsigned(fmaxf(0.f,(n.y-map.y0)/cell));
+    const unsigned yaw=unsigned((wrap(n.yaw)+3.14160f)/angle_bin),steer=unsigned((n.steer+.42f)/steer_bin);
     return (uint64_t(y)<<32)|(uint64_t(x)<<16)|(yaw<<4)|steer;
   };
-  nodes.push_back({frame.car.x,frame.car.y,frame.car.yaw,frame.car.steer,0,0,-1,frame.car.steer});
+  nodes.push_back({frame.car.x,frame.car.y,frame.car.yaw,frame.car.steer,0,0,-1,frame.car.steer,frame.car.yaw_rate,frame.slip});
   open.emplace(0,0);
   const auto& goal=frame.ref[points-1];
   std::array<PathPoint,18> prior_samples{};
@@ -37,7 +47,8 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
     }
   }
   int chosen=-1;
-  for(int expanded=0;!open.empty() && expanded<3800;++expanded){
+  const std::array<float,7> actions=fine?std::array<float,7>{0.f,-.16f,.16f,-.30f,.30f,-.40f,.40f}:std::array<float,7>{0.f,-.13f,.13f,-.26f,.26f,-.39f,.39f};
+  for(int expanded=0;!open.empty() && expanded<(fine?6800:3800);++expanded){
     const int parent=open.top().second;open.pop();
     const Node from=nodes[parent];
     if(parent && from.cost>visited[key(from)]+.001f)continue;
@@ -47,7 +58,7 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
     if(from.length>2 && fabsf(along)<.30f && lateral>=goal.lo && lateral<=goal.hi &&
        fabsf(wrap(from.yaw-goal.yaw))<.72f){chosen=parent;break;}
     if(from.length>9.f)continue;
-    for(float target:{0.f,-.13f,.13f,-.26f,.26f,-.39f,.39f}){
+    for(float target:actions){
       Node n=from;n.parent=parent;n.target=target;
       float risk=0;bool safe=true;
       for(int sub=0;sub<3;++sub){
@@ -85,7 +96,7 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
   std::vector<float> controls;
   for(int j=chosen;j>0;j=nodes[j].parent)controls.push_back(nodes[j].target);
   std::reverse(controls.begin(),controls.end());
-  Node n=nodes[0];Path path;path.candidate=candidates+1;path.passage_reserve=reserve;
+  Node n=nodes[0];Path path;path.candidate=candidates+1;path.passage_reserve=reserve;path.tight_dynamic=dynamic;
   const int count=int(controls.size())*3;
   int at=0;
   for(int i=0;i<points;++i){
@@ -103,10 +114,10 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
 }
 
 inline Path search_passage(const Frame& frame,MapView map,const PassageField& field,
-                           const Path* prior=nullptr,int prior_near=0){
+                           const Path* prior=nullptr,int prior_near=0,bool dynamic=false){
   Path best;float score=INFINITY;
   for(float extra:{.15f,.075f,0.f}){
-    auto path=search_clearance_class(frame,map,field,extra,prior,prior_near);
+    auto path=search_clearance_class(frame,map,field,extra,prior,prior_near,false,dynamic);
     if(path.candidate<0)continue;
     const float cost=path.cost+5.f*(.15f-extra);
     if(cost<score){best=path;score=cost;}

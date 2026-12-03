@@ -18,6 +18,30 @@ inline bool observed_front(const Memory& map,float x,float y,float yaw,double st
     if(!recently_free(map,x+.29f*c-d*s,y+.29f*s+d*c,stamp))return false;
   return true;
 }
+// Once the planner has connected the passage, allow speed supported by the
+// continuously observed, buffered length of that particular path.
+inline float verified_passage_cap(const Path& path,int near,const Memory& memory,float visible,
+                                  float entry_cap,float path_cap,float brake,double stamp){
+  if(path_cap<=entry_cap || braking_cap(visible,brake)<=entry_cap)return entry_cap;
+  const float required=stopping_distance(path_cap,brake);
+  float clear=0;
+  for(int i=near;i<points-1;++i){
+    const auto& a=path.p[i];const auto& b=path.p[i+1];
+    const float ds=b.s-a.s;
+    const int samples=std::max(1,int(ceilf(ds/station_step)));
+    for(int j=(i==near?0:1);j<=samples;++j){
+      const float t=float(j)/samples;
+      const float station=a.s+t*ds-path.p[near].s;
+      const State pose{a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.yaw+t*wrap(b.yaw-a.yaw)};
+      if(station>visible || !observed_front(memory,pose.x,pose.y,pose.yaw,stamp) ||
+         footprint(memory,pose,.18f)>.5f || gym_front_blocked(memory,pose,.10f))
+        return fmaxf(entry_cap,braking_cap(clear,brake));
+      clear=station;
+      if(clear>=required)return path_cap;
+    }
+  }
+  return fmaxf(entry_cap,braking_cap(clear,brake));
+}
 // A trajectory can clear the next box while its stopping arc clips the
 // inside of the turn. Test the held-wheel braking arc at future rollout poses.
 inline bool stopping_arc_clear(const Memory& memory,State pose){

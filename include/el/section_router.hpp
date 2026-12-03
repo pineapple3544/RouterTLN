@@ -53,12 +53,16 @@ class SectionRouter {
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
     command.steer=clamp(command.steer,-.4f,.4f);command.speed=clamp(command.speed,0.f,cap);
     if(!plan_valid)command.speed=0;
+    // A speed servo needs a setpoint error to produce acceleration. Use the
+    // forward gain even from rest: the held command spans the first moving tick.
+    const float setpoint_cap=envelope?std::min(envelope->command_cap,
+        car.v+envelope->accel/gym_forward_accel_gain):cap;
     if(envelope && command.speed>0){
       if(!(stamp>=0 && std::isfinite(stamp) && envelope->brake>0 && envelope->preview>=scenario::brake_delay)){
         record_withheld_command(car);
         return SectionDecision{Mode::Emergency,{car.steer,0},"missing_tracker_envelope",true};
       }
-      command.speed=std::min({command.speed,envelope->speed,envelope->command_cap,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
+      command.speed=std::min({command.speed,setpoint_cap,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
     }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
     DynamicState dyn=physics_step(delayed_state(car),committed,Vehicle{});
@@ -67,7 +71,7 @@ class SectionRouter {
     // is exhausted. Steering alternatives must pass both original envelopes.
     const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
     auto preview_safe=[&](Control u){
-      if(envelope && (u.speed>envelope->speed || u.speed>envelope->command_cap || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
+      if(envelope && (u.speed>setpoint_cap || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
              !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f,
                               envelope && u.speed>0?stamp:-1,envelope?envelope->brake:6.f);
@@ -103,8 +107,18 @@ class SectionRouter {
       if(found){command=*tracker_fallback;reason="scenario_tracker_fallback";}
       // First try the speed reachable after braking for one preview interval.
       if(!found && envelope){
-        Control trial{command.steer,fmaxf(0.f,command.speed-envelope->brake*envelope->preview)};
-        if(trial.speed>0 && preview_safe(trial)){command=trial;reason="scenario_guard_preview";found=true;}
+        Control trial{command.steer,fmaxf(0.f,std::min(command.speed,envelope->speed)-envelope->brake*envelope->preview)};
+        if(trial.speed>0 && preview_safe(trial)){
+          // Refine between the rejected setpoint and a verified brake command.
+          // Keep only speeds that pass both rollouts on the intended steering.
+          float rejected=command.speed;
+          for(int i=0;i<4 && rejected-trial.speed>.08f;++i){
+            Control mid{trial.steer,.5f*(trial.speed+rejected)};
+            if(preview_safe(mid))trial=mid;
+            else rejected=mid.speed;
+          }
+          command=trial;reason="scenario_guard_preview";found=true;
+        }
       }
       for(float delta:{0.f,.08f,-.08f,.16f,-.16f,.28f,-.28f}){
         if(found)break;
