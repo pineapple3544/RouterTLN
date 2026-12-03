@@ -223,7 +223,7 @@ EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int i
     }else{
       PathPoint pose=p;
       if(f.recovery_sweep && i==0)pose.yaw=f.car.yaw;
-      if(collision(map,h,pose,.04f+.045f*reach))return reject_candidate(trace,"footprint",i);
+      if(collision(map,h,pose,.04f+.045f*reach+.5f*fmaxf(0.f,f.spacing-station_step)))return reject_candidate(trace,"footprint",i);
     }
     if(collision(map,h,p,.21f))soft+=.045f;
     if(collision(map,h,p,.14f))soft+=.085f;

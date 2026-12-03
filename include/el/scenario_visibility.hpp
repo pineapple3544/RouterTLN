@@ -102,7 +102,7 @@ struct VisibilityAtlas {
     const float speed=fmaxf(.5f,fmaxf(f.car.v,.8f*f.cap));
     for(const auto& e:entries){
       const float ahead=forward_distance(f.station,e.station,length);
-      if(ahead<.75f||ahead>(points-5)*station_step||ahead>length*.45f)continue;
+      if(ahead<.75f||ahead>(points-5)*f.spacing||ahead>length*.45f)continue;
       if(map.cell(e.obstacle.x,e.obstacle.y)!=Unknown)continue;
       if(!possible_center(map,e.obstacle))continue;
       const int lane=f.offset<-.12f?1:f.offset>.12f?2:0;
@@ -132,12 +132,12 @@ struct VisibilityAtlas {
 inline void refine_visibility(const Frame& f,MapView map,VisibilityRank& r){
   const auto o=r.hypothesis.boxes[0];
   int consecutive=0;float lead=0;
-  int end=std::min(points-1,int(r.ahead/station_step));
+  int end=std::min(points-1,int(r.ahead/f.spacing));
   for(int i=0;i<end;i+=2){
     const auto& q=f.ref[i];if(q.lo>q.hi){consecutive=0;continue;}
     float d=clamp(f.offset,q.lo,q.hi);
     if(predicted_visible(map,q.x-d*sinf(q.yaw),q.y+d*cosf(q.yaw),q.yaw,o,f.sensor)){
-      if(++consecutive>=2){lead=fmaxf(0.f,r.ahead-i*station_step);break;}
+      if(++consecutive>=2){lead=fmaxf(0.f,r.ahead-i*f.spacing);break;}
     }else consecutive=0;
   }
   float speed=fmaxf(.5f,fmaxf(f.car.v,.8f*f.cap));

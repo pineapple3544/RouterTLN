@@ -47,8 +47,10 @@ def main():
     parser.add_argument("--external-race-stack", action="store_true",
                         help="observe an independently launched simulator and official race manager")
     parser.add_argument("--trace-registration", action="store_true", help="capture controller scan inputs for deterministic localization replay")
-    parser.add_argument("--max-speed",type=float,default=3.5)
+    parser.add_argument("--max-speed",type=float,help="tracker default 5.5 m/s, other profiles 3.5 m/s")
     args = parser.parse_args()
+    if args.max_speed is None:
+        args.max_speed=5.5 if args.hybrid_control=="tracker" else 3.5
     if not 0 < args.max_speed <= 10:
         parser.error("max-speed must be in (0, 10]")
     if args.external_race_stack and args.trace_spawner:

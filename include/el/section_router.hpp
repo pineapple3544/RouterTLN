@@ -1,6 +1,7 @@
 #pragma once
 #include "el/dynamics.hpp"
 #include "el/race_speed.hpp"
+#include "el/tracker_speed.hpp"
 #include "el/map_paths.hpp"
 #include "el/lap_plan.hpp"
 #include "el/policy.hpp"
@@ -46,7 +47,7 @@ class SectionRouter {
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
                                  float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
                                  const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false,
-                                 const scenario::TransitionOptions& smoothing={},double stamp=-1,bool passing_exit=false){
+                                 const scenario::TransitionOptions& smoothing={},double stamp=-1,bool passing_exit=false,bool fast_tracker=false){
     auto emergency=[&](const char* why){stop(why);return SectionDecision{Mode::Emergency,{car.steer,0},why,true};};
     if(stop_reason_)return emergency(stop_reason_);
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
@@ -57,9 +58,11 @@ class SectionRouter {
     const int ticks=std::max(1,int(std::ceil(dt/.01f-1e-5f)));
     // Check a short held-command preview before the immediate braking reserve
     // is exhausted. Steering alternatives must pass both original envelopes.
+    const bool fast_preview=fast_tracker && std::max(car.v,command.speed)>scenario::previous_cruise_cap;
+    const int preview_ticks=fast_preview?int(std::lround(scenario::brake_delay/.01f)):18;
     auto preview_safe=[&](Control u){
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
-             !command_refusal(memory,car,committed,u,dyn,.18f,18,nullptr,.025f);
+             !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f);
     };
     bool tested=false,smoothed=false;
     if(plan_valid && command.speed>0 && stamp>=0 && (smoothing.entry || smoothing.exit)){
@@ -90,6 +93,12 @@ class SectionRouter {
                  (tracker_fallback->steer!=command.steer || tracker_fallback->speed!=command.speed) &&
                  preview_safe(*tracker_fallback);
       if(found){command=*tracker_fallback;reason="scenario_tracker_fallback";}
+      // At cruise, the old first reduction (25%) drops over 1 m/s in one
+      // command. Try one intermediate speed at the intended steering angle.
+      if(!found && fast_preview){
+        Control trial{command.steer,.875f*command.speed};
+        if(preview_safe(trial)){command=trial;reason="scenario_guard_preview";found=true;}
+      }
       for(float delta:{0.f,.08f,-.08f,.16f,-.16f,.28f,-.28f}){
         if(found)break;
         for(float scale:{1.f,.75f,.5f}){

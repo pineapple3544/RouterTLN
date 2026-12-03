@@ -61,7 +61,11 @@ class Controller:public rclcpp::Node {
       avoid_=race_;
     }
     }
-    vmax_=declare_parameter<double>("max_speed",scenario_mode_?3.5:3.); deadline_=declare_parameter<double>("deadline_ms",25);
+    scenario_hybrid_control_=scenario_mode_ && declare_parameter<bool>("scenario_hybrid_control",false);
+    const std::string control_residual=scenario_mode_?declare_parameter<std::string>("residual_checkpoint",""):"";
+    scenario_tracker_only_=scenario_hybrid_control_ && control_residual.empty();
+    const double default_cap=scenario_tracker_only_?scenario::tracker_cruise_cap:(scenario_mode_?3.5:3.);
+    vmax_=declare_parameter<double>("max_speed",default_cap); deadline_=declare_parameter<double>("deadline_ms",25);
     router_settings_.lap_planning=declare_parameter<bool>("lap_planning",false);
     if(!(vmax_>0 && vmax_<=10 && deadline_>0 && deadline_<=150))throw std::runtime_error("invalid speed or deadline");
     router_settings_.sim_avoid_min=declare_parameter<double>("sim_avoid_min",0.);
@@ -93,8 +97,7 @@ class Controller:public rclcpp::Node {
          router_settings_.avoid_policy_first||!shared_path.empty())throw std::runtime_error("scenario mode does not use legacy TLN/lap options");
       if(finish_.left<=0 || finish_.right<=0 || finish_.length<=0)throw std::runtime_error("scenario finish line requires map bounds and length");
       scenario::Settings cfg;
-      cfg.hybrid_control=declare_parameter<bool>("scenario_hybrid_control",false);
-      scenario_hybrid_control_=cfg.hybrid_control;
+      cfg.hybrid_control=scenario_hybrid_control_;
       cfg.request_period=declare_parameter<double>("scenario_period_s",.10);
       cfg.optional_budget_ms=declare_parameter<double>("scenario_optional_budget_ms",55.);
       cfg.plan_age=declare_parameter<double>("scenario_max_age_s",.55);
@@ -116,9 +119,7 @@ class Controller:public rclcpp::Node {
       cfg.path_capture_prefix=declare_parameter<std::string>("path_capture_prefix","");
       cfg.path_checkpoint=declare_parameter<std::string>("path_residual_checkpoint",
         (cfg.hybrid_control || overrides.count("residual_checkpoint"))?"":"/workspace/models/v3/berlin-path-residual.pt");
-      cfg.residual_checkpoint=declare_parameter<std::string>("residual_checkpoint",
-        "");
-      scenario_tracker_only_=cfg.hybrid_control && cfg.residual_checkpoint.empty();
+      cfg.residual_checkpoint=control_residual;
       cfg.same_side_pairs=declare_parameter<bool>("scenario_same_side_pairs",scenario_tracker_only_);
       transition_options_.entry=declare_parameter<bool>("scenario_smooth_entry",scenario_tracker_only_);
       transition_options_.exit=declare_parameter<bool>("scenario_smooth_exit",scenario_tracker_only_);
@@ -304,13 +305,20 @@ class Controller:public rclcpp::Node {
       action=scenario_->step(*track_,*memory_,current,vmax_);
       track_proposal=action.command;
       timing.mark(ControlTiming::corridor);
+      const bool fast_tracker=scenario::use_long_preview(scenario_tracker_only_,vmax_);
       Mode proposed=Mode::Avoid;
       if(scenario_race_&&action.race_clear){
         if(scenario_clear_since_<0)scenario_clear_since_=tick_time;
         if(tick_time-scenario_clear_since_>=.20){
           auto input=observe(scans_,state,*memory_,*track_,0,0);
           auto cmd=race_->infer(input,&timing);
-          if(std::isfinite(cmd.steer)&&std::isfinite(cmd.speed)){
+          const bool finite=std::isfinite(cmd.steer) && std::isfinite(cmd.speed);
+          const float steer_cap=finite?scenario::race_steering_cap(cmd.steer,transition_options_.lateral_accel):0.f;
+          if(fast_tracker && (!finite || std::abs(cmd.steer)>.4f || state.v>steer_cap)){
+            // Keep the geometric Avoid proposal while the vehicle is too fast
+            // for the learned turn, then re-arm Race on sustained clearance.
+            scenario_clear_since_=-1;
+          }else if(finite){
             learned_race_speed=cmd.speed*router_settings_.race_speed_scale;
             cmd.speed=std::min({learned_race_speed,float(vmax_),action.race_speed_cap});
             // Let a fresh geometric path support acceleration on a straight
@@ -326,6 +334,7 @@ class Controller:public rclcpp::Node {
               exit_increment=supported-cmd.speed;
               cmd.speed=supported;
             }
+            if(fast_tracker)cmd.speed=std::min(cmd.speed,steer_cap);
             // Avoid the learned correction when the Race expert is in charge.
             action.base=cmd;action.correction={};action.command=cmd;action.reason="scenario_race_tln";
             proposed=Mode::Race;
@@ -338,7 +347,8 @@ class Controller:public rclcpp::Node {
         if(action.residual_evaluated)tracker_fallback=&action.base;
       }
       result=router_.guard_external(*memory_,state,action.command,vmax_,.025f,action.valid_plan||proposed==Mode::Race,action.reason,proposed,tracker_fallback,
-                                    scenario_tracker_only_ && proposed==Mode::Avoid,transition_options_,stamp,scenario_race_ && action.obstacle_exit);
+                                    scenario_tracker_only_ && proposed==Mode::Avoid,transition_options_,stamp,scenario_race_ && action.obstacle_exit,
+                                    fast_tracker);
     }else result=router_.step(*track_,*memory_,state,scans_,*race_,*avoid_,vmax_,.025f,stamp,router_settings_,&timing,corridor_log_.is_open()?&trace:nullptr);
     timing.mark(ControlTiming::safety);
     auto selected=result.mode;auto candidate=result.command;bool hazard=result.blocked,valid=selected!=Mode::Emergency;
