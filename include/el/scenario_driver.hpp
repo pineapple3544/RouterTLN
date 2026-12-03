@@ -1,5 +1,5 @@
 #pragma once
-#include "el/scenario_plan.hpp"
+#include "el/tracker_speed.hpp"
 #include <array>
 #include <string>
 #include <fstream>
@@ -32,6 +32,7 @@ struct Settings {
   std::string residual_checkpoint,record_path,no_path_snapshot,gpu_profile,gate_capture,path_checkpoint;
 };
 struct Action {
+  TrackerEnvelope envelope{};
   Control base{},correction{},command{};
   bool residual_evaluated=false;
   bool valid_plan=false,race_clear=false;int hypotheses=0,chosen=-1;

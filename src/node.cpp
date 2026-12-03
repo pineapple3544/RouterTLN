@@ -150,7 +150,7 @@ class Controller:public rclcpp::Node {
     ControlTiming::header(metrics_);
     metrics_<<",scan_source_age_ms,pose_source_age_ms,policy_speed,lap_cap,corridor_cap,before_guard_speed,preview_brake,curve_cap,sight_cap,steering_cap,race_plan_cap,avoid_policy_steer,avoid_policy_verified,whole_lap_path_ready,cluster_evaluated,cluster_changed,exit_evaluated,exit_smoothed\n";
     if(scenario_mode_){scenario_metrics_.open(metrics+".scenario.csv");if(!scenario_metrics_)throw std::runtime_error("cannot create scenario metrics");
-      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed,residual_evaluated,transition_tested,transition_smoothed\n";}
+      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed,residual_evaluated,transition_tested,transition_smoothed,envelope_speed_mps,required_stop_m,plan_age_limit_s,guard_preview_s\n";}
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
@@ -305,16 +305,16 @@ class Controller:public rclcpp::Node {
       action=scenario_->step(*track_,*memory_,current,vmax_);
       track_proposal=action.command;
       timing.mark(ControlTiming::corridor);
-      const bool fast_tracker=scenario::use_long_preview(scenario_tracker_only_,vmax_);
+      const auto* envelope=scenario_tracker_only_?&action.envelope:nullptr;
       Mode proposed=Mode::Avoid;
       if(scenario_race_&&action.race_clear){
         if(scenario_clear_since_<0)scenario_clear_since_=tick_time;
-        if(tick_time-scenario_clear_since_>=.20){
+        if(tick_time-scenario_clear_since_>=(envelope?envelope->race_dwell:.20)){
           auto input=observe(scans_,state,*memory_,*track_,0,0);
           auto cmd=race_->infer(input,&timing);
           const bool finite=std::isfinite(cmd.steer) && std::isfinite(cmd.speed);
           const float steer_cap=finite?scenario::race_steering_cap(cmd.steer,transition_options_.lateral_accel):0.f;
-          if(fast_tracker && (!finite || std::abs(cmd.steer)>.4f || state.v>steer_cap)){
+          if(envelope && (!finite || std::abs(cmd.steer)>.4f || state.v>steer_cap)){
             // Keep the geometric Avoid proposal while the vehicle is too fast
             // for the learned turn, then re-arm Race on sustained clearance.
             scenario_clear_since_=-1;
@@ -323,7 +323,7 @@ class Controller:public rclcpp::Node {
             cmd.speed=std::min({learned_race_speed,float(vmax_),action.race_speed_cap});
             // Let a fresh geometric path support acceleration on a straight
             // when both speed envelopes have room above the learned proposal.
-            if(action.valid_plan && std::abs(cmd.steer)<.16f && action.visible_m>2.5f){
+            if(!envelope && action.valid_plan && std::abs(cmd.steer)<.16f && action.visible_m>2.5f){
               const float verified=std::min({float(vmax_),action.race_speed_cap,action.track_envelope});
               cmd.speed=std::max(cmd.speed,std::min(verified,learned_race_speed+.85f));
             }
@@ -334,7 +334,7 @@ class Controller:public rclcpp::Node {
               exit_increment=supported-cmd.speed;
               cmd.speed=supported;
             }
-            if(fast_tracker)cmd.speed=std::min(cmd.speed,steer_cap);
+            if(envelope)cmd.speed=std::min(cmd.speed,steer_cap);
             // Avoid the learned correction when the Race expert is in charge.
             action.base=cmd;action.correction={};action.command=cmd;action.reason="scenario_race_tln";
             proposed=Mode::Race;
@@ -348,7 +348,7 @@ class Controller:public rclcpp::Node {
       }
       result=router_.guard_external(*memory_,state,action.command,vmax_,.025f,action.valid_plan||proposed==Mode::Race,action.reason,proposed,tracker_fallback,
                                     scenario_tracker_only_ && proposed==Mode::Avoid,transition_options_,stamp,scenario_race_ && action.obstacle_exit,
-                                    fast_tracker);
+                                    envelope);
     }else result=router_.step(*track_,*memory_,state,scans_,*race_,*avoid_,vmax_,.025f,stamp,router_settings_,&timing,corridor_log_.is_open()?&trace:nullptr);
     timing.mark(ControlTiming::safety);
     auto selected=result.mode;auto candidate=result.command;bool hazard=result.blocked,valid=selected!=Mode::Emergency;
@@ -370,7 +370,9 @@ class Controller:public rclcpp::Node {
     last_=candidate;publish(candidate);
     if(scenario_)scenario_->applied(candidate);
     if(scenario_){
-      scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<','<<action.race_speed_cap<<','<<learned_race_speed<<','<<action.track_envelope<<','<<action.tracking_cap<<','<<state.steer<<','<<track_proposal.speed<<','<<track_proposal.steer<<','<<action.obstacle_exit<<','<<exit_increment<<','<<action.join_changed<<','<<action.residual_evaluated<<','<<result.transition_tested<<','<<(valid && result.transition_smoothed)<<'\n';
+      scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<','<<action.race_speed_cap<<','<<learned_race_speed<<','<<action.track_envelope<<','<<action.tracking_cap<<','<<state.steer<<','<<track_proposal.speed<<','<<track_proposal.steer<<','<<action.obstacle_exit<<','<<exit_increment<<','<<action.join_changed<<','<<action.residual_evaluated<<','<<result.transition_tested<<','<<(valid && result.transition_smoothed)
+        <<','<<(scenario_tracker_only_?action.envelope.speed:-1.f)<<','<<(scenario_tracker_only_?action.envelope.stop:-1.f)
+        <<','<<(scenario_tracker_only_?action.envelope.plan_age:-1.f)<<','<<(scenario_tracker_only_?action.envelope.preview:-1.f)<<'\n';
       if(step_%40==0)scenario_metrics_.flush();
       if(valid&&selected==Mode::Avoid)scenario_->record(*memory_,current,action,scenario_run_);
     }

@@ -16,17 +16,17 @@ struct TransitionWindow {
   double previous_stamp=-1,until=-1;
   bool previous_exit=false;
   // Return the time since the last driving scan only during a handoff.
-  float update(Mode mode,double stamp,bool passing_exit,const TransitionOptions& options){
+  float update(Mode mode,double stamp,bool passing_exit,const TransitionOptions& options,float window=.25f){
     const double elapsed=stamp-previous_stamp;
     if(previous==Mode::Emergency || elapsed<=0 || elapsed>.10)until=-1;
     else if(mode!=previous){
       const bool enabled=mode==Mode::Avoid?options.entry:options.exit;
-      until=enabled?stamp+.25:-1;
+      until=enabled?stamp+window:-1;
     }else if(mode==Mode::Avoid && previous_exit && !passing_exit){
       until=-1;
     }else if(mode==Mode::Avoid && passing_exit && !previous_exit && options.exit){
       // The tracker can start returning to the line before Race is eligible.
-      until=stamp+.25;
+      until=stamp+window;
     }
     previous=mode;
     previous_exit=passing_exit;

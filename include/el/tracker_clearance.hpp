@@ -20,14 +20,17 @@ inline bool observed_front(const Memory& map,float x,float y,float yaw,double st
 }
 // A trajectory can clear the next box while its stopping arc clips the
 // inside of the turn. Test the held-wheel braking arc at future rollout poses.
-inline bool stopping_arc_clear(const Memory& memory,State pose,bool fast){
+inline bool stopping_arc_clear(const Memory& memory,State pose){
   const Control braking{pose.steer,0};
   // At 5.5 m/s the kinematic brake takes longer than one second to settle.
   // Match the final guard's fail-closed ceiling and exit as soon as stopped.
-  const int max_ticks=fast?300:100;
+  const int max_ticks=300;
+  float since_check=0;
   for(int i=0;pose.v>.045f && i<max_ticks;++i){
     pose=advance(pose,braking,.01f);
-    if(i%3!=2 && pose.v>.045f && !(fast && pose.v>previous_cruise_cap))continue;
+    since_check+=.01f*pose.v;
+    if(since_check<.035f && pose.v>.045f)continue;
+    since_check=0;
     if(footprint(memory,pose,.075f)>.5f || gym_front_blocked(memory,pose,.035f))return false;
   }
   return pose.v<=.045f;
@@ -35,21 +38,26 @@ inline bool stopping_arc_clear(const Memory& memory,State pose,bool fast){
 
 struct RaceLine {bool clear;float speed;};
 inline RaceLine inspect_race_line(const Frame& frame,const Memory& m,double stamp,
-                                  float approach_cap,float next_v,bool fast){
+                                  float approach_cap,const TrackerEnvelope* envelope){
   const float v=fmaxf(0.f,frame.car.v);
   bool race_clear=fabsf(frame.offset)<.14f&&fabsf(wrap(frame.car.yaw-frame.ref[0].yaw))<.18f;
-  const float stop=stopping_distance(fmaxf(v,next_v),frame.brake);
+  if(envelope){
+    const float heading=wrap(frame.car.yaw-frame.ref[0].yaw);
+    const float drift=envelope->speed*brake_delay*fabsf(sinf(heading));
+    race_clear=race_clear && fabsf(frame.offset)+drift<.14f;
+  }
+  const float stop=envelope?envelope->stop:stopping_distance(v,frame.brake);
   const float handoff=fmaxf(2.2f+.65f*v,stop);
   // Inspect the whole cruise frame for acceleration and downstream curves.
   // A distant obstruction caps Race speed; Avoid takes over when it is in reach.
-  const float horizon=fast?(points-1)*frame.spacing:
+  const float horizon=envelope?(points-1)*frame.spacing:
     std::min(5.5f,1.5f+.25f*v+v*v/(2*frame.brake))+.5f;
   float race_visible=0,curve_cap=frame.cap;bool visibility_open=true;
   for(int i=0;i<points && i*frame.spacing<=horizon;++i){
     const float along=i*frame.spacing;
-    const auto& r=frame.ref[i];State s{r.x,r.y,r.yaw,fast?v:0.f};
+    const auto& r=frame.ref[i];State s{r.x,r.y,r.yaw,envelope?v:0.f};
     if(footprint(m,s,.11f)>.5f || gym_front_blocked(m,s,.06f)){
-      if(!fast || along<=handoff)race_clear=false;
+      if(!envelope || along<=handoff)race_clear=false;
       break;
     }
     if(i<points-1){
@@ -66,13 +74,13 @@ inline RaceLine inspect_race_line(const Frame& frame,const Memory& m,double stam
       }
       if(visibility_open)visibility_open=observed_front(m,mid.x,mid.y,mid.yaw,stamp);
     }
-    if((fast || i>=2) && visibility_open){
+    if((envelope || i>=2) && visibility_open){
       visibility_open=observed_front(m,r.x,r.y,r.yaw,stamp);
       if(visibility_open)race_visible=i*frame.spacing;
     }
   }
   const float speed_cap=std::min({curve_cap,approach_cap,braking_cap(race_visible,frame.brake)});
-  if(fast && race_visible<stop)race_clear=false;
+  if(envelope && race_visible<stop)race_clear=false;
   return {race_clear,speed_cap};
 }
 }

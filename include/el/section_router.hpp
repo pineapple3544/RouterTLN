@@ -1,7 +1,7 @@
 #pragma once
 #include "el/dynamics.hpp"
 #include "el/race_speed.hpp"
-#include "el/tracker_speed.hpp"
+#include "el/tracker_clearance.hpp"
 #include "el/map_paths.hpp"
 #include "el/lap_plan.hpp"
 #include "el/policy.hpp"
@@ -47,26 +47,34 @@ class SectionRouter {
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
                                  float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
                                  const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false,
-                                 const scenario::TransitionOptions& smoothing={},double stamp=-1,bool passing_exit=false,bool fast_tracker=false){
+                                 const scenario::TransitionOptions& smoothing={},double stamp=-1,bool passing_exit=false,const scenario::TrackerEnvelope* envelope=nullptr){
     auto emergency=[&](const char* why){stop(why);return SectionDecision{Mode::Emergency,{car.steer,0},why,true};};
     if(stop_reason_)return emergency(stop_reason_);
     if(!std::isfinite(command.steer)||!std::isfinite(command.speed))return emergency("invalid_action");
     command.steer=clamp(command.steer,-.4f,.4f);command.speed=clamp(command.speed,0.f,cap);
     if(!plan_valid)command.speed=0;
+    if(envelope && command.speed>0){
+      if(!(stamp>=0 && std::isfinite(stamp) && envelope->brake>0 && envelope->preview>=scenario::brake_delay)){
+        record_withheld_command(car);
+        return SectionDecision{Mode::Emergency,{car.steer,0},"missing_tracker_envelope",true};
+      }
+      command.speed=std::min({command.speed,envelope->speed,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
+    }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
     DynamicState dyn=physics_step(delayed_state(car),committed,Vehicle{});
     const int ticks=std::max(1,int(std::ceil(dt/.01f-1e-5f)));
     // Check a short held-command preview before the immediate braking reserve
     // is exhausted. Steering alternatives must pass both original envelopes.
-    const bool fast_preview=fast_tracker && std::max(car.v,command.speed)>scenario::previous_cruise_cap;
-    const int preview_ticks=fast_preview?int(std::lround(scenario::brake_delay/.01f)):18;
+    const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
     auto preview_safe=[&](Control u){
+      if(envelope && (u.speed>envelope->speed || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
-             !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f);
+             !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f,
+                              envelope && u.speed>0?stamp:-1,envelope?envelope->brake:6.f);
     };
     bool tested=false,smoothed=false;
     if(plan_valid && command.speed>0 && stamp>=0 && (smoothing.entry || smoothing.exit)){
-      const float elapsed=transition_.update(mode,stamp,passing_exit,smoothing);
+      const float elapsed=transition_.update(mode,stamp,passing_exit,smoothing,envelope?envelope->transition_window:.25f);
       const float step=scenario::transition_steer_rate*std::min(elapsed,.05f);
       const float diff=command.steer-committed.steer;
       if(step>0 && std::abs(diff)>step){
@@ -93,11 +101,10 @@ class SectionRouter {
                  (tracker_fallback->steer!=command.steer || tracker_fallback->speed!=command.speed) &&
                  preview_safe(*tracker_fallback);
       if(found){command=*tracker_fallback;reason="scenario_tracker_fallback";}
-      // At cruise, the old first reduction (25%) drops over 1 m/s in one
-      // command. Try one intermediate speed at the intended steering angle.
-      if(!found && fast_preview){
-        Control trial{command.steer,.875f*command.speed};
-        if(preview_safe(trial)){command=trial;reason="scenario_guard_preview";found=true;}
+      // First try the speed reachable after braking for one preview interval.
+      if(!found && envelope){
+        Control trial{command.steer,fmaxf(0.f,command.speed-envelope->brake*envelope->preview)};
+        if(trial.speed>0 && preview_safe(trial)){command=trial;reason="scenario_guard_preview";found=true;}
       }
       for(float delta:{0.f,.08f,-.08f,.16f,-.16f,.28f,-.28f}){
         if(found)break;
@@ -134,7 +141,8 @@ class SectionRouter {
       for(float speed:{.6f*std::min(command.speed,car.v),0.f}){
         for(float steer:{command.steer,car.steer,last_command_.steer}){
           Control trial{clamp(steer,-.4f,.4f),speed};
-          if(!command_refusal(memory,car,committed,trial,dyn,dt,ticks,nullptr)){
+          if(!command_refusal(memory,car,committed,trial,dyn,dt,ticks,nullptr) &&
+             (!envelope || trial.speed==0 || preview_safe(trial))){
             command=trial;reason="scenario_guard_brake";found=true;break;
           }
         }
@@ -715,17 +723,26 @@ class SectionRouter {
     return clearance;
   }
   static const char* command_refusal(const Memory& memory,const State& car,const Control& committed,
-                                     Control cmd,DynamicState dyn,float dt,int ticks,CorridorTrace* trace,float extra_margin=0.f){
+                                     Control cmd,DynamicState dyn,float dt,int ticks,CorridorTrace* trace,float extra_margin=0.f,double observation_stamp=-1,float planned_brake=6.f){
     // Predict the command interval with the measured drive response. Keep the
     // slower braking envelope as an independent geometric clearance check.
+    auto observed=[&](const State& p){
+      return observation_stamp<0 || (std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.yaw) &&
+                                     scenario::observed_front(memory,p.x,p.y,p.yaw,observation_stamp));
+    };
     State prediction=predict_command_tick(car,committed,.01f);
     for(int i=0;i<ticks;++i){
       prediction=predict_command_tick(prediction,cmd,dt/ticks);
+      if(!observed(prediction))return "unobserved_stopping_path";
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)) return "command_footprint";
     }
     Control brake{prediction.steer,0};
     for(int i=0;prediction.v>=.045f && i<300;++i){
-      prediction=advance(prediction,brake,.01f);
+      // The immediate check uses the original kinematic brake. During the
+      // observed preview also require the longer, configured planning brake.
+      const float decel=fminf(6.f,planned_brake);
+      prediction=advance_with_acceleration(prediction,brake,.01f,fmaxf(-decel,-prediction.v/.15f));
+      if(!observed(prediction))return "unobserved_stopping_path";
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)){
         if(trace){trace->brake_event=true;trace->brake_contact=prediction;}
         return "braking_footprint";
@@ -736,12 +753,14 @@ class SectionRouter {
     // Include one additional physics tick before braking for sampled actuation.
     for(int i=0;i<ticks+1;++i){
       dyn=physics_step(dyn,cmd,Vehicle{});
+      if(!observed(basic(dyn)))return "unobserved_stopping_path";
       if(!std::isfinite(dyn.z[0]) || !std::isfinite(dyn.z[1]) || !std::isfinite(dyn.z[4]) ||
          footprint(memory,basic(dyn),.04f+extra_margin)>.5f || gym_front_blocked(memory,basic(dyn),extra_margin)) return "dynamic_command_footprint";
     }
     brake={dyn.z[2],0};
     for(int i=0;dyn.z[3]>=.045f && i<300;++i){
       dyn=physics_step(dyn,brake,Vehicle{});
+      if(!observed(basic(dyn)))return "unobserved_stopping_path";
       if(!std::isfinite(dyn.z[0]) || !std::isfinite(dyn.z[1]) || !std::isfinite(dyn.z[4]) ||
          footprint(memory,basic(dyn),.04f+extra_margin)>.5f || gym_front_blocked(memory,basic(dyn),extra_margin)) return "dynamic_braking_footprint";
     }
