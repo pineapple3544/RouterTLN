@@ -288,7 +288,7 @@ struct Request {
   std::array<float,64> gate_features{};
   std::vector<std::array<float,2>> returns;
   uint64_t generation=0,epoch=0;double timestamp=0;
-  float optional_budget_ms=60;
+  float optional_budget_ms=60,request_period=.10f;
   MapView view()const{auto v=map;v.data=cells.data();return v;}
 };
 struct Result {uint64_t generation=0,epoch=0,revision=0;double timestamp=0;std::vector<Path> paths;float compute_ms=0;

@@ -97,6 +97,7 @@ class Controller:public rclcpp::Node {
          router_settings_.avoid_policy_first||!shared_path.empty())throw std::runtime_error("scenario mode does not use legacy TLN/lap options");
       if(finish_.left<=0 || finish_.right<=0 || finish_.length<=0)throw std::runtime_error("scenario finish line requires map bounds and length");
       scenario::Settings cfg;
+      declare_parameter<bool>("scenario_adaptive_compute",false);
       cfg.hybrid_control=scenario_hybrid_control_;
       cfg.request_period=declare_parameter<double>("scenario_period_s",.10);
       cfg.optional_budget_ms=declare_parameter<double>("scenario_optional_budget_ms",55.);
@@ -150,7 +151,7 @@ class Controller:public rclcpp::Node {
     ControlTiming::header(metrics_);
     metrics_<<",scan_source_age_ms,pose_source_age_ms,policy_speed,lap_cap,corridor_cap,before_guard_speed,preview_brake,curve_cap,sight_cap,steering_cap,race_plan_cap,avoid_policy_steer,avoid_policy_verified,whole_lap_path_ready,cluster_evaluated,cluster_changed,exit_evaluated,exit_smoothed\n";
     if(scenario_mode_){scenario_metrics_.open(metrics+".scenario.csv");if(!scenario_metrics_)throw std::runtime_error("cannot create scenario metrics");
-      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed,residual_evaluated,transition_tested,transition_smoothed,envelope_speed_mps,required_stop_m,plan_age_limit_s,guard_preview_s\n";}
+      scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed,residual_evaluated,transition_tested,transition_smoothed,envelope_speed_mps,required_stop_m,plan_age_limit_s,guard_preview_s,compute_level,smoothing_budget_allowed\n";}
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
@@ -301,7 +302,12 @@ class Controller:public rclcpp::Node {
     float learned_race_speed=-1,exit_increment=0;
     Control track_proposal{};
     SectionDecision result{};
+    auto cycle_level=compute_.level();
+    bool smoothing_budget_allowed=true;
     if(scenario_){
+      compute_.enable(get_parameter("scenario_adaptive_compute").as_bool());
+      if(compute_.level()!=cycle_level)scenario_->set_compute_level(compute_.level());
+      cycle_level=compute_.level();
       action=scenario_->step(*track_,*memory_,current,vmax_);
       track_proposal=action.command;
       timing.mark(ControlTiming::corridor);
@@ -346,8 +352,13 @@ class Controller:public rclcpp::Node {
         scenario_->correct_selected_avoid(action);
         if(action.residual_evaluated)tracker_fallback=&action.base;
       }
+      auto smoothing=transition_options_;
+      if(compute_.level()!=scenario::ComputeLevel::fixed){
+        smoothing_budget_allowed=compute_.allow_smoothing((steady()-begin)*1000,deadline_);
+        if(!smoothing_budget_allowed){smoothing.entry=false;smoothing.exit=false;}
+      }
       result=router_.guard_external(*memory_,state,action.command,vmax_,.025f,action.valid_plan||proposed==Mode::Race,action.reason,proposed,tracker_fallback,
-                                    scenario_tracker_only_ && proposed==Mode::Avoid,transition_options_,stamp,scenario_race_ && action.obstacle_exit,
+                                    scenario_tracker_only_ && proposed==Mode::Avoid,smoothing,stamp,scenario_race_ && action.obstacle_exit,
                                     envelope);
     }else result=router_.step(*track_,*memory_,state,scans_,*race_,*avoid_,vmax_,.025f,stamp,router_settings_,&timing,corridor_log_.is_open()?&trace:nullptr);
     timing.mark(ControlTiming::safety);
@@ -368,11 +379,14 @@ class Controller:public rclcpp::Node {
     if(last_progress_>=0){float delta=position-last_progress_;if(delta< -length/2)delta+=length;if(delta>length/2)delta-=length;if(fabs(delta)<2)progress_+=delta;}last_progress_=position;
     if(stop_laps_>0&&progress_>=length*stop_laps_){finished_=true;candidate={state.steer,0};valid=false;}
     last_=candidate;publish(candidate);
-    if(scenario_)scenario_->applied(candidate);
     if(scenario_){
+      scenario_->applied(candidate);
+      compute_.observe(ms,deadline_);
+      if(compute_.level()!=cycle_level)scenario_->set_compute_level(compute_.level());
       scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<','<<action.race_speed_cap<<','<<learned_race_speed<<','<<action.track_envelope<<','<<action.tracking_cap<<','<<state.steer<<','<<track_proposal.speed<<','<<track_proposal.steer<<','<<action.obstacle_exit<<','<<exit_increment<<','<<action.join_changed<<','<<action.residual_evaluated<<','<<result.transition_tested<<','<<(valid && result.transition_smoothed)
         <<','<<(scenario_tracker_only_?action.envelope.speed:-1.f)<<','<<(scenario_tracker_only_?action.envelope.stop:-1.f)
-        <<','<<(scenario_tracker_only_?action.envelope.plan_age:-1.f)<<','<<(scenario_tracker_only_?action.envelope.preview:-1.f)<<'\n';
+        <<','<<(scenario_tracker_only_?action.envelope.plan_age:-1.f)<<','<<(scenario_tracker_only_?action.envelope.preview:-1.f)
+        <<','<<scenario::compute_name(cycle_level)<<','<<smoothing_budget_allowed<<'\n';
       if(step_%40==0)scenario_metrics_.flush();
       if(valid&&selected==Mode::Avoid)scenario_->record(*memory_,current,action,scenario_run_);
     }
@@ -399,6 +413,7 @@ class Controller:public rclcpp::Node {
   rclcpp::Clock sim_clock_{RCL_STEADY_TIME};
   bool local_sim_clock_=false,scenario_mode_=false,scenario_hybrid_control_=false,scenario_tracker_only_=false,scenario_race_=false,scenario_exit_reaccel_=false;
   scenario::TransitionOptions transition_options_{};
+  scenario::ComputeGovernor compute_;
   double scenario_clear_since_=-1;
   std::unique_ptr<scenario::Driver> scenario_;std::string scenario_run_;uint64_t scenario_epoch_=1;
   std::ofstream scenario_metrics_;

@@ -1,5 +1,6 @@
 #pragma once
 #include "el/tracker_speed.hpp"
+#include "el/scenario_compute.hpp"
 #include <array>
 #include <string>
 #include <fstream>
@@ -57,6 +58,7 @@ class Driver {
   Driver(const Driver&)=delete;Driver& operator=(const Driver&)=delete;
   void invalidate();
   void applied(Control command);
+  void set_compute_level(ComputeLevel level);
   float tracker_race_speed(const Action&,Control race,float measured_speed)const;
   float exit_race_speed(const Action& path,Control race,float measured_speed) const;
   Action step(const Track&,const Memory&,const Scan&,float cap);

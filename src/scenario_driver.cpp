@@ -675,6 +675,7 @@ struct Driver::Impl {
   std::mutex mutex;std::condition_variable cv;std::unique_ptr<Request> pending;
   std::shared_ptr<const Result> published;std::atomic<bool> stopping{false},failed{false};
   std::atomic<uint64_t> epoch{1};std::thread worker;
+  std::atomic<ComputeLevel> compute_level{ComputeLevel::fixed};
   uint64_t generation=0,used_revision=0;
   double last_request=-1;Path active{};uint64_t active_generation=0;double active_stamp=0;
   bool defer_speculation=false;
@@ -886,15 +887,26 @@ struct Driver::Impl {
         }
         save(actual);
         if(req->optional_budget_ms<=0||(req->defer_speculation&&primary_valid&&!new_obstacle))continue;
+        auto limits=[&](ComputeLevel level){
+          return speculation_limits(level,begin,req->timestamp,req->request_period,req->optional_budget_ms,batch_size);
+        };
+        // Read live pressure between work units. Submitted GPU work runs to completion.
+        auto adaptive_expired=[&]{
+          const auto level=compute_level.load(std::memory_order_relaxed);
+          return level!=ComputeLevel::fixed && seconds()>=limits(level).until;
+        };
+        if(adaptive_expired())continue;
         std::vector<Hypothesis> hypotheses(1);
         if(cfg.visibility_enabled&&!atlas.entries.empty()){
           // Refine only a bounded shortlist, on the worker, after the primary solve.
-          for(size_t i=0;i<std::min<size_t>(24,jobs.size());++i){
-            if((seconds()-begin)*1000>=req->optional_budget_ms)break;
+          for(size_t i=0;i<jobs.size();++i){
+            const auto limit=limits(compute_level.load(std::memory_order_relaxed));
+            if(i>=size_t(limit.refinements) || seconds()>=limit.until)break;
             if(epoch.load()!=req->epoch||stopping)break;
             {std::lock_guard<std::mutex> lock(mutex);if(pending)break;}
             refine_visibility(req->frame,view,jobs[i]);
           }
+          if(adaptive_expired())continue;
           std::stable_sort(jobs.begin(),jobs.end(),[](const auto& a,const auto& b){return a.priority<b.priority;});
           append_pairs(jobs);
           std::stable_sort(jobs.begin(),jobs.end(),[](const auto& a,const auto& b){return a.priority<b.priority;});
@@ -929,9 +941,10 @@ struct Driver::Impl {
           }
         }
         for(size_t i=1;i<hypotheses.size()&&!stopping&&epoch.load()==req->epoch;){
-          if((seconds()-begin)*1000>=req->optional_budget_ms)break;
+          const auto limit=limits(compute_level.load(std::memory_order_relaxed));
+          if(i-1>=size_t(limit.hypothesis_cap) || seconds()>=limit.until)break;
           {std::lock_guard<std::mutex> lock(mutex);if(pending)break;}
-          size_t count=std::min<size_t>(batch_size,hypotheses.size()-i);
+          size_t count=std::min<size_t>(limit.batch,hypotheses.size()-i);
           std::vector<Hypothesis> batch(hypotheses.begin()+i,hypotheses.begin()+i+count);
           auto solved=solve(req->frame,batch,true);
           if(cfg.visibility_enabled&&!atlas.entries.empty())result.visibility_completed+=int(count);
@@ -943,6 +956,9 @@ struct Driver::Impl {
 };
 Driver::Driver(const Track& t,const Memory& m,Settings c):impl_(new Impl(t,m,std::move(c))){}
 Driver::~Driver()=default;
+void Driver::set_compute_level(ComputeLevel level){
+  impl_->compute_level.store(level,std::memory_order_relaxed);
+}
 void Driver::invalidate(){
   auto& a=*impl_;a.epoch.fetch_add(1);
   {std::lock_guard<std::mutex> lock(a.mutex);a.pending.reset();}
@@ -1037,9 +1053,11 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     frame.lateral_accel+=room*fmaxf(0.f,fminf(.22f*a.cfg.lateral_accel,
                             .72f*Vehicle{}.mu*9.81f-a.cfg.lateral_accel));
   }
-  if(a.last_request<0||now-a.last_request>=(tracker_only?envelope.period:a.cfg.request_period)){
+  const float request_period=tracker_only?envelope.period:a.cfg.request_period;
+  if(a.last_request<0||now-a.last_request>=request_period){
     auto req=std::make_unique<Request>();req->frame=frame;
     req->generation=++a.generation;req->epoch=a.epoch;req->timestamp=now;req->optional_budget_ms=a.cfg.optional_budget_ms;
+    req->request_period=request_period;
     req->gate_features_valid=a.feature_time>=0&&now-a.feature_time<=.10;
     req->defer_speculation=req->gate_features_valid&&a.last_features[56]==0&&a.defer_speculation&&req->generation%4!=0;
     if(!a.cfg.gate_capture.empty())req->gate_features=a.last_features;

@@ -2,6 +2,35 @@
 
 RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 장애물을 피하며 달리도록 만든 ROS 2 제어기다. 학습된 RaceTLN은 익숙한 레이싱 라인에서 빠르지만, 처음 만난 장애물 옆에 차체가 지나갈 공간이나 제동 거리가 충분한지 조향 출력만으로 판단하기 어렵다. RouterTLN은 LiDAR로 기준선이 열려 있는지 확인해 RaceTLN에 주행을 맡기고, 회피가 필요하면 관측한 통로를 기하 제어기로 추종한다.
 
+## 연산량 적응 ON/OFF
+
+시나리오 모드에서 `scenario_adaptive_compute`를 켜면 제어 시간이 마감에 가까울 때 비동기 플래너의 가상 장애물 탐색량과 CPU의 완만한 전환 시도를 줄인다. 기본값은 `false`다. 실행 중에도 ROS 2 파라미터를 바꿀 수 있으며 다음 제어 주행 판단부터 반영한다.
+
+```bash
+ros2 param set /el_native_controller scenario_adaptive_compute true
+ros2 param set /el_native_controller scenario_adaptive_compute false
+```
+
+| 단계 | 선택 연산 |
+|---|---|
+| `off` | 기존 탐색 예산과 전환 설정을 사용한다. |
+| `full` | 가시성 후보를 최대 24개 정밀 평가하고 GPU 배치당 최대 4개 장애물 가설을 처리한다. 선택 작업을 새로 시작하는 시한은 기존 예산과 다음 계획 요청 주기의 80% 중 먼저 도달하는 시점이다. |
+| `reduced` | 기존 시간 예산을 절반으로 줄이고 가시성 후보를 최대 6개, GPU 배치를 가설 1개로 제한한다. 요청 하나에서 추가로 계산하는 가설은 최대 2개다. |
+| `primary_only` | 기본 계획을 게시한 뒤 추가 가설 탐색을 중단하고 완만한 전환 후보 검사를 생략한다. |
+
+기본 마감 25 ms에서 제어 계산이 20 ms 이상이면 `full`에서 `reduced`로, 25 ms 이상이면 어느 단계에서든 `primary_only`로 내려간다. 15 ms 이하가 8회 연속이면 한 단계 복구한다. 적응을 켠 상태에서 현재 주기가 가드 진입 전에 이미 20 ms를 썼다면 그 주기의 완만한 전환 시도도 생략한다. 마감을 바꾸면 이 기준도 비례해서 바뀐다. 관측 장애물에 대한 경로 탐색, 경로 유효성 검사, 독립 제동 가드, 마감 초과 시 정지는 모든 단계에서 수행한다. 이미 실행 중인 GPU 배치는 끝까지 수행하므로 작업 시작 시한이 완료 시한을 보장하지는 않는다.
+
+동일 시드로 OFF와 ON을 비교하는 명령이다.
+
+```bash
+for mode in off on; do
+  python3 experiments/berlin-official/strict_panel.py "compute-$mode" 178876957 \
+    --control-profile tracker --max-speed 9.0 --adaptive-compute "$mode"
+done
+```
+
+`control.csv.scenario.csv`의 `compute_level`은 해당 주기에 사용한 단계이고 `smoothing_budget_allowed`는 시간 예산이 전환 검사를 허용했는지를 나타낸다. 실제 전환 검사 여부는 `transition_tested`에 기록한다. 두 실행의 `control.csv`에서 `compute_ms`의 p95/p99와 마감 초과 횟수를, `gpu.csv`에서 선택 배치의 후보 수를, 공식 주행 결과에서 충돌·완주·랩타임을 비교할 수 있다.
+
 ## 속도에 따라 달라지는 추종기와 가드
 
 잔차망을 끈 하이브리드 `tracker`의 기본 상한과 설정 가능한 최대 상한은 9.0 m/s다. 매 제어 주기에 측정 속도와 다음 계획 주기까지 도달 가능한 목표 속도 중 큰 값으로 정지 거리와 회피 준비 거리를 계산한다. 상한을 운행 중인 속도보다 낮게 지정해도 실제 감속이 끝날 때까지 그 속도에 필요한 공간을 확인한다.

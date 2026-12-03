@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--control-profile',choices=['v17','tracker','residual'],default='v17')
     parser.add_argument('--transition-smoothing',choices=['off','entry','exit','both'])
     parser.add_argument('--same-side-pairs',choices=['on','off'])
+    parser.add_argument('--adaptive-compute', choices=['on','off'], default='off')
     a=parser.parse_args()
     if a.max_speed is None:
         a.max_speed=9.0 if a.control_profile=='tracker' else 3.5
@@ -37,7 +38,7 @@ def main():
         count=cases[seed]
         folder=panel.root/f'r1-{seed}-{count}'
         if not folder.exists():
-            panel.trial(1,seed,count,True,a.max_speed,a.control_profile,smoothing,pairs)
+            panel.trial(1,seed,count,True,a.max_speed,a.control_profile,smoothing,pairs,a.adaptive_compute)
         row=summarize(folder)
         assert row['seed']==seed and row['binary']==current
         actual=json.loads((folder/'drive/settings.json').read_text())
@@ -52,6 +53,9 @@ def main():
             raise ValueError(f"{folder} already contains a different transition setting")
         if actual.get('scenario_same_side_pairs',False)!=(pairs=='on'):
             raise ValueError(f"{folder} already contains a different paired passage setting")
+        if actual.get('scenario_adaptive_compute',False)!=(a.adaptive_compute=='on'):
+            raise ValueError(f"{folder} already contains a different adaptive compute setting")
+        row['adaptive_compute']=a.adaptive_compute=='on'
         row['same_side_pairs']=pairs=='on'
         row['transition_smoothing']=smoothing
         row['control_profile']=a.control_profile

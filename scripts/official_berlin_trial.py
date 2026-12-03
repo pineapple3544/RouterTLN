@@ -34,6 +34,7 @@ def main():
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
     parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
                         help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
+    parser.add_argument("--adaptive-compute", choices=["on", "off"], help="adapt optional scenario work to control latency")
     parser.add_argument("--same-side-pairs", choices=["on", "off"],
                         help="compare paired obstacle paths in the v3 tracker")
     parser.add_argument("--transition-smoothing", choices=["off","entry","exit","both"],
@@ -59,6 +60,8 @@ def main():
         parser.error("external race stack cannot use in-process spawner tracing")
     if args.latency_window is not None and not 0 < args.latency_window < 180:
         parser.error("latency-window must be between zero and 180 seconds")
+    if args.adaptive_compute is not None and args.mode != "v3":
+        parser.error("adaptive-compute requires v3")
     if args.same_side_pairs is not None and (args.mode != "v3" or args.hybrid_control != "tracker"):
         parser.error("same-side-pairs requires v3 tracker")
     if args.transition_smoothing is not None and args.mode != "v3":
@@ -208,6 +211,8 @@ def main():
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
         if args.mode=="v3":
+            if args.adaptive_compute is not None:
+                params["scenario_adaptive_compute"] = args.adaptive_compute == "on"
             if args.same_side_pairs is not None:
                 params["scenario_same_side_pairs"] = args.same_side_pairs == "on"
             if args.transition_smoothing is not None:
