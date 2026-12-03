@@ -1,0 +1,30 @@
+[
+  {
+    "seed": 1535836446,
+    "obstacle_count": 1,
+    "lidar_noise": true,
+    "controller_sha256": "86052e5a87cb96f2a86222f731c2d5b3c971e385488d65df51f163062a5dbb28",
+    "completed_laps": 3,
+    "best_lap_s": 11.73,
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "sensor_timeout": true
+  },
+  {
+    "seed": 1535836446,
+    "obstacle_count": 1,
+    "lidar_noise": true,
+    "controller_sha256": "c80bc765018753eae04cf549e8235e09fb85264a37ca5f1013e4d74244c6d044",
+    "completed_laps": 10,
+    "best_lap_s": 11.82,
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "sensor_timeout": false
+  }
+]
