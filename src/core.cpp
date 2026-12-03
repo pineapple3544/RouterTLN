@@ -175,10 +175,10 @@ uint8_t Memory::scenario_cell(float x,float y,double stamp)const{
   if(seen_[k]>=0&&stamp>=seen_[k]&&stamp-seen_[k]<=3.0&&odds_[k]<-.3f)return 1;
   return 0;
 }
-void Memory::scenario_snapshot(std::vector<uint8_t>& cells,int& w,int& h,float& res,float& x0,float& y0,const State& car,double stamp)const{
-  // Fixed-size neighbourhood in map coordinates; bounded copying on the control thread.
+void Memory::scenario_snapshot(std::vector<uint8_t>& cells,int& w,int& h,float& res,float& x0,float& y0,const State& car,double stamp,float radius_m)const{
+  // Copy only the requested neighbourhood, clipped to the map boundaries.
   int cx=(int)floorf((car.x-x0_)/resolution_),cy=(int)floorf((car.y-y0_)/resolution_);
-  int radius=int(ceilf(8.5f/resolution_));
+  int radius=int(ceilf(radius_m/resolution_));
   int xlo=std::max(0,cx-radius),ylo=std::max(0,cy-radius);
   int xhi=std::min(width_,cx+radius+1),yhi=std::min(height_,cy+radius+1);
   if(xhi<=xlo||yhi<=ylo)throw std::runtime_error("scenario pose outside map");

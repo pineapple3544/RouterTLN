@@ -111,7 +111,8 @@ add_test(NAME scenario_pair_passage COMMAND el_pair_passage_test
 add_executable(el_tracker_speed_test tests/tracker_speed.cpp)
 target_link_libraries(el_tracker_speed_test PRIVATE el_core)
 add_test(NAME tracker_high_speed COMMAND el_tracker_speed_test
-  "${CMAKE_CURRENT_SOURCE_DIR}/maps/berlin/berlin.yaml")
+  "${CMAKE_CURRENT_SOURCE_DIR}/maps/berlin/berlin.yaml"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/tracker-speed/long-straight.yaml")
 add_executable(el_transition_test tests/scenario_transition.cpp)
 target_link_libraries(el_transition_test PRIVATE el_core)
 add_test(NAME scenario_clearance_transition COMMAND el_transition_test

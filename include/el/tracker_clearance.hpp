@@ -67,12 +67,19 @@ inline RaceLine inspect_race_line(const Frame& frame,const Memory& m,double stam
     }
     if(frame.spacing>station_step && i>0){
       const auto& prev=frame.ref[i-1];
-      State mid{.5f*(r.x+prev.x),.5f*(r.y+prev.y),prev.yaw+.5f*wrap(r.yaw-prev.yaw),v};
-      if(footprint(m,mid,.11f)>.5f || gym_front_blocked(m,mid,.06f)){
-        if(along-.5f*frame.spacing<=handoff)race_clear=false;
-        break;
+      const int count=int(ceilf(frame.spacing/station_step));
+      bool blocked=false;
+      for(int j=1;j<count;++j){
+        const float t=float(j)/count;
+        State mid{prev.x+t*(r.x-prev.x),prev.y+t*(r.y-prev.y),prev.yaw+t*wrap(r.yaw-prev.yaw),v};
+        if(footprint(m,mid,.11f)>.5f || gym_front_blocked(m,mid,.06f)){
+          if(along-(1.f-t)*frame.spacing<=handoff)race_clear=false;
+          blocked=true;
+          break;
+        }
+        if(visibility_open)visibility_open=observed_front(m,mid.x,mid.y,mid.yaw,stamp);
       }
-      if(visibility_open)visibility_open=observed_front(m,mid.x,mid.y,mid.yaw,stamp);
+      if(blocked)break;
     }
     if((envelope || i>=2) && visibility_open){
       visibility_open=observed_front(m,r.x,r.y,r.yaw,stamp);

@@ -8,7 +8,7 @@ using namespace el::scenario;
 static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 
 int main(int argc,char** argv){
-  check(argc==2,"expected Berlin map");
+  check(argc==3,"expected Berlin and long-straight test maps");
   Frame f;f.cap=5.5f;f.brake=3.f;f.lateral_accel=5.5f;
   f.car={6.442304f,-8.163596f,-1.684935f,f.cap};
   auto envelope=[&](){return tracker_envelope(f.car.v,f.cap,2.5f,f.brake,.10f,.55f);};
@@ -23,7 +23,10 @@ int main(int argc,char** argv){
   const auto lower_cap=tracker_envelope(5.5f,3,2.5f,3,.1f,.55f);
   check(slow.speed==1.25f && slow.preview<above.preview && slow.stop<below.stop && slow.plan_age>above.plan_age,"speed adaptation");
   check(lower_cap.stop==required && lower_cap.spacing==f.spacing,"lower cap must retain measured-speed braking reserve");
-  check(tracker_envelope(8,8,2.5f,3,.1f,.55f).spacing*(points-1)<=7.75f,"bounded map horizon");
+  const auto short_sensor=tracker_envelope(9,9,2.5f,3,.1f,.55f,10.f);
+  check(short_sensor.spacing*(points-1)<=9.25f && short_sensor.command_cap<9.f &&
+        short_sensor.stop>15.f,"short sensor range at measured overspeed");
+  check(tracker_envelope(9,10,2.5f,3,.1f,.55f).command_cap==9.f,"tracker absolute ceiling");
   check(fabsf(approach_speed(approach_distance(f.cap,f.brake),f.cap,f.brake)-f.cap)<.0001f &&
         approach_distance(f.cap,f.brake)>5.f,"early passage braking");
   check(race_steering_cap(0.f,5.5f)>f.cap && race_steering_cap(.15f,5.5f)<4.f,"Race steering envelope");
@@ -77,10 +80,23 @@ int main(int argc,char** argv){
         std::string(reduced.reason)=="scenario_guard_preview","verified speed reduction on intended steering");
   map.reset();
   check(guard().command.speed==0,"motion into an unobserved stopping corridor");
-  f.car.v=8;f.cap=8;f.spacing=envelope().spacing;
+  // Run the same detection, plan materialization and final guard on a
+  // synthetic straight long enough to observe the complete 9 m/s stop.
+  map=Memory(argv[2]);f.car.x*=2;f.car.y*=2;
+  f.car.v=f.cap=tracker_cruise_cap;f.spacing=envelope().spacing;
+  check(tracker_lookahead(9.f,false)>tracker_lookahead(8.f,false),"speed-dependent straight pursuit");
+  check(f.cap==9.f && fabsf(envelope().stop-15.42f)<.001f,"9 m/s stopping distance");
   for(int i=0;i<points;++i){f.ref[i].x=f.car.x+c*i*f.spacing;f.ref[i].y=f.car.y+s*i*f.spacing;}
-  observe_straight(15.f);
-  check(!race().clear && race().speed<8,"map horizon too short for measured speed");
-  std::cout<<"cruise "<<open.speed<<" m/s, stopping distance "<<required
-           <<" m, planning horizon "<<(points-1)*lower_cap.spacing<<" m\n";
+  observe_straight(10.f);
+  check(!race().clear && race().speed<f.cap && guard().command.speed<f.cap,"short sight at 9 m/s");
+  observe_straight(18.f);
+  check(race().clear && race().speed==9.f,"long observed race line");
+  map.scenario_snapshot(snapshot.cells,snapshot.map.width,snapshot.map.height,snapshot.map.resolution,
+                        snapshot.map.x0,snapshot.map.y0,f.car,2.,f.spacing*(points-1)+.75f);
+  check(evaluate(f,snapshot.view(),{},0,straight)<invalid_cost && straight.p[2].speed==9.f,
+        "long geometric path and terminal brake");
+  check(guard().command.speed==9.f,"full observed stop beyond three seconds");
+  scan.ranges[beams/2]=12.f;map.update(scan);
+  check(!race().clear && guard().command.speed<9.f,"obstacle beyond old snapshot");
+  std::cout<<"cruise "<<f.cap<<" m/s, stop "<<envelope().stop<<" m, horizon "<<f.spacing*(points-1)<<" m\n";
 }

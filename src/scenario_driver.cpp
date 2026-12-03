@@ -90,7 +90,10 @@ VisibilityAtlas atlas_for(const Track& t,const Memory& m,const std::vector<Width
     rows.push_back({{p.x,p.y,p.yaw,w.lo+.19f,w.hi-.19f,w.lo,w.hi},p.s});
   }
   const float length=t.points.back().s+hypotf(t.points.back().x-t.points.front().x,t.points.back().y-t.points.front().y);
-  a.build(rows,length,map,cfg.nominal_size,cfg.position_step,SensorGeometry{},cfg.assume_passable);
+  const SensorGeometry sensor{};
+  const float lookback=cfg.hybrid_control && cfg.residual_checkpoint.empty()?
+    fminf(sensor.range,stopping_distance(tracker_cruise_cap,cfg.brake)+tracker_cruise_cap*cfg.request_period):8.f;
+  a.build(rows,length,map,cfg.nominal_size,cfg.position_step,sensor,cfg.assume_passable,lookback);
   return a;
 }
 void append_pairs(std::vector<VisibilityRank>& jobs){
@@ -288,8 +291,14 @@ float visible_distance(const Path& p,int n,const Memory& m,double stamp,bool tra
   float distance=0;
   for(int i=n+(tracker?1:2);i<points;++i){
     const auto& q=p.p[i];const auto& prev=p.p[i-1];
-    if(tracker && q.s-prev.s>station_step &&
-       !observed_front(m,.5f*(prev.x+q.x),.5f*(prev.y+q.y),prev.yaw+.5f*wrap(q.yaw-prev.yaw),stamp))break;
+    if(tracker){
+      const int count=int(ceilf((q.s-prev.s)/station_step));
+      for(int j=1;j<count;++j){
+        const float t=float(j)/count;
+        if(!observed_front(m,prev.x+t*(q.x-prev.x),prev.y+t*(q.y-prev.y),
+                           prev.yaw+t*wrap(q.yaw-prev.yaw),stamp))return distance;
+      }
+    }
     if(!observed_front(m,q.x,q.y,q.yaw,stamp))break;
     distance=q.s-p.p[n].s;
   }return distance;
@@ -949,14 +958,15 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   const float cs=cosf(car.yaw),sn=sinf(car.yaw);
   bool forward_obstacle=false;
   const bool tracker_only=a.cfg.hybrid_control && !a.net.enabled();
-  out.envelope=tracker_envelope(car.v,cap,a.cfg.accel,a.cfg.brake,a.cfg.request_period,a.cfg.plan_age);
+  out.envelope=tracker_envelope(car.v,cap,a.cfg.accel,a.cfg.brake,a.cfg.request_period,a.cfg.plan_age,scan.range_max);
   const auto& envelope=out.envelope;
+  if(tracker_only)cap=envelope.command_cap;
   const float range_limit=tracker_only?fminf(scan.range_max,envelope.spacing*(points-1)):4.8f;
   update_boxes(a.boxes,m,scan,a.cfg.nominal_size,range_limit);
   const float plan_age=tracker_only?envelope.plan_age:a.cfg.plan_age;
   const float approach=tracker_only?envelope.approach:0.f;
   float approach_cap=cap;
-  bool tight_pass=false;
+  bool tight_pass=false,avoid_approach=false;
   for(const auto& hit:observed){
     const float x=hit[0]-car.x,y=hit[1]-car.y;
     const float along=cs*x+sn*y,across=fabsf(cs*y-sn*x);
@@ -964,7 +974,8 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
       approaching_obstacle=true;
       // Reserve steering response before entering the clearance bottleneck.
       if(!m.base_free_disc(hit[0],hit[1],.13f) || across>.85f)continue;
-      tight_pass=true;
+      avoid_approach=true;
+      tight_pass=tight_pass || !tracker_only || along<3.4f;
       const float entry_speed=passage_entry_speed;
       const float distance=fmaxf(0.f,along-1.f);
       approach_cap=fminf(approach_cap,tracker_only?approach_speed(along,envelope.speed,a.cfg.brake):sqrtf(entry_speed*entry_speed+2.f*a.cfg.brake*distance));
@@ -1001,8 +1012,9 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     }
     const float along=(box.x-car.x)*cs+(box.y-car.y)*sn;
     if(dist<1.35f && (nearest>0 || along>-.55f)){
-      tight_pass=true;
       const float station=nearest*frame.spacing;
+      avoid_approach=true;
+      tight_pass=tight_pass || !tracker_only || station<3.4f;
       approach_cap=fminf(approach_cap,tracker_only?approach_speed(station,envelope.speed,a.cfg.brake):
         sqrtf(passage_entry_speed*passage_entry_speed+2.f*a.cfg.brake*fmaxf(0.f,station-1.f)));
     }
@@ -1011,7 +1023,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   if(tight_pass && spacing>station_step)frame=frame_for(t,a.widths,car,cap,a.cfg);
   // Use extra cornering capacity only on a well observed, wide reference
   // line. At obstacles and during a large tracking error use the nominal limit.
-  if(tracker_only && !tight_pass && fabsf(frame.offset)<.18f && fabsf(slip)<.12f){
+  if(tracker_only && !avoid_approach && fabsf(frame.offset)<.18f && fabsf(slip)<.12f){
     float verified=0;
     for(int j=1;j<points && j*frame.spacing<=2.8f;++j){
       const auto& r=frame.ref[j];State pose{r.x,r.y,r.yaw};
@@ -1034,7 +1046,8 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     req->frame.sensor.angle_min=scan.explicit_angles?scan.angles.front():scan.angle_min;
     req->frame.sensor.angle_max=scan.explicit_angles?scan.angles.back():scan.angle_max;
     req->frame.sensor.range=scan.range_max;
-    m.scenario_snapshot(req->cells,req->map.width,req->map.height,req->map.resolution,req->map.x0,req->map.y0,car,scan.stamp);
+    const float snapshot_radius=fmaxf(8.5f,frame.spacing*(points-1)+.75f);
+    m.scenario_snapshot(req->cells,req->map.width,req->map.height,req->map.resolution,req->map.x0,req->map.y0,car,scan.stamp,snapshot_radius);
     complete_returns(*req,observed,car,a.cfg.nominal_size);
     req->box_pass=tight_pass && !a.boxes.empty();
     if(req->box_pass){
@@ -1171,7 +1184,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
       a.used_revision=ready->revision;
     }
   }
-  if(tight_pass)out.race_clear=false;
+  if(avoid_approach)out.race_clear=false;
   const bool motion_path=active_ok && a.active.candidate>=candidates;
   if(!motion_path && (tight_pass || (!active_ok && approaching_obstacle))){
     auto pass=joined_pass(frame,m,scan.stamp,a.boxes,a.cfg.nominal_size,a.pass_offset);

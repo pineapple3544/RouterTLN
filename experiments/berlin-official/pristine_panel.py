@@ -17,7 +17,9 @@ def docker(*args, **kwargs):
 
 def trial(rep, seed, count, trace_registration=False,max_speed=None,control_profile="v17",transition_smoothing=None,same_side_pairs=None):
     if max_speed is None:
-        max_speed=5.5 if control_profile=="tracker" else 3.5
+        max_speed=9.0 if control_profile=="tracker" else 3.5
+    if control_profile=="tracker" and not 0 < max_speed <= 9:
+        raise ValueError("tracker max-speed must be in (0, 9]")
     if same_side_pairs is not None and (same_side_pairs not in ("on","off") or control_profile!="tracker"):
         raise ValueError("same-side-pairs requires the tracker profile and on/off")
     if transition_smoothing not in (None,"off","entry","exit","both"):

@@ -67,7 +67,7 @@ class Controller:public rclcpp::Node {
     const double default_cap=scenario_tracker_only_?scenario::tracker_cruise_cap:(scenario_mode_?3.5:3.);
     vmax_=declare_parameter<double>("max_speed",default_cap); deadline_=declare_parameter<double>("deadline_ms",25);
     router_settings_.lap_planning=declare_parameter<bool>("lap_planning",false);
-    if(!(vmax_>0 && vmax_<=10 && deadline_>0 && deadline_<=150))throw std::runtime_error("invalid speed or deadline");
+    if(!(vmax_>0 && vmax_<=(scenario_tracker_only_?scenario::tracker_cruise_cap:10.) && deadline_>0 && deadline_<=150))throw std::runtime_error("invalid speed or deadline");
     router_settings_.sim_avoid_min=declare_parameter<double>("sim_avoid_min",0.);
     router_settings_.sim_avoid_max=declare_parameter<double>("sim_avoid_max",0.);
     router_settings_.sim_section_speed_profile=declare_parameter<bool>("sim_section_speed_profile",false);
@@ -201,15 +201,15 @@ class Controller:public rclcpp::Node {
   bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
     current.stamp=rclcpp::Time(msg.header.stamp).seconds();
     current.angle_min=msg.angle_min;current.angle_max=msg.angle_max;
-    if(msg.ranges.size()<beams)return false;
-    current.explicit_angles=true;current.range_max=18;
+    if(msg.ranges.size()<beams || !(msg.range_max>msg.range_min) || !(msg.range_max>0))return false;
+    current.explicit_angles=true;current.range_max=fminf(18.f,msg.range_max);
     int good=0;
     for(int b=0;b<beams;++b){
       const size_t index=std::lround(double(b)*(msg.ranges.size()-1)/(beams-1));
       current.angles[b]=msg.angle_min+msg.angle_increment*index;
       const float r=msg.ranges[index];
-      const bool valid=!std::isnan(r)&&r>msg.range_min&&r!=-INFINITY;
-      current.ranges[b]=valid?clamp(r,0,18):18;current.valid[b]=valid;good+=valid;
+      const bool valid=r>msg.range_min && (r<=msg.range_max || r==INFINITY);
+      current.ranges[b]=valid?clamp(r,0,current.range_max):current.range_max;current.valid[b]=valid;good+=valid;
     }
     return good>=beams*.8;
   }

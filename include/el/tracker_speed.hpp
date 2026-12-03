@@ -1,8 +1,9 @@
 #pragma once
 #include "el/scenario_plan.hpp"
+#include <algorithm>
 
 namespace el::scenario {
-constexpr float tracker_cruise_cap=5.5f;
+constexpr float tracker_cruise_cap=9.f;
 constexpr float brake_delay=.20f, stop_margin=.12f, passage_entry_speed=3.25f;
 
 inline float stopping_distance(float v,float brake){
@@ -17,10 +18,10 @@ inline float race_steering_cap(float steer,float lateral_accel){
   return sqrtf(lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(steer))));
 }
 // Leave room for a planner update and a control tick after the verified stop.
-// The snapshot extends 8.5 m in each direction. Leave room for the nose and padding.
-inline float cruise_spacing(float speed,float brake,float period){
+// Bound work by the usable sensor range and reserve space for the nose.
+inline float cruise_spacing(float speed,float brake,float period,float sensor_range=18.f){
   const float length=stopping_distance(speed,brake)+speed*(period+.025f)+station_step;
-  return clamp(length/(points-1),station_step,7.75f/(points-1));
+  return clamp(length/(points-1),station_step,fmaxf(station_step,(fminf(18.f,sensor_range)-.75f)/(points-1)));
 }
 inline float approach_distance(float speed,float brake){
   return 1.f+brake_delay*speed+fmaxf(0.f,speed*speed-passage_entry_speed*passage_entry_speed)/(2.f*brake);
@@ -33,20 +34,21 @@ inline float approach_speed(float distance,float speed,float brake){
 // Distances follow the faster of the measured speed and the speed reachable
 // before the next plan. Lowering the requested ceiling cannot shorten a stop.
 struct TrackerEnvelope {
-  float speed=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
+  float speed=0,command_cap=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
   float plan_age=0,preview=0,race_dwell=0,transition_window=0;
 };
 inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,float brake,
-                                        float period,float max_age){
+                                        float period,float max_age,float sensor_range=18.f){
   TrackerEnvelope e;
   const float v=fmaxf(0.f,measured);
   // Request a new plan before travelling one body length, within scheduler limits.
   e.period=fminf(period,fmaxf(.05f,.58f/fmaxf(.1f,v)));
-  e.speed=fmaxf(v,fminf(cap,v+accel*e.period));
+  e.command_cap=std::min({cap,tracker_cruise_cap,braking_cap(fminf(18.f,sensor_range)-.75f,brake)});
+  e.speed=fmaxf(v,fminf(e.command_cap,v+accel*e.period));
   e.brake=brake;
   e.stop=stopping_distance(e.speed,brake);
   e.approach=approach_distance(e.speed,brake);
-  e.spacing=cruise_spacing(e.speed,brake,e.period);
+  e.spacing=cruise_spacing(e.speed,brake,e.period,sensor_range);
   e.plan_age=fminf(max_age,brake_delay+e.period+.3302f/fmaxf(.1f,e.speed));
   // Increase anticipation from the actuator delay towards one extra plan
   // interval as braking time grows. The physical brake is simulated separately.
@@ -57,6 +59,6 @@ inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,flo
   return e;
 }
 inline float tracker_lookahead(float speed,bool tight){
-  return tight?clamp(.38f+.09f*speed,.38f,.90f):clamp(.45f+.16f*speed,.45f,1.6f);
+  return tight?clamp(.38f+.09f*speed,.38f,.90f):.45f+.16f*clamp(speed,0.f,tracker_cruise_cap);
 }
 }

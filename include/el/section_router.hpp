@@ -58,7 +58,7 @@ class SectionRouter {
         record_withheld_command(car);
         return SectionDecision{Mode::Emergency,{car.steer,0},"missing_tracker_envelope",true};
       }
-      command.speed=std::min({command.speed,envelope->speed,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
+      command.speed=std::min({command.speed,envelope->speed,envelope->command_cap,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
     }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
     DynamicState dyn=physics_step(delayed_state(car),committed,Vehicle{});
@@ -67,7 +67,7 @@ class SectionRouter {
     // is exhausted. Steering alternatives must pass both original envelopes.
     const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
     auto preview_safe=[&](Control u){
-      if(envelope && (u.speed>envelope->speed || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
+      if(envelope && (u.speed>envelope->speed || u.speed>envelope->command_cap || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
              !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f,
                               envelope && u.speed>0?stamp:-1,envelope?envelope->brake:6.f);
@@ -730,18 +730,41 @@ class SectionRouter {
       return observation_stamp<0 || (std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.yaw) &&
                                      scenario::observed_front(memory,p.x,p.y,p.yaw,observation_stamp));
     };
+    // At cruise a 10 ms physics step can move the front over two map cells.
+    // Keep physics at its calibrated tick and check intermediate body poses.
+    auto swept=[&](const State& a,const State& b){
+      if(observation_stamp<0)return true;
+      const float dx=b.x-a.x,dy=b.y-a.y,turn=wrap(b.yaw-a.yaw);
+      const float travel=hypotf(dx,dy)+.50f*fabsf(turn);
+      if(!std::isfinite(travel) || travel>1.f)return false;
+      const int count=int(ceilf(travel/.07f));
+      for(int j=1;j<count;++j){
+        const float t=float(j)/count;
+        State p{a.x+t*dx,a.y+t*dy,a.yaw+t*turn,fmaxf(a.v,b.v)};
+        if(!observed(p) || footprint(memory,p,.04f+extra_margin)>.5f || gym_front_blocked(memory,p,extra_margin))return false;
+      }
+      return true;
+    };
     State prediction=predict_command_tick(car,committed,.01f);
+    if(!swept(car,prediction))return "command_sweep";
     for(int i=0;i<ticks;++i){
+      const State prev=prediction;
       prediction=predict_command_tick(prediction,cmd,dt/ticks);
+      if(!swept(prev,prediction))return "kinematic_sweep";
       if(!observed(prediction))return "unobserved_stopping_path";
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)) return "command_footprint";
     }
     Control brake{prediction.steer,0};
-    for(int i=0;prediction.v>=.045f && i<300;++i){
+    const float decel=fminf(6.f,planned_brake);
+    // The low-speed proportional brake has a settling tail. Bound the work
+    // even for a misconfigured brake and reject a rollout that cannot finish.
+    const int stop_ticks=std::clamp(int(ceilf(fminf(6.f,prediction.v/decel+.65f)*100)),300,600);
+    for(int i=0;prediction.v>=.045f && i<stop_ticks;++i){
       // The immediate check uses the original kinematic brake. During the
       // observed preview also require the longer, configured planning brake.
-      const float decel=fminf(6.f,planned_brake);
+      const State prev=prediction;
       prediction=advance_with_acceleration(prediction,brake,.01f,fmaxf(-decel,-prediction.v/.15f));
+      if(!swept(prev,prediction))return "kinematic_sweep";
       if(!observed(prediction))return "unobserved_stopping_path";
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)){
         if(trace){trace->brake_event=true;trace->brake_contact=prediction;}
@@ -752,14 +775,18 @@ class SectionRouter {
 
     // Include one additional physics tick before braking for sampled actuation.
     for(int i=0;i<ticks+1;++i){
+      const State prev=basic(dyn);
       dyn=physics_step(dyn,cmd,Vehicle{});
+      if(!swept(prev,basic(dyn)))return "dynamic_sweep";
       if(!observed(basic(dyn)))return "unobserved_stopping_path";
       if(!std::isfinite(dyn.z[0]) || !std::isfinite(dyn.z[1]) || !std::isfinite(dyn.z[4]) ||
          footprint(memory,basic(dyn),.04f+extra_margin)>.5f || gym_front_blocked(memory,basic(dyn),extra_margin)) return "dynamic_command_footprint";
     }
     brake={dyn.z[2],0};
     for(int i=0;dyn.z[3]>=.045f && i<300;++i){
+      const State prev=basic(dyn);
       dyn=physics_step(dyn,brake,Vehicle{});
+      if(!swept(prev,basic(dyn)))return "dynamic_sweep";
       if(!observed(basic(dyn)))return "unobserved_stopping_path";
       if(!std::isfinite(dyn.z[0]) || !std::isfinite(dyn.z[1]) || !std::isfinite(dyn.z[4]) ||
          footprint(memory,basic(dyn),.04f+extra_margin)>.5f || gym_front_blocked(memory,basic(dyn),extra_margin)) return "dynamic_braking_footprint";

@@ -11,13 +11,15 @@ def main():
     parser.add_argument('name')
     parser.add_argument('seeds',nargs='*',type=int)
     parser.add_argument('--stop-on-failure',action='store_true')
-    parser.add_argument('--max-speed',type=float,help='tracker default 5.5 m/s, other profiles 3.5 m/s')
+    parser.add_argument('--max-speed',type=float,help='tracker default 9.0 m/s, other profiles 3.5 m/s')
     parser.add_argument('--control-profile',choices=['v17','tracker','residual'],default='v17')
     parser.add_argument('--transition-smoothing',choices=['off','entry','exit','both'])
     parser.add_argument('--same-side-pairs',choices=['on','off'])
     a=parser.parse_args()
     if a.max_speed is None:
-        a.max_speed=5.5 if a.control_profile=='tracker' else 3.5
+        a.max_speed=9.0 if a.control_profile=='tracker' else 3.5
+    if a.control_profile=="tracker" and not 0 < a.max_speed <= 9:
+        parser.error("tracker max-speed must be in (0, 9]")
     if a.same_side_pairs is not None and a.control_profile!='tracker':
         parser.error("same-side-pairs requires the tracker profile")
     pairs=(a.same_side_pairs or 'on') if a.control_profile=='tracker' else None

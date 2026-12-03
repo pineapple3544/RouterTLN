@@ -68,7 +68,7 @@ struct VisibilityAtlas {
   float length=0,nominal_size=default_obstacle_size;
   std::vector<VisibilityEntry> entries;
   void build(const std::vector<VisibilityRow>& rows,float loop_length,MapView map,float nominal,float lateral_step,
-             const SensorGeometry& sensor,bool assume_passable){
+             const SensorGeometry& sensor,bool assume_passable,float lookback=8.f){
     if(rows.size()<3||!(loop_length>0)||!(lateral_step>0)||!map.data||!(map.resolution>0))
       throw std::invalid_argument("invalid visibility atlas geometry");
     length=loop_length;nominal_size=nominal;entries.clear();
@@ -90,7 +90,7 @@ struct VisibilityAtlas {
           Obstacle o{r.x-d*sinf(r.yaw),r.y+d*cosf(r.yaw),size};
           if(!possible_center(map,o))continue;
           VisibilityEntry e;e.obstacle=o;e.station=s;e.lateral=d;e.gap=gap;
-          for(int lane=0;lane<3;++lane)e.lead[lane]=first_visible_lead(rows,length,map,o,s,lane,sensor);
+          for(int lane=0;lane<3;++lane)e.lead[lane]=first_visible_lead(rows,length,map,o,s,lane,sensor,lookback);
           entries.push_back(e);
         }
       }
