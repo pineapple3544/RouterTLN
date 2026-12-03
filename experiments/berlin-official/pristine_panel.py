@@ -15,7 +15,9 @@ w = json.loads((repo/"maps/berlin/global_waypoints.json").read_text())["global_t
 def docker(*args, **kwargs):
     return subprocess.run(["docker",*args], check=True, **kwargs)
 
-def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profile="v17",transition_smoothing=None):
+def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profile="v17",transition_smoothing=None,same_side_pairs=None):
+    if same_side_pairs is not None and (same_side_pairs not in ("on","off") or control_profile!="tracker"):
+        raise ValueError("same-side-pairs requires the tracker profile and on/off")
     if transition_smoothing not in (None,"off","entry","exit","both"):
         raise ValueError("unknown transition smoothing setting")
     case = f"r{rep}-{seed}-{count}"
@@ -46,6 +48,8 @@ def trial(rep, seed, count, trace_registration=False,max_speed=3.5,control_profi
                     cmd += f" --hybrid-control {control_profile}"
                 else:
                     raise ValueError(f"unknown control profile: {control_profile}")
+                if same_side_pairs is not None:
+                    cmd += f" --same-side-pairs {same_side_pairs}"
                 if transition_smoothing is not None:
                     cmd += f" --transition-smoothing {transition_smoothing}"
                 if trace_registration:

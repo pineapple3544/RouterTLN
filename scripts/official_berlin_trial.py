@@ -34,6 +34,8 @@ def main():
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
     parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
                         help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
+    parser.add_argument("--same-side-pairs", choices=["on", "off"],
+                        help="compare paired obstacle paths in the v3 tracker")
     parser.add_argument("--transition-smoothing", choices=["off","entry","exit","both"],
                         help="compare steering transitions; tracker defaults to both")
     parser.add_argument("--controller-default", action="store_true", help="exercise deployed v3 checkpoint defaults")
@@ -53,8 +55,12 @@ def main():
         parser.error("external race stack cannot use in-process spawner tracing")
     if args.latency_window is not None and not 0 < args.latency_window < 180:
         parser.error("latency-window must be between zero and 180 seconds")
+    if args.same_side_pairs is not None and (args.mode != "v3" or args.hybrid_control != "tracker"):
+        parser.error("same-side-pairs requires v3 tracker")
     if args.transition_smoothing is not None and args.mode != "v3":
         parser.error("transition-smoothing requires v3")
+    if args.same_side_pairs is None and args.hybrid_control == "tracker":
+        args.same_side_pairs = "on"
     if args.transition_smoothing is None and args.hybrid_control == "tracker":
         args.transition_smoothing = "both"
     if args.hybrid_control:
@@ -198,6 +204,8 @@ def main():
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
                       race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
         if args.mode=="v3":
+            if args.same_side_pairs is not None:
+                params["scenario_same_side_pairs"] = args.same_side_pairs == "on"
             if args.transition_smoothing is not None:
                 params["scenario_smooth_entry"] = args.transition_smoothing in ("entry","both")
                 params["scenario_smooth_exit"] = args.transition_smoothing in ("exit","both")

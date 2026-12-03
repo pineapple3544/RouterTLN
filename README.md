@@ -13,11 +13,26 @@ RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 �
 ```bash
 for arm in off entry exit both; do
   python3 experiments/berlin-official/strict_panel.py "transition-$arm" 178876957 \
-    --control-profile tracker --max-speed 4.6 --transition-smoothing "$arm"
+    --control-profile tracker --max-speed 4.6 --transition-smoothing "$arm" --same-side-pairs off
 done
 ```
 
-진입·복귀 완화를 함께 켠 두 시드에서 각각 180초 무정지·무충돌 10랩을 완주했다. 1001은 평균 랩이 16.573 → 16.398초, 99912391은 16.413 → 16.498초였다. 다음 수정 대상은 연속 장애물 사이에서 기준선으로 복귀하거나 반대쪽으로 건너가는 Avoid 경로다. [측정 결과·궤적·다음 수정 계획](experiments/berlin-official/transition-d7e553f/README.md) · [두 주행의 ROS 2 bag](https://github.com/pineapple3544/RouterTLN/releases/tag/berlin-transition-d7e553f-bags)
+진입·복귀 완화를 함께 켠 두 시드에서 각각 180초 무정지·무충돌 10랩을 완주했다. 1001은 평균 랩이 16.573 → 16.398초, 99912391은 16.413 → 16.498초였다. 두 주행에서 남은 감속 구간은 Avoid가 연속 장애물 사이에서 중앙으로 복귀하거나 반대쪽으로 건너갈 때 관측됐다. [측정 결과·궤적·다음 수정 계획](experiments/berlin-official/transition-d7e553f/README.md) · [두 주행의 ROS 2 bag](https://github.com/pineapple3544/RouterTLN/releases/tag/berlin-transition-d7e553f-bags)
+
+## Avoid 내부의 연속 장애물 경로
+
+잔차 없는 `tracker`는 LiDAR로 관측한 두 장애물이 가까이 있고 두 번째 장애물을 최근 0.20초 안에 확인했으면, 첫 장애물을 피하던 쪽으로 두 번째 장애물까지 지나는 후보도 평가한다. 기존 Hybrid A* 경로와 두 번째 장애물 1.25 m 이상 뒤의 같은 단면에서 비교한다. 조향 지연과 조향 속도, 회전 중 차체가 차지하는 공간, 제동에 필요한 관측 자유 공간을 확인한다. 예상 통과 시간이 0.025초 넘게 줄고, 각 장애물에 대한 추정 여유 손실이 0.015 m 이하이며 점유 격자 여유 손실이 0.01 m 이하일 때 채택한다. 선택된 주기의 경로 이름은 `scenario_pair_track`이다.
+
+시드 1001의 기존 녹화에서 LiDAR와 기록 자세로 재구성한 두 시점이 회귀 테스트에 들어 있다. 3랩 60.964초 입력에서는 같은 쪽 후보를 선택했고, 11번째 배치 200.364초 입력에서는 기존 경로를 유지했다. 테스트는 기록된 자세에서의 계획 결정을 검증한다. 수정 후 폐루프 랩타임과 충돌률은 아직 측정하지 않았다. [테스트 입력](tests/fixtures/pair-passage) · [원본 녹화와 이전 주행 결과](experiments/berlin-official/transition-d7e553f/README.md)
+
+ROS 파라미터는 `scenario_same_side_pairs`이며 잔차 없는 하이브리드 추종기에서 기본으로 켜진다. 같은 바이너리와 전환 설정으로 기존 30시드 패널을 비교할 수 있다.
+
+```bash
+for arm in off on; do
+  python3 experiments/berlin-official/strict_panel.py "pair-$arm" \
+    --control-profile tracker --max-speed 4.6 --transition-smoothing both --same-side-pairs "$arm"
+done
+```
 
 ## 새 시드 30개 주행 결과
 

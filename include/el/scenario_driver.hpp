@@ -25,7 +25,7 @@ struct Settings {
   float nominal_size=default_obstacle_size,position_step=.20f;
   bool assume_passable=false,visibility_enabled=true;
   float visibility_cost_weight=.12f;
-  bool hybrid_control=false;
+  bool hybrid_control=false,same_side_pairs=true;
   bool apply_path_delta=true,verify_track_join=false;
   std::string path_reuse_mode="legacy";
   std::string path_capture_prefix;

@@ -14,7 +14,11 @@ def main():
     parser.add_argument('--max-speed',type=float,default=3.5)
     parser.add_argument('--control-profile',choices=['v17','tracker','residual'],default='v17')
     parser.add_argument('--transition-smoothing',choices=['off','entry','exit','both'])
+    parser.add_argument('--same-side-pairs',choices=['on','off'])
     a=parser.parse_args()
+    if a.same_side_pairs is not None and a.control_profile!='tracker':
+        parser.error("same-side-pairs requires the tracker profile")
+    pairs=(a.same_side_pairs or 'on') if a.control_profile=='tracker' else None
     smoothing=a.transition_smoothing or ('both' if a.control_profile=='tracker' else 'off')
     manifest=json.loads(Path(__file__).with_name('registration-holdout-seeds.json').read_text())
     panel.root=panel.root/a.name
@@ -29,7 +33,7 @@ def main():
         count=cases[seed]
         folder=panel.root/f'r1-{seed}-{count}'
         if not folder.exists():
-            panel.trial(1,seed,count,True,a.max_speed,a.control_profile,smoothing)
+            panel.trial(1,seed,count,True,a.max_speed,a.control_profile,smoothing,pairs)
         row=summarize(folder)
         assert row['seed']==seed and row['binary']==current
         actual=json.loads((folder/'drive/settings.json').read_text())
@@ -42,6 +46,9 @@ def main():
         actual_smoothing=(actual.get('scenario_smooth_entry',False),actual.get('scenario_smooth_exit',False))
         if actual_smoothing!=(smoothing in ('entry','both'),smoothing in ('exit','both')):
             raise ValueError(f"{folder} already contains a different transition setting")
+        if actual.get('scenario_same_side_pairs',False)!=(pairs=='on'):
+            raise ValueError(f"{folder} already contains a different paired passage setting")
+        row['same_side_pairs']=pairs=='on'
         row['transition_smoothing']=smoothing
         row['control_profile']=a.control_profile
         row['obstacles']=count

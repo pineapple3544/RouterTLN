@@ -119,6 +119,7 @@ class Controller:public rclcpp::Node {
       cfg.residual_checkpoint=declare_parameter<std::string>("residual_checkpoint",
         "");
       scenario_tracker_only_=cfg.hybrid_control && cfg.residual_checkpoint.empty();
+      cfg.same_side_pairs=declare_parameter<bool>("scenario_same_side_pairs",scenario_tracker_only_);
       transition_options_.entry=declare_parameter<bool>("scenario_smooth_entry",scenario_tracker_only_);
       transition_options_.exit=declare_parameter<bool>("scenario_smooth_exit",scenario_tracker_only_);
       transition_options_.lateral_accel=cfg.lateral_accel;

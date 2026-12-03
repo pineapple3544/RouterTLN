@@ -102,6 +102,12 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models/v3/berlin-path-residual.pt")
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/path-residual/outputs.json")
 endif()
 add_test(NAME scenario_lap_epoch COMMAND el_lap_epoch_test)
+add_executable(el_pair_passage_test tests/scenario_pair_passage.cpp)
+target_include_directories(el_pair_passage_test PRIVATE include)
+target_link_libraries(el_pair_passage_test PRIVATE nlohmann_json::nlohmann_json)
+add_test(NAME scenario_pair_passage COMMAND el_pair_passage_test
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/lap3.json"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/layout11.json")
 add_executable(el_transition_test tests/scenario_transition.cpp)
 target_link_libraries(el_transition_test PRIVATE el_core)
 add_test(NAME scenario_clearance_transition COMMAND el_transition_test

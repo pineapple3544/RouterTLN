@@ -6,6 +6,7 @@
 #include "el/scenario_guide.hpp"
 #include "el/scenario_motion_search.hpp"
 #include "el/passage_search.hpp"
+#include "el/pair_passage.hpp"
 #include "el/avoid_corridor.hpp"
 #include <algorithm>
 #include <atomic>
@@ -777,6 +778,7 @@ struct Driver::Impl {
                                      req->prior_near>=0?&req->prior_path:nullptr,req->prior_near);
           if(motion.candidate<0)motion=search_motion(req->frame,view,&passage);
           if(motion.candidate>=0){
+            motion=select_pair_passage(req->frame,view,passage,req->measured_blocks,motion);
             save({motion});
             continue;
           }
@@ -1061,6 +1063,15 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
         const auto& row=t.points[j];
         const float tx=cosf(row.yaw),ty=sinf(row.yaw);
         const float d=-(box.x-row.x)*ty+(box.y-row.y)*tx;
+        if(tracker_only && a.cfg.same_side_pairs){
+          const auto& last=t.points.back();const auto& start=t.points.front();
+          const float length=last.s+hypotf(start.x-last.x,start.y-last.y);
+          const float station=row.s+(box.x-row.x)*tx+(box.y-row.y)*ty;
+          const float ahead=std::remainder(station-frame.station,length);
+          if(ahead>=-3.f && ahead<frame.spacing*(points-1) && d>=a.widths[j].lo && d<=a.widths[j].hi)
+            req->measured_blocks.push_back({{box.x,box.y,a.cfg.nominal_size},ahead,d,row.yaw,box.side,
+                                            scan.stamp-box.stamp<=.20});
+        }
         float left=a.widths[j].hi-d,right=d-a.widths[j].lo;
         // On the local cross-section, the difference in usable lane width
         // matters most when the narrow side leaves little tracking reserve.
@@ -1232,7 +1243,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
   float profile=std::min(p.p[near].speed,p.p[std::min(points-1,near+2)].speed);
   float safe=std::min({approach_cap,profile,braking_cap(visibility,a.cfg.brake),
                        sqrtf(frame.lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(car.steer))))});
-  if(p.candidate==candidates+1 && tight_pass && p.passage_reserve<.075f)
+  if((p.candidate==candidates+1 || p.candidate==pair_candidate) && tight_pass && p.passage_reserve<.075f)
     safe=fminf(safe,2.35f);
   out.track_envelope=safe;
   out.tracking_cap=fmaxf(.3f,cap-3.f*fabsf(ey)-.8f*fabsf(heading));
@@ -1260,7 +1271,7 @@ Action Driver::step(const Track& t,const Memory& m,const Scan& scan,float cap){
     a.last_features=features(scan,m,p,near,out.base,observed);
   }
   out.valid_plan=true;out.chosen=p.candidate;out.visible_m=visibility;out.age_ms=float((now-a.active_stamp)*1000);
-  out.generation=a.active_generation;out.reason=motion_path?"scenario_motion_track":p.path_corrected?"scenario_path_residual":p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
+  out.generation=a.active_generation;out.reason=p.candidate==pair_candidate?"scenario_pair_track":motion_path?"scenario_motion_track":p.path_corrected?"scenario_path_residual":p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
 }
 void Driver::correct_selected_avoid(Action& action){
   auto& a=*impl_;

@@ -132,7 +132,7 @@ EL_HD inline float reject_candidate(Rejection* trace,const char* reason,int row)
 // Forward-integrate a rate-limited bicycle toward the lateral guides. This
 // family covers bends where a Cartesian spline through four knots violates
 // curvature even though a driveable trajectory passes between those knots.
-EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided){
+EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided,int hold_steps=0){
   float x=f.car.x,y=f.car.y,yaw=f.car.yaw,steer=f.car.steer;
   int station=0;
   for(int i=0;i<points;++i){
@@ -158,13 +158,13 @@ EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided){
     float dy=r.y+offset*cosf(r.yaw)+extra*sinf(r.yaw)-y;
     float desired=clamp(atan2f(.6604f*(-sinf(yaw)*dx+cosf(yaw)*dy),fmaxf(.02f,dx*dx+dy*dy)),-.385f,.385f);
     const float rate=3.f*f.spacing/fmaxf(1.5f,f.car.v);
-    steer+=clamp(desired-steer,-rate,rate);
+    if(i>=hold_steps)steer+=clamp(desired-steer,-rate,rate);
     float turn=f.spacing*tanf(steer)/.3302f;
     x+=f.spacing*cosf(yaw+.5f*turn);y+=f.spacing*sinf(yaw+.5f*turn);yaw=wrap(yaw+turn);
   }
   return station>=points-12 && fabsf(wrap(yaw-f.ref[station].yaw))<.85f;
 }
-EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int id,Path& out,Rejection* trace=nullptr,const float* knot_delta=nullptr){
+EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int id,Path& out,Rejection* trace=nullptr,const float* knot_delta=nullptr,int hold_steps=0){
   out.candidate=-1;out.cost=invalid_cost;out.hypothesis=h;
   out.recovery_sweep=f.recovery_sweep;
   out.short_horizon=f.spacing<station_step;
@@ -180,7 +180,7 @@ EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int i
   for(int k=1;k<knots;++k)m[k]=.5f*(d[k+1]-d[k-1]);m[knots]=0;
   if(shooting){
     if(guided)d[0]=0;
-    if(!rollout(f,d,out,guided))return reject_candidate(trace,"progress",points-1);
+    if(!rollout(f,d,out,guided,hold_steps))return reject_candidate(trace,"progress",points-1);
   }else for(int i=0;i<points;++i){
     int k=i/span;if(k>=knots)k=knots-1;
     float t=float(i-k*span)/span,t2=t*t,t3=t2*t;
@@ -277,7 +277,9 @@ EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int i
   out.cost=cost;out.candidate=id;return cost;
 }
 struct PassPreference {float x=0,y=0,tx=0,ty=0,bias=0;};
+struct MeasuredBlock {Obstacle box;float ahead,lateral,yaw;int side;bool fresh;};
 struct Request {
+  std::vector<MeasuredBlock> measured_blocks;
   std::vector<PassPreference> pass_preferences;
   Path prior_path{}; int prior_near=-1;
   Frame frame{};MapView map{};std::vector<uint8_t> cells;

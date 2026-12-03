@@ -1,0 +1,89 @@
+#include "el/pair_passage.hpp"
+#include <iostream>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <stdexcept>
+
+using namespace el::scenario;
+void check(bool condition,const char* msg){if(!condition)throw std::runtime_error(msg);}
+
+// A scan-derived occupancy snapshot, measured boxes and a freshly replanned
+// Hybrid A* path at a fixed bag timestamp. Simulator box poses are not inputs.
+void replay(const char* file,bool expect_pair){
+  nlohmann::json data;std::ifstream input(file);input>>data;
+  Frame f;const auto& car=data.at("car");f.car={car[0],car[1],car[2],car[3],car[4],car[5]};
+  const auto& v=data.at("frame");
+  f.spacing=v[0];f.offset=v[1];f.slope=v[2];f.cap=v[3];f.lateral_accel=v[4];f.accel=v[5];f.brake=v[6];
+  const auto& meta=data.at("path");Path nominal;
+  nominal.candidate=meta[0];nominal.cost=meta[1];nominal.passage_reserve=meta[2];
+  for(int i=0;i<points;++i){
+    const auto& r=data.at("rows").at(i);f.ref[i]={r[0],r[1],r[2],r[3],r[4],r[5],r[6]};
+    const auto& p=data.at("points").at(i);nominal.p[i]={p[0],p[1],p[2],p[3],p[4],p[5]};
+  }
+  std::vector<MeasuredBlock> boxes;
+  for(const auto& b:data.at("blocks"))boxes.push_back({{b[0],b[1],b[2]},b[3],b[4],b[5],b[6],b[7]});
+  std::vector<uint8_t> cells;
+  for(int run:data.at("runs"))cells.insert(cells.end(),run/3,uint8_t(run%3));
+  const auto& g=data.at("grid");MapView map{cells.data(),g[0],g[1],g[2],g[3],g[4]};
+  check(cells.size()==size_t(map.width)*map.height,"snapshot extent");
+  PassageField field(map,f);
+  const auto chosen=select_pair_passage(f,map,field,boxes,nominal);
+  check(chosen.candidate==(expect_pair?pair_candidate:nominal.candidate),"bag decision");
+  if(expect_pair){
+    const auto& goal=f.ref[int(ceilf((boxes[1].ahead+1.25f)/f.spacing))];
+    const MeasuredBlock* pair[]={&boxes[0],&boxes[1]};
+    for(const Path* path:{static_cast<const Path*>(&nominal),&chosen}){
+      const auto end=pair_passage::crossing(*path,goal.x,goal.y,goal.yaw);
+      const auto s=pair_passage::measure(*path,end,f,field,pair);
+      std::cout<<"candidate "<<path->candidate<<" predicted seconds "<<s.time<<" second box gap "<<s.box[1]<<" m\n";
+    }
+  }
+}
+int main(int argc,char** argv){
+  check(argc==3,"expected two bag fixtures");replay(argv[1],true);replay(argv[2],false);
+  for(int side:{-1,1}){
+    Frame f;f.car.y=f.offset=.66f*side;f.car.v=2.4f;f.cap=3.25f;
+    std::vector<uint8_t> cells(240*140,Free);
+    MapView map{cells.data(),240,140,.04f,-1.2f,-2.8f};
+    std::vector<MeasuredBlock> boxes={{{0,0,.30f},0,0,0,side,true},{{3.8f,0,.30f},3.8f,0,0,0,true}};
+    Path nominal;nominal.candidate=candidates+1;nominal.cost=10;nominal.passage_reserve=.075f;
+    for(int i=0;i<points;++i){
+      const float x=i*f.spacing;
+      f.ref[i]={x,0,0,-1.7f,1.7f,-1.9f,1.9f};
+      auto& p=nominal.p[i];p.x=x;
+      const float t=el::clamp((x-.5f)/2.8f,0.f,1.f),wave=sinf(3.14159f*t);
+      p.y=side*(.66f-.58f*wave*wave);p.yaw=atanf(-side*.58f*3.14159f/2.8f*sinf(2*3.14159f*t));
+      if(i){const auto& prev=nominal.p[i-1];p.s=prev.s+hypotf(p.x-prev.x,p.y-prev.y);}
+    }
+    for(int i=0;i<points;++i){
+      auto& p=nominal.p[i];const auto& a=nominal.p[std::max(0,i-1)];const auto& b=nominal.p[std::min(points-1,i+1)];
+      p.kappa=el::wrap(b.yaw-a.yaw)/(b.s-a.s);p.speed=fminf(f.cap,sqrtf(f.lateral_accel/fmaxf(.01f,fabsf(p.kappa))));
+    }
+    nominal.p[points-1].speed=0;
+    for(int i=points-2;i>=0;--i){auto& p=nominal.p[i];const auto& q=nominal.p[i+1];
+      p.speed=fminf(p.speed,sqrtf(q.speed*q.speed+2*f.brake*(q.s-p.s)));}
+    auto strip=[&](float x0,float x1,float y0,float y1,uint8_t value){
+      for(int j=0;j<map.height;++j)for(int i=0;i<map.width;++i){
+        float x=map.x0+(i+.5f)*map.resolution,y=map.y0+(j+.5f)*map.resolution;
+        if(x>=x0 && x<=x1 && y>=y0 && y<=y1)cells[j*map.width+i]=value;
+      }
+    };
+    for(const auto& b:boxes)strip(b.box.x-.15f,b.box.x+.15f,-.15f,.15f,Occupied);
+    auto choose=[&](){PassageField field(map,f);return select_pair_passage(f,map,field,boxes,nominal);};
+    check(choose().candidate==pair_candidate,"open same-side passage");
+    auto second=boxes.back();boxes.pop_back();
+    check(choose().candidate==nominal.candidate,"single observation");
+    boxes.push_back(second);boxes.back().fresh=false;
+    check(choose().candidate==nominal.candidate,"stale second obstacle");
+    boxes.back().fresh=true;std::reverse(boxes.begin(),boxes.end());
+    check(choose().candidate==pair_candidate,"detection order");
+    auto original=nominal;nominal=choose();nominal.candidate=candidates+1;
+    check(choose().candidate==nominal.candidate,"same time should retain nominal");
+    nominal=original;
+    strip(1.9f,2.1f,.35f*side-.34f,.35f*side+.34f,Unknown);
+    check(choose().candidate==nominal.candidate,"unobserved middle corridor");
+    strip(1.9f,2.1f,.35f*side-.34f,.35f*side+.34f,Occupied);
+    check(choose().candidate==nominal.candidate,"blocked middle corridor");
+  }
+  std::cout<<"pair passage regressions passed\n";
+}
