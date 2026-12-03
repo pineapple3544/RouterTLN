@@ -1,0 +1,438 @@
+{
+  "1001": {
+    "before": {
+      "verdict": {
+        "case": "recorded-repeats/r1-1001-5",
+        "seed": 1001,
+        "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.00666146099684,
+        "laps": 10,
+        "best_lap_s": 15.07,
+        "mean_lap_s": 16.573,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 1,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 2,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 70.115747,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 70.115306,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      "bag_duration_s": 205.14001655578613,
+      "bag_start_lead_s": 24.82228398323059,
+      "topic_counts": {
+        "/sim/obstacles": 214,
+        "/sim/collision": 17713,
+        "/sim/lap_count": 11,
+        "/scan": 17713,
+        "/rosout": 225,
+        "/parameter_events": 57,
+        "/events/write_split": 0,
+        "/drive": 7689,
+        "/car_state/odom_GT": 17713,
+        "/sim/obstacles/markers": 214,
+        "/initialpose": 0,
+        "/vesc/sensors/imu/raw": 17708,
+        "/tf": 70828,
+        "/car_state/pose_GT": 17707,
+        "/el/status": 178
+      },
+      "settings": {
+        "mode": "scenario",
+        "inference_device": "cpu",
+        "max_speed": 4.6,
+        "deadline_ms": 25.0,
+        "map_dir": "/workspace/maps/berlin",
+        "race_checkpoint": "/workspace/models/v1.5/race.pt",
+        "metrics": "/evidence/drive/control.csv",
+        "scenario_hybrid_control": true,
+        "residual_checkpoint": "",
+        "scenario_verify_track_join": true,
+        "scenario_gpu_profile": "/evidence/drive/gpu.csv",
+        "scenario_no_path_snapshot": "/evidence/drive/no_path.json",
+        "trace_registration": true
+      },
+      "matching_layouts": 11,
+      "control_cycles": 7085,
+      "transition_tested": 0,
+      "transition_smoothed": 0,
+      "anchors": [
+        {
+          "kind": "entry",
+          "lap": 1,
+          "box": [
+            4.182727064709426,
+            -19.98932461600482
+          ],
+          "status": "complete",
+          "min_box_gap_m": 1.4027335214489587,
+          "segment_s": 2.3651952743530273,
+          "bag_offset_s": 26.137837648391724,
+          "obstacle_offset_s": 27.509525537490845,
+          "event_offset_s": 26.72496771812439,
+          "min_speed_mps": 2.4256461384821155,
+          "max_steer_step_rad": 0.535694,
+          "event_max_steer_step_rad": 0.535694,
+          "event_min_command_mps": 1.339973,
+          "segment_transition_tested": 0,
+          "segment_transition_smoothed": 0,
+          "event_tested": 0,
+          "event_smoothed": 0
+        },
+        {
+          "kind": "exit",
+          "lap": 10,
+          "box": [
+            6.713806215669059,
+            -7.379703834829032
+          ],
+          "status": "complete",
+          "min_box_gap_m": 0.2814376337373243,
+          "segment_s": 3.0126256942749023,
+          "bag_offset_s": 187.37623190879822,
+          "obstacle_offset_s": 189.51924228668213,
+          "event_offset_s": 189.51924228668213,
+          "min_speed_mps": 2.091371122427176,
+          "max_steer_step_rad": 0.172585,
+          "event_max_steer_step_rad": 0.048424,
+          "event_min_command_mps": 3.186464,
+          "segment_transition_tested": 0,
+          "segment_transition_smoothed": 0,
+          "event_tested": 0,
+          "event_smoothed": 0
+        }
+      ]
+    },
+    "both": {
+      "verdict": {
+        "case": "berlin-transition-d7e553f/r1-1001-5",
+        "seed": 1001,
+        "binary": "5d79b7a65f84c96b2c86bac853109a4f52307fae05e254a159b6c61364d05535",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.005988972,
+        "laps": 10,
+        "best_lap_s": 15.45,
+        "mean_lap_s": 16.3982,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 1,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 4,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 125.19122499999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 125.232784,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      "bag_duration_s": 204.1154408454895,
+      "bag_start_lead_s": 23.73897910118103,
+      "topic_counts": {
+        "/rosout": 224,
+        "/parameter_events": 112,
+        "/events/write_split": 0,
+        "/car_state/odom_GT": 17290,
+        "/drive": 7504,
+        "/scan": 17290,
+        "/sim/lap_count": 11,
+        "/sim/collision": 17290,
+        "/sim/obstacles": 212,
+        "/sim/obstacles/markers": 212,
+        "/initialpose": 0,
+        "/vesc/sensors/imu/raw": 17288,
+        "/tf": 69152,
+        "/car_state/pose_GT": 17288,
+        "/el/status": 174
+      },
+      "settings": {
+        "mode": "scenario",
+        "inference_device": "cpu",
+        "max_speed": 4.6,
+        "deadline_ms": 25.0,
+        "map_dir": "/workspace/maps/berlin",
+        "race_checkpoint": "/workspace/models/v1.5/race.pt",
+        "metrics": "/evidence/drive/control.csv",
+        "scenario_smooth_entry": true,
+        "scenario_smooth_exit": true,
+        "scenario_hybrid_control": true,
+        "residual_checkpoint": "",
+        "scenario_verify_track_join": true,
+        "scenario_gpu_profile": "/evidence/drive/gpu.csv",
+        "scenario_no_path_snapshot": "/evidence/drive/no_path.json",
+        "trace_registration": true
+      },
+      "matching_layouts": 11,
+      "control_cycles": 6954,
+      "transition_tested": 335,
+      "transition_smoothed": 251,
+      "anchors": [
+        {
+          "kind": "entry",
+          "lap": 1,
+          "box": [
+            4.182727064709426,
+            -19.98932461600482
+          ],
+          "status": "complete",
+          "min_box_gap_m": 1.2796497613297846,
+          "segment_s": 2.3048181533813477,
+          "bag_offset_s": 25.06408429145813,
+          "obstacle_offset_s": 26.39188289642334,
+          "event_offset_s": 25.622718334197998,
+          "min_speed_mps": 2.332093233588558,
+          "max_steer_step_rad": 0.384954,
+          "event_max_steer_step_rad": 0.384954,
+          "event_min_command_mps": 1.909656,
+          "segment_transition_tested": 2,
+          "segment_transition_smoothed": 0,
+          "event_tested": 1,
+          "event_smoothed": 0
+        },
+        {
+          "kind": "exit",
+          "lap": 10,
+          "box": [
+            6.713806215669059,
+            -7.379703834829032
+          ],
+          "status": "complete",
+          "min_box_gap_m": 0.1620291187848664,
+          "segment_s": 2.453519821166992,
+          "bag_offset_s": 185.09624600410461,
+          "obstacle_offset_s": 186.63608121871948,
+          "event_offset_s": 186.63608121871948,
+          "min_speed_mps": 1.7084306124936792,
+          "max_steer_step_rad": 0.08847099999999998,
+          "event_max_steer_step_rad": 0.041859,
+          "event_min_command_mps": 3.25,
+          "segment_transition_tested": 2,
+          "segment_transition_smoothed": 1,
+          "event_tested": 2,
+          "event_smoothed": 1
+        }
+      ]
+    }
+  },
+  "99912391": {
+    "before": {
+      "verdict": {
+        "case": "recorded-repeats/r1-99912391-5",
+        "seed": 99912391,
+        "binary": "83791b9a27f6a2b269aee68092fa6966963cc2accce1615867e2c662d65f933f",
+        "passed": false,
+        "outcome": "duration",
+        "elapsed_s": 180.0073540129997,
+        "laps": 10,
+        "best_lap_s": 15.45,
+        "mean_lap_s": 16.413,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 5,
+        "slow_s": 0.02004799200221896,
+        "stationary_s": 0.0,
+        "repeated_odom": 3,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 89.32385599999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 89.40993999999999,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      "bag_duration_s": 204.33112955093384,
+      "bag_start_lead_s": 23.972935676574707,
+      "topic_counts": {
+        "/sim/obstacles": 213,
+        "/sim/collision": 17608,
+        "/sim/lap_count": 11,
+        "/scan": 17608,
+        "/rosout": 228,
+        "/parameter_events": 58,
+        "/events/write_split": 0,
+        "/drive": 7629,
+        "/car_state/odom_GT": 17608,
+        "/sim/obstacles/markers": 213,
+        "/initialpose": 0,
+        "/vesc/sensors/imu/raw": 17603,
+        "/tf": 70408,
+        "/car_state/pose_GT": 17602,
+        "/el/status": 177
+      },
+      "settings": {
+        "mode": "scenario",
+        "inference_device": "cpu",
+        "max_speed": 5.5,
+        "deadline_ms": 25.0,
+        "map_dir": "/workspace/maps/berlin",
+        "race_checkpoint": "/workspace/models/v1.5/race.pt",
+        "metrics": "/evidence/drive/control.csv",
+        "scenario_hybrid_control": true,
+        "residual_checkpoint": "",
+        "scenario_verify_track_join": true,
+        "scenario_gpu_profile": "/evidence/drive/gpu.csv",
+        "scenario_no_path_snapshot": "/evidence/drive/no_path.json",
+        "trace_registration": true
+      },
+      "matching_layouts": 11,
+      "control_cycles": 7056,
+      "transition_tested": 0,
+      "transition_smoothed": 0,
+      "anchors": [
+        {
+          "kind": "exit",
+          "lap": 1,
+          "box": [
+            0.3564076907870354,
+            0.29254821866207625
+          ],
+          "status": "complete",
+          "min_box_gap_m": 0.255020273310733,
+          "segment_s": 2.4022912979125977,
+          "bag_offset_s": 35.53339648246765,
+          "obstacle_offset_s": 36.86057734489441,
+          "event_offset_s": 36.86057734489441,
+          "min_speed_mps": 2.6088890478479576,
+          "max_steer_step_rad": 0.189301,
+          "event_max_steer_step_rad": 0.189301,
+          "event_min_command_mps": 2.612832,
+          "segment_transition_tested": 0,
+          "segment_transition_smoothed": 0,
+          "event_tested": 0,
+          "event_smoothed": 0
+        }
+      ]
+    },
+    "both": {
+      "verdict": {
+        "case": "berlin-transition-d7e553f/r1-99912391-5",
+        "seed": 99912391,
+        "binary": "5d79b7a65f84c96b2c86bac853109a4f52307fae05e254a159b6c61364d05535",
+        "passed": true,
+        "outcome": "duration",
+        "elapsed_s": 180.00438858300004,
+        "laps": 10,
+        "best_lap_s": 14.684,
+        "mean_lap_s": 16.4981,
+        "collisions": 0,
+        "teleports": [],
+        "faults": [],
+        "rejected_frames": [],
+        "zero_command_holds": 5,
+        "slow_s": 0.0,
+        "stationary_s": 0.0,
+        "repeated_odom": 7,
+        "sensor_rx": {
+          "scan": {
+            "max_ms": 128.366072,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          },
+          "odom": {
+            "max_ms": 128.420415,
+            "over_150ms": 0,
+            "wall_backsteps_over_100ms": 0
+          }
+        },
+        "compute_over_25ms": 0
+      },
+      "bag_duration_s": 204.24422645568848,
+      "bag_start_lead_s": 23.86706304550171,
+      "topic_counts": {
+        "/sim/lap_count": 11,
+        "/sim/collision": 17531,
+        "/rosout": 231,
+        "/parameter_events": 71,
+        "/events/write_split": 0,
+        "/car_state/odom_GT": 17531,
+        "/drive": 7648,
+        "/scan": 17531,
+        "/sim/obstacles": 213,
+        "/sim/obstacles/markers": 213,
+        "/initialpose": 0,
+        "/vesc/sensors/imu/raw": 17528,
+        "/tf": 70112,
+        "/car_state/pose_GT": 17528,
+        "/el/status": 177
+      },
+      "settings": {
+        "mode": "scenario",
+        "inference_device": "cpu",
+        "max_speed": 5.5,
+        "deadline_ms": 25.0,
+        "map_dir": "/workspace/maps/berlin",
+        "race_checkpoint": "/workspace/models/v1.5/race.pt",
+        "metrics": "/evidence/drive/control.csv",
+        "scenario_smooth_entry": true,
+        "scenario_smooth_exit": true,
+        "scenario_hybrid_control": true,
+        "residual_checkpoint": "",
+        "scenario_verify_track_join": true,
+        "scenario_gpu_profile": "/evidence/drive/gpu.csv",
+        "scenario_no_path_snapshot": "/evidence/drive/no_path.json",
+        "trace_registration": true
+      },
+      "matching_layouts": 11,
+      "control_cycles": 7071,
+      "transition_tested": 377,
+      "transition_smoothed": 261,
+      "anchors": [
+        {
+          "kind": "exit",
+          "lap": 1,
+          "box": [
+            0.3564076907870354,
+            0.29254821866207625
+          ],
+          "status": "complete",
+          "min_box_gap_m": 0.2903437302441674,
+          "segment_s": 2.1992909908294678,
+          "bag_offset_s": 35.97626519203186,
+          "obstacle_offset_s": 37.30122709274292,
+          "event_offset_s": 37.30122709274292,
+          "min_speed_mps": 2.6132792979549713,
+          "max_steer_step_rad": 0.250635,
+          "event_max_steer_step_rad": 0.250635,
+          "event_min_command_mps": 2.714662,
+          "segment_transition_tested": 1,
+          "segment_transition_smoothed": 0,
+          "event_tested": 1,
+          "event_smoothed": 0
+        }
+      ]
+    }
+  }
+}

@@ -17,7 +17,7 @@ for arm in off entry exit both; do
 done
 ```
 
-새 후보의 ROS 180초 완주율과 랩타임은 아직 미측정이다.
+진입·복귀 완화를 함께 켠 두 시드에서 각각 180초 무정지·무충돌 10랩을 완주했다. 1001은 평균 랩이 16.573 → 16.398초, 99912391은 16.413 → 16.498초였다. 다음 수정 대상은 연속 장애물 사이에서 기준선으로 복귀하거나 반대쪽으로 건너가는 Avoid 경로다. [측정 결과·궤적·다음 수정 계획](experiments/berlin-official/transition-d7e553f/README.md) · [두 주행의 ROS 2 bag](https://github.com/pineapple3544/RouterTLN/releases/tag/berlin-transition-d7e553f-bags)
 
 ## 새 시드 30개 주행 결과
 

@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 1001,
+    "cap_mps": 4.6,
+    "source_commit": "d7e553f8fbbc6e60d789d2c50aa7d5b19232e714",
+    "controller_sha256": "5d79b7a65f84c96b2c86bac853109a4f52307fae05e254a159b6c61364d05535",
+    "archive": "transition-1001-4.6mps.zip",
+    "sha256": "41c2091011a345acab214d82e5e8c64834cc792dbb37d5eecfedaa90d0dd44c1",
+    "size_bytes": 63923557,
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-transition-d7e553f-bags/transition-1001-4.6mps.zip",
+    "messages": 164047,
+    "duration_s": 204.1154408454895,
+    "drive_start_offset_s": 23.73897910118103,
+    "topics": {
+      "/rosout": 224,
+      "/parameter_events": 112,
+      "/events/write_split": 0,
+      "/car_state/odom_GT": 17290,
+      "/drive": 7504,
+      "/scan": 17290,
+      "/sim/lap_count": 11,
+      "/sim/collision": 17290,
+      "/sim/obstacles": 212,
+      "/sim/obstacles/markers": 212,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17288,
+      "/tf": 69152,
+      "/car_state/pose_GT": 17288,
+      "/el/status": 174
+    }
+  },
+  {
+    "seed": 99912391,
+    "cap_mps": 5.5,
+    "source_commit": "d7e553f8fbbc6e60d789d2c50aa7d5b19232e714",
+    "controller_sha256": "5d79b7a65f84c96b2c86bac853109a4f52307fae05e254a159b6c61364d05535",
+    "archive": "transition-99912391-5.5mps.zip",
+    "sha256": "6cce37c06ced1a5bff0ac613de343693e25877f61620011a5944c157b066ae1c",
+    "size_bytes": 63772176,
+    "url": "https://github.com/pineapple3544/RouterTLN/releases/download/berlin-transition-d7e553f-bags/transition-99912391-5.5mps.zip",
+    "messages": 166325,
+    "duration_s": 204.24422645568848,
+    "drive_start_offset_s": 23.86706304550171,
+    "topics": {
+      "/sim/lap_count": 11,
+      "/sim/collision": 17531,
+      "/rosout": 231,
+      "/parameter_events": 71,
+      "/events/write_split": 0,
+      "/car_state/odom_GT": 17531,
+      "/drive": 7648,
+      "/scan": 17531,
+      "/sim/obstacles": 213,
+      "/sim/obstacles/markers": 213,
+      "/initialpose": 0,
+      "/vesc/sensors/imu/raw": 17528,
+      "/tf": 70112,
+      "/car_state/pose_GT": 17528,
+      "/el/status": 177
+    }
+  }
+]
