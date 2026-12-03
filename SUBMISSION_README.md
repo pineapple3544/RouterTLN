@@ -32,11 +32,11 @@ docker run -it --gpus all -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix m
 
 - 두 번째 인자는 race_manager 시드다 (기본 `2026`). 예: `~/run_demo.sh 5 3105`
 - 장애물 배치와 랩타임·충돌 기록은 기본 이미지의 `race_manager_launch.xml`을 수정 없이 사용한다 (`map_name:=berlin`).
-- 10랩, 주행 180초, 충돌, 6초 정지 중 먼저 오는 조건에서 끝난다. **Ctrl-C**로 일찍 끝낼 수 있다. 끝나면 race_manager 요약(최고 랩, 충돌 수)을 출력한다.
+- 평가와 같이 10랩 또는 주행 180초 중 먼저 오는 조건에서 끝난다. **Ctrl-C**로 일찍 끝낼 수 있다. 끝나면 race_manager 요약(최고 랩, 충돌 수)을 출력한다.
 - 결과: `/workspace/runs/demo-<시각>-obs<N>-seed<S>/` (`race_result_*.json`, 제어기 기록 `drive/control.csv*`, 로그)
 - 화면이 없으면 `DEMO_HEADLESS=1 ~/run_demo.sh 1`
 
-장애물 수와 관계없이 설정은 하나다: `mode=scenario`, 하이브리드 `tracker`, 잔차망 끔, 속도 상한 4.6 m/s, 제어 주기 25 ms. 세 평가 주행 사이에 매개변수를 바꾸지 않는다.
+장애물 수와 관계없이 설정은 하나다: `mode=scenario`, 하이브리드 `tracker`, 잔차망 끔, 속도 상한 9.0 m/s, 적응형 연산·같은 쪽 장애물 쌍·회피 진입/복귀 완화 켬, 제어 주기 25 ms (`experiments/berlin-official/run_release.py`와 동일). 세 평가 주행 사이에 매개변수를 바꾸지 않는다.
 
 ## [변경 사항들]
 

@@ -8,7 +8,7 @@
 # Same setup as the team's evaluation runner (experiments/berlin-official/pristine_panel.py), in one
 # container: `race_manager_launch.xml map_name:=berlin` places the obstacles (re-drawn every lap) and
 # scores laps/collisions; scripts/official_berlin_trial.py starts the controller with the final
-# settings and ends the run after 10 laps, 180 s of driving, a collision, or 6 s standing still.
+# settings and ends the run after 10 laps or 180 s of driving (official competition window).
 # Ctrl-C ends it early. DEMO_HEADLESS=1 runs without windows.
 #
 # The controller subscribes to /scan only. Ground truth (/car_state/odom_GT) is read by the
@@ -110,8 +110,12 @@ if [[ $headless != 1 ]]; then
   if [[ -f $rviz_cfg ]]; then start rviz rviz2 -d "$rviz_cfg"; else start rviz rviz2; fi
 fi
 
-# 4. controller with the final settings (v3 hybrid tracker, residual off, 4.6 m/s), run to completion
+# 4. controller with the final settings, run to completion. Same options as the team's release
+#    runner (experiments/berlin-official/run_release.py): v3 hybrid tracker, residual off, 9.0 m/s,
+#    adaptive compute, same-side obstacle pairs, smoothed Avoid entry/exit, competition window
+#    (180 s or 10 laps).
 cd "$ROOT"
 python3 scripts/official_berlin_trial.py v3 "$obstacles" "$out/drive" --seed "$seed" \
-  --external-race-stack --hybrid-control tracker --verify-track-join --max-speed 4.6 \
+  --competition-window --external-race-stack --hybrid-control tracker --verify-track-join \
+  --transition-smoothing both --same-side-pairs on --adaptive-compute on --max-speed 9.0 \
   2>&1 | tee "$out/trial.log" || true
