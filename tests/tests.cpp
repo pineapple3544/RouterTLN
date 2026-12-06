@@ -322,6 +322,30 @@ int main(){try{
     reverse_wall.update(ray);require(reverse_wall.occupied()==0,"negative ray direction wall association");
     Memory parallel_wall(dir+"/map.yaml");ray.pose={};ray.pose.x=-.33f;ray.pose.y=-1;ray.angles[beams/2]=pi*.5f;ray.ranges[beams/2]=1;
     parallel_wall.update(ray);require(parallel_wall.occupied()==1,"obstacle beside a wall is not suppressed unless that same ray predicts a wall return");
+    // A continuous wall seen obliquely can be 2 cm off in its normal
+    // direction while disagreeing with mapped ray ranges by 8 cm.
+    Scan fan;fan.range_max=18;fan.explicit_angles=true;fan.pose.x=-.69f;
+    Memory grazing(dir+"/map.yaml"),short_face(dir+"/map.yaml");
+    for(int i=0;i<beams;++i){
+      const float y=.72f+.008f*i;
+      fan.valid[i]=1;fan.angles[i]=atan2f(y,.35f);fan.ranges[i]=hypotf(y,.35f);
+    }
+    grazing.update(fan);
+    require(!grazing.obstacle_at(-.07f,1.4f),"long grazing wall creates a duplicate");
+    for(int i=0;i<beams;++i)fan.valid[i]=abs(i-beams/2)<16;
+    short_face.update(fan);
+    require(short_face.obstacle_at(-.07f,.72f+.008f*(beams/2)),"compact face beside wall must survive");
+    Memory isolated(dir+"/map.yaml");
+    Scan group;group.range_max=18;group.explicit_angles=true;group.pose.x=-1.27f;
+    for(int i=-4;i<=4;++i){
+      group.valid[beams/2+i]=1;group.angles[beams/2+i]=.04f*i;
+      group.ranges[beams/2+i]=.95f/cosf(.04f*i);
+    }
+    group.ranges[beams/2]=.89f;isolated.update(group);
+    require(!isolated.obstacle_at(-.11f,0),"isolated early sample between mapped returns");
+    for(int i=-4;i<=4;++i)group.ranges[beams/2+i]=.89f/cosf(.04f*i);
+    isolated.update(group);
+    require(isolated.obstacle_at(-.11f,0),"corroborated close foreground face");
     matched.reset();require(matched.occupied()==0&&matched.associated_wall_returns()==0,"reset clears evidence and diagnostics");
   }
   scan.ranges[beams/2]=2;scan.valid[beams/2]=1;memory.update(scan);require(memory.occupied()>0,"observed obstacle registered");

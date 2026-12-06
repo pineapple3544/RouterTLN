@@ -6,7 +6,15 @@
 namespace el::scenario {
 // Hybrid A* may take a longer arc than the reference at an occluded hairpin.
 // Its terminal section, collision checks and speed profile are map-relative.
-inline Path search_clearance_class(const Frame& frame,MapView map,const PassageField& field,float reserve,const Path* prior,int prior_near,bool fine=false,bool dynamic=false){
+struct PassageGate {
+  float x,y,tx,ty;
+  int side;
+  bool allows(float px,float py)const{
+    const float dx=px-x,dy=py-y;
+    return fabsf(dx*tx+dy*ty)>.16f || side*(dy*tx-dx*ty)>0;
+  }
+};
+inline Path search_clearance_class(const Frame& frame,MapView map,const PassageField& field,float reserve,const Path* prior,int prior_near,bool fine=false,bool dynamic=false,const PassageGate* gate=nullptr){
   struct Node {float x,y,yaw,steer,cost,length;int parent;float target;float rate=0,slip=0;};
   using Open=std::pair<float,int>;
   std::priority_queue<Open,std::vector<Open>,std::greater<Open>> open;
@@ -48,7 +56,7 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
   }
   int chosen=-1;
   const std::array<float,7> actions=fine?std::array<float,7>{0.f,-.16f,.16f,-.30f,.30f,-.40f,.40f}:std::array<float,7>{0.f,-.13f,.13f,-.26f,.26f,-.39f,.39f};
-  for(int expanded=0;!open.empty() && expanded<(fine?6800:3800);++expanded){
+  for(int expanded=0;!open.empty() && expanded<(gate?900:(fine?6800:3800));++expanded){
     const int parent=open.top().second;open.pop();
     const Node from=nodes[parent];
     if(parent && from.cost>visited[key(from)]+.001f)continue;
@@ -63,6 +71,7 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
       float risk=0;bool safe=true;
       for(int sub=0;sub<3;++sub){
         advance(n,target,!parent && !sub);
+        if(gate && !gate->allows(n.x,n.y)){safe=false;break;}
         const float c=cosf(n.yaw),s=sinf(n.yaw);
         const float clear=std::min({field.clearance(n.x-.24f*c,n.y-.24f*s),
                                     field.clearance(n.x,n.y),field.clearance(n.x+.38f*c,n.y+.38f*s)});

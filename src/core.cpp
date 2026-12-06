@@ -105,6 +105,63 @@ void Memory::update(const Scan& scan){
   std::vector<int> hits,feature_hits;
   auto& free_cells=free_scratch_;free_cells.clear();
   float sx=scan.pose.x+.27f*cosf(scan.pose.yaw),sy=scan.pose.y+.27f*sinf(scan.pose.yaw);
+  // In the near field the face of a 30 cm obstacle spans several beams.
+  // An isolated early sample between repeated mapped-wall returns is noise.
+  // A contiguous foreground face, missing neighbours, or a depth edge
+  // keeps the original immediate occupancy decision.
+  std::array<float,beams> near_wall_error;
+  near_wall_error.fill(INFINITY);
+  for(int i=0;i<beams;++i){
+    const float r=scan.ranges[i];
+    if(!scan.valid[i] || r>1.35f || r>=scan.range_max-.02f)continue;
+    const float angle=scan.pose.yaw+(scan.explicit_angles?scan.angles[i]:
+      scan.angle_min+(scan.angle_max-scan.angle_min)*i/(beams-1));
+    near_wall_error[i]=base_hit_range(sx,sy,cosf(angle),sinf(angle),r+.075f)-r;
+  }
+  auto isolated_wall_sample=[&](int i){
+    if(i<4 || i+4>=beams || near_wall_error[i]<=.03f || near_wall_error[i]>.075f)return false;
+    for(int side:{-1,1}){
+      int matches=0;
+      for(int j=1;j<=4;++j){
+        const int n=i+side*j;
+        if(!std::isfinite(near_wall_error[n]) || fabsf(scan.ranges[n]-scan.ranges[i])>.16f)return false;
+        if(fabsf(near_wall_error[n])<=.03f)++matches;
+      }
+      if(matches<2)return false;
+    }
+    return true;
+  };
+  // A small normal error produces a much larger range error at grazing incidence.
+  // Require a continuous observed surface longer than a box diagonal and the
+  // mapped wall immediately behind that surface at both ends and at the hit.
+  auto continuous_wall=[&](int beam,float x,float y,float dx,float dy){
+    if(base_free_disc(x,y,.05f))return false;
+    std::array<float,2> ends[2];
+    for(int side=0;side<2;++side){
+      float px=x,py=y;
+      bool reached=false;
+      for(int i=beam+(side?1:-1);i>=0 && i<beams;i+=side?1:-1){
+        if(!scan.valid[i] || scan.ranges[i]>=scan.range_max-.02f)break;
+        const float angle=scan.pose.yaw+(scan.explicit_angles?scan.angles[i]:
+          scan.angle_min+(scan.angle_max-scan.angle_min)*i/(beams-1));
+        const float ex=sx+scan.ranges[i]*cosf(angle),ey=sy+scan.ranges[i]*sinf(angle);
+        if(hypotf(ex-px,ey-py)>.14f)break;
+        px=ex;py=ey;
+        if(hypotf(px-x,py-y)>=.24f){ends[side]={px,py};reached=true;break;}
+      }
+      if(!reached)return false;
+    }
+    const float tx=ends[1][0]-ends[0][0],ty=ends[1][1]-ends[0][1],length=hypotf(tx,ty);
+    if(length<.46f)return false;
+    float nx=-ty/length,ny=tx/length;
+    if(fabsf((x-ends[0][0])*nx+(y-ends[0][1])*ny)>.022f)return false;
+    const float incidence=dx*nx+dy*ny;
+    if(incidence<0){nx=-nx;ny=-ny;}
+    auto matches=[&](float px,float py){
+      return static_blocked(px+.05f*nx,py+.05f*ny) && !static_blocked(px-.05f*nx,py-.05f*ny);
+    };
+    return matches(x,y) && matches(ends[0][0],ends[0][1]) && matches(ends[1][0],ends[1][1]);
+  };
   for(int b=0;b<beams;++b){
     if(scan.valid[b]<.5f)continue;
     float r=clamp(scan.ranges[b],0,scan.range_max),a=scan.pose.yaw+(scan.explicit_angles?scan.angles[b]:scan.angle_min+(scan.angle_max-scan.angle_min)*b/(beams-1));
@@ -117,10 +174,12 @@ void Memory::update(const Scan& scan){
       // No free-space evidence is added at the ambiguous endpoint: previously
       // observed obstacles remain until a ray actually observes through them.
       constexpr float wall_range_tolerance=.03f;
-      float expected=base_[k]<.5f?base_hit_range(sx,sy,c,q,r+wall_range_tolerance):INFINITY;
+      float expected=INFINITY;
+      if(base_[k]<.5f)expected=r<=1.35f?r+near_wall_error[b]:base_hit_range(sx,sy,c,q,r+wall_range_tolerance);
       if(std::isfinite(expected)&&fabsf(r-expected)<=wall_range_tolerance){++associated_wall_returns_;
         int mapped=index(sx+c*(expected+.001f),sy+q*(expected+.001f));if(mapped>=0&&base_[mapped]>.5f)hits.push_back(mapped);
       }
+      else if(base_[k]<.5f && (isolated_wall_sample(b) || continuous_wall(b,sx+c*r,sy+q*r,c,q)))++associated_wall_returns_;
       else hits.push_back(k);
     }}
   }

@@ -17,6 +17,8 @@ class ScanLocalizer {
   float res_=0,x0_=0,y0_=0;
   State pose_{};
   double stamp_=-1;
+  State preceding_fit_{};
+  double preceding_stamp_=-1;
   float previous_steer_target_=0;
   // The road wheel follows the commanded actuator; the chassis yaw rate also
   // includes tyre slip. A changing yaw rate cannot directly measure wheel angle.
@@ -93,7 +95,7 @@ class ScanLocalizer {
   // Verify the map-derived transform against surfaces measured in the last
   // accepted scan. Point-to-line residuals avoid mistaking a different ray
   // on the same wall for longitudinal motion.
-  bool scan_agrees(const State& candidate, const std::vector<Point>& points) const {
+  bool scan_agrees(const State& candidate, const std::vector<Point>& points, Eigen::Vector3f* increment=nullptr,float* quality=nullptr) const {
     if(previous_points_.size()<30)return false;
     const float c=cosf(pose_.yaw),s=sinf(pose_.yaw);
     const float dx=candidate.x-pose_.x,dy=candidate.y-pose_.y;
@@ -128,8 +130,41 @@ class ScanLocalizer {
     if(!factor.isPositive() || factor.vectorD().minCoeff()<.001f)return false;
     const Eigen::Vector3f correction=factor.solve(-gradient);
     if(factor.solve(Eigen::Vector3f::UnitX()).x()>=.5f || !correction.allFinite())return false;
+    if(increment)*increment=correction;
+    if(quality)*quality=(sum_sq+(points.size()-count)*.04f*.04f)/points.size();
     const float shift=hypotf(correction.x(),correction.y()),angle=fabsf(correction.z());
     return shift<.045f && angle<.025f;
+  }
+  // A delayed timestamp can span one simulation step even at full speed.
+  // Measure forward travel from the two scans instead of prescribing it
+  // from elapsed wall time or accepting a backward map alignment.
+  bool measured_forward(State& target,const State& prior,const std::vector<Point>& points,float dt)const{
+    const float c=cosf(pose_.yaw),h=sinf(pose_.yaw);
+    const float distance=fminf(.75f,fmaxf(pose_.v,prior.v)*dt+.04f);
+    float backward=INFINITY;scan_agrees(target,points,nullptr,&backward);
+    float best=backward;State chosen{};bool found=false;
+    for(float travel=.025f;travel<=distance;travel+=.055f){
+      const float angle=clamp(pose_.yaw_rate*travel/fmaxf(.5f,pose_.v),-.45f,.45f);
+      State trial=prior;trial.x=pose_.x+travel*cosf(pose_.yaw+.5f*angle);
+      trial.y=pose_.y+travel*sinf(pose_.yaw+.5f*angle);trial.yaw=wrap(pose_.yaw+angle);
+      for(int i=0;i<4;++i){
+        Eigen::Vector3f step=Eigen::Vector3f::Zero();float error=INFINITY;
+        const bool agrees=scan_agrees(trial,points,&step,&error);
+        if(!std::isfinite(error))break;
+        if(agrees && i>0){
+          const float forward=(trial.x-pose_.x)*c+(trial.y-pose_.y)*h;
+          const float residual=loss(trial,points,1,.12f);
+          if(forward>.008f && hypotf(trial.x-pose_.x,trial.y-pose_.y)<=distance+.025f &&
+             fabsf(wrap(trial.yaw-pose_.yaw))<=14.f*dt && residual<=.065f && error<best){
+            best=error;chosen=trial;found=true;
+          }
+        }
+        trial.x+=c*step.x()-h*step.y();trial.y+=h*step.x()+c*step.y();
+        trial.yaw=wrap(trial.yaw+step.z());
+      }
+    }
+    if(!found || best>=.97f*backward)return false;
+    target=chosen;return true;
   }
   void remember_scan(const std::vector<Point>& points){
     if(!verify_motion_)return;
@@ -191,7 +226,7 @@ class ScanLocalizer {
     for(size_t i=0;i<map.size();++i)field_[i]=(map[i]?(.5f-free[i]):(field_[i]-.5f))*res_;
   }
   bool locked()const{return locked_;}
-  void reset(){previous_steer_target_=0;locked_=false;used_motion_prior_=false;stamp_=-1;pose_={};previous_points_.clear();previous_bearings_.clear();}
+  void reset(){preceding_stamp_=-1;previous_steer_target_=0;locked_=false;used_motion_prior_=false;stamp_=-1;pose_={};previous_points_.clear();previous_bearings_.clear();}
   const char* rejection()const{return rejection_;}
   std::optional<State> update(const Scan& scan,const Track& track,Control previous,RegistrationFit* diagnostic=nullptr){
     std::vector<Point> points;points.reserve(beams);
@@ -226,6 +261,30 @@ class ScanLocalizer {
         if(score<=.065f && score+.1f*res_<fit_loss && scan_agrees(alternative,points)){
           next=alternative;
           fit_loss=score;
+        }
+      }
+    }
+    // During a rapid change of heading the velocity vector can point away
+    // from the front wheels. Extrapolate the last measured rigid motion as
+    // an alternative map-fit seed. Require agreement with the last scan.
+    if(verify_motion_ && preceding_stamp_>=0 && (fit_loss>.065f || (fit_loss>.045f && fit_loss>last_fit_loss_+.5f*res_))){
+      const float last_dt=float(stamp_-preceding_stamp_);
+      const float rotation=wrap(pose_.yaw-preceding_fit_.yaw);
+      if(last_dt>.003f && fabsf(rotation)/last_dt>1.f){
+        const float scale=clamp(dt/last_dt,.25f,4.f);
+        const float turn=clamp(rotation*scale,-.60f,.60f);
+        const float c=cosf(.5f*(rotation+turn)),h=sinf(.5f*(rotation+turn));
+        const float dx=pose_.x-preceding_fit_.x,dy=pose_.y-preceding_fit_.y;
+        for(float factor:{1.f,.65f,1.35f}){
+          State trial=prior;
+          trial.x=pose_.x+scale*(c*dx-h*dy);
+          trial.y=pose_.y+scale*(h*dx+c*dy);
+          trial.yaw=wrap(pose_.yaw+factor*turn);
+          if(!refine(trial,points,.18f,6))continue;
+          const float score=loss(trial,points,1,.12f);
+          if(score+.002f<fit_loss && score<=.065f && scan_agrees(trial,points)){
+            next=trial;fit_loss=score;
+          }
         }
       }
     }
@@ -271,6 +330,10 @@ class ScanLocalizer {
       const float mid=motion_origin.yaw+.5f*wrap(next.yaw-motion_origin.yaw);
       return ((next.x-motion_origin.x)*cosf(mid)+(next.y-motion_origin.y)*sinf(mid))/dt;
     };
+    if(verify_motion_ && dt>.035f && pose_.v>1.f && forward_speed()*dt<.008f &&
+       measured_forward(next,prior,points,dt)){
+      motion_origin=pose_;fit_loss=loss(next,points,1,.12f);
+    }
     float v=forward_speed();
     if(diagnostic){
       const float mid=pose_.yaw+.5f*wrap(prior.yaw-pose_.yaw);
@@ -330,6 +393,7 @@ class ScanLocalizer {
     next.steer=next.v>.2f?clamp(atanf(.3302f*next.yaw_rate/next.v),-.4f,.4f):previous.steer;
     if(verify_motion_)next.steer=actuator_estimate(previous.steer,dt);
     previous_steer_target_=previous.steer;
+    preceding_fit_=pose_;preceding_stamp_=stamp_;
     pose_=next;stamp_=scan.stamp;last_fit_loss_=fit_loss;remember_scan(points);return pose_;
   }
 };

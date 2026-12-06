@@ -1,0 +1,59 @@
+[1/6] Building CXX object CMakeFiles/el_scenario_driver.dir/src/scenario_driver.cpp.o
+[2/6] Linking CXX static library libel_scenario_driver.a
+[3/6] Linking CXX executable el_path_residual_test
+[4/6] Linking CXX executable el_replay_path_reuse
+[5/6] Linking CXX executable el_hybrid_control_test
+[6/6] Linking CXX executable el_controller
+Test project /build
+      Start  1: scenario_path_residual_model
+ 1/24 Test  #1: scenario_path_residual_model ..........   Passed    0.29 sec
+      Start  2: scenario_compute_budget
+ 2/24 Test  #2: scenario_compute_budget ...............   Passed    0.00 sec
+      Start  3: scenario_lap_epoch
+ 3/24 Test  #3: scenario_lap_epoch ....................   Passed    0.00 sec
+      Start  4: scenario_pair_passage
+ 4/24 Test  #4: scenario_pair_passage .................   Passed    0.04 sec
+      Start  5: tracker_high_speed
+ 5/24 Test  #5: tracker_high_speed ....................   Passed    0.07 sec
+      Start  6: scenario_clearance_transition
+ 6/24 Test  #6: scenario_clearance_transition .........   Passed    0.01 sec
+      Start  7: scenario_hybrid_control
+ 7/24 Test  #7: scenario_hybrid_control ...............   Passed    0.30 sec
+      Start  8: scenario_geometry
+ 8/24 Test  #8: scenario_geometry .....................   Passed    0.08 sec
+      Start  9: scenario_visibility
+ 9/24 Test  #9: scenario_visibility ...................   Passed    0.00 sec
+      Start 10: scenario_cuda_parity
+10/24 Test #10: scenario_cuda_parity ..................   Passed    0.35 sec
+      Start 11: best_checkpoint_regression
+11/24 Test #11: best_checkpoint_regression ............   Passed    0.32 sec
+      Start 12: teacher_regression
+12/24 Test #12: teacher_regression ....................   Passed    0.23 sec
+      Start 13: native_regression
+13/24 Test #13: native_regression .....................   Passed    0.19 sec
+      Start 14: training_environment_forward_only
+14/24 Test #14: training_environment_forward_only .....   Passed    0.79 sec
+      Start 15: corridor_entry_original
+15/24 Test #15: corridor_entry_original ...............   Passed    0.07 sec
+      Start 16: corridor_entry_distributed
+16/24 Test #16: corridor_entry_distributed ............   Passed    0.08 sec
+      Start 17: corridor_entry_seed39103
+17/24 Test #17: corridor_entry_seed39103 ..............   Passed    0.07 sec
+      Start 18: corridor_entry_seed39104
+18/24 Test #18: corridor_entry_seed39104 ..............   Passed    0.06 sec
+      Start 19: corridor_entry_random-4135410
+19/24 Test #19: corridor_entry_random-4135410 .........   Passed    0.06 sec
+      Start 20: corridor_entry_random-6695374
+20/24 Test #20: corridor_entry_random-6695374 .........   Passed    0.06 sec
+      Start 21: corridor_entry_random-9157059
+21/24 Test #21: corridor_entry_random-9157059 .........   Passed    0.06 sec
+      Start 22: corridor_entry_random-9285660
+22/24 Test #22: corridor_entry_random-9285660 .........   Passed    0.06 sec
+      Start 23: scan_localizer_sensor_only
+23/24 Test #23: scan_localizer_sensor_only ............   Passed    0.13 sec
+      Start 24: scan_registration_timing_regression
+24/24 Test #24: scan_registration_timing_regression ...   Passed    0.42 sec
+
+100% tests passed, 0 tests failed out of 24
+
+Total Test time (real) =   3.78 sec

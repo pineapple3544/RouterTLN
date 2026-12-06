@@ -91,6 +91,7 @@ struct Path {
   bool tight_dynamic=false,short_horizon=false,refined_lattice=false,recovery_sweep=false,path_corrected=false;
   int candidate=-1;
   float passage_reserve=0;
+  float refresh_station=1.e6f;
   double created=0;uint64_t generation=0;
 };
 EL_HD inline float knot_offset(const Row& r,int choice,float radius){

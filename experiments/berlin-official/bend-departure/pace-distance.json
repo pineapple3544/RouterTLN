@@ -1,0 +1,34 @@
+{
+  "entry": {
+    "time_delta": 0.36618186192340163,
+    "distance_delta_m": 0.0945396569614041,
+    "speed_old": 3.1013927071791954,
+    "speed_new": 2.609455916208486,
+    "distance_component_s": 0.03335630600567481,
+    "speed_component_s": 0.33282555591772683
+  },
+  "pass": {
+    "time_delta": 0.2989139643060156,
+    "distance_delta_m": 0.1703712528438455,
+    "speed_old": 2.4945433433877975,
+    "speed_new": 2.252002126351942,
+    "distance_component_s": 0.07197540484854843,
+    "speed_component_s": 0.22693855945746716
+  },
+  "exit": {
+    "time_delta": 0.07692318364798305,
+    "distance_delta_m": 0.1769203250534937,
+    "speed_old": 3.3731488102771205,
+    "speed_new": 3.3246123997447,
+    "distance_component_s": 0.05283246470169447,
+    "speed_component_s": 0.02409071894628858
+  },
+  "open": {
+    "time_delta": 0.01949059245098068,
+    "distance_delta_m": 0.4910140127366262,
+    "speed_old": 4.16089222413654,
+    "speed_new": 4.211500112867859,
+    "distance_component_s": 0.11729788428167168,
+    "speed_component_s": -0.09780729183069099
+  }
+}

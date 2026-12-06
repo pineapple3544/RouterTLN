@@ -110,7 +110,9 @@ target_include_directories(el_pair_passage_test PRIVATE include)
 target_link_libraries(el_pair_passage_test PRIVATE nlohmann_json::nlohmann_json)
 add_test(NAME scenario_pair_passage COMMAND el_pair_passage_test
   "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/lap3.json"
-  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/layout11.json")
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/layout11.json"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/entry-left.json"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/entry-right.json")
 add_executable(el_tracker_speed_test tests/tracker_speed.cpp)
 target_link_libraries(el_tracker_speed_test PRIVATE el_core)
 add_test(NAME tracker_high_speed COMMAND el_tracker_speed_test

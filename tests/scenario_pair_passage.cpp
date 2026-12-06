@@ -1,4 +1,4 @@
-#include "el/pair_passage.hpp"
+#include "el/bend_passage.hpp"
 #include "el/passage_dynamics.hpp"
 #include <iostream>
 #include <fstream>
@@ -42,6 +42,24 @@ void replay(const char* file,bool expect_pair){
   for(int run:data.at("runs"))cells.insert(cells.end(),run/3,uint8_t(run%3));
   const auto& g=data.at("grid");MapView map{cells.data(),g[0],g[1],g[2],g[3],g[4]};
   check(cells.size()==size_t(map.width)*map.height,"snapshot extent");
+  if(data.contains("prior")){
+    f.slip=data.at("slip");
+    Path prior;
+    for(int i=0;i<points;++i){
+      const auto& p=data.at("prior").at(i);prior.p[i]={p[0],p[1],p[2],p[3],p[4],p[5]};
+    }
+    std::vector<PassPreference> preferences;
+    for(const auto& p:data.at("preferences"))preferences.push_back({p[0],p[1],p[2],p[3],p[4]});
+    PassageField field(map,f,preferences);
+    const auto chosen=select_bend_passage(f,map,field,boxes,nominal,false,&prior);
+    const auto& box=boxes.at(data.at("block_index").get<size_t>());
+    const auto before=pair_passage::crossing(nominal,box.box.x,box.box.y,box.yaw);
+    const auto after=pair_passage::crossing(chosen,box.box.x,box.box.y,box.yaw);
+    check(chosen.candidate==bend_candidate && before.end && after.end,"reachable fresh entry");
+    check(after.lateral*data.at("side").get<int>()>.3f && before.lateral*after.lateral<0,"correct entry side");
+    check(hypotf(chosen.p[0].x-f.car.x,chosen.p[0].y-f.car.y)<1e-4f,"entry must start at measured axle");
+    return;
+  }
   PassageField field(map,f);
   const auto chosen=select_pair_passage(f,map,field,boxes,nominal);
   check(chosen.candidate==(expect_pair?pair_candidate:nominal.candidate),"bag decision");
@@ -56,8 +74,45 @@ void replay(const char* file,bool expect_pair){
   }
 }
 int main(int argc,char** argv){
+  for(int side:{-1,1}){
+    Frame bend;
+    check(bend_exit(bend,1.f)<0,"straight has no common bend exit");
+    for(int i=0;i<points;++i)bend.ref[i].yaw=side*.04f*std::min(i,20);
+    check(bend_exit(bend,1.f)<0,"one bend has no reversal");
+    for(int i=21;i<points;++i)bend.ref[i].yaw=side*(.8f-.04f*(i-20));
+    check(bend_exit(bend,1.f)>26,"finish must follow the reversal");
+    PassageGate gate{0,0,1,0,side};
+    check(gate.allows(0,side*.3f) && !gate.allows(0,-side*.3f),"first box side");
+  }
+  {
+    Frame f;f.car.v=2.f;
+    std::vector<uint8_t> cells(220*100,Free);
+    MapView map{cells.data(),220,100,.04f,-1.f,-2.f};
+    Path path;
+    for(int i=0;i<points;++i){
+      f.ref[i]={i*f.spacing,0,0,-1,1,-1,1};
+      path.p[i].x=path.p[i].s=i*f.spacing;path.p[i].speed=2.f;
+    }
+    check(reachable_entry(f,map,PassageField(map,f),path,2.f,2.f),"reachable clear entry");
+    for(int y=45;y<=55;++y)cells[y*map.width+50]=Occupied;
+    check(!reachable_entry(f,map,PassageField(map,f),path,2.f,2.f),"occupied stopping corridor");
+  }
+  {
+    Frame f;
+    Path path;
+    for(int i=0;i<points;++i)path.p[i].x=path.p[i].s=i*f.spacing;
+    std::vector<MeasuredBlock> blocks;
+    for(float station:{2.8f,1.4f,-.2f}){
+      MeasuredBlock b{};b.box.x=b.ahead=station;blocks.push_back(b);
+    }
+    check(fabsf(first_pass_station(path,blocks)-1.4f)<1e-4f,"refresh tight plan at first forward obstacle");
+    check(!sharp_obstacle_turn(f,1.4f),"straight approach keeps cruise envelope");
+    for(int i=0;i<points;++i)f.ref[i].yaw=.9f*i*f.spacing;
+    check(sharp_obstacle_turn(f,1.4f),"reserve actuation distance through obstacle turn");
+  }
   check_passage_dynamics();
-  check(argc==3,"expected two bag fixtures");replay(argv[1],true);replay(argv[2],false);
+  check(argc==5,"expected four bag fixtures");replay(argv[1],true);
+  for(int i=2;i<argc;++i)replay(argv[i],false);
   for(int side:{-1,1}){
     Frame f;f.car.y=f.offset=.66f*side;f.car.v=2.4f;f.cap=3.25f;
     std::vector<uint8_t> cells(240*140,Free);
