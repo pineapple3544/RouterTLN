@@ -9,6 +9,15 @@ static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);
 
 int main(int argc,char** argv){
   check(argc==3,"expected Berlin and long-straight test maps");
+  // Measured high-speed handoff on the Berlin noise panel. The speed
+  // setpoint falls immediately, but the axle is still travelling at 6.21 m/s.
+  const Control requested{.323f,3.015f};
+  const auto handoff=reachable_tracking_command(requested,6.209f,9.2f);
+  check(handoff.steer>0.f && handoff.steer<.080f && handoff.speed==requested.speed,
+        "handoff must brake while the axle builds steering");
+  check(reachable_tracking_command(requested,2.7f,9.2f).steer==requested.steer &&
+        fabsf(reachable_tracking_command({-.323f,3.015f},6.209f,9.2f).steer+handoff.steer)<1.e-6f,
+        "handoff releases steering with speed and treats both directions equally");
   Frame f;f.cap=5.5f;f.brake=3.f;f.lateral_accel=5.5f;
   f.car={6.442304f,-8.163596f,-1.684935f,f.cap};
   auto envelope=[&](){return tracker_envelope(f.car.v,f.cap,2.5f,f.brake,.10f,.55f);};

@@ -1,0 +1,72 @@
+[
+  {
+    "variant": "entry-braking",
+    "sha256": "5df34ebd7896ab0a4af30e9cd8ad81b8ff44504b59535f5dee9362f9d594c16c",
+    "planned": 30,
+    "attempted": 9,
+    "passed": 8,
+    "untested": 21,
+    "collisions": 0,
+    "failed_seed": 1146750882,
+    "failed_count": 3,
+    "failed_noise": false,
+    "finished_laps_before_stop": 0,
+    "observed_stop_s": 0.05921318299806444
+  },
+  {
+    "variant": "entry-reserve",
+    "sha256": "0c74277ee16e4cb5104406a240fc2273255d2e7425b4898989dadd9584d9656a",
+    "planned": 30,
+    "attempted": 12,
+    "passed": 11,
+    "untested": 18,
+    "collisions": 0,
+    "failed_seed": 122898843,
+    "failed_count": 5,
+    "failed_noise": true,
+    "finished_laps_before_stop": 4,
+    "observed_stop_s": 0.060257937002461404
+  },
+  {
+    "variant": "entry-refresh",
+    "sha256": "798551349ece02a7a8d10935d3ad4bc2d32342e88757a690b1dd65e7775254d7",
+    "planned": 30,
+    "attempted": 4,
+    "passed": 3,
+    "untested": 26,
+    "collisions": 0,
+    "failed_seed": 1146750882,
+    "failed_count": 3,
+    "failed_noise": true,
+    "finished_laps_before_stop": 0,
+    "observed_stop_s": 0.049792834994150326
+  },
+  {
+    "variant": "entry-handoff",
+    "sha256": "e2e0835c67b7ceab88c40736a965e544bd2b93695769f09ff948b497cb3c1d9e",
+    "planned": 30,
+    "attempted": 27,
+    "passed": 26,
+    "untested": 3,
+    "collisions": 0,
+    "failed_seed": 894644883,
+    "failed_count": 1,
+    "failed_noise": false,
+    "finished_laps_before_stop": 3,
+    "observed_stop_s": 0.06997532799869077
+  },
+  {
+    "variant": "entry-receiver",
+    "sha256": "bdd0cb0e5bcd1a76d315ba5a3ad52b9f31c413cc9b4e13f6305fb643b28e7fcc",
+    "planned": 30,
+    "attempted": 15,
+    "passed": 14,
+    "untested": 15,
+    "collisions": 0,
+    "failed_seed": 1548109311,
+    "failed_count": 1,
+    "failed_noise": false,
+    "finished_laps_before_stop": 1,
+    "observed_stop_s": 0.05995403200358851
+  }
+]

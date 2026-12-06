@@ -1,0 +1,8 @@
+{
+  "purpose": "Separate LiDAR relay pause. Excluded from race results.",
+  "binary": "bdd0cb0e5bcd1a76d315ba5a3ad52b9f31c413cc9b4e13f6305fb643b28e7fcc",
+  "reason": "observed_stop",
+  "fault": "sensor_timeout",
+  "relay_pause_to_logged_fault_ms": 148.8032341003418,
+  "last_received_header_age_at_fault_ms": 163.23208808898926
+}

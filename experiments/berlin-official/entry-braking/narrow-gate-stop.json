@@ -1,0 +1,345 @@
+{
+  "seed": 122898843,
+  "lap": 5,
+  "baseline_layout_equals_trial": true,
+  "stop_s": 0.060257937002461404,
+  "max_scan_gap_ms_around_zero": 29.996871948242188,
+  "odom_estimate_near_gate": {
+    "reference": {
+      "step": "2959",
+      "x": "-2.562566",
+      "y": "-3.707512",
+      "reason": "scenario_verified_bend_track",
+      "speed": "1.589177"
+    },
+    "trial": {
+      "step": "2990",
+      "x": "-2.547185",
+      "y": "-3.770805",
+      "reason": "scenario_wait",
+      "speed": "0.571279"
+    }
+  },
+  "trial_actions": [
+    {
+      "step": "2932",
+      "stamp": "1796557808.476274",
+      "x": "-0.634163",
+      "y": "-4.420247",
+      "steer": "0.238871",
+      "speed": "2.510320",
+      "target_speed": "1.853807",
+      "reason": "scenario_joined_pass"
+    },
+    {
+      "step": "2934",
+      "stamp": "1796557808.526375",
+      "x": "-0.725902",
+      "y": "-4.346352",
+      "steer": "0.267615",
+      "speed": "2.316786",
+      "target_speed": "1.975116",
+      "reason": "scenario_joined_pass"
+    },
+    {
+      "step": "2936",
+      "stamp": "1796557808.578270",
+      "x": "-0.807940",
+      "y": "-4.287773",
+      "steer": "0.248325",
+      "speed": "2.069972",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2938",
+      "stamp": "1796557808.634859",
+      "x": "-0.910118",
+      "y": "-4.239032",
+      "steer": "0.241116",
+      "speed": "1.928274",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2940",
+      "stamp": "1796557808.704769",
+      "x": "-1.007160",
+      "y": "-4.199824",
+      "steer": "0.231373",
+      "speed": "1.759062",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2942",
+      "stamp": "1796557808.746130",
+      "x": "-1.070530",
+      "y": "-4.182811",
+      "steer": "0.149805",
+      "speed": "1.695317",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2944",
+      "stamp": "1796557808.796015",
+      "x": "-1.151031",
+      "y": "-4.166724",
+      "steer": "0.047255",
+      "speed": "1.682279",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2946",
+      "stamp": "1796557808.846166",
+      "x": "-1.241609",
+      "y": "-4.149562",
+      "steer": "-0.015109",
+      "speed": "1.725840",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2948",
+      "stamp": "1796557808.896005",
+      "x": "-1.320497",
+      "y": "-4.125216",
+      "steer": "-0.012974",
+      "speed": "1.685365",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2950",
+      "stamp": "1796557808.946108",
+      "x": "-1.398986",
+      "y": "-4.109834",
+      "steer": "-0.086673",
+      "speed": "1.685343",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2952",
+      "stamp": "1796557808.996346",
+      "x": "-1.474736",
+      "y": "-4.081647",
+      "steer": "-0.136189",
+      "speed": "1.648539",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2954",
+      "stamp": "1796557809.046497",
+      "x": "-1.545967",
+      "y": "-4.066679",
+      "steer": "-0.137893",
+      "speed": "1.607948",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2956",
+      "stamp": "1796557809.096219",
+      "x": "-1.625199",
+      "y": "-4.039929",
+      "steer": "-0.100710",
+      "speed": "1.639196",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2958",
+      "stamp": "1796557809.151060",
+      "x": "-1.697115",
+      "y": "-4.010686",
+      "steer": "-0.098136",
+      "speed": "1.531232",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2960",
+      "stamp": "1796557809.196463",
+      "x": "-1.777529",
+      "y": "-3.980748",
+      "steer": "0.000370",
+      "speed": "1.662696",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2962",
+      "stamp": "1796557809.246311",
+      "x": "-1.848760",
+      "y": "-3.948795",
+      "steer": "0.069744",
+      "speed": "1.659655",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2964",
+      "stamp": "1796557809.296209",
+      "x": "-1.926660",
+      "y": "-3.913311",
+      "steer": "0.123024",
+      "speed": "1.670890",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2966",
+      "stamp": "1796557809.346058",
+      "x": "-1.994818",
+      "y": "-3.884846",
+      "steer": "0.155531",
+      "speed": "1.609131",
+      "target_speed": "1.249874",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2968",
+      "stamp": "1796557809.396249",
+      "x": "-2.088805",
+      "y": "-3.870552",
+      "steer": "0.158698",
+      "speed": "1.539940",
+      "target_speed": "0.851697",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2970",
+      "stamp": "1796557809.446420",
+      "x": "-2.139872",
+      "y": "-3.848003",
+      "steer": "0.198919",
+      "speed": "1.228254",
+      "target_speed": "0.565834",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2972",
+      "stamp": "1796557809.504706",
+      "x": "-2.185932",
+      "y": "-3.842343",
+      "steer": "0.197930",
+      "speed": "0.922214",
+      "target_speed": "0.581892",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2974",
+      "stamp": "1796557809.546452",
+      "x": "-2.204308",
+      "y": "-3.835977",
+      "steer": "0.111254",
+      "speed": "0.611219",
+      "target_speed": "0.825000",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2976",
+      "stamp": "1796557809.596392",
+      "x": "-2.244219",
+      "y": "-3.836207",
+      "steer": "0.081154",
+      "speed": "0.765099",
+      "target_speed": "1.142340",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2978",
+      "stamp": "1796557809.644756",
+      "x": "-2.282685",
+      "y": "-3.828356",
+      "steer": "0.034069",
+      "speed": "0.900321",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2980",
+      "stamp": "1796557809.696060",
+      "x": "-2.319530",
+      "y": "-3.817960",
+      "steer": "0.000039",
+      "speed": "1.039512",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2982",
+      "stamp": "1796557809.754885",
+      "x": "-2.363035",
+      "y": "-3.806778",
+      "steer": "-0.038450",
+      "speed": "1.105376",
+      "target_speed": "1.650000",
+      "reason": "scenario_bend_track"
+    },
+    {
+      "step": "2984",
+      "stamp": "1796557809.796256",
+      "x": "-2.416802",
+      "y": "-3.791559",
+      "steer": "-0.008558",
+      "speed": "1.265292",
+      "target_speed": "1.650000",
+      "reason": "scenario_verified_bend"
+    },
+    {
+      "step": "2986",
+      "stamp": "1796557809.846480",
+      "x": "-2.480760",
+      "y": "-3.782582",
+      "steer": "-0.009503",
+      "speed": "1.203220",
+      "target_speed": "0.000000",
+      "reason": "scenario_wait"
+    },
+    {
+      "step": "2988",
+      "stamp": "1796557809.904789",
+      "x": "-2.530006",
+      "y": "-3.772405",
+      "steer": "0.390000",
+      "speed": "0.839525",
+      "target_speed": "0.190396",
+      "reason": "scenario_guard_preview"
+    },
+    {
+      "step": "2990",
+      "stamp": "1796557809.944678",
+      "x": "-2.547185",
+      "y": "-3.770805",
+      "steer": "0.118140",
+      "speed": "0.571279",
+      "target_speed": "0.000000",
+      "reason": "scenario_wait"
+    },
+    {
+      "step": "2992",
+      "stamp": "1796557809.996357",
+      "x": "-2.555526",
+      "y": "-3.769584",
+      "steer": "0.118140",
+      "speed": "0.294640",
+      "target_speed": "0.000000",
+      "reason": "scenario_wait"
+    },
+    {
+      "step": "2994",
+      "stamp": "1796557810.054709",
+      "x": "-2.565536",
+      "y": "-3.770676",
+      "steer": "0.118140",
+      "speed": "0.207110",
+      "target_speed": "0.000000",
+      "reason": "scenario_wait"
+    }
+  ]
+}

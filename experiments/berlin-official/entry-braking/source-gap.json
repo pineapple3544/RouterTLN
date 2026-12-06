@@ -1,0 +1,14 @@
+[
+  {
+    "stamp": 1796565982.5187213,
+    "reason": "scan_timeout",
+    "preceding_reason": "scenario_verified_bend_track",
+    "reason_s_before_fault": 0.7891123294830322,
+    "/scan": {
+      "last_receipt_age_ms": 124.77588653564453,
+      "last_source_age_ms": 157.7432155609131,
+      "next_receipt_after_ms": 3.1914710998535156,
+      "largest_gap_in_window_ms": 127.96735763549805
+    }
+  }
+]

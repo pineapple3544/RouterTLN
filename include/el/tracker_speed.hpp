@@ -13,6 +13,13 @@ inline float braking_cap(float distance,float brake){
   const float delay_speed=brake*brake_delay;
   return fmaxf(0.f,sqrtf(delay_speed*delay_speed+2*brake*fmaxf(0.f,distance-stop_margin))-delay_speed);
 }
+// A lower speed setpoint takes time to reach. Preserve its braking demand
+// while admitting only the wheel angle supported by the present axle speed.
+inline Control reachable_tracking_command(Control requested,float speed,float lateral_accel){
+  const float limit=atan2f(.3302f*lateral_accel,speed*speed);
+  requested.steer=clamp(requested.steer,-limit,limit);
+  return requested;
+}
 // Bicycle-model cornering limit for the steering actually requested by RaceTLN.
 inline float race_steering_cap(float steer,float lateral_accel){
   return sqrtf(lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(steer))));

@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <atomic>
 #include <thread>
+#include <mutex>
 #include <chrono>
 #include <fstream>
 #include <algorithm>
@@ -155,18 +156,36 @@ class Controller:public rclcpp::Node {
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
-    scan_sub_=create_subscription<sensor_msgs::msg::LaserScan>("/scan",rclcpp::SensorDataQoS(),[this](sensor_msgs::msg::LaserScan::ConstSharedPtr m){pending_scans_.push_back(m);while(pending_scans_.size()>32)pending_scans_.pop_front();scan_received_=steady();
-      if(scan_log_.is_open())scan_log_<<scan_received_<<','<<rclcpp::Time(m->header.stamp).seconds()<<'\n';});
+    // DDS reception runs independently of the control timer. A slow timer
+    // callback must neither starve the receiver nor refresh an old scan.
+    scan_group_=create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive,false);
+    rclcpp::SubscriptionOptions options;
+    options.callback_group=scan_group_;
+    scan_sub_=create_subscription<sensor_msgs::msg::LaserScan>("/scan",rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::LaserScan::ConstSharedPtr msg){
+        const double received=steady();
+        {
+          std::lock_guard<std::mutex> lock(scan_mutex_);
+          incoming_scans_.push_back(msg);
+          while(incoming_scans_.size()>32)incoming_scans_.pop_front();
+          scan_received_=received;
+        }
+        if(scan_log_.is_open())scan_log_<<received<<','<<rclcpp::Time(msg->header.stamp).seconds()<<'\n';
+      },options);
+    scan_executor_.add_callback_group(scan_group_,get_node_base_interface());
     reset_=create_service<std_srvs::srv::Trigger>("/el/reset_memory",[this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,std::shared_ptr<std_srvs::srv::Trigger::Response> response){
       response->success=(!localizer_->locked() || (!scans_.empty() && fabs(scans_.back().pose.v)<.1));
-      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();pending_scans_.clear();last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
+      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
       response->message=response->success?"memory reset":"stop vehicle before memory reset";
     });
     last_publish_=steady();watchdog_=std::thread([this]{while(alive_){std::this_thread::sleep_for(std::chrono::milliseconds(20));if(rclcpp::ok()&&steady()-last_publish_.load()>.18){try{publish({0,0});}catch(...){}}}});
     timer_=create_wall_timer(std::chrono::milliseconds(25),[this]{tick();});
+    scan_receiver_=std::thread([this]{
+      while(alive_ && rclcpp::ok())scan_executor_.spin_once(std::chrono::milliseconds(15));
+    });
     if(!scenario_mode_)RCLCPP_INFO(get_logger(),"section router: Race/Avoid TLN and latched STOP");
   }
-  ~Controller(){alive_=false;if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
+  ~Controller(){alive_=false;if(scan_receiver_.joinable())scan_receiver_.join();if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
   void stop(){finished_=true;publish({0,0});}
  private:
   void publish(Control u){ackermann_msgs::msg::AckermannDriveStamped msg;msg.header.stamp=now();msg.drive.steering_angle=u.steer;msg.drive.speed=u.speed;drive_->publish(msg);last_publish_=steady();}
@@ -217,25 +236,36 @@ class Controller:public rclcpp::Node {
   void tick(){try{
     if(finished_){publish({0,0});return;}
     const auto tick_time=steady();
-    const double scan_age=tick_time-scan_received_;
+    decltype(incoming_scans_) pending_scans;
+    double received;
+    {
+      std::lock_guard<std::mutex> lock(scan_mutex_);
+      pending_scans=incoming_scans_;
+      received=scan_received_;
+    }
+    const double scan_age=steady()-received;
+    if(last_tick_>0 && tick_time-last_tick_>.10)
+      RCLCPP_WARN(get_logger(),"control interval %.1f ms, latest scan receipt age %.1f ms",
+                  (tick_time-last_tick_)*1000,scan_age*1000);
+    last_tick_=tick_time;
     if (scenario_mode_ && !startup_ready_) {
       if (count_publishers("/drive") > 1) {refuse("drive_publisher_conflict"); return;}
-      if (pending_scans_.empty() || scan_age > .15) {
+      if (pending_scans.empty() || scan_age > .15) {
         startup_begin_ = -1;
         startup_stamp_ = -1;
       } else {
-        const double stamp = rclcpp::Time(pending_scans_.back()->header.stamp).seconds();
-        startup_ready_ = startup_scans_ready(scan_received_, stamp, source_now()-stamp);
+        const double stamp = rclcpp::Time(pending_scans.back()->header.stamp).seconds();
+        startup_ready_ = startup_scans_ready(received, stamp, source_now()-stamp);
       }
       publish({0,0});
       return;
     }
-    if(pending_scans_.empty() || scan_age>.15){
+    if(pending_scans.empty() || scan_age>.15){
       if(last_scan_>=0)refuse("sensor_timeout");else publish({0,0});
       return;
     }
     if(count_publishers("/drive")>1){refuse("drive_publisher_conflict");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),3000,"multiple /drive publishers; refuse control");return;}
-    const auto scan_=pending_scans_.back();
+    const auto scan_=pending_scans.back();
     const double stamp=rclcpp::Time(scan_->header.stamp).seconds();
     if(source_now()-stamp>.15 || (local_sim_clock_ && stamp>source_now())){
       refuse("scan_timeout");return;
@@ -247,7 +277,7 @@ class Controller:public rclcpp::Node {
     // A callback burst may contain an intermediate frame needed for scan-to-scan
     // registration. Only the newest fresh frame is eligible for a drive command.
     if(scenario_mode_ && last_scan_>=0 && stamp-last_scan_>.15){
-      for(const auto& msg:pending_scans_){
+      for(const auto& msg:pending_scans){
         const double intermediate=rclcpp::Time(msg->header.stamp).seconds();
         if(intermediate<=last_scan_ || intermediate-last_scan_>.15 ||
            intermediate>=stamp || stamp-intermediate>.15)continue;
@@ -272,7 +302,7 @@ class Controller:public rclcpp::Node {
     if(!estimate && scenario_ && !initializing && stamp-last_scan_<=.15 &&
        source_now()-last_scan_<=.15){
       double bridged=last_scan_;
-      for(const auto& pending:pending_scans_){
+      for(const auto& pending:pending_scans){
         const double t=rclcpp::Time(pending->header.stamp).seconds();
         if(t<=bridged || t>=stamp)continue;
         if((steady()-begin)*1000>deadline_*.5 || source_now()-last_scan_>.15)break;
@@ -439,7 +469,12 @@ class Controller:public rclcpp::Node {
   bool startup_ready_=false, startup_command_sent_=false;
   double startup_begin_=-1, startup_stamp_=-1, startup_received_=-1;
   SectionRouter router_;RouterSettings router_settings_;double vmax_=0,deadline_=0,last_scan_=-1,scan_received_=0;Control last_;
-  std::unique_ptr<ScanLocalizer> localizer_;std::deque<Scan> scans_;std::deque<sensor_msgs::msg::LaserScan::ConstSharedPtr> pending_scans_;
+  std::unique_ptr<ScanLocalizer> localizer_;std::deque<Scan> scans_;std::deque<sensor_msgs::msg::LaserScan::ConstSharedPtr> incoming_scans_;
+  double last_tick_=-1;
+  std::mutex scan_mutex_;
+  rclcpp::CallbackGroup::SharedPtr scan_group_;
+  rclcpp::executors::SingleThreadedExecutor scan_executor_;
+  std::thread scan_receiver_;
   int stop_laps_=0;bool finished_=false,reported_fault_=false;uint64_t step_=0;float progress_=0,last_progress_=-1;
   std::ofstream metrics_,corridor_log_,scan_log_,registration_log_;std::atomic<bool> alive_{true};std::atomic<double> last_publish_{0};std::thread watchdog_;
   rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr drive_;rclcpp::Publisher<std_msgs::msg::String>::SharedPtr debug_;

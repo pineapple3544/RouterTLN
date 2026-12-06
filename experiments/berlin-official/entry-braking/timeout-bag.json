@@ -1,0 +1,14 @@
+[
+  {
+    "stamp": 1796563349.0274382,
+    "reason": "sensor_timeout",
+    "preceding_reason": "scenario_track",
+    "reason_s_before_fault": 0.2501790523529053,
+    "/scan": {
+      "last_receipt_age_ms": 0.1475811004638672,
+      "last_source_age_ms": 8.823871612548828,
+      "next_receipt_after_ms": 9.346961975097656,
+      "largest_gap_in_window_ms": 37.07075119018555
+    }
+  }
+]

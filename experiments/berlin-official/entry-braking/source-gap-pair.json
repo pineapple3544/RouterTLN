@@ -1,0 +1,12 @@
+{
+  "/scan": {
+    "source_gap_ms": 160.59398651123047,
+    "receipt_gap_ms": 127.96759605407715,
+    "age_of_last_source_at_fault_ms": 157.7432155609131
+  },
+  "/car_state/odom_GT": {
+    "source_gap_ms": 160.59398651123047,
+    "receipt_gap_ms": 128.06248664855957,
+    "age_of_last_source_at_fault_ms": 157.7432155609131
+  }
+}
