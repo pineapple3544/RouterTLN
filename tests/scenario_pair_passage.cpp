@@ -74,6 +74,19 @@ void replay(const char* file,bool expect_pair){
   }
 }
 int main(int argc,char** argv){
+  // A route may accelerate between boxes only if it crosses both and
+  // leaves sufficient space for the rear to clear the last obstacle.
+  {
+    Path path{};
+    for(int j=0;j<points;++j){path.p[j].x=path.p[j].s=.12f*j;}
+    BendGates gates{{1.f,.6f,0.f},{2.5f,-.6f,0.f}};
+    check(locate_bend_gates(path,gates),"two crossings and last exit");
+    check(!bend_entry_room(gates,1.05f,.3f),"hold passage speed at first gate");
+    check(bend_entry_room(gates,1.75f,.3f),"reassess speed between gates");
+    gates.back().x=path.p[points-1].x-.2f;
+    check(!locate_bend_gates(path,gates),"insufficient exit beyond second gate");
+  }
+
   for(int side:{-1,1}){
     Frame bend;
     check(bend_exit(bend,1.f)<0,"straight has no common bend exit");

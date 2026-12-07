@@ -6,6 +6,29 @@
 namespace el::scenario {
 constexpr int bend_candidate=candidates+3;
 
+struct BendGate {float x,y,yaw,station=0;};
+using BendGates=std::vector<BendGate>;
+
+inline bool locate_bend_gates(const Path& route,BendGates& gates){
+  if(gates.empty())return false;
+  float previous=-1;
+  for(auto& gate:gates){
+    const auto cross=pair_passage::crossing(route,gate.x,gate.y,gate.yaw);
+    if(!cross.end)return false;
+    const auto& a=route.p[cross.end-1];const auto& b=route.p[cross.end];
+    gate.station=a.s+cross.fraction*(b.s-a.s);
+    if(gate.station<previous)return false;
+    previous=gate.station;
+  }
+  const auto& end=route.p[points-1];const auto& gate=gates.back();
+  return (end.x-gate.x)*cosf(gate.yaw)+(end.y-gate.y)*sinf(gate.yaw)>.50f;
+}
+inline bool bend_entry_room(const BendGates& gates,float station,float size){
+  if(gates.empty() || station>=gates.back().station)return false;
+  for(const auto& g:gates)if(fabsf(station-g.station)<.5f*size+.30f)return false;
+  return true;
+}
+
 // Return the first comparable exit section after the reference turns both ways.
 inline int bend_exit(const Frame& frame,float ahead){
   float heading=0,low=0,high=0;
