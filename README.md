@@ -228,3 +228,16 @@ ROS 노드를 직접 실행할 때는 `mode:=scenario`, `scenario_hybrid_control
 | 통로 탐색과 독립 제동 검사 | [passage_search.hpp](include/el/passage_search.hpp) · [section_router.hpp](include/el/section_router.hpp) |
 | WSP·경로 잔차·GPU 계산량 비교 | [Berlin 실험 색인](experiments/berlin-official/README.md) · [경로 보정 대조 실험](experiments/berlin-official/path-delta-ablation.md) |
 | 고정 장애물로 평가한 이전 버전 | [v1.5 코드와 평가 결과](https://github.com/pineapple3544/RouterTLN/tree/v1.5) |
+
+## 평가용 실행 파일
+
+평가한 Linux x86-64 제어기와 실행 스크립트는 [docker/final-demo-reference](docker/final-demo-reference)에 있다. 강의 원본 Docker 이미지 `misys:forza_full`과 NVIDIA GPU를 준비하고 저장소 루트에서 실행한다. 첫 명령으로 이동한 뒤 설치 파일을 한 번 내려받으면 오프라인으로 주행할 수 있다.
+
+```bash
+cd docker/final-demo-reference
+./fetch-installer.sh
+sha256sum -c SHA256SUMS
+DEMO_FROM_INSTALLER=1 ./run.sh 5 1001 --rviz
+```
+
+인자는 장애물 수와 시드 순서다. 화면 없이 주행하려면 `--rviz`를 생략한다. [Docker 이미지 빌드와 사용법](docker/final-demo-reference/README.md) · [설치 파일 다운로드](https://github.com/pineapple3544/RouterTLN/releases/tag/final-demo-reference-v1)
