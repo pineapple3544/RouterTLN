@@ -44,12 +44,12 @@ int main(){
     const float ds=p.p[i].s-p.p[i-1].s;
     require(ds>0 && fabsf(atanf(.3302f*p.p[i].kappa))<=.39f,"rollout steering bound");
   }
-  Hypothesis h{};h.count=1;h.boxes[0]={3,0,default_obstacle_size};
+  Hypothesis h{};h.count=1;h.boxes[0]={3,0,.30f};
   require(evaluate(frame,map,h,0,p)==invalid_cost,"nominal collides");
   bool bypass=false;for(int k=1;k<candidates&&!bypass;++k)bypass=evaluate(frame,map,h,k,p)<invalid_cost;
   require(bypass,"bypass exists");
   PathPoint car{};
-  h.boxes[0]={0,.30f,default_obstacle_size};
+  h.boxes[0]={0,.30f,.30f};
   require(collision(map,h,car,0),"30 cm square corner at 45 degrees");
   h.boxes[0].y=.33f;
   require(!collision(map,h,car,0),"outside circumscribed footprint");

@@ -64,16 +64,19 @@ inline float first_visible_lead(const std::vector<VisibilityRow>& rows,float len
   }
   return 0;
 }
+// Geometry probes for unobserved space scale with the vehicle's swept
+// width. They are never used as size observations or as a tracking fallback.
+constexpr float vehicle_probe=2*(.1016f+.04f);
 struct VisibilityAtlas {
-  float length=0,nominal_size=default_obstacle_size;
+  float length=0,probe_width=vehicle_probe;
   std::vector<VisibilityEntry> entries;
   void build(const std::vector<VisibilityRow>& rows,float loop_length,MapView map,float nominal,float lateral_step,
              const SensorGeometry& sensor,bool assume_passable,float lookback=8.f){
     if(rows.size()<3||!(loop_length>0)||!(lateral_step>0)||!map.data||!(map.resolution>0))
       throw std::invalid_argument("invalid visibility atlas geometry");
-    length=loop_length;nominal_size=nominal;entries.clear();
+    length=loop_length;probe_width=nominal;entries.clear();
     const int stations=std::max(3,int(ceilf(length/.375f)));
-    const std::array<float,4> sizes{nominal,.20f,.30f,.10f};
+    const std::array<float,3> sizes{nominal,nominal*.65f,nominal*1.4f};
     for(int k=0;k<stations;++k){
       const float s=length*k/stations;const auto r=interpolate_row(rows,length,s).row;
       for(size_t z=0;z<sizes.size();++z){
@@ -110,7 +113,7 @@ struct VisibilityAtlas {
       float lead=fminf(e.lead[0],e.lead[lane]);
       lead=fminf(lead,ahead);
       VisibilityRank r;r.hypothesis.count=1;r.hypothesis.boxes[0]=e.obstacle;
-      r.ahead=ahead;r.lead=lead;r.nominal=fabsf(e.obstacle.size-nominal_size)<.001f;
+      r.ahead=ahead;r.lead=lead;r.nominal=fabsf(e.obstacle.size-probe_width)<.001f;
       const float stop=response_distance(speed,f.brake,e.obstacle.size);
       // Estimate a lateral shift time as a ranking heuristic, not a certified
       // last feasible avoidance point. Narrow openings receive extra urgency.
