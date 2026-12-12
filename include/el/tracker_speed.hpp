@@ -13,6 +13,13 @@ inline float braking_cap(float distance,float brake){
   const float delay_speed=brake*brake_delay;
   return fmaxf(0.f,sqrtf(delay_speed*delay_speed+2*brake*fmaxf(0.f,distance-stop_margin))-delay_speed);
 }
+// A lower speed setpoint takes time to reach. Preserve its braking demand
+// while admitting only the wheel angle supported by the present axle speed.
+inline Control reachable_tracking_command(Control requested,float speed,float lateral_accel){
+  const float limit=atan2f(.3302f*lateral_accel,speed*speed);
+  requested.steer=clamp(requested.steer,-limit,limit);
+  return requested;
+}
 // Bicycle-model cornering limit for the steering actually requested by RaceTLN.
 inline float race_steering_cap(float steer,float lateral_accel){
   return sqrtf(lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(steer))));
@@ -51,14 +58,38 @@ inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,flo
   e.approach=approach_distance(e.speed,brake);
   e.spacing=cruise_spacing(e.speed,brake,e.period,sensor_range);
   e.plan_age=fminf(max_age,brake_delay+e.period+.3302f/fmaxf(.1f,e.speed));
-  // Increase anticipation from the actuator delay towards one extra plan
+  // Increase anticipation from the actuator delay by at most one control
   // interval as braking time grows. The physical brake is simulated separately.
   const float braking_time=e.speed/brake;
-  e.preview=brake_delay+e.period*braking_time/(braking_time+brake_delay);
+  e.preview=brake_delay+fminf(.025f,e.period)*braking_time/(braking_time+brake_delay);
   e.race_dwell=e.preview;
   e.transition_window=fminf(.25f,.58f/fmaxf(.1f,e.speed));
   return e;
 }
+// A rollout that can stop under both previews need not use the same
+// speed for a shallow pass and a near-lock chicane. Keep the original
+// narrow-passage cap whenever the extra buffer is absent.
+inline float clearance_pace(float margin,float steer,bool stopped_clear,bool narrow){
+  const float crawl=1.6f+5.f*fmaxf(0.f,margin-.055f);
+  if(narrow || !stopped_clear)return crawl;
+  const float clearance=clamp((margin-.10f)/.05f,0.f,1.f);
+  const float steering=clamp((.32f-fabsf(steer))/.16f,0.f,1.f);
+  return crawl+.85f*clearance*steering;
+}
+
+// Plan to slow before a sharp bend also when the visible bypass itself
+// is straight. A box may temporarily hide the high curvature exit.
+inline float exit_braking_cap(const Frame& frame){
+  float limit=frame.cap;
+  for(int i=2;i+2<points && i*frame.spacing<=3.f;++i){
+    const float k=fabsf(wrap(frame.ref[i+2].yaw-frame.ref[i-2].yaw))/(4.f*frame.spacing);
+    if(k<.28f)continue;
+    const float free=fmaxf(0.f,i*frame.spacing-.16f*frame.car.v);
+    limit=fminf(limit,sqrtf(frame.lateral_accel/k+2*frame.brake*free));
+  }
+  return limit;
+}
+
 inline float tracker_lookahead(float speed,bool tight){
   return tight?clamp(.38f+.09f*speed,.38f,.90f):.45f+.16f*clamp(speed,0.f,tracker_cruise_cap);
 }

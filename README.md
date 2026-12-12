@@ -1,8 +1,61 @@
 # RouterTLN
 
-RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 장애물을 피하며 달리도록 만든 ROS 2 제어기다. 학습된 RaceTLN은 익숙한 레이싱 라인에서 빠르지만, 처음 만난 장애물 옆에 차체가 지나갈 공간이나 제동 거리가 충분한지 조향 출력만으로 판단하기 어렵다. RouterTLN은 LiDAR로 기준선이 열려 있는지 확인해 RaceTLN에 주행을 맡기고, 회피가 필요하면 관측한 통로를 기하 제어기로 추종한다.
+Berlin 트랙을 달리는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치를 추정하고, 일반 주행과 장애물 회피에 기하 기반 제어기를 사용한다. LiDAR에 노이즈를 추가한 최종 30회 주행에서 매번 충돌 없이 10랩을 완주했다.
 
-## 공식 채점 조건의 Berlin 9시드 평가
+**장애물 수별 평균 랩타임은 1개 10.040초 · 3개 11.066초 · 5개 11.941초다.** 각 조건의 100랩을 따로 집계했다.
+
+[실행 방법과 채점 기준](experiments/berlin-official/final-noise/README.md) · [제어 설정](experiments/berlin-official/final-noise/settings.json) · [시드와 실행 파일 해시](experiments/berlin-official/final-noise/manifest.json) · [최종 30회 기록](experiments/berlin-official/final-noise/stage10.json)
+
+## 단계별 검증
+
+단계마다 평균 랩타임이 장애물 1개와 3개에서 각각 12초 미만, 5개에서 12.3초 미만이어야 한다. 각 조건에서 완주율 99% 이상과 평균 제어 연산 15 ms 이하를 모두 충족해야 통과한다. 세 단계에서 같은 실행 파일과 설정을 사용했다. 시드 54개는 중복되지 않는다.
+
+| 구분 | 조건별 주행 | 1개 평균 | 3개 평균 | 5개 평균 | 10랩 완주 | 유효 랩 | 충돌 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 기존 데모 | 3회 | 12.469초 | 13.821초 | 15.595초 | 8/9 | 81 | 0 |
+| 기본 | 3회 | 10.160초 | 11.142초 | 11.835초 | 9/9 | 90 | 0 |
+| 1차 확장 | 5회 | 9.993초 | 10.885초 | 11.926초 | 15/15 | 150 | 0 |
+| 2차 확장 | 10회 | 10.040초 | 11.066초 | 11.941초 | 30/30 | 300 | 0 |
+
+기존 데모는 [5ab3541에 포함된 실행 파일](docker/final-demo-reference/)을 기본 평가와 같은 9개 시드로 다시 측정했다. 고정된 출발 자세와 추가 LiDAR 노이즈를 적용했다. 속도 상한은 데모에서 9.0 m/s, 새 제어기에서 7.5 m/s다. 기본 평가에서 줄어든 평균 랩타임은 1개 2.309초 · 3개 2.679초 · 5개 3.759초다. 미완주한 주행도 정지 전에 기록한 유효 랩을 포함했다.
+
+### 2차 확장 결과
+
+| 요청 장애물 수 | 10랩 완주 | 최단 랩 | 평균 랩타임 | 최장 랩 | 주행별 최단 랩의 평균 | 평균 제어 연산 | 스캔부터 결정까지 평균 | 평균 명령 수신 간격 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [1개](experiments/berlin-official/final-noise/laps-1.csv) | 10/10 | 9.440초 | 10.040초 | 11.670초 | 9.582초 | 1.162 ms | 9.680 ms | 11.810 ms |
+| [3개](experiments/berlin-official/final-noise/laps-3.csv) | 10/10 | 9.950초 | 11.066초 | 13.603초 | 10.197초 | 1.301 ms | 9.768 ms | 11.910 ms |
+| [5개](experiments/berlin-official/final-noise/laps-5.csv) | 10/10 | 10.310초 | 11.941초 | 23.420초 | 10.738초 | 1.361 ms | 9.783 ms | 11.861 ms |
+
+[최종 요약 CSV](experiments/berlin-official/final-noise/final-summary.csv)에 장애물 수별 최단·평균·최장 랩타임과 최단·최장 기록의 주행 번호, 시드와 랩 번호를 담았다. [최종 주행별 CSV](experiments/berlin-official/final-noise/final-runs.csv)에서 30회 각각의 기록과 공식 채점 지표를 확인할 수 있다. 표에서 장애물 수를 누르면 세 단계의 랩별 CSV가 열린다. 각 주행은 180초 안에 단일 세션으로 10랩을 마쳤다. 위치 재설정은 없었다. 5개를 요청한 100랩 중 8랩에서 공식 배치기가 장애물을 4개만 배치했다. 이 8랩도 표에 포함했다. 실제로 5개가 배치된 92랩만 따로 보면 평균 11.994초다.
+
+최종 단계에서 측정한 제어 연산 279,731건은 평균 1.280 ms, 99백분위 3.755 ms였다. 25 ms를 넘긴 연산은 0건이었다. 세 단계를 합쳐 54/54회, 540랩을 완주했다. 이 수치는 공개한 로컬 시드와 노이즈에서 얻은 표본 결과다.
+
+비동기 경로 탐색에 사용한 GPU 커널의 요청당 평균 시간은 1개 10.497 ms · 3개 10.095 ms · 5개 10.110 ms였다. GPU 경로 탐색은 제어 연산과 동시에 실행되므로 시간을 따로 집계했다.
+
+### 정체가 발생한 배치
+
+장애물 5개 조건에서 가장 느린 랩은 시드 `838512855`의 2랩으로 23.420초였다. 차가 스스로 다시 출발해 10랩을 마쳤고, 이 랩도 평균에 포함했다.
+
+세 단계와 시드가 겹치지 않는 개발용 추가 주행에서는 별도 9회를 모두 완주했다. 장애물 5개가 몰리는 배치를 골라 실시한 3회 중 2회를 완주했다. 나머지 한 번은 시드 `142968014`에서 1랩을 마친 뒤 2랩에서 멈췄다. 충돌 없이 제한 시간에 도달했고 마지막 250회 연속으로 제어기가 정지 명령(`scenario_wait`)을 냈다. 이 진단 기록은 위의 54회와 별도로 집계했다.
+
+## 제어 변경 사항
+
+- [센서 처리](include/el/scan_filter.hpp)에서 깊이 차이가 작은 이웃 빔만 평균한다. [점유 지도](src/core.cpp)에 벽을 스치는 반사점 하나가 장애물로 남는 경우를 줄였다.
+- [코너 진입선](include/el/bend_reference.hpp)은 안쪽 벽까지의 거리와 곡률로 계산한다. [연속 장애물 회피](include/el/bend_passage.hpp)에서는 조향 지연과 감속 중의 차량 움직임을 반영해 다음 통로로 이어지는 경로를 찾는다.
+- [급커브 출구 조향](include/el/tracker_clearance.hpp)은 저속에서 차량의 방향이 코너 진행 방향을 따라가지 못할 때만 개입한다. 현재 조향각, 회전 속도와 미끄러짐을 반영해 1.72 m 앞까지 후보를 비교한다. 정지 거리 안의 관측과 여유 공간이 확인된 경우에만 최대 1.5 m/s로 보정한다.
+- [경로 추종](src/scenario_driver.cpp)과 [제동 검사](include/el/section_router.hpp)는 현재 관측으로 통로와 정지 거리를 다시 확인한다. 평가 설정에서는 RaceTLN과 잔차 모델을 끄고 한 제어기로 주행한다.
+
+[기본 9회](experiments/berlin-official/final-noise/stage3.json) · [1차 15회](experiments/berlin-official/final-noise/stage5.json) · [기존 데모 9회](experiments/berlin-official/final-noise/demo-9.json) · [시간 검증](experiments/berlin-official/final-noise/timing.json)
+
+---
+
+## 이전 릴리스의 Berlin 9시드 평가
+
+이번 결과는 위 링크의 빌드와 단계별 실행기로 재현할 수 있다. 이전 배포 이미지와 오프라인 설치 파일에는 변경 전 제어기가 들어 있다.
+
+<details>
+<summary>이전 출발 조건, 9시드 평가와 데모 설치 방법 보기</summary>
 
 기본 `race_manager`에서 장애물 1·3·5개를 각각 3개 시드로 평가했다. 차량은 레이싱 라인 밖을 포함한 사전 지정 위치에서 출발했고, 매 랩 장애물이 재배치됐다. 두 조건은 시드, 출발 자세, 실행 파일, 속도 상한 9.0 m/s 및 센서 보호 150 ms가 같다. 최대 180초 또는 10랩까지 달려 연속 무충돌 랩 수와 최고 랩타임을 집계했다. 일시 저속 뒤 주행을 이어간 랩도 인정했다. GT는 평가기의 출발 확인·채점·사후 분석에만 사용했다.
 
@@ -39,7 +92,7 @@ RouterTLN은 F1TENTH 차량이 Berlin 트랙에서 매 랩 새로 배치되는 �
 
 ![노이즈 1685762365의 9랩째 장애물 다섯 개와 정지 직전의 벽 옆 궤적](experiments/berlin-official/offpath9/layouts/1685762365.png)
 
-## 다른 PC에서 Docker로 실행
+## 이전 Docker 이미지로 실행
 
 Linux x86-64 또는 WSL2, Docker, NVIDIA GPU가 필요하다. 컨테이너에서 GPU를 쓸 수 있도록 드라이버와 Docker GPU 연동을 설정하고, 강의에서 제공한 원본 `misys:forza_full` 이미지를 Docker에 로드한다. 제어기 이미지는 ROS 2 Humble, LibTorch 2.9.1+cu128, Berlin 지도, Race 가중치 및 CUDA 탐색기를 포함한다. 시뮬레이터와 채점기는 강의 원본 이미지에서 실행한다. [제어기 Docker 이미지 다운로드](https://github.com/pineapple3544/RouterTLN/releases/tag/berlin-tracker-9-offpath-v1)
 
@@ -191,7 +244,7 @@ done
 
 이전 커밋에서 같은 3개 시드를 사용해 기존 v17 호환 설정, 하이브리드 추종기, 같은 추종기에 제어 잔차를 켠 설정을 비교했다. 두 하이브리드 설정 모두 3/3회 통과했다. 잔차를 끈 쪽은 총 32랩과 최고 랩 평균 15.443초, 켠 쪽은 31랩과 15.660초였다. 현재 하이브리드 모드는 가중치 파일을 명시하면 제어 잔차를 비교할 수 있고, 검증한 `tracker`에서는 제어·경로 잔차 추론이 모두 꺼진다. [세 설정의 주행 결과](experiments/berlin-official/hybrid-control-comparison.md)
 
-## Docker 빌드와 Berlin 주행 재현
+## 이전 Docker 빌드와 Berlin 주행 재현
 
 검증 환경은 WSL Ubuntu, Docker의 NVIDIA GPU 지원, ROS 2 Humble, RTX 5070 Ti다. 개발 이미지는 강사 제공 `misys:forza_full`에서 CUDA 12.8과 LibTorch를 사용해 빌드한다. 공식 평가 실행기는 원본 이미지 ID를 고정한다. 아래 명령은 해당 원본 이미지가 로컬에 있는 새 환경을 기준으로 한다. [Dockerfile](docker/Dockerfile) · [공식 실행기와 이미지 ID](experiments/berlin-official/pristine_panel.py)
 
@@ -229,7 +282,7 @@ ROS 노드를 직접 실행할 때는 `mode:=scenario`, `scenario_hybrid_control
 | WSP·경로 잔차·GPU 계산량 비교 | [Berlin 실험 색인](experiments/berlin-official/README.md) · [경로 보정 대조 실험](experiments/berlin-official/path-delta-ablation.md) |
 | 고정 장애물로 평가한 이전 버전 | [v1.5 코드와 평가 결과](https://github.com/pineapple3544/RouterTLN/tree/v1.5) |
 
-## 평가용 실행 파일
+## 이전 평가용 실행 파일
 
 평가한 Linux x86-64 제어기와 실행 스크립트는 [docker/final-demo-reference](docker/final-demo-reference)에 있다. 강의 원본 Docker 이미지 `misys:forza_full`과 NVIDIA GPU를 준비하고 저장소 루트에서 실행한다. 첫 명령으로 이동한 뒤 설치 파일을 한 번 내려받으면 오프라인으로 주행할 수 있다.
 
@@ -241,3 +294,5 @@ DEMO_FROM_INSTALLER=1 ./run.sh 5 1001 --rviz
 ```
 
 인자는 장애물 수와 시드 순서다. 화면 없이 주행하려면 `--rviz`를 생략한다. [Docker 이미지 빌드와 사용법](docker/final-demo-reference/README.md) · [설치 파일 다운로드](https://github.com/pineapple3544/RouterTLN/releases/tag/final-demo-reference-v1)
+
+</details>

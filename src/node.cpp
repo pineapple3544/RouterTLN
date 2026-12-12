@@ -8,6 +8,8 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/laser_scan.hpp>
 #include "el/scan_localizer.hpp"
+#include "el/scan_filter.hpp"
+#include "el/startup_scans.hpp"
 
 #include <ackermann_msgs/msg/ackermann_drive_stamped.hpp>
 #include <std_msgs/msg/string.hpp>
@@ -16,6 +18,7 @@
 #include <filesystem>
 #include <atomic>
 #include <thread>
+#include <mutex>
 #include <chrono>
 #include <fstream>
 #include <algorithm>
@@ -43,7 +46,12 @@ class Controller:public rclcpp::Node {
     const auto device=device_name=="cpu" ? InferenceDevice::cpu : InferenceDevice::cuda;
     RCLCPP_INFO(get_logger(),"TLN inference device: %s",device_name.c_str());
     const auto shared_path=declare_parameter<std::string>("unified_checkpoint","");
-    scenario_race_=scenario_mode_&&declare_parameter<bool>("scenario_race_tln",true);
+    scenario_hybrid_control_=scenario_mode_ && declare_parameter<bool>("scenario_hybrid_control",false);
+    const std::string control_residual=scenario_mode_?declare_parameter<std::string>("residual_checkpoint",""):"";
+    scenario_tracker_only_=scenario_hybrid_control_ && control_residual.empty();
+    // The residual-free tracker covers the full course with one steering
+    // law per path type. RaceTLN remains an explicit opt-in for comparisons.
+    scenario_race_=scenario_mode_&&declare_parameter<bool>("scenario_race_tln",!scenario_tracker_only_);
     scenario_exit_reaccel_=scenario_mode_&&declare_parameter<bool>("scenario_exit_reaccel",false);
     if(scenario_mode_&&scenario_race_){
       if(device_name!="cpu")throw std::runtime_error("scenario RaceTLN must use CPU inference");
@@ -61,10 +69,7 @@ class Controller:public rclcpp::Node {
       avoid_=race_;
     }
     }
-    scenario_hybrid_control_=scenario_mode_ && declare_parameter<bool>("scenario_hybrid_control",false);
-    const std::string control_residual=scenario_mode_?declare_parameter<std::string>("residual_checkpoint",""):"";
-    scenario_tracker_only_=scenario_hybrid_control_ && control_residual.empty();
-    const double default_cap=scenario_tracker_only_?scenario::tracker_cruise_cap:(scenario_mode_?3.5:3.);
+    const double default_cap=scenario_tracker_only_?7.5:(scenario_mode_?3.5:3.);
     vmax_=declare_parameter<double>("max_speed",default_cap); deadline_=declare_parameter<double>("deadline_ms",25);
     router_settings_.lap_planning=declare_parameter<bool>("lap_planning",false);
     if(!(vmax_>0 && vmax_<=(scenario_tracker_only_?scenario::tracker_cruise_cap:10.) && deadline_>0 && deadline_<=150))throw std::runtime_error("invalid speed or deadline");
@@ -99,12 +104,12 @@ class Controller:public rclcpp::Node {
       scenario::Settings cfg;
       declare_parameter<bool>("scenario_adaptive_compute",false);
       cfg.hybrid_control=scenario_hybrid_control_;
-      cfg.request_period=declare_parameter<double>("scenario_period_s",.10);
-      cfg.optional_budget_ms=declare_parameter<double>("scenario_optional_budget_ms",55.);
+      cfg.request_period=declare_parameter<double>("scenario_period_s",scenario_tracker_only_?.065:.10);
+      cfg.optional_budget_ms=declare_parameter<double>("scenario_optional_budget_ms",scenario_tracker_only_?6.:55.);
       cfg.plan_age=declare_parameter<double>("scenario_max_age_s",.55);
-      cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",scenario_tracker_only_?9.2:cfg.lateral_accel);
-      cfg.accel=declare_parameter<double>("scenario_accel",scenario_tracker_only_?8.0:cfg.accel);
-      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?6.0:cfg.brake);
+      cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",scenario_tracker_only_?11.8:cfg.lateral_accel);
+      cfg.accel=declare_parameter<double>("scenario_accel",scenario_tracker_only_?9.3:cfg.accel);
+      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?7.8:cfg.brake);
       cfg.nominal_size=declare_parameter<double>("scenario_nominal_size_m",cfg.nominal_size);
       cfg.position_step=declare_parameter<double>("scenario_position_step_m",.20);
       cfg.assume_passable=declare_parameter<bool>("scenario_assume_passable",false);
@@ -155,18 +160,50 @@ class Controller:public rclcpp::Node {
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
-    scan_sub_=create_subscription<sensor_msgs::msg::LaserScan>("/scan",rclcpp::SensorDataQoS(),[this](sensor_msgs::msg::LaserScan::ConstSharedPtr m){pending_scans_.push_back(m);while(pending_scans_.size()>32)pending_scans_.pop_front();scan_received_=steady();
-      if(scan_log_.is_open())scan_log_<<scan_received_<<','<<rclcpp::Time(m->header.stamp).seconds()<<'\n';});
+    // DDS reception runs independently of the control timer. A slow timer
+    // callback must neither starve the receiver nor refresh an old scan.
+    scan_group_=create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive,false);
+    rclcpp::SubscriptionOptions options;
+    options.callback_group=scan_group_;
+    scan_sub_=create_subscription<sensor_msgs::msg::LaserScan>("/scan",rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::LaserScan::ConstSharedPtr msg){
+        const double received=steady();
+        {
+          std::lock_guard<std::mutex> lock(scan_mutex_);
+          incoming_scans_.push_back(msg);
+          while(incoming_scans_.size()>32)incoming_scans_.pop_front();
+          scan_received_=received;
+        }
+        if(scan_log_.is_open())scan_log_<<received<<','<<rclcpp::Time(msg->header.stamp).seconds()<<'\n';
+      },options);
+    scan_executor_.add_callback_group(scan_group_,get_node_base_interface());
     reset_=create_service<std_srvs::srv::Trigger>("/el/reset_memory",[this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,std::shared_ptr<std_srvs::srv::Trigger::Response> response){
       response->success=(!localizer_->locked() || (!scans_.empty() && fabs(scans_.back().pose.v)<.1));
-      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();pending_scans_.clear();last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
+      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
       response->message=response->success?"memory reset":"stop vehicle before memory reset";
     });
     last_publish_=steady();watchdog_=std::thread([this]{while(alive_){std::this_thread::sleep_for(std::chrono::milliseconds(20));if(rclcpp::ok()&&steady()-last_publish_.load()>.18){try{publish({0,0});}catch(...){}}}});
-    timer_=create_wall_timer(std::chrono::milliseconds(25),[this]{tick();});
+    // The dedicated receiver only enqueues observations. All commands
+    // and state transitions still occur on the single control executor.
+    timer_=create_wall_timer(std::chrono::milliseconds(scenario_tracker_only_?2:25),[this]{
+      if(scenario_tracker_only_ && last_tick_>=0){
+        const double elapsed=steady()-last_tick_;
+        if(elapsed<.025){
+          if(!startup_ready_ || finished_)return;
+          std::lock_guard<std::mutex> lock(scan_mutex_);
+          if(incoming_scans_.empty())return;
+          const double stamp=rclcpp::Time(incoming_scans_.back()->header.stamp).seconds();
+          if(!due_on_scan(elapsed,stamp,last_scan_,held_scan_))return;
+        }
+      }
+      tick();
+    });
+    scan_receiver_=std::thread([this]{
+      while(alive_ && rclcpp::ok())scan_executor_.spin_once(std::chrono::milliseconds(15));
+    });
     if(!scenario_mode_)RCLCPP_INFO(get_logger(),"section router: Race/Avoid TLN and latched STOP");
   }
-  ~Controller(){alive_=false;if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
+  ~Controller(){alive_=false;if(scan_receiver_.joinable())scan_receiver_.join();if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
   void stop(){finished_=true;publish({0,0});}
  private:
   void publish(Control u){ackermann_msgs::msg::AckermannDriveStamped msg;msg.header.stamp=now();msg.drive.steering_angle=u.steer;msg.drive.speed=u.speed;drive_->publish(msg);last_publish_=steady();}
@@ -181,24 +218,6 @@ class Controller:public rclcpp::Node {
     }
     last_={0,0};publish(last_);
   }
-  // The stock bridge starts stepping physics on the first /drive, even at zero.
-  // Arm the scenario controller only after that command and a continuous second
-  // of fresh, advancing scans. Once armed, the normal latched 150 ms guard owns failures.
-  bool startup_scans_ready(double received, double stamp, double age) {
-    if (!startup_command_sent_ || age < 0 || age > .15 ||
-        drive_->get_subscription_count() == 0) {
-      startup_command_sent_ = drive_->get_subscription_count() > 0;
-      startup_begin_ = -1;
-      startup_stamp_ = -1;
-      return false;
-    }
-    if (stamp == startup_stamp_) return false;
-    if (startup_begin_ < 0 || stamp < startup_stamp_ || stamp-startup_stamp_ > .15 ||
-        received-startup_received_ > .15) startup_begin_ = received;
-    startup_stamp_ = stamp;
-    startup_received_ = received;
-    return received-startup_begin_ >= 1.;
-  }
   bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
     current.stamp=rclcpp::Time(msg.header.stamp).seconds();
     current.angle_min=msg.angle_min;current.angle_max=msg.angle_max;
@@ -208,34 +227,49 @@ class Controller:public rclcpp::Node {
     for(int b=0;b<beams;++b){
       const size_t index=std::lround(double(b)*(msg.ranges.size()-1)/(beams-1));
       current.angles[b]=msg.angle_min+msg.angle_increment*index;
-      const float r=msg.ranges[index];
+      const float r=scenario_tracker_only_ && msg.ranges.size()>=5*beams ?
+        surface_range(msg.ranges,index,msg.range_min,msg.range_max) : msg.ranges[index];
       const bool valid=r>msg.range_min && (r<=msg.range_max || r==INFINITY);
       current.ranges[b]=valid?clamp(r,0,current.range_max):current.range_max;current.valid[b]=valid;good+=valid;
     }
     return good>=beams*.8;
   }
   void tick(){try{
-    if(finished_){publish({0,0});return;}
+    if(finished_){last_tick_=steady();publish({0,0});return;}
     const auto tick_time=steady();
-    const double scan_age=tick_time-scan_received_;
+    decltype(incoming_scans_) pending_scans;
+    double received;
+    {
+      std::lock_guard<std::mutex> lock(scan_mutex_);
+      pending_scans=incoming_scans_;
+      received=scan_received_;
+    }
+    const double scan_age=steady()-received;
+    if(last_tick_>0 && tick_time-last_tick_>.10)
+      RCLCPP_WARN(get_logger(),"control interval %.1f ms, latest scan receipt age %.1f ms",
+                  (tick_time-last_tick_)*1000,scan_age*1000);
+    last_tick_=tick_time;
     if (scenario_mode_ && !startup_ready_) {
       if (count_publishers("/drive") > 1) {refuse("drive_publisher_conflict"); return;}
-      if (pending_scans_.empty() || scan_age > .15) {
-        startup_begin_ = -1;
-        startup_stamp_ = -1;
-      } else {
-        const double stamp = rclcpp::Time(pending_scans_.back()->header.stamp).seconds();
-        startup_ready_ = startup_scans_ready(scan_received_, stamp, source_now()-stamp);
+      // The first zero command can start a cold physics bridge. Require
+      // fresh, advancing source times as well as steady wall-time arrivals.
+      const bool connected=drive_->get_subscription_count()>0;
+      if(!connected || !startup_command_sent_ || pending_scans.empty() || scan_age>.15){
+        startup_scans_.reset();
+      }else{
+        const double stamp=rclcpp::Time(pending_scans.back()->header.stamp).seconds();
+        startup_ready_=startup_scans_.ready(received,stamp,source_now()-stamp);
       }
+      startup_command_sent_=connected;
       publish({0,0});
       return;
     }
-    if(pending_scans_.empty() || scan_age>.15){
+    if(pending_scans.empty() || scan_age>.15){
       if(last_scan_>=0)refuse("sensor_timeout");else publish({0,0});
       return;
     }
     if(count_publishers("/drive")>1){refuse("drive_publisher_conflict");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),3000,"multiple /drive publishers; refuse control");return;}
-    const auto scan_=pending_scans_.back();
+    const auto scan_=pending_scans.back();
     const double stamp=rclcpp::Time(scan_->header.stamp).seconds();
     if(source_now()-stamp>.15 || (local_sim_clock_ && stamp>source_now())){
       refuse("scan_timeout");return;
@@ -247,7 +281,7 @@ class Controller:public rclcpp::Node {
     // A callback burst may contain an intermediate frame needed for scan-to-scan
     // registration. Only the newest fresh frame is eligible for a drive command.
     if(scenario_mode_ && last_scan_>=0 && stamp-last_scan_>.15){
-      for(const auto& msg:pending_scans_){
+      for(const auto& msg:pending_scans){
         const double intermediate=rclcpp::Time(msg->header.stamp).seconds();
         if(intermediate<=last_scan_ || intermediate-last_scan_>.15 ||
            intermediate>=stamp || stamp-intermediate>.15)continue;
@@ -266,13 +300,13 @@ class Controller:public rclcpp::Node {
     }
     const bool initializing=!localizer_->locked();
     auto estimate=localizer_->update(current,*track_,last_);
-    // A high yaw rate can take a 40 Hz pair outside the map fit basin even
+    // A high yaw rate can take consecutive poses outside the map fit basin even
     // when the intervening lidar frames all agree. Only the newest accepted
     // pose may issue a drive command. Keep the last control stamp for the watchdog.
     if(!estimate && scenario_ && !initializing && stamp-last_scan_<=.15 &&
        source_now()-last_scan_<=.15){
       double bridged=last_scan_;
-      for(const auto& pending:pending_scans_){
+      for(const auto& pending:pending_scans){
         const double t=rclcpp::Time(pending->header.stamp).seconds();
         if(t<=bridged || t>=stamp)continue;
         if((steady()-begin)*1000>deadline_*.5 || source_now()-last_scan_>.15)break;
@@ -437,9 +471,14 @@ class Controller:public rclcpp::Node {
   double held_scan_=-1;
   LapEpoch finish_;
   bool startup_ready_=false, startup_command_sent_=false;
-  double startup_begin_=-1, startup_stamp_=-1, startup_received_=-1;
+  StartupScans startup_scans_;
   SectionRouter router_;RouterSettings router_settings_;double vmax_=0,deadline_=0,last_scan_=-1,scan_received_=0;Control last_;
-  std::unique_ptr<ScanLocalizer> localizer_;std::deque<Scan> scans_;std::deque<sensor_msgs::msg::LaserScan::ConstSharedPtr> pending_scans_;
+  std::unique_ptr<ScanLocalizer> localizer_;std::deque<Scan> scans_;std::deque<sensor_msgs::msg::LaserScan::ConstSharedPtr> incoming_scans_;
+  double last_tick_=-1;
+  std::mutex scan_mutex_;
+  rclcpp::CallbackGroup::SharedPtr scan_group_;
+  rclcpp::executors::SingleThreadedExecutor scan_executor_;
+  std::thread scan_receiver_;
   int stop_laps_=0;bool finished_=false,reported_fault_=false;uint64_t step_=0;float progress_=0,last_progress_=-1;
   std::ofstream metrics_,corridor_log_,scan_log_,registration_log_;std::atomic<bool> alive_{true};std::atomic<double> last_publish_{0};std::thread watchdog_;
   rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr drive_;rclcpp::Publisher<std_msgs::msg::String>::SharedPtr debug_;

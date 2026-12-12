@@ -105,7 +105,35 @@ class SectionRouter {
                  (tracker_fallback->steer!=command.steer || tracker_fallback->speed!=command.speed) &&
                  preview_safe(*tracker_fallback);
       if(found){command=*tracker_fallback;reason="scenario_tracker_fallback";}
-      // First try the speed reachable after braking for one preview interval.
+      // A small change of curvature can keep the entire stopping arc in
+      // the observed corridor. Try the side nearer the current wheel angle
+      // first. At low speed prioritize alignment with the planned passage.
+      if(!found && envelope && allow_low_speed_preview && car.v>3.45f &&
+         command.speed>car.v-.25f){
+        const float sign=car.steer>command.steer ? 1.f : -1.f;
+        for(float delta:{.014f,-.014f,.031f,-.031f,.049f,-.049f,.066f,-.066f}){
+          Control trial{clamp(command.steer+sign*delta,-.4f,.4f),command.speed};
+          trial.speed=fminf(trial.speed,scenario::race_steering_cap(trial.steer,smoothing.lateral_accel));
+          if(preview_safe(trial)){
+            command=trial;reason="scenario_guard_arc";found=true;break;
+          }
+        }
+      }
+      // If full speed is blocked, a small change of direction and a
+      // smaller speed cut can still leave both stopping arcs clear.
+      if(!found && envelope && allow_low_speed_preview && car.v>4.f &&
+         fabsf(command.steer)<.20f && command.speed>=car.v-.45f){
+        const float reduced=fminf(command.speed-.25f,car.v);
+        const float sign=car.steer>command.steer ? 1.f : -1.f;
+        for(float delta:{0.f,.02f,-.02f,.045f,-.045f}){
+          Control trial{clamp(command.steer+sign*delta,-.4f,.4f),reduced};
+          trial.speed=fminf(trial.speed,scenario::race_steering_cap(trial.steer,smoothing.lateral_accel));
+          if(preview_safe(trial)){
+            command=trial;reason="scenario_guard_arc";found=true;break;
+          }
+        }
+      }
+      // Try the speed reachable after braking for one preview interval.
       if(!found && envelope){
         Control trial{command.steer,fmaxf(0.f,std::min(command.speed,envelope->speed)-envelope->brake*envelope->preview)};
         if(trial.speed>0 && preview_safe(trial)){
@@ -141,6 +169,20 @@ class SectionRouter {
             }
           }
           if(found)break;
+        }
+      }
+      // A high-lock passage can have less than a body length of visible
+      // stopping room. Recheck a small forward motion on a valid plan,
+      // retaining the preview, immediate and extended stop requirements.
+      if(!found && envelope && allow_low_speed_preview && car.v<.55f &&
+         fabsf(car.steer)>.29f && command.steer*car.steer>0.f){
+        for(float speed:{.20f,.12f}){
+          if(speed>=.22f*command.speed)continue;
+          const Control trial{command.steer,speed};
+          if(preview_safe(trial) &&
+             !command_refusal(memory,car,committed,trial,dyn,.30f,30,nullptr,.025f,stamp,envelope->brake)){
+            command=trial;reason="scenario_verified_low_speed";found=true;break;
+          }
         }
       }
       if(!found){
@@ -769,7 +811,10 @@ class SectionRouter {
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)) return "command_footprint";
     }
     Control brake{prediction.steer,0};
-    const float decel=fminf(6.f,planned_brake);
+    // The short-horizon independent check retains the 6 m/s^2 brake.
+    // For the observed preview cap the model below the 9.51 m/s^2
+    // simulator limit and retain the proportional tail near zero.
+    const float decel=fminf(observation_stamp<0 ? 6.f : 7.8f,planned_brake);
     // The low-speed proportional brake has a settling tail. Bound the work
     // even for a misconfigured brake and reject a rollout that cannot finish.
     const int stop_ticks=std::clamp(int(ceilf(fminf(6.f,prediction.v/decel+.65f)*100)),300,600);

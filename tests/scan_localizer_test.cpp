@@ -10,6 +10,30 @@ void require(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
 }
 
+void steering_delay() {
+  SteeringDelay actuator;
+  auto close=[](float a,float b){return fabsf(a-b)<1.e-6f;};
+  float wheel=actuator.advance(0,.4f,.010);
+  require(close(wheel,0),"steering delay first observation");
+  wheel=actuator.advance(wheel,-.4f,.010);
+  require(close(wheel,0),"second command still in flight");
+  wheel=actuator.advance(wheel,0,.010);
+  require(close(wheel,.032f),"first target applied after delay");
+  wheel=actuator.advance(wheel,0,.010);
+  require(close(wheel,0),"delayed steering reversal");
+  actuator.reset();
+  wheel=actuator.advance(0,.3f,.008);
+  wheel=actuator.advance(wheel,-.3f,.017);
+  require(close(wheel,.016f),"fractional delay across uneven timestamps");
+  wheel=actuator.advance(wheel,-.3f,.010);
+  require(close(wheel,.0032f),"integrate both targets within one interval");
+  actuator.reset();
+  wheel=actuator.advance(0,.4f,.025);
+  require(close(wheel,.016f),"25 ms steering response");
+  wheel=actuator.advance(wheel,-.4f,.025);
+  require(close(wheel,.064f),"25 ms reversal");
+}
+
 Scan synthesize(const Memory& walls, const State& truth, float noise, std::mt19937& random) {
   Scan scan;
   scan.range_max = 18;
@@ -85,6 +109,7 @@ void replay(const Track& track, const Memory& walls, const char* filename) {
 int main(int argc, char** argv) {
   try {
     require(argc == 3 || argc == 4, "provide map YAML, waypoints and optional ticks file");
+    steering_delay();
     Memory walls(argv[1]);
     Track track(argv[2]);
     if (argc == 4) replay(track, walls, argv[3]);

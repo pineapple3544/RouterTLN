@@ -60,6 +60,78 @@ inline bool stopping_arc_clear(const Memory& memory,State pose){
   return pose.v<=.045f;
 }
 
+// After clearing an inside gate, a short local path can still aim at
+// the outside wall while the rack is unwinding. Compare steering from
+// the measured wheel, yaw rate and slip until the axle can follow the
+// next tangent again. Require a growing heading error ahead.
+inline Control align_bend_exit(const Frame& frame,const Memory& memory,double stamp,
+                               float slip,Control previous,float limit){
+  const auto& car=frame.car;
+  const float lag=wrap(frame.ref[0].yaw-car.yaw);
+  if(car.v<.55f || car.v>2.8f || limit<.8f || fabsf(lag)<.22f)return {};
+  const int look=std::min(points-1,int(ceilf(1.f/frame.spacing)));
+  const float direction=copysignf(1.f,lag);
+  // The inside of a turn has a shorter radius. Start tracking the
+  // tangent sooner when already displaced toward that wall. Keep the
+  // full clearance, stopping-distance and terminal alignment checks.
+  const bool inside=direction*frame.offset>.28f;
+  if(!inside && fabsf(lag)<.44f)return {};
+  if(direction*wrap(frame.ref[look].yaw-car.yaw)<(inside?.80f:.88f))return {};
+  const float reach=inside?.62f:.80f;
+  const float speed=fminf(limit,1.50f);
+  const float stop=stopping_distance(fmaxf(speed,car.v),6.f);
+  if(stop>1.65f)return {};
+  float best=INFINITY;
+  Control chosen{};
+  for(float lead:{.40f,.28f,.16f,.04f,-.10f,-.24f}){
+    for(float offset:{0.f,-.28f,.28f}){
+      DynamicState state{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},
+                         {previous.steer,previous.steer}};
+      Control trial{lead*direction,speed};
+      float distance=0,cost=.12f*fabsf(trial.steer-previous.steer);
+      int near=0;
+      for(int tick=0;tick<155;++tick){
+        const auto pose=basic(state);
+        if(!std::isfinite(pose.x)||!std::isfinite(pose.y)||!std::isfinite(pose.yaw))break;
+        while(near+1<points){
+          const auto& a=frame.ref[near];const auto& b=frame.ref[near+1];
+          if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+          ++near;
+        }
+        const auto& ref=frame.ref[near];
+        const float cross=(pose.y-ref.y)*cosf(ref.yaw)-(pose.x-ref.x)*sinf(ref.yaw);
+        const float heading=wrap(ref.yaw-pose.yaw);
+        if(tick%2==0){
+          if(footprint(memory,pose,.085f)>.5f || gym_front_blocked(memory,pose,.055f))break;
+          if(distance<=stop && !observed_front(memory,pose.x,pose.y,pose.yaw,stamp))break;
+          if(tick%20==0 && !stopping_arc_clear(memory,pose))break;
+          if(footprint(memory,pose,.15f)>.5f || gym_front_blocked(memory,pose,.11f))cost+=.045f;
+          cost+=.008f*(cross*cross+.8f*heading*heading);
+          if(distance>=1.72f){
+            if(near*frame.spacing<1.05f || fabsf(heading)>.58f || fabsf(cross)>.79f ||
+               !stopping_arc_clear(memory,pose))break;
+            cost+=.55f*cross*cross+.8f*heading*heading-.07f*near*frame.spacing;
+            if(cost<best){best=cost;chosen={lead*direction,speed};}
+            break;
+          }
+        }
+        if(distance>=.32f && tick%2==0){
+          const int aim=std::min(points-1,near+int(ceilf(reach/frame.spacing)));
+          const auto& target=frame.ref[aim];
+          const float d=clamp(offset*direction,target.lo,target.hi);
+          const float x=target.x-d*sinf(target.yaw)-pose.x;
+          const float y=target.y+d*cosf(target.yaw)-pose.y;
+          trial.steer=clamp(atan2f(.6604f*(y*cosf(pose.yaw)-x*sinf(pose.yaw)),
+                                   fmaxf(.02f,x*x+y*y)),-.4f,.4f);
+        }
+        state=physics_step(state,trial,Vehicle{});
+        distance+=.01f*pose.v;
+      }
+    }
+  }
+  return chosen;
+}
+
 struct RaceLine {bool clear;float speed;};
 inline RaceLine inspect_race_line(const Frame& frame,const Memory& m,double stamp,
                                   float approach_cap,const TrackerEnvelope* envelope){

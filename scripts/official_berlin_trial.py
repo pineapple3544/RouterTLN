@@ -52,7 +52,12 @@ def main():
     parser.add_argument("--competition-window", action="store_true", help="score through 180 s or lap 10, including resumable stops")
     parser.add_argument("--start-file", type=Path, help="preselected off-path poses; requires an active rosbag recorder")
     parser.add_argument("--lidar-noise", action="store_true", help="feed the evaluation-only perturbed lidar to the controller")
+    parser.add_argument("--final-session", action="store_true",
+                        help="use the final scorer clock starting at the first line crossing")
     args = parser.parse_args()
+    if args.final_session and (not args.competition_window or not args.external_race_stack or
+                               args.full_duration or args.start_file or args.latency_window):
+        parser.error("--final-session needs the external competition window at the configured start")
     if args.max_speed is None:
         args.max_speed=9.0 if args.hybrid_control=="tracker" else 3.5
     if args.hybrid_control=="tracker" and not 0 < args.max_speed <= 9:
@@ -298,15 +303,16 @@ def main():
             artifacts[str(args.path_residual_checkpoint)] = hashlib.sha256(args.path_residual_checkpoint.read_bytes()).hexdigest()
         (out / "artifacts.json").write_text(json.dumps(dict(seed=args.seed, obstacle_count=args.count,
             files=artifacts), indent=2))
+        noisy_seen=[]
         if args.lidar_noise:
             launch("lidar-noise",["python3","/workspace/experiments/berlin-official/noisy_scan.py",str(args.seed)])
-            noisy_seen=[]
             node.create_subscription(LaserScan,"/evaluation/scan_noise",lambda m:noisy_seen.append(m.header.stamp.sec),qos_profile_sensor_data)
             noise_start=time.monotonic()
             while not noisy_seen:
                 spin()
                 if time.monotonic()-noise_start>20:raise RuntimeError("no noisy scan received")
             cmd.extend(["-r","/scan:=/evaluation/scan_noise"])
+        start_heading=observed_heading
         launch("controller",cmd)
         started=time.monotonic()
         while True:
@@ -322,7 +328,10 @@ def main():
                 if args.latency_window is not None and now-first_drive >= args.latency_window:
                     reason="latency_window"
                     break
-                if now-first_drive>=180:
+                clock_start = first_drive
+                if args.final_session and laps and laps[0]["lap"] == 0:
+                    clock_start = laps[0]["monotonic_s"]
+                if now-clock_start>=180:
                     reason="duration"
                     break
                 if not args.competition_window and now-max(last_motion or first_drive,first_drive)>6:
@@ -335,6 +344,7 @@ def main():
             rclpy.spin_once(node,timeout_sec=.01)
         (out/"observations.json").write_text(json.dumps(dict(reason=reason,first_drive_monotonic_s=first_drive,end_monotonic_s=now,elapsed_s=now-(first_drive or started),
             longest_slow_s=longest_slow_s,full_duration=args.full_duration,latency_window=args.latency_window,
+            noisy_scan_frames=len(noisy_seen),start_heading=start_heading,
             poses=poses,pose_samples=pose_samples,layouts=layouts,lap_events=laps,first_obstacle_station_passages=passages,final_speed=last_speed),indent=2))
         if args.external_race_stack:
             (out/"sensor-arrivals.json").write_text(json.dumps(timing))

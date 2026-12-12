@@ -1,0 +1,18 @@
+{
+  "mode": "scenario",
+  "inference_device": "cpu",
+  "max_speed": 7.5,
+  "deadline_ms": 25.0,
+  "map_dir": "/workspace/maps/berlin",
+  "race_checkpoint": "/workspace/models/v1.5/race.pt",
+  "metrics": "/evidence/drive/control.csv",
+  "scenario_adaptive_compute": true,
+  "scenario_same_side_pairs": true,
+  "scenario_smooth_entry": true,
+  "scenario_smooth_exit": true,
+  "scenario_hybrid_control": true,
+  "residual_checkpoint": "",
+  "scenario_verify_track_join": true,
+  "scenario_gpu_profile": "/evidence/drive/gpu.csv",
+  "scenario_no_path_snapshot": "/evidence/drive/no_path.json"
+}

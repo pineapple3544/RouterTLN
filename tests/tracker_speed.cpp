@@ -1,4 +1,9 @@
 #include "el/tracker_clearance.hpp"
+#include "el/scan_filter.hpp"
+#include "el/startup_scans.hpp"
+#include "el/bend_reference.hpp"
+#include "el/scenarios.hpp"
+#include <filesystem>
 #include "el/section_router.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -9,6 +14,71 @@ static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);
 
 int main(int argc,char** argv){
   check(argc==3,"expected Berlin and long-straight test maps");
+  {
+    check(!due_on_scan(.01,5.,5.,-1) && !due_on_scan(.01,5.,4.98,5.),"duplicate and held scans");
+    check(!due_on_scan(.01,5.,4.998,-1) && !due_on_scan(.002,5.,4.98,-1),"coalesce burst");
+    check(due_on_scan(.010,5.,4.99,-1) && due_on_scan(.026,5.,5.,5.),"fresh scan and watchdog");
+    StartupScans startup;
+    for(int i=0;i<=25;++i)
+      check(!startup.ready(1+i*.1,10+i*.1,.01),"never arm during the initial cold burst");
+    for(int i=0;i<40;++i)
+      check(!startup.ready(13+i*.1,22+i*.1,.01),"a cold bridge gap restarts warmup");
+    check(startup.ready(17,26,.01),"continuous scans arm the controller");
+    check(!startup.ready(17.1,26.1,.151),"reject stale source");
+    for(int i=0;i<=45;++i)
+      check(!startup.ready(18+i*.1,27+i*.035,.01),"queued stamps cannot satisfy both clocks");
+    startup.reset();
+    for(int i=0;i<=45;++i)
+      check(!startup.ready(23+i*.035,32+i*.1,.01),"receipt interval also required");
+    check(!startup.ready(42,36.5,.01),"repeated scan cannot arm the controller");
+  }
+  {
+    const float full=box_center_gain(.025,.25f,.30f);
+    const float half=box_center_gain(.0125,.25f,.30f);
+    check(fabsf(full-.28f)<1e-5 && fabsf((1-half)*(1-half)-(1-full))<1e-5,
+          "box estimate is stable across different scan intervals");
+    check(box_center_gain(0,.25f,.30f)==0 && box_center_gain(.025,.06f,.30f)<full,
+          "do not overweight repeated or partial faces");
+    check(box_center_gain(.3,.25f,.30f)<.5f,"occlusion cannot cause a full centre jump");
+  }
+  std::array<float,5> rays={1.98f,2.01f,2.05f,1.99f,1.97f};
+  check(fabsf(surface_range(rays,2,0,30)-2.f)<1.e-5f,"smooth surface noise");
+  check(surface_range(rays,0,0,30)==rays[0],"first beam unchanged");
+  rays[2]=.7f;
+  check(surface_range(rays,2,0,30)==.7f,"preserve narrow foreground");
+  rays[3]=NAN;
+  check(std::isnan(surface_range(rays,3,0,30)),"preserve missing measurements");
+  rays[2]=2.f;
+  check(surface_range(rays,2,0,30)==2.f,"no interpolation across missing rays");
+  check(setup_bias(1.1f,.9f,1.f,.75f)<0 && setup_bias(-1.1f,1.f,.9f,.75f)>0,
+        "prefer the open outside on either turn direction");
+  check(setup_bias(.35f,.9f,1.f,.75f)==0 && setup_bias(1.1f,.9f,.60f,.75f)==0,
+        "no turn preference on a straight or into a narrow side");
+  const float base=clearance_pace(.15f,.12f,false,false);
+  check(base==clearance_pace(.15f,.12f,true,true) &&
+        base==clearance_pace(.15f,-.4f,true,false),"no pace increase without steering and braking reserves");
+  check(clearance_pace(.15f,.12f,true,false)>base &&
+        clearance_pace(.15f,.12f,true,false)==clearance_pace(.15f,-.12f,true,false),
+        "permit a shallow measured pass in either direction");
+  check(clearance_pace(.10f,.12f,true,false)==clearance_pace(.10f,.12f,true,true),"retain close clearance bound");
+  {
+    Frame sector;sector.cap=7.5f;sector.car.v=5.f;sector.lateral_accel=11.8f;sector.brake=7.8f;
+    check(exit_braking_cap(sector)==sector.cap,"a straight has no extra exit limit");
+    for(int i=0;i<points;++i)sector.ref[i].yaw=wrap(3.f+.62f*i*sector.spacing);
+    const float bound=exit_braking_cap(sector);
+    check(bound<4.5f && bound>4.25f,"anticipate a bend across the angle wrap");
+    for(auto& r:sector.ref)r.yaw=-r.yaw;
+    check(fabsf(exit_braking_cap(sector)-bound)<.001f,"mirrored exit speed");
+  }
+  // Measured high-speed handoff on the Berlin noise panel. The speed
+  // setpoint falls immediately, but the axle is still travelling at 6.21 m/s.
+  const Control requested{.323f,3.015f};
+  const auto handoff=reachable_tracking_command(requested,6.209f,9.2f);
+  check(handoff.steer>0.f && handoff.steer<.080f && handoff.speed==requested.speed,
+        "handoff must brake while the axle builds steering");
+  check(reachable_tracking_command(requested,2.7f,9.2f).steer==requested.steer &&
+        fabsf(reachable_tracking_command({-.323f,3.015f},6.209f,9.2f).steer+handoff.steer)<1.e-6f,
+        "handoff releases steering with speed and treats both directions equally");
   Frame f;f.cap=5.5f;f.brake=3.f;f.lateral_accel=5.5f;
   f.car={6.442304f,-8.163596f,-1.684935f,f.cap};
   auto envelope=[&](){return tracker_envelope(f.car.v,f.cap,2.5f,f.brake,.10f,.55f);};
@@ -34,6 +104,23 @@ int main(int argc,char** argv){
   const float c=cosf(f.car.yaw),s=sinf(f.car.yaw);
   for(int i=0;i<points;++i)f.ref[i]={f.car.x+c*i*f.spacing,f.car.y+s*i*f.spacing,f.car.yaw,-1,1,-1.2f,1.2f};
   Memory map(argv[1]);
+  {
+    Track original((std::filesystem::path(argv[1]).parent_path()/"global_waypoints.json").string());
+    orient_track(original,false);
+    const Track guide=bend_reference(original,map);
+    check(guide.points.size()==original.points.size(),"bend reference preserves waypoint correspondence");
+    const auto room=track_widths(guide,map);
+    for(size_t j=0;j<guide.points.size();++j){
+      const auto& a=guide.points[j];
+      const auto& b=guide.points[(j+1)%guide.points.size()];
+      const float ds=hypotf(b.x-a.x,b.y-a.y);
+      check(ds>0 && fabsf(wrap(b.yaw-a.yaw))/ds<tanf(.4f)/.3302f,
+            "a change of turn direction must stay inside the steering envelope");
+      check(room[j].hi>.35f && -room[j].lo>.35f,"approach line retains wall clearance");
+      if(j)check(a.s>guide.points[j-1].s,"strictly increasing guide station");
+      check(a.map_s==original.points[j].map_s,"guide preserves map station");
+    }
+  }
   auto race=[&](){const auto e=envelope();return inspect_race_line(f,map,2.,f.cap,&e);};
   check(!race().clear && race().speed==0,"unseen racing line");
   Scan scan;scan.pose=f.car;scan.valid.fill(1);
@@ -96,6 +183,28 @@ int main(int argc,char** argv){
         std::string(reduced.reason)=="scenario_guard_preview","excessive braking despite a verified intermediate speed");
   map.reset();
   check(guard().command.speed==0,"motion into an unobserved stopping corridor");
+  // At large steering angles a quarter-speed command may not fit.
+  // Require the same immediate, observed and extended stop clearances
+  // before permitting a slower movement.
+  {
+    State pose=f.car;pose.v=.12f;pose.steer=.38f;
+    const auto tight=tracker_envelope(pose.v,7.5f,9.3f,7.8f,.065f,.55f);
+    auto attempt=[&](bool valid){
+      SectionRouter router;
+      return router.guard_external(map,pose,{.39f,1.55f},7.5f,.025f,valid,"narrow",
+                                    Mode::Avoid,nullptr,true,{},2.,false,&tight);
+    };
+    check(attempt(true).command.speed==0,"must not creep into unobserved space");
+    observe_straight(5.f);
+    scan.ranges[beams/2]=.30f;map.update(scan);
+    const auto slow=attempt(true);
+    check(std::string(slow.reason)=="scenario_verified_low_speed" &&
+          slow.command.speed>0 && slow.command.speed<=.2f,"verified slow entry missing");
+    check(attempt(false).command.speed==0,"missing plan permits no slow motion");
+    scan.ranges[beams/2]=.20f;map.update(scan);
+    check(attempt(true).command.speed==0,"must not advance into a blocked footprint");
+    map.reset();
+  }
   // Run the same detection, plan materialization and final guard on a
   // synthetic straight long enough to observe the complete 9 m/s stop.
   map=Memory(argv[2]);f.car.x*=2;f.car.y*=2;
@@ -107,6 +216,43 @@ int main(int argc,char** argv){
   check(!race().clear && race().speed<f.cap && guard().command.speed<f.cap,"short sight at 9 m/s");
   observe_straight(18.f);
   check(race().clear && race().speed==9.f,"long observed race line");
+  {
+    Frame bend=f;bend.car.v=1.4f;bend.spacing=.125f;
+    check(!align_bend_exit(bend,map,2.,0,{},2.f).speed,"no steering correction on a straight");
+    for(int sign:{-1,1}){
+      for(int j=0;j<points;++j){
+        auto& r=bend.ref[j];
+        r.yaw=wrap(bend.car.yaw+sign*(.48f+.8f*fminf(j*bend.spacing,1.25f)));
+        if(j){
+          const auto& p=bend.ref[j-1];
+          r.x=p.x+bend.spacing*cosf(p.yaw);r.y=p.y+bend.spacing*sinf(p.yaw);
+        }
+      }
+      const auto turn=align_bend_exit(bend,map,2.,0,{},2.f);
+      check(turn.steer*sign>0 && turn.speed>0 && turn.speed<=1.5f,
+            "apply a bounded correction toward the exit on a clear bend");
+      check(!align_bend_exit(bend,map,6.,0,{},2.f).speed,"require current free-space observations");
+      check(!align_bend_exit(bend,map,2.,0,{},.1f).speed,"low speed cap blocks correction");
+      auto early=bend;
+      for(int j=0;j<points;++j){
+        auto& r=early.ref[j];
+        r.yaw=wrap(r.yaw-sign*.21f);
+        if(j){
+          const auto& p=early.ref[j-1];
+          r.x=p.x+early.spacing*cosf(p.yaw);r.y=p.y+early.spacing*sinf(p.yaw);
+        }
+      }
+      early.offset=0;
+      check(!align_bend_exit(early,map,2.,0,{},2.f).speed,"a small heading error on line can wait");
+      early.offset=.32f*sign;
+      for(auto& r:early.ref){
+        r.x+=early.offset*sinf(early.ref[0].yaw);
+        r.y-=early.offset*cosf(early.ref[0].yaw);
+      }
+      check(align_bend_exit(early,map,2.,0,{},2.f).speed>0,"reserve room to turn from an inside line");
+      check(!align_bend_exit(early,map,6.,0,{},2.f).speed,"an early turn also needs live returns");
+    }
+  }
   map.scenario_snapshot(snapshot.cells,snapshot.map.width,snapshot.map.height,snapshot.map.resolution,
                         snapshot.map.x0,snapshot.map.y0,f.car,2.,f.spacing*(points-1)+.75f);
   check(evaluate(f,snapshot.view(),{},0,straight)<invalid_cost && straight.p[2].speed==9.f,

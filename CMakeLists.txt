@@ -92,6 +92,8 @@ ament_target_dependencies(el_scenario rclcpp geometry_msgs rosgraph_msgs)
 add_executable(el_inspect src/inspect.cpp)
 target_link_libraries(el_inspect PRIVATE el_core)
 enable_testing()
+add_test(NAME final_panel_protocol COMMAND ${Python3_EXECUTABLE}
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/final_panel_test.py")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models/v3/berlin-path-residual.pt")
   add_executable(el_replay_path_reuse tools/replay_path_reuse.cpp)
   target_link_libraries(el_replay_path_reuse PRIVATE el_scenario_driver)
@@ -110,7 +112,9 @@ target_include_directories(el_pair_passage_test PRIVATE include)
 target_link_libraries(el_pair_passage_test PRIVATE nlohmann_json::nlohmann_json)
 add_test(NAME scenario_pair_passage COMMAND el_pair_passage_test
   "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/lap3.json"
-  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/layout11.json")
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/layout11.json"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/entry-left.json"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/pair-passage/entry-right.json")
 add_executable(el_tracker_speed_test tests/tracker_speed.cpp)
 target_link_libraries(el_tracker_speed_test PRIVATE el_core)
 add_test(NAME tracker_high_speed COMMAND el_tracker_speed_test

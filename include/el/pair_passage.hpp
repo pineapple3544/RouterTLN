@@ -52,9 +52,9 @@ inline Score measure(const Path& path,const Crossing& finish,const Frame& frame,
 // Interpolate between poses, expanding the tested rectangle by the maximum
 // motion to the nearest sample. The front edge must remain in observed space
 // through the comparison section and the initial delayed stopping distance.
-inline bool verified(const Path& path,MapView map,const Crossing& finish,float stop,float reserve){
+inline bool verified(const Path& path,MapView map,const Crossing& finish,float stop,float reserve,bool see_exit=true){
   const auto& a=path.p[finish.end-1];const auto& b=path.p[finish.end];
-  const float needed=fmaxf(stop,a.s+finish.fraction*(b.s-a.s));
+  const float needed=see_exit?fmaxf(stop,a.s+finish.fraction*(b.s-a.s)):stop;
   if(path.p[points-1].s<needed)return false;
   for(int j=1;j<points;++j){
     const auto& prev=path.p[j-1];const auto& next=path.p[j];
