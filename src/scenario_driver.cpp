@@ -8,6 +8,7 @@
 #include "el/scenario_motion_search.hpp"
 #include "el/passage_search.hpp"
 #include "el/bend_passage.hpp"
+#include "el/chicane.hpp"
 #include "el/bend_reference.hpp"
 #include "el/scan_filter.hpp"
 #include "el/avoid_corridor.hpp"
@@ -1048,6 +1049,7 @@ Control Residual::infer(const Features& x,bool* defer)const{
 }
 struct Driver::Impl {
   SeenBoxes boxes;
+  Chicane chicane;
   BendGates bend_gates;Path bend_path{};double bend_created=-1;
   bool departure_ready=false;
   std::deque<std::pair<double,State>> recent_poses;
@@ -1388,7 +1390,7 @@ void Driver::invalidate(){
   auto& a=*impl_;a.epoch.fetch_add(1);
   {std::lock_guard<std::mutex> lock(a.mutex);a.pending.reset();}
   std::atomic_store(&a.published,std::shared_ptr<const Result>{});
-  a.recent_poses.clear();a.previous_command={};a.bend_path=Path{};a.bend_created=-1;a.departure_ready=false;a.boxes.clear();a.pass_offset=0;a.side_candidate_stamp=-1;a.side_hit_stamp=-1;a.active=Path{};a.active_stamp=0;a.last_request=-1;a.used_revision=0;a.last_near=-1;a.feature_time=-1;
+  a.chicane=Chicane{};a.recent_poses.clear();a.previous_command={};a.bend_path=Path{};a.bend_created=-1;a.departure_ready=false;a.boxes.clear();a.pass_offset=0;a.side_candidate_stamp=-1;a.side_hit_stamp=-1;a.active=Path{};a.active_stamp=0;a.last_request=-1;a.used_revision=0;a.last_near=-1;a.feature_time=-1;
 }
 Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float cap){
   auto& a=*impl_;const auto& car=scan.pose;Action out;out.command=out.base={car.steer,0};const bool followed_path=a.last_near>=0;
@@ -1582,6 +1584,8 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
         if(box.side)bias+=.7f*box.side;
         if(bias)req->pass_preferences.push_back({box.x,box.y,tx,ty,bias});
       }
+      if(tracker_only && a.cfg.same_side_pairs && corner_gate)
+        a.chicane.observe(req->frame,req->measured_blocks,scan.stamp);
       // Reserve only the supported core. The measured surfaces and the
       // extrusion into unknown space above already constrain the boundary.
       // A circumscribed disk at a partial-face estimate closes real gaps.
@@ -1734,7 +1738,26 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   }
   if(avoid_approach)out.race_clear=false;
   if(tracker_only && !a.boxes.empty()){
-    const Control turn=align_bend_exit(frame,m,scan.stamp,slip,a.previous_command,observed_approach_cap);
+    if(a.cfg.same_side_pairs){
+      const auto cross=a.chicane.follow(car,m,scan.stamp,slip,a.previous_command,observed_approach_cap);
+      if(cross.speed>0){
+        out.command=out.base=cross;
+        out.track_envelope=out.tracking_cap=cross.speed;
+        out.valid_plan=true;out.race_clear=false;out.reason="scenario_chicane";
+        return out;
+      }
+    }
+    // Before a correction replaces a recent bend path, retain its
+    // clearance around the approaching faces still seen in the scan.
+    std::vector<Obstacle> upcoming;
+    if(a.bend_created>=0 && now-a.bend_created<1.25){
+      for(const auto& box:a.boxes){
+        const float ahead=(box.x-car.x)*cs+(box.y-car.y)*sn;
+        if(ahead>.10f && ahead<2.4f && scan.stamp-box.stamp<=.25)
+          upcoming.push_back({box.x,box.y,a.cfg.nominal_size});
+      }
+    }
+    const Control turn=align_bend_exit(frame,m,scan.stamp,slip,a.previous_command,observed_approach_cap,upcoming);
     if(turn.speed>0){
       out.command=out.base=turn;
       out.track_envelope=out.tracking_cap=turn.speed;
@@ -1885,6 +1908,29 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     safe=fminf(safe,pace);
   }
   else if(corner_gate && tight_pass && !motion_path)safe=fminf(safe,turn_limit);
+  if(tracker_only && tight_pass && motion_path && narrow_motion &&
+     (!corner_gate || fabsf(wrap(frame.ref[std::min(points-1,int(1.45f/frame.spacing))].yaw-car.yaw))<.90f) &&
+     car.v>.8f && car.v<3.6f && fabsf(ey)<.115f && fabsf(heading)<.21f &&
+     fabsf(slip)<.18f && visibility>1.3f){
+    // Keep the profile, sharp-exit, measured approach and actuator limits.
+    // A previously unseen gate still has to fit in the current lidar map.
+    const float bound=std::min({entry_limit,observed_approach_cap,profile,
+                                braking_cap(visibility,a.cfg.brake),
+                                race_steering_cap(car.steer,frame.lateral_accel),
+                                race_steering_cap(steer,frame.lateral_accel)});
+    float attempt=INFINITY;
+    const float cruise=p.passage_reserve>=.075f?3.35f:2.55f;
+    for(float ceiling:{cruise,2.95f,2.65f,2.35f,2.05f}){
+      const float speed=fminf(bound,ceiling);
+      if(speed<=safe+.03f || speed>=attempt)continue;
+      attempt=speed;
+      if(passage_preview(p,near,car,slip,a.previous_command,m,scan.stamp,visibility,
+                         speed,a.cfg.brake,passage_steer)){
+        safe=speed;
+        break;
+      }
+    }
+  }
   out.track_envelope=safe;
   out.tracking_cap=fmaxf(.3f,cap-3.f*fabsf(ey)-.8f*fabsf(heading));
   safe=fminf(safe,out.tracking_cap);

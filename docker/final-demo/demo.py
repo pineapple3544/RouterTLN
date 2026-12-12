@@ -1,0 +1,125 @@
+"""Run the entire noisy Berlin demo inside one network-isolated container."""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from demo_evidence import panel, video_score
+
+HOME = Path('/home/misys')
+VIEW = Path(__file__).with_name('berlin.rviz')
+
+
+def run(count, seed, rviz):
+    if rviz and not os.environ.get('DISPLAY'):
+        raise SystemExit('RViz needs X11. Start the host launcher with --rviz.')
+    subprocess.run(['nvidia-smi', '-L'], check=True)
+    if os.environ.get('ROUTERTLN_PANEL') == '1':
+        # The panel compares settings byte-for-byte, including log paths.
+        out = Path('/evidence')
+        if any(out.iterdir()):
+            raise SystemExit('Expected a fresh container')
+    else:
+        out = Path(tempfile.mkdtemp(prefix=f'obs{count}-seed{seed}-', dir=HOME/'results'))
+    print(f'Berlin · {count} obstacles · seed {seed} · {out}', flush=True)
+    processes = []
+
+    def launch(name, *cmd):
+        with (out/f'{name}.log').open('wb') as log:
+            p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        processes.append((name, p))
+        return p
+
+    def interrupt(*_):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        launch('race-manager', 'ros2', 'launch', 'race_manager', 'race_manager_launch.xml',
+               'map_name:=berlin', f'seed:={seed}', f'num_obstacles:={count}', 'plot:=false',
+               f'log_dir:={out}')
+        launch('bridge', 'ros2', 'run', 'f1tenth_gym_ros', 'gym_bridge', '--ros-args',
+               '-r', '__node:=bridge', '--params-file', panel.SIM_CFG+'/sim.yaml',
+               '-p', f'map_path:={panel.panel.maps}/berlin.yaml',
+               '-p', f'sim_params:={panel.SIM_CFG}/sim_params.yaml', '-p', 'kb_teleop:=false')
+        if rviz:
+            launch('map-server', 'ros2', 'run', 'nav2_map_server', 'map_server', '--ros-args',
+                   '-p', 'yaml_filename:=/workspace/maps/berlin/berlin.yaml',
+                   '-p', 'topic:=map', '-p', 'frame_id:=map')
+            launch('lifecycle', 'ros2', 'run', 'nav2_lifecycle_manager', 'lifecycle_manager',
+                   '--ros-args', '-r', '__node:=lifecycle_manager_demo', '-p', 'autostart:=true',
+                   '-p', 'node_names:=[map_server]')
+            launch('rviz', 'rviz2', '-d', str(VIEW))
+        trial = launch('trial', sys.executable, '-u', 'scripts/official_berlin_trial.py',
+                       'v3', str(count), str(out/'drive'), '--seed', str(seed),
+                       '--competition-window', '--external-race-stack', '--hybrid-control', 'tracker',
+                       '--verify-track-join', '--transition-smoothing', 'both', '--same-side-pairs',
+                       'on', '--adaptive-compute', 'on', '--max-speed', str(panel.SPEED),
+                       '--lidar-noise', '--final-session')
+        laps = 0
+        while trial.poll() is None:
+            for name, proc in processes[:-1]:
+                if proc.poll() is not None:
+                    raise RuntimeError(f'{name} exited. See {out}/{name}.log')
+            result = next(out.glob('race_result*.json'), None)
+            if result:
+                try:
+                    race = json.loads(result.read_text())
+                except json.JSONDecodeError:
+                    continue
+                if race['laps_completed'] > laps:
+                    laps = race['laps_completed']
+                    print(f"Lap {laps} · best {race['best_lap']} s · collisions {race['collisions']['total']}")
+            time.sleep(.4)
+        if trial.returncode:
+            raise RuntimeError(f'Trial failed. See {out}/trial.log and {out}/drive/controller.log')
+    finally:
+        # The official ROS scorer flushes the final session on SIGINT.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        for sig, seconds in [(signal.SIGINT, 10), (signal.SIGTERM, 3), (signal.SIGKILL, 2)]:
+            end = time.monotonic()+seconds
+            for _, p in processes:
+                if p.poll() is None:
+                    try:
+                        os.killpg(p.pid, sig)
+                    except ProcessLookupError:
+                        pass
+            for _, p in processes:
+                try:
+                    p.wait(timeout=max(.01, end-time.monotonic()))
+                except subprocess.TimeoutExpired:
+                    pass
+            if all(p.poll() is not None for _, p in processes):
+                break
+    path, = out.glob('race_result*.json')
+    race = json.loads(path.read_text())
+    observed = json.loads((out/'drive/observations.json').read_text())
+    if not observed['noisy_scan_frames'] or race['seed'] != seed:
+        raise RuntimeError('Missing perturbed LiDAR or unexpected seed')
+    _, session = panel.session_score(race)
+    print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
+    if session and session['lap_count']:
+        _, n, best = video_score(race)
+        print(f'obs{count}_highest_lap_count={n}  obs{count}_best_lap_time={best:.3f}')
+    else:
+        print(f'obs{count}_highest_lap_count=0  obs{count}_best_lap_time=N/A')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('count', type=int, choices=(1, 3, 5))
+    parser.add_argument('seed', type=int)
+    parser.add_argument('--rviz', action='store_true')
+    args = parser.parse_args()
+    if args.seed < 0:
+        parser.error('seed must be nonnegative')
+    try:
+        run(args.count, args.seed, args.rviz)
+    except KeyboardInterrupt:
+        raise SystemExit(130)

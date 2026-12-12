@@ -154,6 +154,29 @@ int main(int argc,char** argv){
     return router.guard_external(map,f.car,{0,f.cap},f.cap,.025f,true,"cruise",Mode::Race,nullptr,false,{},2.,false,&e);
   };
   check(guard().command.speed==f.cap,"independent guard on open straight");
+  // A tight new path can demand full lock during hard braking. The
+  // measured speed is still much higher than the new setpoint.
+  for(float direction:{-1.f,1.f}){
+    auto car=f.car;
+    car.v=5.77f;
+    const auto e=tracker_envelope(car.v,7.5f,9.3f,7.8f,.065f,.55f);
+    SectionRouter router;
+    const auto turn=router.guard_external(map,car,{direction*.40f,3.03f},7.5f,.025f,true,"brake",
+        Mode::Avoid,nullptr,true,{false,false,11.8f},2.,false,&e);
+    check(turn.command.speed<=3.03f && fabsf(turn.command.steer)<.17f,
+          "guard alternatives must respect the speed still carried into a turn");
+  }
+  f.car.v=2.f;
+  auto room=[&](float visibility,double stamp,float steering=0.f){
+    return passage_preview(straight,0,f.car,0.f,{},map,stamp,visibility,3.1f,6.f,
+        [steering](const Path&,int,const State&){return steering;});
+  };
+  check(room(5.f,2.),"a settled passage may accelerate under the delayed steering model");
+  check(!room(.8f,2.),"insufficient distance to stop");
+  check(!room(5.f,6.),"expired corridor cannot authorize a speed increase");
+  check(!room(5.f,2.,.4f),"do not leave the route while accelerating");
+  f.car.v=4.8f;
+  check(!room(2.4f,2.),"braking distance must include the actual entry speed");
   f.car.v=2.f;
   const auto accelerating=guard().command;
   check(fabsf(drive_acceleration(f.car.v,accelerating.speed)-2.5f)<.001f,
@@ -165,6 +188,9 @@ int main(int argc,char** argv){
   scan.stamp=2.;scan.ranges[beams/2]=1.25f;map.update(scan);
   check(verified_passage_cap(straight,0,map,5.5f,3.25f,f.cap,f.brake,2.)==3.25f,
         "foreground hit cannot unlock passage acceleration");
+  f.car.v=2.f;
+  check(!room(5.f,2.),"recheck the whole swept route against a new return");
+  f.car.v=f.cap;
   check(!race().clear,"foreground hit on line retained Race");
   check(!stopping_arc_clear(map,f.car),"unsafe held-wheel stopping arc");
   check(guard().command.speed<f.cap,"guard accepted blocked stopping path");
@@ -231,6 +257,19 @@ int main(int argc,char** argv){
       const auto turn=align_bend_exit(bend,map,2.,0,{},2.f);
       check(turn.steer*sign>0 && turn.speed>0 && turn.speed<=1.5f,
             "apply a bounded correction toward the exit on a clear bend");
+      const auto brisk=align_bend_exit(bend,map,2.,0,{},2.8f);
+      check(brisk.steer*sign>0 && brisk.speed>1.5f && brisk.speed<=2.8f,
+            "avoid a fixed crawl when a faster full turn and stop fit");
+      check(brisk.speed>2.35f,"use the clear arc on a long observed exit");
+      // The grid may contain only the visible edge. A correction must
+      // also leave room for the rest of the observed square.
+      const Obstacle gate{bend.car.x+.82f*c-.15f*sign*s,bend.car.y+.82f*s+.15f*sign*c,.30f};
+      check(!align_bend_exit(bend,map,2.,0,{},2.8f,{gate}).speed,
+            "a steering correction cannot cut through an observed gate");
+      const Obstacle far{bend.car.x+3.f*c,bend.car.y+3.f*s,.30f};
+      check(align_bend_exit(bend,map,2.,0,{},2.8f,{far}).speed==brisk.speed,
+            "a distant box leaves the current turn intact");
+      check(!align_bend_exit(bend,map,6.,0,{},2.8f).speed,"never accelerate toward an unseen bend");
       check(!align_bend_exit(bend,map,6.,0,{},2.f).speed,"require current free-space observations");
       check(!align_bend_exit(bend,map,2.,0,{},.1f).speed,"low speed cap blocks correction");
       auto early=bend;

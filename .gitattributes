@@ -1,0 +1,3 @@
+# The self-extracting Bash installer carries a binary tar stream after its header.
+offline/* text eol=lf
+offline/install_final_demo.sh binary

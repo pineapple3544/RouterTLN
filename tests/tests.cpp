@@ -12,6 +12,7 @@
 #include <fstream>
 #include <iostream>
 #include <filesystem>
+#include <cstdlib>
 #include <stdexcept>
 using namespace el;
 void require(bool condition,const char* msg){if(!condition)throw std::runtime_error(msg);}
@@ -169,7 +170,11 @@ int main(){try{
     plan.enter(76.5,3.5,2,settings.scout_speed_cap,true);
     require(plan.entries()==1 && plan.brake_steps()>0,"count executed switch and speed limits");
   }
-  std::string dir="/tmp/el-native-tests";write_map(dir);
+  // A cached container can contain a fixture owned by a different UID.
+  char pattern[] = "/tmp/el-native-tests-XXXXXX";
+  require(::mkdtemp(pattern) != nullptr, "create temporary fixture directory");
+  const std::string dir(pattern);
+  write_map(dir);
   {nlohmann::json points=nlohmann::json::array();
     for(int i=0;i<=40;++i){float a=2*pi*i/40;points.push_back({{"x_m",2*cosf(a)},{"y_m",2*sinf(a)},{"psi_rad",wrap(a+pi/2)},{"vx_mps",2},{"s_m",a*2}});}
     auto path=dir+"/circle.json";{std::ofstream f(path);f<<nlohmann::json{{"global_traj_wpnts_iqp",{{"wpnts",points}}}};}
@@ -369,5 +374,6 @@ int main(){try{
   require(valid_plan(free,plan.sequence,cfg.dt),"weighted output independently validated");
   std::cout<<"GPU free-space solve "<<plan.compute_ms<<" ms\n";
   auto blocked=free;blocked.grid.cost.fill(1);auto failed=mppi.solve(blocked,{0,2});require(!failed.valid&&failed.action.speed==0,"blocked MPPI returns invalid stop");
+  std::filesystem::remove_all(dir);
   std::cout<<"PASS memory, braking, routing, dataset integrity, CUDA planning; no training\n";return 0;
 }catch(const std::exception& e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}

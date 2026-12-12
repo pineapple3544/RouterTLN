@@ -1,0 +1,138 @@
+{
+  "mode": "continuous",
+  "plan_sha256": "3a256b5e6b68a63b02c41f725e7dbdc6d9555568e0546b11a584e6ee410de51d",
+  "inputs": {
+    "1": {
+      "controller": "ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f",
+      "settings": {
+        "stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+        "utilities/nodes/race_manager/config/race_manager_params.yaml": "c5f4734cef7a1e85450b3488c41982fb63e64c33738cae4e053aaeede62d6d73",
+        "utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+        "utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+        "utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4"
+      },
+      "archive": "261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a",
+      "simulator": "sha256:55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1",
+      "max_speed_mps": 7.5,
+      "stages": {
+        "3": [
+          2056912576,
+          2003726659,
+          889826771
+        ],
+        "5": [
+          1334399880,
+          1786715520,
+          319386272,
+          1185235645,
+          1807845408
+        ],
+        "10": [
+          246348742,
+          1990677723,
+          1322068414,
+          1254258925,
+          501885806,
+          1380941913,
+          1914328023,
+          1078024515,
+          1521292984,
+          267023821
+        ]
+      },
+      "lidar_noise": true,
+      "noise_script": "7dec66ff6b1f0b3750d885f9d767b32b9cf3854ecb82933c68fc18a982d1b535",
+      "controller_model": "bdf35c2e543223762824eaa80be40af9832a737806e3fb4e93a1c77f4aef822a",
+      "invocation": "cc03c3d411497e0a2decbd74350ba59486f93ae638e9d96a55a8e2d435a97231",
+      "waypoints": "54383bafeb40ead8dd615671c55285b1dac8821408734181805dcca76b2122ec"
+    },
+    "3": {
+      "controller": "ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f",
+      "settings": {
+        "stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+        "utilities/nodes/race_manager/config/race_manager_params.yaml": "0cde2e9f35b8ea52b724f141ca47c765812fad4868db3c681a8f632d4b10b8c3",
+        "utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+        "utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+        "utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4"
+      },
+      "archive": "261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a",
+      "simulator": "sha256:55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1",
+      "max_speed_mps": 7.5,
+      "stages": {
+        "3": [
+          1915086726,
+          1827611954,
+          2045979221
+        ],
+        "5": [
+          2015201998,
+          983125215,
+          1276748203,
+          1234061529,
+          2086744626
+        ],
+        "10": [
+          1982560132,
+          2113600503,
+          2135566650,
+          1233048947,
+          1065982511,
+          1205113218,
+          780603468,
+          233945852,
+          1230095908,
+          634481602
+        ]
+      },
+      "lidar_noise": true,
+      "noise_script": "7dec66ff6b1f0b3750d885f9d767b32b9cf3854ecb82933c68fc18a982d1b535",
+      "controller_model": "bdf35c2e543223762824eaa80be40af9832a737806e3fb4e93a1c77f4aef822a",
+      "invocation": "cc03c3d411497e0a2decbd74350ba59486f93ae638e9d96a55a8e2d435a97231",
+      "waypoints": "54383bafeb40ead8dd615671c55285b1dac8821408734181805dcca76b2122ec"
+    },
+    "5": {
+      "controller": "ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f",
+      "settings": {
+        "stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+        "utilities/nodes/race_manager/config/race_manager_params.yaml": "7d47dbed7fd569d6c0818862cc88b8b12c3a87a1c05594a745ef232087b4842b",
+        "utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+        "utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+        "utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4"
+      },
+      "archive": "261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a",
+      "simulator": "sha256:55cf4c0cda11d7050827e0cde6e1f25423e67d9b6ff1ec82d63c3d9e8b090bb1",
+      "max_speed_mps": 7.5,
+      "stages": {
+        "3": [
+          821778098,
+          35516859,
+          97484010
+        ],
+        "5": [
+          1064039611,
+          644266624,
+          436895030,
+          691563016,
+          36339376
+        ],
+        "10": [
+          496416805,
+          1380980085,
+          1332274985,
+          302551008,
+          2038798438,
+          1050930345,
+          1117999407,
+          1609998196,
+          768370749,
+          240561201
+        ]
+      },
+      "lidar_noise": true,
+      "noise_script": "7dec66ff6b1f0b3750d885f9d767b32b9cf3854ecb82933c68fc18a982d1b535",
+      "controller_model": "bdf35c2e543223762824eaa80be40af9832a737806e3fb4e93a1c77f4aef822a",
+      "invocation": "cc03c3d411497e0a2decbd74350ba59486f93ae638e9d96a55a8e2d435a97231",
+      "waypoints": "54383bafeb40ead8dd615671c55285b1dac8821408734181805dcca76b2122ec"
+    }
+  }
+}

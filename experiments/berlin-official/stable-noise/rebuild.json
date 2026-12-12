@@ -1,0 +1,16 @@
+{
+  "evaluated": {
+    "sha256": "ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f",
+    "build_id": "ed954dfb46f5155518f1429d07fcacacba316399",
+    "loaded_sha256": "91d1c2dc1f7ef733b5428e3a3577d0fa44fc3c0e3a6897c1b95692f7e9adcee7",
+    "segments": 4
+  },
+  "recompiled": {
+    "sha256": "4731a5a723b197de9c4cdf261184c9e7aa6431ea3f0b2d7bb079fe7a9d63eea5",
+    "build_id": "ed954dfb46f5155518f1429d07fcacacba316399",
+    "loaded_sha256": "91d1c2dc1f7ef733b5428e3a3577d0fa44fc3c0e3a6897c1b95692f7e9adcee7",
+    "segments": 4
+  },
+  "differing_bytes": 2,
+  "only_difference": "CUDA temporary filename in .strtab"
+}

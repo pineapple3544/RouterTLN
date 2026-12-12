@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "runs": 1,
+    "completed": 1,
+    "completion": 1.0,
+    "highest_lap_count": 10,
+    "best_lap_s": 10.291,
+    "best_seed": 421372972,
+    "laps": 10,
+    "lap_s": 10.945,
+    "cycles": 9026,
+    "compute_ms": 1.6058156230888543,
+    "collisions": 0,
+    "teleports": 0,
+    "over_25_ms": 0,
+    "fastest_s": 10.291,
+    "slowest_s": 12.63,
+    "p95_s": 12.63,
+    "stdev_s": 0.630178863498293
+  },
+  "rows": [
+    {
+      "count": 3,
+      "seed": 421372972,
+      "completed": true,
+      "laps": [
+        10.669,
+        10.291,
+        10.67,
+        11.0,
+        10.749,
+        11.2,
+        11.16,
+        10.35,
+        10.731,
+        12.63
+      ],
+      "session": 1,
+      "highest_lap_count": 10,
+      "best_lap_s": 10.291,
+      "collisions": 0,
+      "teleports": 0,
+      "reason": "ten_laps",
+      "cycles": 9026,
+      "compute_sum_ms": 14494.091814,
+      "compute_ms": 1.6058156230888545,
+      "over_25_ms": 0,
+      "noisy_frames": 11588,
+      "actual_counts": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "settings_sha256": "1ad43449253fd4c8e8cbae7032e86d0ff0e2c68491e37104262f8fbd8a7c1b07",
+      "race_sha256": "2500c95d4feddc0af18143459aafd5c2d32a62bddbcf1d1e5a620fe18aa25acd",
+      "control_sha256": "24381cd01ca993407ecc761b544c2c5efdaa381ff19a1c9de11bcd31da1e6426",
+      "verified_layouts": 10,
+      "aim": "corner"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Self-contained installer for a fresh misys:forza_full container.
+set -euo pipefail
+if (( EUID != 0 )); then exec sudo -n bash "$(realpath "$0")" "$@"; fi
+if (( $# )); then echo "usage: bash install_final_demo.sh" >&2; exit 2; fi
+home=/home/misys
+repo=$home/RouterTLN
+stack=$home/forza_ws/race_stack
+test -r /opt/ros/humble/setup.bash && test -r "$stack/install/setup.bash" || {
+    echo "Run inside the original misys:forza_full image." >&2; exit 1;
+}
+work=$(mktemp -d /tmp/routertln-install.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+line=$(LC_ALL=C awk '$0 == "__ROUTERTLN_ARCHIVE__" {print NR+1; exit}' "$0")
+test -n "$line"
+tail -n +"$line" -- "$0" > "$work/archive"
+echo "@PAYLOAD_SHA256@  $work/archive" | sha256sum -c -
+tar -xf "$work/archive" -C "$work" --no-same-owner
+if [[ -s $home/.routertln-package ]] && cmp -s "$home/.routertln-package" "$work/package.json"; then
+    exec_as_user=(setpriv --reuid=misys --regid=misys --init-groups env HOME="$home")
+    "${exec_as_user[@]}" "$home/run_demo.sh" --check
+    exit 0
+fi
+for path in "$repo" /workspace /build/el_controller; do
+    if [[ -e $path || -L $path ]]; then
+        echo "Refusing to overwrite $path. Use a fresh misys:forza_full container." >&2
+        exit 1
+    fi
+done
+git init -qb main "$repo"
+git -C "$repo" fetch -q --no-tags "$work/source.bundle" HEAD
+git -C "$repo" checkout -q -B main FETCH_HEAD
+git -C "$repo" log --stat > "$home/git_commit_history.txt"
+ln -s "$repo" /workspace
+install -Dm755 "$work/el_controller" /build/el_controller
+# Install only the five files supplied by the instructor, byte for byte.
+# The installed ROS packages are regular copies in the original image.
+python3 -B "$repo/docker/final-demo/course.py" "$work/final_setting.tar.gz"
+for maps in "$stack/stack_master/maps" "$stack/install/stack_master/share/stack_master/maps"; do
+    if [[ ! -e $maps/berlin ]]; then ln -s "$repo/maps/berlin" "$maps/berlin"; fi
+    cmp "$maps/berlin/global_waypoints.json" "$repo/maps/berlin/global_waypoints.json"
+done
+install -m644 "$work/README.md" "$home/README.md"
+install -m644 "$work/package.json" "$home/.routertln-package"
+for file in final_demo.mp4 final_presentation.pdf; do
+    if [[ -f $work/$file ]]; then install -m644 "$work/$file" "$home/$file"; fi
+done
+if [[ ! $0 -ef $home/install_final_demo.sh ]]; then
+    install -m755 "$0" "$home/install_final_demo.sh"
+fi
+ln -s "$repo/docker/final-demo/run_demo.sh" "$home/run_demo.sh"
+chown -R misys:misys "$repo"
+install -d -m755 -o misys -g misys "$home/results" /evidence
+setpriv --reuid=misys --regid=misys --init-groups env HOME="$home" "$home/run_demo.sh" --check
+echo "Ready: /home/misys/run_demo.sh 1 2026"
+exit 0
+__ROUTERTLN_ARCHIVE__

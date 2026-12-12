@@ -1,6 +1,7 @@
 #pragma once
 #include "el/avoid_corridor.hpp"
 #include "el/tracker_speed.hpp"
+#include "el/pair_passage.hpp"
 
 namespace el::scenario {
 inline bool recently_free(const Memory& m,float x,float y,double stamp){
@@ -60,12 +61,54 @@ inline bool stopping_arc_clear(const Memory& memory,State pose){
   return pose.v<=.045f;
 }
 
+// A sharp turn well beyond the next stop need not constrain the current
+// command. Follow the delayed wheel for the actual stopping distance.
+// Every stop and the final independent command guard must still fit.
+template<class Steering>
+inline bool passage_preview(const Path& path,int near,const State& car,float slip,Control previous,
+                            const Memory& map,double stamp,float visible,float speed,float brake,
+                            Steering steering){
+  if(near<0 || near>=points-1 || !(speed>0 && brake>0) || car.v<.65f)return false;
+  const float reach=stopping_distance(fmaxf(speed,car.v),fminf(brake,6.f))+.10f;
+  if(visible<reach || path.p[points-1].s-path.p[near].s<reach)return false;
+  DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},
+                   {previous.steer,previous.steer}};
+  float distance=0;
+  int j=near;
+  Control u{};
+  for(int tick=0;tick<140;++tick){
+    const State pose=basic(dyn);
+    if(!std::isfinite(pose.x) || !std::isfinite(pose.y) || !std::isfinite(pose.yaw))return false;
+    while(j<points-1){
+      const auto& a=path.p[j];const auto& b=path.p[j+1];
+      if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+      ++j;
+    }
+    const auto& ref=path.p[j];
+    if(hypotf(pose.x-ref.x,pose.y-ref.y)>.19f || fabsf(wrap(pose.yaw-ref.yaw))>.32f)return false;
+    if(tick%2==0 || distance>=reach){
+      if(footprint(map,pose,.10f)>.5f || gym_front_blocked(map,pose,.065f) ||
+         !observed_front(map,pose.x,pose.y,pose.yaw,stamp))return false;
+      if((tick%10==0 || distance>=reach) && !stopping_arc_clear(map,pose))return false;
+    }
+    if(distance>=reach)return true;
+    if(j==points-1)return false;
+    if(tick%3==0){
+      u={steering(path,j,pose),std::min({speed,ref.speed,path.p[std::min(points-1,j+2)].speed})};
+      if((speed>2.65f && fabsf(u.steer)>.38f) || u.speed<1.4f)return false;
+    }
+    dyn=physics_step(dyn,u,Vehicle{});distance+=.01f*pose.v;
+  }
+  return false;
+}
+
 // After clearing an inside gate, a short local path can still aim at
 // the outside wall while the rack is unwinding. Compare steering from
 // the measured wheel, yaw rate and slip until the axle can follow the
 // next tangent again. Require a growing heading error ahead.
-inline Control align_bend_exit(const Frame& frame,const Memory& memory,double stamp,
-                               float slip,Control previous,float limit){
+inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double stamp,
+                               float slip,Control previous,float limit,float speed,
+                               const std::vector<Obstacle>& gates){
   const auto& car=frame.car;
   const float lag=wrap(frame.ref[0].yaw-car.yaw);
   if(car.v<.55f || car.v>2.8f || limit<.8f || fabsf(lag)<.22f)return {};
@@ -78,7 +121,6 @@ inline Control align_bend_exit(const Frame& frame,const Memory& memory,double st
   if(!inside && fabsf(lag)<.44f)return {};
   if(direction*wrap(frame.ref[look].yaw-car.yaw)<(inside?.80f:.88f))return {};
   const float reach=inside?.62f:.80f;
-  const float speed=fminf(limit,1.50f);
   const float stop=stopping_distance(fmaxf(speed,car.v),6.f);
   if(stop>1.65f)return {};
   float best=INFINITY;
@@ -103,6 +145,14 @@ inline Control align_bend_exit(const Frame& frame,const Memory& memory,double st
         const float heading=wrap(ref.yaw-pose.yaw);
         if(tick%2==0){
           if(footprint(memory,pose,.085f)>.5f || gym_front_blocked(memory,pose,.055f))break;
+          // A partial return may only fill one side of the square. Use
+          // the same measured box clearance as the verified bend path.
+          if(!gates.empty()){
+            PathPoint p{};p.x=pose.x;p.y=pose.y;p.yaw=pose.yaw;
+            if(std::any_of(gates.begin(),gates.end(),[&](const Obstacle& gate){
+                 return pair_passage::box_gap(p,gate)<.10f;
+               }))break;
+          }
           if(distance<=stop && !observed_front(memory,pose.x,pose.y,pose.yaw,stamp))break;
           if(tick%20==0 && !stopping_arc_clear(memory,pose))break;
           if(footprint(memory,pose,.15f)>.5f || gym_front_blocked(memory,pose,.11f))cost+=.045f;
@@ -130,6 +180,23 @@ inline Control align_bend_exit(const Frame& frame,const Memory& memory,double st
     }
   }
   return chosen;
+}
+
+// An alignment correction can span several metres of a wide bend.
+// Test the higher speed with the same steering delay, buffered footprint,
+// visibility and braking checks. Keep the slow option for short approaches.
+inline Control align_bend_exit(const Frame& frame,const Memory& memory,double stamp,
+                               float slip,Control previous,float limit,
+                               const std::vector<Obstacle>& gates={}){
+  if(limit>2.35f){
+    const auto brisk=simulate_bend_exit(frame,memory,stamp,slip,previous,limit,fminf(limit,2.80f),gates);
+    if(brisk.speed>0)return brisk;
+  }
+  if(limit>=2.2f){
+    const auto faster=simulate_bend_exit(frame,memory,stamp,slip,previous,limit,fminf(limit,2.35f),gates);
+    if(faster.speed>0)return faster;
+  }
+  return simulate_bend_exit(frame,memory,stamp,slip,previous,limit,fminf(limit,1.5f),gates);
 }
 
 struct RaceLine {bool clear;float speed;};

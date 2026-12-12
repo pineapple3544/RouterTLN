@@ -12,6 +12,9 @@ models/v3/*
 runs/
 
 /results/
+/offline/results/
+/offline/reinstalled-results/
+/berlin-with-pdf/
 
 /docker/berlin-tracker/el_controller
 /docker/berlin-tracker/el_controller.portable

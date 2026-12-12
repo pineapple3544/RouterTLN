@@ -1,0 +1,173 @@
+"""Summarize three verified Berlin panels, with the final stage kept separate."""
+import argparse
+import csv
+import io
+import math
+import statistics
+from collections import Counter
+from pathlib import Path
+
+import final_panel as p
+import final_timing
+import stress_panel as stress
+
+
+def check_input(item, base, mode, count=None):
+    """Only the selected draws and the sustained-stress recipe may differ."""
+    settings = base['settings'].copy()
+    if mode == 'regular':
+        stages = p.as_json({n: p.cases(n) for n in stress.STAGES})
+    else:
+        stages = {str(n): [t['seed'] for t in stress.cases(mode, n, full_pool=True)
+                           if t['count'] == count]
+                  for n in stress.STAGES}
+        if mode == 'continuous':
+            recipe = item['settings'][stress.CFG]
+            if recipe == settings[stress.CFG]:
+                raise ValueError('Missing sustained-stress recipe')
+            settings[stress.CFG] = recipe
+    if (item != dict(base, stages=stages, settings=settings)
+            or settings.keys() != p.MOUNTS.keys() or item['simulator'] != p.panel.image
+            or not item['lidar_noise'] or item['archive'] != p.ARCHIVE_SHA
+            or item['max_speed_mps'] != p.SPEED):
+        raise ValueError(f'Inconsistent {mode} evaluation inputs')
+
+
+def check_deployment(files, base):
+    """Check the stock image inputs before any sustained-stress mount."""
+    expected = {dest: base['settings'][source] for source, dest in p.MOUNTS.items()}
+    expected.update({
+        '/workspace/scripts/official_berlin_trial.py': base['invocation'],
+        '/workspace/experiments/berlin-official/noisy_scan.py': base['noise_script'],
+        '/workspace/maps/berlin/global_waypoints.json': base['waypoints'],
+        '/build/el_controller': base['controller'],
+    })
+    if any(files.get(name) != value for name, value in expected.items()):
+        raise ValueError('Installed files differ from the benchmark inputs')
+
+
+def check_sessions(rows, timing):
+    """Reconcile the staged export with the published timing and score fields."""
+    counts = Counter()
+    for r in rows:
+        laps = r['laps']
+        if (not r['completed'] or r['session'] != 1 or r['reason'] != 'ten_laps'
+                or r['highest_lap_count'] != 10 or len(laps) != 10 or r['best_lap_s'] != min(laps)
+                or any(not math.isfinite(v) or v <= 0 for v in laps) or sum(laps) > 180.01
+                or r['collisions'] or r['teleports'] or r['noisy_frames'] <= 0
+                or r['cycles'] <= 0 or not 0 <= r['over_25_ms'] <= r['cycles']
+                or not math.isclose(r['compute_sum_ms']/r['cycles'], r['compute_ms'])
+                or len(r['actual_counts']) != 10
+                or any(not 0 <= k <= r['count'] for k in r['actual_counts'])):
+            raise ValueError(f"Inconsistent session for seed {r['seed']}")
+        counts.update(f"{r['count']}->{k}" for k in r['actual_counts'])
+    summary = p.summarize(rows)
+    if (any(timing[key] != summary[key] for key in ('runs', 'laps', 'cycles', 'over_25_ms'))
+            or timing['noisy_frames'] != sum(r['noisy_frames'] for r in rows)
+            or timing['deployed_by_request'] != dict(counts)
+            or timing['longest_lap_s'] != max(max(r['laps']) for r in rows)
+            or not math.isclose(timing['lap_s'], summary['lap_s'])
+            or not math.isclose(timing['compute_ms']['mean'], summary['compute_ms'])):
+        raise ValueError('Timing and session reports disagree')
+
+
+def records(mode, n, rows, timing):
+    """Preserve the seed and lap of each extreme in the original CSV."""
+    counts = p.LAP_LIMIT_S.keys() if mode == 'regular' else stress.SCHEDULE[n]
+    if set(timing['by_count']) != {str(k) for k in counts}:
+        raise ValueError('Unexpected timing groups')
+    for row in csv.DictReader(io.StringIO(p.final_summary_csv(rows))):
+        count = row['requested_obstacles']
+        if int(count) not in counts:
+            continue
+        t = timing['by_count'][count]
+        group = [r for r in rows if r['count'] == int(count)]
+        laps = [v for r in group for v in r['laps']]
+        dist = final_timing.distribution(laps)
+        if (len(laps) != 10*n or len(laps) != t['laps'] or t['lap_s'] != dist
+                or int(row['exact_count_laps']) != t['exact_count_laps']
+                or not math.isclose(float(row['exact_count_mean_lap_s']), t['exact_count_mean_s'])
+                or not math.isclose(float(row['mean_compute_ms']), t['compute_ms']['mean'])):
+            raise ValueError(f'Inconsistent {mode} timing for stage {n}, {count} obstacles')
+        limits = p.LAP_LIMIT_S if mode == 'regular' else stress.LAP_LIMIT_S
+        yield dict(mode=mode, stage=n, **row, mean_lap_limit_exclusive_s=limits[int(count)],
+                   stdev_lap_s=statistics.pstdev(laps),
+                   p95_lap_s=dist['p95'], p99_lap_s=dist['p99'],
+                   p99_compute_ms=t['compute_ms']['p99'],
+                   p95_drive_interval_ms=t['drive_interval_ms']['p95'],
+                   mean_drive_interval_ms=t['drive_interval_ms']['mean'],
+                   mean_scan_to_decision_ms=t['scan_to_decision_ms']['mean'],
+                   mean_gpu_ms_per_request=t['gpu_kernel_ms_per_request']['mean'],
+                   over_25_ms=sum(r['over_25_ms'] for r in group),
+                   collisions=sum(r['collisions'] for r in group),
+                   teleports=sum(r['teleports'] for r in group))
+
+
+def panel_records(mode, root, base, settings):
+    """Validate compact artifacts without requiring Docker or the original logs."""
+    meta = stress.read(root/'manifest.json')
+    if mode == 'regular':
+        check_input(meta, base, mode)
+    else:
+        if meta['mode'] != mode or meta['plan_sha256'] != stress.PLAN_SHA:
+            raise ValueError('Unexpected stress panel')
+        for k in stress.COUNTS:
+            check_input(meta['inputs'][str(k)], base, mode, k)
+    stages = []
+    timings = stress.read(root/'timing.json')
+    for n, t in zip(stress.STAGES, timings, strict=True):
+        stage = stress.read(root/f'stage{n}.json')
+        rows = stage['rows']
+        expected = (p.as_json(p.stage_report(rows, n)) if mode == 'regular'
+                    else stress.report(mode, n, rows))
+        if not expected['passed'] or expected != stage:
+            raise ValueError(f'Invalid {mode} stage {n}')
+        check_sessions(rows, t)
+        if (t['n'] != n or t['controller'] != base['controller'] or t['settings'] != settings
+                or t['tln_invocations'] or any(r['settings_sha256'] != settings for r in rows)):
+            raise ValueError(f'Mixed settings or unexpected telemetry in {mode} stage {n}')
+        stages.append((n, rows))
+        yield from records(mode, n, rows, t)
+    for k in stress.COUNTS:
+        if (root/f'laps-{k}.csv').read_text() != p.lap_csv(stages, k):
+            raise ValueError(f'Changed lap export for {mode} with {k} obstacles')
+    final = stages[-1][1] if mode == 'regular' else stress.final_rows(stages)
+    if ((root/'final-runs.csv').read_text() != p.final_runs_csv(final)
+            or (root/'final-summary.csv').read_text() != p.final_summary_csv(final)):
+        raise ValueError(f'Changed final CSV for {mode}')
+
+
+def export(root, verify):
+    base = stress.read(root/'regular/manifest.json')
+    deployments = [root/mode/'deployment.json' for mode in ('regular', *stress.MODES)]
+    if any(path.exists() for path in deployments):
+        installed = stress.read(deployments[0])
+        if any(stress.read(path) != installed for path in deployments[1:]):
+            raise ValueError('Mixed Docker images')
+        check_deployment(installed['files'], base)
+    settings = p.digest(root/'settings.json')
+    rows = [r for mode in ('regular', *stress.MODES)
+            for r in panel_records(mode, root/mode, base, settings)]
+    final = [r for r in rows if r['stage'] == (10 if r['mode'] == 'regular'
+             else stress.final_stage(int(r['requested_obstacles'])))]
+    for name, data in [('stages', rows), ('final-summary', final)]:
+        stream = io.StringIO(newline='')
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(data)
+        path = root/f'{name}.csv'
+        if verify:
+            if path.read_text() != stream.getvalue():
+                raise ValueError(f'Changed summary {path}')
+        else:
+            with path.open('x', newline='') as f:
+                f.write(stream.getvalue())
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory', type=Path)
+    parser.add_argument('--verify', action='store_true', help='check the existing tables without writing')
+    args = parser.parse_args()
+    export(args.directory, args.verify)
+    print('Checked the 3, 5 and 10 run stages for all three panels.')

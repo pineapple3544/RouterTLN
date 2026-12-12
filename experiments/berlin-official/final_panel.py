@@ -11,6 +11,7 @@ import shutil
 import statistics
 import subprocess
 import tarfile
+import tempfile
 from pathlib import Path
 
 import pristine_panel as panel
@@ -61,8 +62,79 @@ def cases(n):
             for i in range(n) for count in (1, 3, 5)]
 
 
-def trial(folder, exe, count, seed):
+def demo_mounts(settings, original, count, continuous):
+    """No mounts on official draws. Only an exact locked recipe on sustained stress."""
+    mounts = []
+    for name, dest in MOUNTS.items():
+        expected = original[name]
+        if continuous and name.endswith('/race_manager_params.yaml'):
+            import stress_panel
+            expected = stress_panel.adapt(expected, 'continuous', count)
+            mounts.extend(['-v', f'{settings/name}:{dest}:ro'])
+        if (settings/name).read_bytes() != expected:
+            raise ValueError(f'Unexpected input for the installed image: {name}')
+    return mounts
+
+
+class DemoImage:
+    """Pin the submitted image once and use its binary for the entire panel."""
+    def __init__(self, tag, archive, output):
+        run = panel.docker
+        image = run('image', 'inspect', '-f', '{{.Id}}', tag, stdout=subprocess.PIPE).stdout.decode().strip()
+        if not re.fullmatch(r'sha256:[a-f0-9]{64}', image):
+            raise ValueError('Expected a single local demo image')
+        self.image = image
+        common = ['--pull=never', '--network', 'none']
+        with tempfile.TemporaryDirectory() as tmp:
+            unpack_settings(archive, Path(tmp))
+            self.original = {name: (Path(tmp)/name).read_bytes() for name in MOUNTS}
+        run('run', '--rm', *common, image, '--check')
+        files = ['scripts/official_berlin_trial.py', 'experiments/berlin-official/noisy_scan.py',
+                 'maps/berlin/global_waypoints.json', 'maps/berlin/berlin.yaml', 'maps/berlin/berlin.png']
+        data = run('run', '--rm', *common, '--entrypoint', 'sha256sum', image,
+                   *['/workspace/'+f for f in files], *MOUNTS.values(),
+                   '/build/el_controller', stdout=subprocess.PIPE).stdout.decode()
+        actual = {name: sha for sha, name in (row.split() for row in data.splitlines())}
+        if any(actual['/workspace/'+f] != digest(ROOT/f) for f in files) or any(
+                actual[dest] != hashlib.sha256(self.original[src]).hexdigest()
+                for src, dest in MOUNTS.items()):
+            raise ValueError('Incompatible deployment or course files')
+        self.controller = actual['/build/el_controller']
+        self.binary = output/'el_controller'
+        cid = run('create', *common, image, stdout=subprocess.PIPE).stdout.decode().strip()
+        try:
+            run('cp', cid+':/build/el_controller', str(self.binary))
+        finally:
+            run('rm', cid, stdout=subprocess.DEVNULL)
+        if digest(self.binary) != self.controller:
+            raise ValueError('Installed controller hash mismatch')
+        (output/'deployment.json').write_text(json.dumps(dict(image=image, files=actual), indent=2))
+
+    def trial(self, folder, exe, count, seed, continuous):
+        if digest(exe) != self.controller:
+            raise ValueError('Controller changed during the panel')
+        mounts = demo_mounts(folder.parent/'settings', self.original, count, continuous)
+        run = panel.docker
+        cid = run('create', '--pull=never', '--network', 'none', '--gpus', 'all', '--init',
+                  '-e', 'ROUTERTLN_PANEL=1', *mounts, self.image, str(count), str(seed),
+                  stdout=subprocess.PIPE).stdout.decode().strip()
+        try:
+            with (folder/'demo.log').open('wb') as log:
+                run('start', '-a', cid, stdout=log, stderr=subprocess.STDOUT, timeout=360)
+            code = run('inspect', '-f', '{{.State.ExitCode}}', cid, stdout=subprocess.PIPE)
+            if code.stdout.strip() != b'0':
+                raise RuntimeError(f'Failed installed run in {folder}')
+        finally:
+            run('stop', '-t', '22', cid, stdout=subprocess.DEVNULL)
+            run('cp', cid+':/evidence/.', str(folder))
+            run('rm', cid, stdout=subprocess.DEVNULL)
+
+
+def trial(folder, exe, count, seed, demo=None, continuous=False):
     folder.mkdir()
+    if demo:
+        demo.trial(folder, exe, count, seed, continuous)
+        return
     sim = 'final-' + hashlib.sha256(str(folder).encode()).hexdigest()[:12]
     run = panel.docker
     user = f'{os.getuid()}:{os.getgid()}'
@@ -282,11 +354,13 @@ def final_runs_csv(rows):
     return f.getvalue()
 
 
-def export_laps(output, stages):
+def export_laps(output, stages, *, final=None):
     for count in (1, 3, 5):
         (output/f'laps-{count}.csv').write_bytes(lap_csv(stages, count).encode())
     for n, rows in stages:
         if n == 10:
+            if final is not None:
+                rows = final
             (output/'final-summary.csv').write_bytes(final_summary_csv(rows).encode())
             (output/'final-runs.csv').write_bytes(final_runs_csv(rows).encode())
 
@@ -341,7 +415,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--archive', type=Path, default=ROOT.parent/'final_setting.tar.gz')
-    parser.add_argument('--binary', type=Path, default=ROOT/'build/el_controller')
+    runtime = parser.add_mutually_exclusive_group()
+    runtime.add_argument('--binary', type=Path, default=ROOT/'build/el_controller')
+    runtime.add_argument('--demo-image', help='drive the installed controller in one offline container')
     parser.add_argument('--through', type=int, choices=[3, 5, 10], default=10)
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--verify', action='store_true', help='audit a completed panel without running Docker')
@@ -358,7 +434,9 @@ def main():
     settings = output/'settings'
     unpack_settings(args.archive, settings)
     exe = output/'el_controller'
-    shutil.copy2(args.binary, exe)
+    demo = DemoImage(args.demo_image, args.archive, output) if args.demo_image else None
+    if not demo:
+        shutil.copy2(args.binary, exe)
     manifest = run_manifest(exe, settings)
     if args.single:
         manifest['single'] = args.single
@@ -366,7 +444,7 @@ def main():
     if args.single:
         count, seed = args.single
         folder = output/f'single-{count}-{seed}'
-        trial(folder, exe, count, seed)
+        trial(folder, exe, count, seed, demo)
         row = result(folder, count, seed)
         (output/'single.json').write_text(json.dumps(row, indent=2))
         print(row)
@@ -378,7 +456,7 @@ def main():
         for count, seed in cases(n):
             folder = output / f's{n}-{count}-{seed}'
             print(folder.name, flush=True)
-            trial(folder, exe, count, seed)
+            trial(folder, exe, count, seed, demo)
             row = result(folder, count, seed)
             if fixed_settings is None:
                 fixed_settings = row['settings_sha256']

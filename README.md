@@ -1,58 +1,79 @@
 # RouterTLN
 
-Berlin 트랙을 달리는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치를 추정하고, 일반 주행과 장애물 회피에 기하 기반 제어기를 사용한다. LiDAR에 노이즈를 추가한 최종 30회 주행에서 매번 충돌 없이 10랩을 완주했다.
+Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치와 장애물을 추정한다. 직선, 코너, 장애물 회피에 하나의 기하 기반 제어기를 사용한다. 평가용 빌드는 신경망을 불러오지 않는다.
 
-**장애물 수별 평균 랩타임은 1개 10.040초 · 3개 11.066초 · 5개 11.941초다.** 각 조건의 100랩을 따로 집계했다.
+**노이즈를 적용한 로컬 평가 142회 모두 충돌이나 위치 재설정 없이 10랩을 완주했다.** 일반 54회와 고난도 두 시험 각 44회, 총 1,420랩이다. 같은 Docker 이미지와 제어 설정을 고정하고 장애물 배치만 바꿨다.
 
-[실행 방법과 채점 기준](experiments/berlin-official/final-noise/README.md) · [제어 설정](experiments/berlin-official/final-noise/settings.json) · [시드와 실행 파일 해시](experiments/berlin-official/final-noise/manifest.json) · [최종 30회 기록](experiments/berlin-official/final-noise/stage10.json)
+[설치와 실행](docker/final-demo/README.md) · [평가 방법과 전체 결과](experiments/berlin-official/stable-noise/README.md) · [최종 요약 CSV](experiments/berlin-official/stable-noise/final-summary.csv) · [단계별 CSV](experiments/berlin-official/stable-noise/stages.csv) · [사용한 설정](experiments/berlin-official/stable-noise/settings.json)
 
-## 단계별 검증
+## 오프라인 실행
 
-단계마다 평균 랩타임이 장애물 1개와 3개에서 각각 12초 미만, 5개에서 12.3초 미만이어야 한다. 각 조건에서 완주율 99% 이상과 평균 제어 연산 15 ms 이하를 모두 충족해야 통과한다. 세 단계에서 같은 실행 파일과 설정을 사용했다. 시드 54개는 중복되지 않는다.
+[설치 폴더](https://github.com/pineapple3544/RouterTLN/tree/main/offline)에는 강의에서 배포한 설정과 채점 파일 5개, 제어기, Git 이력, 주행 영상이 들어 있다. [단독 설치 파일](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)은 원본 컨테이너 안에서 재설치할 때 사용한다. 발표 PDF는 나중에 추가한다.
 
-| 구분 | 조건별 주행 | 1개 평균 | 3개 평균 | 5개 평균 | 10랩 완주 | 유효 랩 | 충돌 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 기존 데모 | 3회 | 12.469초 | 13.821초 | 15.595초 | 8/9 | 81 | 0 |
-| 기본 | 3회 | 10.160초 | 11.142초 | 11.835초 | 9/9 | 90 | 0 |
-| 1차 확장 | 5회 | 9.993초 | 10.885초 | 11.926초 | 15/15 | 150 | 0 |
-| 2차 확장 | 10회 | 10.040초 | 11.066초 | 11.941초 | 30/30 | 300 | 0 |
+인터넷을 사용할 수 있는 PC에서 미리 내려받고 `offline` 폴더를 통째로 실습실 PC로 옮긴다. 별도 강의 설정 파일을 준비할 필요가 없다.
 
-기존 데모는 [5ab3541에 포함된 실행 파일](docker/final-demo-reference/)을 기본 평가와 같은 9개 시드로 다시 측정했다. 고정된 출발 자세와 추가 LiDAR 노이즈를 적용했다. 속도 상한은 데모에서 9.0 m/s, 새 제어기에서 7.5 m/s다. 기본 평가에서 줄어든 평균 랩타임은 1개 2.309초 · 3개 2.679초 · 5개 3.759초다. 미완주한 주행도 정지 전에 기록한 유효 랩을 포함했다.
+```bash
+git clone https://github.com/pineapple3544/RouterTLN.git
+```
 
-### 2차 확장 결과
+실습실 PC에는 Linux x86-64, NVIDIA GPU를 쓸 수 있는 Docker와 강의 원본 `misys:forza_full`이 필요하다. **호스트에서 `offline` 폴더로 이동**한 뒤 아래 명령을 실행한다. `2026`은 예시이며 평가자가 지정한 시드를 세 주행에 적용한다.
 
-| 요청 장애물 수 | 10랩 완주 | 최단 랩 | 평균 랩타임 | 최장 랩 | 주행별 최단 랩의 평균 | 평균 제어 연산 | 스캔부터 결정까지 평균 | 평균 명령 수신 간격 |
+```bash
+docker image inspect misys:forza_full --format '{{.Id}}'
+sha256sum -c SHA256SUMS
+bash build.sh
+docker run --rm --pull=never --network none misys:final_demo --check
+bash run.sh 1 2026
+bash run.sh 3 2026
+bash run.sh 5 2026
+```
+
+주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
+
+## 장애물 수별 최종 기록
+
+모든 조건은 3회를 통과한 뒤 5회로 확장했다. 일반은 1·3·5개 모두 10회로 한 번 더 확장했다. 고난도는 1개를 5회에서 마치고 3·5개만 10회로 확장했다. 아래 표는 각 조건의 **마지막 단계**에 해당한다. 5회면 50랩, 10회면 100랩을 사용했다. 첫 랩과 감속으로 늦어진 랩도 포함했다.
+
+| 조건 | 장애물 | 10랩 완주 | 최단(초) | 평균(초) | 최장(초) | P95(초) | 제어 연산(ms) | 명령 간격(ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [1개](experiments/berlin-official/final-noise/laps-1.csv) | 10/10 | 9.440초 | 10.040초 | 11.670초 | 9.582초 | 1.162 ms | 9.680 ms | 11.810 ms |
-| [3개](experiments/berlin-official/final-noise/laps-3.csv) | 10/10 | 9.950초 | 11.066초 | 13.603초 | 10.197초 | 1.301 ms | 9.768 ms | 11.910 ms |
-| [5개](experiments/berlin-official/final-noise/laps-5.csv) | 10/10 | 10.310초 | 11.941초 | 23.420초 | 10.738초 | 1.361 ms | 9.783 ms | 11.861 ms |
+| 일반 | [1개](experiments/berlin-official/stable-noise/regular/laps-1.csv) | 10/10 | 9.430 | 10.100 | 11.340 | 10.760 | 1.141 | 11.609 |
+| 일반 | [3개](experiments/berlin-official/stable-noise/regular/laps-3.csv) | 10/10 | 9.850 | 10.999 | 12.310 | 11.951 | 1.249 | 11.626 |
+| 일반 | [5개](experiments/berlin-official/stable-noise/regular/laps-5.csv) | 10/10 | 10.420 | 11.617 | 13.210 | 12.840 | 1.306 | 11.666 |
+| 공식 규칙 고난도 | [1개](experiments/berlin-official/stable-noise/official/laps-1.csv) | 5/5 | 9.480 | 10.018 | 11.130 | 10.602 | 1.253 | 11.981 |
+| 공식 규칙 고난도 | [3개](experiments/berlin-official/stable-noise/official/laps-3.csv) | 10/10 | 9.839 | 10.936 | 12.360 | 11.710 | 1.339 | 11.848 |
+| 공식 규칙 고난도 | [5개](experiments/berlin-official/stable-noise/official/laps-5.csv) | 10/10 | 10.020 | 11.684 | 13.980 | 12.990 | 1.427 | 11.649 |
+| 매 랩 고난도 | [1개](experiments/berlin-official/stable-noise/continuous/laps-1.csv) | 5/5 | 10.110 | 10.521 | 10.980 | 10.920 | 1.568 | 12.197 |
+| 매 랩 고난도 | [3개](experiments/berlin-official/stable-noise/continuous/laps-3.csv) | 10/10 | 10.200 | 11.267 | 12.470 | 12.079 | 1.351 | 11.942 |
+| 매 랩 고난도 | [5개](experiments/berlin-official/stable-noise/continuous/laps-5.csv) | 10/10 | 11.030 | 12.259 | 13.330 | 13.129 | 1.448 | 11.888 |
 
-[최종 요약 CSV](experiments/berlin-official/final-noise/final-summary.csv)에 장애물 수별 최단·평균·최장 랩타임과 최단·최장 기록의 주행 번호, 시드와 랩 번호를 담았다. [최종 주행별 CSV](experiments/berlin-official/final-noise/final-runs.csv)에서 30회 각각의 기록과 공식 채점 지표를 확인할 수 있다. 표에서 장애물 수를 누르면 세 단계의 랩별 CSV가 열린다. 각 주행은 180초 안에 단일 세션으로 10랩을 마쳤다. 위치 재설정은 없었다. 5개를 요청한 100랩 중 8랩에서 공식 배치기가 장애물을 4개만 배치했다. 이 8랩도 표에 포함했다. 실제로 5개가 배치된 92랩만 따로 보면 평균 11.994초다.
+각 행의 장애물 수를 누르면 해당 조건의 랩별 CSV가 열린다. P95는 랩타임을 정렬한 뒤 95% 지점에서 읽은 값이다. 제어 연산은 결정 한 건을 계산한 평균 시간이며, 명령 간격은 외부에서 명령을 연속 수신한 평균 간격이다.
 
-최종 단계에서 측정한 제어 연산 279,731건은 평균 1.280 ms, 99백분위 3.755 ms였다. 25 ms를 넘긴 연산은 0건이었다. 세 단계를 합쳐 54/54회, 540랩을 완주했다. 이 수치는 공개한 로컬 시드와 노이즈에서 얻은 표본 결과다.
+- **일반**은 강의 배치 규칙과 미리 정한 시드를 사용했다. 5개를 요청한 마지막 100랩 중 92랩에 5개가 실제로 배치됐다. 이 92랩의 평균은 11.656초다. 나머지 랩도 위 표에는 포함했다.
+- **공식 규칙 고난도**는 같은 배치기에서 첫 랩에 잘 보이지 않거나 코너에 몰리는 시드를 골랐다. 이후 9랩은 공식 배치 순서를 따른다.
+- **매 랩 고난도**는 10랩 내내 짧은 시야와 큰 회피 변위가 필요한 배치를 뽑는 별도 시험이다. 시험용 설정 사본의 장애물 조합 목록만 바꿨다. 세 시험 모두 Gym과 채점 코드는 강의 제공본 그대로다.
 
-비동기 경로 탐색에 사용한 GPU 커널의 요청당 평균 시간은 1개 10.497 ms · 3개 10.095 ms · 5개 10.110 ms였다. GPU 경로 탐색은 제어 연산과 동시에 실행되므로 시간을 따로 집계했다.
+시드와 추가 노이즈의 세기는 로컬 평가용이다. 실습실의 미공개 조건에서 같은 완주율을 보장하지 않는다. [주행별 기록과 제어 지연 분석](experiments/berlin-official/stable-noise/README.md)에 배치 수가 달라진 랩, 제어 시간 분포와 별도 실행 결과를 담았다. 본 평가 이후 시드 `2026`에서 논리 CPU를 4개로 제한한 첫 시도는 정지로 시간 초과됐다. 제한을 해제한 재시험과 같은 제한으로 반복한 재시험은 모두 10랩을 완주했다.
 
-### 정체가 발생한 배치
+## 고난도에서 달라진 점
 
-장애물 5개 조건에서 가장 느린 랩은 시드 `838512855`의 2랩으로 23.420초였다. 차가 스스로 다시 출발해 10랩을 마쳤고, 이 랩도 평균에 포함했다.
+[이전 버전 7404e31](https://github.com/pineapple3544/RouterTLN/commit/7404e3114e289b1d671fd6ce998539625bf4cba8)은 고난도 기본 18회 중 4회에서 장애물 앞에 멈춘 채 제한 시간에 도달했다. 같은 18회에서 이번에는 180랩을 모두 완주했다. [네 배치의 전후 기록](experiments/berlin-official/stable-noise/prior-stress.json)과 [일반 평가의 이전 기록](experiments/berlin-official/final-noise/)을 함께 남겼다.
 
-세 단계와 시드가 겹치지 않는 개발용 추가 주행에서는 별도 9회를 모두 완주했다. 장애물 5개가 몰리는 배치를 골라 실시한 3회 중 2회를 완주했다. 나머지 한 번은 시드 `142968014`에서 1랩을 마친 뒤 2랩에서 멈췄다. 충돌 없이 제한 시간에 도달했고 마지막 250회 연속으로 제어기가 정지 명령(`scenario_wait`)을 냈다. 이 진단 기록은 위의 54회와 별도로 집계했다.
+![공식 규칙 고난도에서 첫 주행의 장애물과 차량 궤적](experiments/berlin-official/stable-noise/first-lap.svg)
 
-## 제어 변경 사항
+주황색 사각형은 한 변 30cm인 장애물이다. 파란 선은 채점과 별도로 기록한 차량 위치를 주행 후 연결한 것이다. [매 랩 고난도의 전체 트랙 그림](experiments/berlin-official/stable-noise/whole-track.svg)에서도 차량 진행 방향과 배치 위치를 볼 수 있다.
 
-- [센서 처리](include/el/scan_filter.hpp)에서 깊이 차이가 작은 이웃 빔만 평균한다. [점유 지도](src/core.cpp)에 벽을 스치는 반사점 하나가 장애물로 남는 경우를 줄였다.
-- [코너 진입선](include/el/bend_reference.hpp)은 안쪽 벽까지의 거리와 곡률로 계산한다. [연속 장애물 회피](include/el/bend_passage.hpp)에서는 조향 지연과 감속 중의 차량 움직임을 반영해 다음 통로로 이어지는 경로를 찾는다.
-- [급커브 출구 조향](include/el/tracker_clearance.hpp)은 저속에서 차량의 방향이 코너 진행 방향을 따라가지 못할 때만 개입한다. 현재 조향각, 회전 속도와 미끄러짐을 반영해 1.72 m 앞까지 후보를 비교한다. 정지 거리 안의 관측과 여유 공간이 확인된 경우에만 최대 1.5 m/s로 보정한다.
-- [경로 추종](src/scenario_driver.cpp)과 [제동 검사](include/el/section_router.hpp)는 현재 관측으로 통로와 정지 거리를 다시 확인한다. 평가 설정에서는 RaceTLN과 잔차 모델을 끄고 한 제어기로 주행한다.
+- [연속 장애물 통과](include/el/chicane.hpp)에서는 두 장애물의 관측 위치를 잇는 선을 기준으로 진입, 방향 전환, 복귀를 함께 계산한다. 두 번째 장애물이 보이면 조향 전환에 필요한 여유를 다시 확인한다.
+- [코너 탈출](include/el/tracker_clearance.hpp)과 [경로 추종](src/scenario_driver.cpp)은 저속에서 차체가 회전하는 동안 최근 관측한 장애물, 벽, 제동에 필요한 공간을 확인한다.
+- [조향과 제동 검사](include/el/section_router.hpp)는 속도를 낮추라는 명령이 나간 뒤 실제로 감속하는 데 걸리는 시간을 고려한다. 속도가 높을 때 급하게 회전하는 동작을 줄였다.
+- [평가용 빌드](src/tracker_only.cpp)는 RaceTLN과 잔차 모델을 사용하지 않는다. CUDA에서 후보를 탐색하는 동안 주 제어 루프는 최신 센서로 경로와 정지 가능성을 검사한다. 제어기는 배치 시드와 정답 자세, 장애물 좌표를 전달받지 않는다.
 
-[기본 9회](experiments/berlin-official/final-noise/stage3.json) · [1차 15회](experiments/berlin-official/final-noise/stage5.json) · [기존 데모 9회](experiments/berlin-official/final-noise/demo-9.json) · [시간 검증](experiments/berlin-official/final-noise/timing.json)
+[회귀 테스트](tests/chicane.cpp) · [후보 배치와 시드](experiments/berlin-official/stress_cases.json) · [검증 스크립트](experiments/berlin-official/stability_report.py)
 
 ---
 
 ## 이전 릴리스의 Berlin 9시드 평가
 
-이번 결과는 위 링크의 빌드와 단계별 실행기로 재현할 수 있다. 이전 배포 이미지와 오프라인 설치 파일에는 변경 전 제어기가 들어 있다.
+아래 내용은 이전 배포 이미지와 당시 출발 조건에 해당한다. 현재 설치 방법과 실행 파일은 위의 오프라인 실행 절차를 따른다.
 
 <details>
 <summary>이전 출발 조건, 9시드 평가와 데모 설치 방법 보기</summary>

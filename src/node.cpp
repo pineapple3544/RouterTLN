@@ -44,7 +44,6 @@ class Controller:public rclcpp::Node {
     const auto device_name=declare_parameter<std::string>("inference_device",(scenario_mode_||local_sim_clock_)?"cpu":"cuda");
     if(device_name!="cuda" && device_name!="cpu")throw std::runtime_error("inference_device must be cpu or cuda");
     const auto device=device_name=="cpu" ? InferenceDevice::cpu : InferenceDevice::cuda;
-    RCLCPP_INFO(get_logger(),"TLN inference device: %s",device_name.c_str());
     const auto shared_path=declare_parameter<std::string>("unified_checkpoint","");
     scenario_hybrid_control_=scenario_mode_ && declare_parameter<bool>("scenario_hybrid_control",false);
     const std::string control_residual=scenario_mode_?declare_parameter<std::string>("residual_checkpoint",""):"";
@@ -53,6 +52,14 @@ class Controller:public rclcpp::Node {
     // law per path type. RaceTLN remains an explicit opt-in for comparisons.
     scenario_race_=scenario_mode_&&declare_parameter<bool>("scenario_race_tln",!scenario_tracker_only_);
     scenario_exit_reaccel_=scenario_mode_&&declare_parameter<bool>("scenario_exit_reaccel",false);
+#ifdef ROUTERTLN_TRACKER_ONLY
+    if(!scenario_tracker_only_ || scenario_race_)
+      throw std::invalid_argument("tracker-only build requires scenario_hybrid_control without neural weights");
+#endif
+    if(scenario_tracker_only_ && !scenario_race_)
+      RCLCPP_INFO(get_logger(),"Geometric tracker active (RaceTLN and control residual disabled)");
+    else
+      RCLCPP_INFO(get_logger(),"TLN inference device: %s",device_name.c_str());
     if(scenario_mode_&&scenario_race_){
       if(device_name!="cpu")throw std::runtime_error("scenario RaceTLN must use CPU inference");
       race_=std::make_shared<Policy>(declare_parameter<std::string>("race_checkpoint","/workspace/models/v1.5/race.pt"),InferenceDevice::cpu);

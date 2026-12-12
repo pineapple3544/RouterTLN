@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eo pipefail
+source /opt/ros/humble/setup.bash
+source /home/misys/forza_ws/race_stack/install/setup.bash
+set -u
+cd /workspace
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+if [[ ${1:-} == --check || ${1:-} == --check-submission ]]; then
+    bash docker/final-demo/verify-binary.sh /build/el_controller
+    exec python3 docker/final-demo/course.py "$1"
+fi
+exec python3 -u docker/final-demo/demo.py "$@"

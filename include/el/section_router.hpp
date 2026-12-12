@@ -57,12 +57,21 @@ class SectionRouter {
     // forward gain even from rest: the held command spans the first moving tick.
     const float setpoint_cap=envelope?std::min(envelope->command_cap,
         car.v+envelope->accel/gym_forward_accel_gain):cap;
+    float steer_limit=.4f;
     if(envelope && command.speed>0){
       if(!(stamp>=0 && std::isfinite(stamp) && envelope->brake>0 && envelope->preview>=scenario::brake_delay)){
         record_withheld_command(car);
         return SectionDecision{Mode::Emergency,{car.steer,0},"missing_tracker_envelope",true};
       }
       command.speed=std::min({command.speed,setpoint_cap,scenario::race_steering_cap(command.steer,smoothing.lateral_accel)});
+      // During a sharp correction the speed servo is still braking.
+      // Bound the wheel by the speed carried through the first half
+      // of the preview, keeping the original braking demand.
+      if(allow_low_speed_preview){
+        const float turning_speed=fmaxf(0.f,car.v-.5f*envelope->brake*envelope->preview);
+        steer_limit=scenario::reachable_tracking_command({.4f,0},turning_speed,smoothing.lateral_accel).steer;
+        command.steer=clamp(command.steer,-steer_limit,steer_limit);
+      }
     }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
     DynamicState dyn=physics_step(delayed_state(car),committed,Vehicle{});
@@ -71,6 +80,7 @@ class SectionRouter {
     // is exhausted. Steering alternatives must pass both original envelopes.
     const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
     auto preview_safe=[&](Control u){
+      if(u.speed>0 && fabsf(u.steer)>steer_limit)return false;
       if(envelope && (u.speed>setpoint_cap || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
       return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
              !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f,

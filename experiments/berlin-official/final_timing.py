@@ -85,15 +85,35 @@ def gpu_requests(profile):
     yield math.fsum(times), len(times), optional_batches
 
 
+def deployed_counts(observations, row, stress):
+    """A verified stress draw may repeat the preceding pose array exactly."""
+    deployed = [len(layout['boxes']) for layout in observations['layouts'][:10]]
+    if stress:
+        # stress_panel.inspect_layout checked every lap's ordered IDs,
+        # including consecutive repeats omitted from the pose stream.
+        if (not deployed or row['verified_layouts'] != 10
+                or any(k != row['count'] for k in deployed)):
+            raise ValueError("Unverified stress layout")
+        deployed = [row['count']]*10
+    if deployed != row['actual_counts']:
+        raise ValueError("Observer and race manager disagree")
+    return deployed
+
+
 def stage_timing(directory, n):
     """Call after final_panel.verify has validated the panel and all file hashes."""
     report = json.loads((directory / f'stage{n}.json').read_text())
+    manifest = json.loads((directory / 'manifest.json').read_text())
+    stress = 'plan_sha256' in manifest
+    executable = manifest['inputs']['1']['controller'] if stress else manifest['controller']
     tln_invocations = 0
     withheld = Counter()
     counts = Counter()
     laps, compute, ages, slow = [], [], [], []
     by_count = {}
     for k in (1, 3, 5):
+        if stress and str(k) not in report['by_count']:
+            continue
         seconds, durations, delays, intervals, exact = [], [], [], [], []
         receipts, gpu_times = [], []
         batches = optional = 0
@@ -101,11 +121,11 @@ def stage_timing(directory, n):
         for row in report['rows']:
             if row['count'] != k:
                 continue
-            drive = directory / f"s{n}-{k}-{row['seed']}" / 'drive'
+            run = (directory / str(k) / f"run-{k}-{row['seed']}" if stress
+                   else directory / f"s{n}-{k}-{row['seed']}")
+            drive = run / 'drive'
             obs = json.loads((drive / 'observations.json').read_text())
-            deployed = [len(layout['boxes']) for layout in obs['layouts'][:10]]
-            if deployed != row['actual_counts']:
-                raise ValueError(f'Observer and race manager disagree in {drive}')
+            deployed = deployed_counts(obs, row, stress)
             for actual, lap in zip(deployed, row['laps'], strict=True):
                 counts[f'{k}->{actual}'] += 1
                 seconds.append(lap)
@@ -147,13 +167,13 @@ def stage_timing(directory, n):
         laps.extend(seconds)
         compute.extend(durations)
         ages.extend(delays)
-    manifest = json.loads((directory / 'manifest.json').read_text())
+
     return dict(n=n, by_count=by_count, runs=len(report['rows']), laps=len(laps),
                 lap_s=statistics.mean(laps), longest_lap_s=max(laps),
                 compute_ms=distribution(compute), scan_to_decision_ms=distribution(ages),
                 cycles=len(compute), withheld_by_reason=dict(withheld), over_25_ms=sum(x > 25 for x in compute),
                 max_slow_s=max(slow), noisy_frames=sum(r['noisy_frames'] for r in report['rows']),
-                deployed_by_request=dict(counts), controller=manifest['controller'],
+                deployed_by_request=dict(counts), controller=executable,
                 settings=report['rows'][0]['settings_sha256'], tln_invocations=tln_invocations)
 
 
@@ -162,7 +182,14 @@ def main():
     parser.add_argument('directory', type=Path)
     parser.add_argument('--through', type=int, choices=(3, 5, 10), default=10)
     args = parser.parse_args()
-    panel.verify(args.directory, args.through)
+    metadata = json.loads((args.directory / 'manifest.json').read_text())
+    if 'plan_sha256' in metadata:
+        import stress_panel
+        if not stress_panel.process(args.directory, metadata['mode'], metadata,
+                                    verify=True, through=args.through):
+            raise ValueError('Unqualified stress stage')
+    else:
+        panel.verify(args.directory, args.through)
     metrics = [stage_timing(args.directory, n) for n in (3, 5, 10) if n <= args.through]
     target = args.directory / 'timing.json'
     target.write_text(json.dumps(metrics, indent=2) + '\n')

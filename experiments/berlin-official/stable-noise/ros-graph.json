@@ -1,0 +1,98 @@
+{
+  "seed": 804599659,
+  "requested_obstacles": 5,
+  "race_sha256": "2edd0dfd1aa17caf6c7a84efa034648e528d92f81c7bd6293523cebdb3b47792",
+  "controller": "ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f",
+  "settings_sha256": "1ad43449253fd4c8e8cbae7032e86d0ff0e2c68491e37104262f8fbd8a7c1b07",
+  "samples": 6,
+  "graph": {
+    "ros": {
+      "el_native_controller": {
+        "subscriptions": {
+          "/evaluation/scan_noise": [
+            "sensor_msgs/msg/LaserScan"
+          ],
+          "/parameter_events": [
+            "rcl_interfaces/msg/ParameterEvent"
+          ]
+        },
+        "publishers": {
+          "/drive": [
+            "ackermann_msgs/msg/AckermannDriveStamped"
+          ],
+          "/el/status": [
+            "std_msgs/msg/String"
+          ],
+          "/parameter_events": [
+            "rcl_interfaces/msg/ParameterEvent"
+          ],
+          "/rosout": [
+            "rcl_interfaces/msg/Log"
+          ]
+        }
+      },
+      "eval_lidar_noise": {
+        "subscriptions": {
+          "/scan": [
+            "sensor_msgs/msg/LaserScan"
+          ]
+        },
+        "publishers": {
+          "/evaluation/scan_noise": [
+            "sensor_msgs/msg/LaserScan"
+          ],
+          "/parameter_events": [
+            "rcl_interfaces/msg/ParameterEvent"
+          ],
+          "/rosout": [
+            "rcl_interfaces/msg/Log"
+          ]
+        }
+      },
+      "external_trial_observer": {
+        "subscriptions": {
+          "/car_state/odom_GT": [
+            "nav_msgs/msg/Odometry"
+          ],
+          "/drive": [
+            "ackermann_msgs/msg/AckermannDriveStamped"
+          ],
+          "/evaluation/scan_noise": [
+            "sensor_msgs/msg/LaserScan"
+          ],
+          "/scan": [
+            "sensor_msgs/msg/LaserScan"
+          ],
+          "/sim/collision": [
+            "std_msgs/msg/String"
+          ],
+          "/sim/lap_count": [
+            "std_msgs/msg/Int32"
+          ],
+          "/sim/obstacles": [
+            "geometry_msgs/msg/PoseArray"
+          ]
+        },
+        "publishers": {
+          "/parameter_events": [
+            "rcl_interfaces/msg/ParameterEvent"
+          ],
+          "/rosout": [
+            "rcl_interfaces/msg/Log"
+          ]
+        }
+      }
+    },
+    "by_topic": {
+      "/drive": [
+        "el_native_controller"
+      ],
+      "/evaluation/scan_noise": [
+        "eval_lidar_noise"
+      ],
+      "/scan": [
+        "bridge"
+      ]
+    }
+  }
+}
