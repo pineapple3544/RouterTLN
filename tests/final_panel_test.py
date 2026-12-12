@@ -15,6 +15,16 @@ import final_panel as panel
 import final_timing
 
 
+def scan_observations():
+    return dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
+                noisy_scan_frames=20, reason='ten_laps', pose_source='scan_matching',
+                ros_graph=[dict(drive_publishers=['el_native_controller'],
+                    external_trial_observer=dict(subscribed=['/drive','/sim/lap_count','/scan','/evaluation/scan_noise']),
+                    eval_lidar_noise=dict(subscribed=['/scan']),
+                    el_native_controller=dict(subscribed=['/evaluation/scan_noise','/parameter_events']))
+                    for _ in range(3)])
+
+
 def passing_rows(n):
     return [dict(count=k, seed=seed, completed=True, laps=[11.9] * 10, actual_counts=[k] * 10,
                  session=1, highest_lap_count=10, best_lap_s=11.9, settings_sha256='same',
@@ -346,6 +356,19 @@ class FinalPanel(unittest.TestCase):
         self.assertAlmostEqual(s['lap_s'], 135./11)
         self.assertEqual(s['compute_ms'], 12.)
 
+    def test_sensor_graph_must_not_leak_truth(self):
+        obs = scan_observations()
+        panel.validate_lidar_graph(obs)
+        for name in ('external_trial_observer','el_native_controller','eval_lidar_noise'):
+            for topic in ('/tf', '/tf_static', '/car_state/odom_GT', '/car_state/pose_GT', '/sim/obstacles'):
+                changed = scan_observations()
+                changed['ros_graph'][1][name]['subscribed'].append(topic)
+                with self.assertRaises(ValueError):
+                    panel.validate_lidar_graph(changed)
+        obs['ros_graph'][2]['drive_publishers'].append('foreign')
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(obs)
+
     def test_no_stitching_and_no_partial_laps(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -354,8 +377,7 @@ class FinalPanel(unittest.TestCase):
             drive.mkdir(parents=True)
             exe = root/'el_controller'
             exe.write_bytes(b'test')
-            obs = dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
-                       noisy_scan_frames=20, reason='ten_laps', layouts=[{}])
+            obs = scan_observations()
             (drive/'observations.json').write_text(json.dumps(obs))
             (drive/'artifacts.json').write_text(json.dumps(
                 dict(seed=1, obstacle_count=5, files={'/build/el_controller':panel.digest(exe)})))

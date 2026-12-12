@@ -195,6 +195,24 @@ def session_score(race):
     return clean, best
 
 
+def validate_lidar_graph(obs):
+    """Reject a second drive source or any unexpected sensor/pose input."""
+    if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
+            or len(obs.get('ros_graph', ())) != 3):
+        raise ValueError('Missing scan-only telemetry or graph samples')
+    expected = {
+        'el_native_controller': {'/evaluation/scan_noise'},
+        'eval_lidar_noise': {'/scan'},
+        'external_trial_observer': {'/scan', '/drive', '/sim/lap_count', '/evaluation/scan_noise'},
+    }
+    for graph in obs['ros_graph']:
+        if graph['drive_publishers'] != ['el_native_controller']:
+            raise ValueError('Unexpected drive publisher')
+        for node, inputs in expected.items():
+            if set(graph[node]['subscribed']) - {'/parameter_events'} != inputs:
+                raise ValueError(f'Unexpected inputs on {node}')
+
+
 def result(folder, count, seed):
     drive = folder/'drive'
     race_path, = folder.glob('race_result*.json')
@@ -213,10 +231,14 @@ def result(folder, count, seed):
                                              'scenario_hybrid_control', 'scenario_verify_track_join'))
             or binary['files']['/build/el_controller'] != digest(folder.parent/'el_controller')):
         raise ValueError(f'Unexpected simulator or controller settings in {folder}')
-    if (obs['noisy_scan_frames'] <= 0 or not obs['layouts'] or
-            math.dist(obs['poses'][0][1:], (6.082, -10.535)) > .01 or
-            abs(obs['start_heading'] + 1.7291) > .01):
-        raise ValueError(f'Missing noisy LiDAR or incorrect starting pose in {folder}')
+    # The exact initial pose is fixed by the authenticated course sim.yaml.
+    # Check the first *estimate* independently, allowing for scan noise.
+    if obs['reason'] == 'ten_laps':
+        validate_lidar_graph(obs)
+    if (obs['noisy_scan_frames'] <= 0 or not obs['poses']
+            or not math.dist(obs['poses'][0][1:], (6.082, -10.535)) <= .10
+            or not abs(obs['start_heading'] + 1.7291) <= .06):
+        raise ValueError(f'Missing noisy LiDAR or incorrect initial scan match in {folder}')
     with (drive/'control.csv').open() as f:
         durations = [float(r['compute_ms']) for r in csv.DictReader(f)]
     if any(not math.isfinite(d) or d < 0 for d in durations):
@@ -232,6 +254,8 @@ def result(folder, count, seed):
     if any(n is None or not 0 <= n <= count for n in actual):
         raise ValueError(f'Incomplete obstacle log in {folder}')
     return dict(count=count, seed=seed, completed=completed, laps=laps,
+                graph_samples=len(obs.get('ros_graph', ())),
+                telemetry_sha256=digest(drive/'observations.json'),
                 session=selected['id'] if selected else None,
                 highest_lap_count=selected['lap_count'] if selected else 0,
                 best_lap_s=selected['best_lap'] if selected else None,

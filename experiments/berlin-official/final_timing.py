@@ -87,6 +87,15 @@ def gpu_requests(profile):
 
 def deployed_counts(observations, row, stress):
     """A verified stress draw may repeat the preceding pose array exactly."""
+    if observations.get('pose_source') == 'scan_matching':
+        panel.validate_lidar_graph(observations)
+        # result() parsed the official spawner log after shutdown. The
+        # stress audit independently matched all ordered IDs in that log.
+        actual = row['actual_counts']
+        if len(actual) != 10 or (stress and (row['verified_layouts'] != 10
+                or actual != [row['count']]*10)):
+            raise ValueError('Unverified spawner counts')
+        return actual
     deployed = [len(layout['boxes']) for layout in observations['layouts'][:10]]
     if stress:
         # stress_panel.inspect_layout checked every lap's ordered IDs,

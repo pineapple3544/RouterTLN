@@ -76,8 +76,9 @@ def adapt(source, mode, count):
 
 
 def inspect_layout(folder, test):
-    """Compare the spawner IDs and independent pose records to the locked draws."""
-    layouts = read(folder/'drive/observations.json')['layouts']
+    """Post-run only. Match the official spawner's complete ordered draw log."""
+    observations = read(folder/'drive/observations.json')
+    layouts = observations.get('layouts')  # historical archives only
     events = {}
     for line in (folder/'race-manager.log').read_text().splitlines():
         match = re.search(r'lap (\d+) \[(.*?)\]: (\d+) obstacles', line)
@@ -96,7 +97,11 @@ def inspect_layout(folder, test):
         recipe, ids = events[number]
         if [recipe, ids] != test['draws'][number]:
             raise ValueError(f'Unexpected draw on lap {number+1}')
-        # An unchanged pose array is logged only once, even across laps.
+        if layouts is None:
+            if observations.get('pose_source') != 'scan_matching':
+                raise ValueError('Missing scan-only observer record')
+            continue
+        # Historical archives logged unchanged arrays only once.
         if ids != previous:
             previous = ids
             index += 1
