@@ -5,6 +5,7 @@ import math
 import re
 import shutil
 import statistics
+from decimal import Decimal, localcontext
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -109,12 +110,19 @@ def inspect_layout(folder, test):
     return len(events)
 
 
+def lap_deviation(laps):
+    """Round once to binary64 even on the Python 3.10 course image."""
+    with localcontext() as context:
+        context.prec = 64
+        return float(statistics.pstdev(Decimal(v) for v in laps))
+
+
 def summarize(rows):
     stats = p.summarize(rows)
     laps = sorted(v for r in rows for v in r['laps'])
     return dict(stats, fastest_s=min(laps, default=None), slowest_s=max(laps, default=None),
                 p95_s=laps[math.ceil(.95*len(laps))-1] if laps else None,
-                stdev_s=statistics.pstdev(laps) if laps else None)
+                stdev_s=lap_deviation(laps) if laps else None)
 
 
 def report(mode, n, rows):

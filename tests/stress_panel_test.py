@@ -24,6 +24,11 @@ def passing(mode, n):
 
 
 class StressPanel(unittest.TestCase):
+    def test_population_deviation_matches_stored_precision(self):
+        # Python 3.10 originally rounded the variance before the square root.
+        self.assertEqual(stress.lap_deviation([10.0, 10.1, 11.0]), 0.4496912521077348)
+        self.assertEqual(stress.lap_deviation([10.25] * 3), 0.0)
+
     def test_fixed_blind_expansions(self):
         seeds = {seed for n in (3, 5, 10) for _, seed in p.cases(n)}
         first = set()

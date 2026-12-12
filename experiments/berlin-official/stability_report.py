@@ -3,7 +3,6 @@ import argparse
 import csv
 import io
 import math
-import statistics
 from collections import Counter
 from pathlib import Path
 
@@ -91,7 +90,7 @@ def records(mode, n, rows, timing):
             raise ValueError(f'Inconsistent {mode} timing for stage {n}, {count} obstacles')
         limits = p.LAP_LIMIT_S if mode == 'regular' else stress.LAP_LIMIT_S
         yield dict(mode=mode, stage=n, **row, mean_lap_limit_exclusive_s=limits[int(count)],
-                   stdev_lap_s=statistics.pstdev(laps),
+                   stdev_lap_s=stress.lap_deviation(laps),
                    p95_lap_s=dist['p95'], p99_lap_s=dist['p99'],
                    p99_compute_ms=t['compute_ms']['p99'],
                    p95_drive_interval_ms=t['drive_interval_ms']['p95'],
