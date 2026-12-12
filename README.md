@@ -30,6 +30,8 @@ bash run.sh 5 2026
 
 주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
 
+실습실 PC에서 RViz 창이 닫히거나 `/tmp/demo-xauth` 로그 복사 오류가 발생하면 [별도 화면 실행기](scripts/run_berlin_rviz.sh)를 사용한다. [실행 방법](docker/final-demo/README.md#실습실에서-rviz-창이-바로-닫힐-때)에 따라 이미지 재빌드 없이 `bash run_berlin_rviz.sh 5 2026`으로 주행할 수 있다.
+
 ## 장애물 수별 최종 기록
 
 모든 조건은 3회를 통과한 뒤 5회로 확장했다. 일반은 1·3·5개 모두 10회로 한 번 더 확장했다. 고난도는 1개를 5회에서 마치고 3·5개만 10회로 확장했다. 아래 표는 각 조건의 **마지막 단계**에 해당한다. 5회면 50랩, 10회면 100랩을 사용했다. 첫 랩과 감속으로 늦어진 랩도 포함했다.
