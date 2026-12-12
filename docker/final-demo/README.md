@@ -32,6 +32,20 @@ bash run.sh 5 2026
 
 X11 또는 WSLg에 연결된 호스트에서는 `bash run.sh 5 2026 --rviz`로 지도와 차량을 확인한다. 시각화할 때만 디스플레이 소켓을 읽기 전용으로 전달한다. 파란 화살표는 차량, 주황색은 장애물, 분홍색은 제어기와 같은 `/evaluation/scan_noise`의 점이다. RViz는 표시용으로 GT를 읽고 제어기는 LiDAR와 정적 지도를 사용한다. 기본 주행에는 RViz가 필요 없다.
 
+### 실습실에서 RViz 창이 바로 닫힐 때
+
+`rviz exited` 뒤에 `/tmp/demo-xauth`와 `remount-ro` 오류가 보이면 [화면 주행용 실행기](../../scripts/run_berlin_rviz.sh)를 사용한다. 이미 `misys:final_demo`가 설치돼 있다면 이 파일 하나만 호스트로 옮긴다. 기존 이미지와 설치 폴더는 그대로 둔다.
+
+Ubuntu 그래픽 세션의 일반 사용자 터미널에서 실행한다. 아래 첫 두 줄은 인터넷에 연결된 상태에서 한 번만 실행한다. 오프라인에서는 파일을 미리 복사하고 세 번째 줄부터 실행한다.
+
+```bash
+curl -fL https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/scripts/run_berlin_rviz.sh -o run_berlin_rviz.sh
+echo 'e1686228c77c14fc7b1d0736e887747806cfe825cbd4356043d7995b36c17432  run_berlin_rviz.sh' | sha256sum -c -
+bash run_berlin_rviz.sh 5 2026
+```
+
+인자는 장애물 수와 시드다. 이 실행기는 호스트의 `xauth`로 현재 화면의 인증 정보만 읽어 컨테이너의 임시 메모리로 전달한다. RViz는 소프트웨어 OpenGL로 표시하고 제어기는 계속 NVIDIA GPU를 사용한다. 종료 시 기록을 `./results/`로 전달한다. 실패하면 화면에 표시되는 로그에서 `rviz.log`의 첫 오류를 확인한다. 호스트의 화면 접근 제어를 해제할 필요가 없다.
+
 ## 소스에서 별도로 다시 빌드하기
 
 깨끗한 Git 체크아웃, Python 3.10 이상, 로컬의 `misys:forza_full`, Docker의 NVIDIA GPU 연동이 필요하다. 아래 명령은 **저장소 루트**에서 실행한다. 이미 제공된 설치 폴더를 쓰는 경우 소스 빌드는 생략한다. 소스 빌드에 필요한 강의 원본 `final_setting.tar.gz`를 가지고 있다면 다음 추출 단계를 건너뛰고 `--settings`와 `--archive`에 원본 경로를 지정해도 된다.
