@@ -1,0 +1,10 @@
+mode,requested_obstacles,paired_runs,same_count_sequences,lidar_retries,previous_mean_s,lidar_mean_s,delta_mean_s,faster_runs
+regular,1,18,18,0,10.087083,9.937011,-0.150072,17
+regular,3,18,18,0,10.9251,10.809294,-0.115806,14
+regular,5,18,18,1,11.605006,11.543411,-0.061594,12
+official,1,8,8,0,10.011638,9.929913,-0.081725,7
+official,3,18,18,1,10.9989,10.862539,-0.136361,12
+official,5,18,18,1,11.623411,11.682511,0.0591,10
+continuous,1,8,8,0,10.519725,10.446238,-0.073487,6
+continuous,3,18,18,0,11.245039,11.11025,-0.134789,16
+continuous,5,18,18,1,12.208,12.01235,-0.19565,15
