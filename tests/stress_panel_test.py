@@ -267,7 +267,7 @@ class StressPanel(unittest.TestCase):
     def test_compact_report_matches_fixed_seeds_and_inputs(self):
         import stability_report as report
         base = dict(controller='f'*64, lidar_noise=True, archive=p.ARCHIVE_SHA,
-                    simulator=p.panel.image, max_speed_mps=p.SPEED,
+                    simulator=p.panel.image, max_speed_mps=p.SPEED, obstacle_size_source='noisy_lidar_silhouette',
                     stages=p.as_json({n: p.cases(n) for n in stress.STAGES}),
                     settings={k: 'a'*64 for k in p.MOUNTS}, noise_script='b'*64,
                     invocation='c'*64, waypoints='d'*64)

@@ -13,6 +13,7 @@ import stress_panel as stress
 
 def check_input(item, base, mode, count=None):
     """Only the selected draws and the sustained-stress recipe may differ."""
+    speed = p.SPEED if base.get('obstacle_size_source') == 'noisy_lidar_silhouette' else p.ARCHIVED_SPEED
     settings = base['settings'].copy()
     if mode == 'regular':
         stages = p.as_json({n: p.cases(n) for n in stress.STAGES})
@@ -28,7 +29,7 @@ def check_input(item, base, mode, count=None):
     if (item != dict(base, stages=stages, settings=settings)
             or settings.keys() != p.MOUNTS.keys() or item['simulator'] != p.panel.image
             or not item['lidar_noise'] or item['archive'] != p.ARCHIVE_SHA
-            or item['max_speed_mps'] != p.SPEED):
+            or item['max_speed_mps'] != speed):
         raise ValueError(f'Inconsistent {mode} evaluation inputs')
 
 
@@ -134,6 +135,10 @@ def panel_records(mode, root, base, settings):
                              or len(r['boxes_sha256']) != 64 or len(r['telemetry_sha256']) != 64
                              for r in rows):
             raise ValueError('Missing scan graph or measurement evidence')
+        if full_pool:
+            image = stress.read(root/'deployment.json')['image']
+            for row in rows:
+                p.check_runtime(row.get('runtime'), image)
         check_sessions(rows, t)
         if (t['n'] != n or t['controller'] != base['controller'] or t['settings'] != settings
                 or t['tln_invocations'] or any(r['settings_sha256'] != settings for r in rows)):

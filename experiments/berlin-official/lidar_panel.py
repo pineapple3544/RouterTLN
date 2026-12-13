@@ -91,6 +91,8 @@ def drive(root, n, case, demo, verify):
         print(f'Begin {n=} {mode} obs{k} seed={seed}', flush=True)
         p.trial(run, run.parent/'el_controller', k, seed, demo, mode == 'continuous')
     row = p.result(run, k, seed)
+    row['runtime'] = stress.read(run/'runtime.json')
+    p.check_runtime(row['runtime'], stress.read(directory/'deployment.json')['image'])
     if not regular:
         row.update(verified_layouts=stress.inspect_layout(run, case), aim=case['aim'])
     compare_or_save(record, row, verify)

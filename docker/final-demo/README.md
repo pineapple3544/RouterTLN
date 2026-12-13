@@ -14,7 +14,33 @@ sha256sum -c SHA256SUMS
 
 [설치 파일 하나](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)에 강의 배포본 5개 파일과 검증한 제어기, Git 이력, 1·3·5개 주행 영상이 들어 있다. 이 파일은 내부에 바이너리 데이터를 담고 있으므로 텍스트 편집기로 다시 저장하지 않는다. 배포 폴더의 `package.json`에 적힌 `commit`은 이 설치 파일을 생성한 소스 커밋이다. 설치 파일을 추가한 커밋 바로 전까지의 이력을 포함한다.
 
-## 실습실 PC에서 설치하기
+## 실습실 PC에 완성 이미지 가져오기
+
+실습실에 원본 이미지가 없다면 개발 PC에서 먼저 `offline/build.sh`로 이미지를 만든다. 다음 명령은 호스트에서 실행한다. 파일을 옮길 때 `final_demo.tar`와 `final_demo.tar.sha256`, `offline` 폴더 안의 `run.sh`와 `run_berlin_rviz.sh`를 한 폴더에 둔다. 전체 이미지 파일은 저장소에 포함하지 않는다.
+
+```bash
+# 개발 PC
+docker image save -o final_demo.tar misys:final_demo
+sha256sum final_demo.tar > final_demo.tar.sha256
+```
+
+```bash
+# 실습실 PC, 옮긴 파일이 있는 폴더
+set -e
+sha256sum -c final_demo.tar.sha256
+if old=$(docker image inspect -f '{{.Id}}' misys:final_demo 2>/dev/null); then
+    docker tag "$old" "misys:final_demo-backup-${old:7:12}"
+fi
+docker image load -i final_demo.tar
+docker run --rm --network none --pull=never misys:final_demo --check
+bash run.sh 1 2026
+bash run.sh 3 2026
+bash run.sh 5 2026 --rviz
+```
+
+`misys:final_demo`는 이미지 태그다. 매 주행마다 `run.sh`가 새 컨테이너를 만든다. 기존 컨테이너를 재시작하는 `docker start`로 이 태그를 실행할 수 없다. 실습실에서 이미지를 가져왔다면 아래 빌드 단계는 생략한다.
+
+## 강의 원본 이미지가 있는 PC에서 설치하기
 
 Linux x86-64, Docker와 NVIDIA GPU를 사용할 수 있는 실습실 호스트에서 압축을 풀고 **설치 폴더 안에서** 실행한다. 이 폴더에는 `install_final_demo.sh`와 `SHA256SUMS`가 있다. 원본 이미지가 로컬에 있어야 한다.
 
@@ -58,10 +84,19 @@ mkdir -p runs
 echo '261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a  runs/final_setting.tar.gz' | sha256sum -c -
 ```
 
-아래 명령은 별도 영상과 발표 자료 없이 주행용 이미지를 빌드한다. 제출용 영상이 들어 있는 배포본은 `offline/build.sh`로 설치한다.
+아래 명령은 배포 당시 소스와 Git 이력을 설치 파일에서 꺼내 다시 빌드한다. `main`에 포함된 과거 설치 파일이 새 패키지에 중첩되지 않는다. `runs/berlin-source`와 `runs/berlin-kit`은 아직 없는 경로로 지정한다. 영상과 발표 자료는 이 빌드에서 생략한다. 제출용 영상이 들어 있는 배포본은 `offline/build.sh`로 설치한다.
 
 ```bash
-python3 -B docker/final-demo/package.py runs/berlin-kit --settings runs/final_setting.tar.gz
+set -e
+(cd offline && sha256sum -c SHA256SUMS)
+start=$(LC_ALL=C awk '$0=="__ROUTERTLN_ARCHIVE__"{print NR+1;exit}' offline/install_final_demo.sh)
+test -n "$start"
+tail -n +"$start" offline/install_final_demo.sh | tar -xOf - source.bundle > runs/source.bundle
+mkdir runs/berlin-source
+git -C runs/berlin-source init -q
+git -C runs/berlin-source fetch --no-tags ../source.bundle HEAD
+git -C runs/berlin-source switch --detach FETCH_HEAD
+python3 -B runs/berlin-source/docker/final-demo/package.py runs/berlin-kit --settings runs/final_setting.tar.gz
 bash runs/berlin-kit/build.sh
 bash runs/berlin-kit/run.sh 5 2026
 ```
@@ -117,7 +152,7 @@ docker run --rm --network none --pull=never misys:final_demo --check-submission
 
 ## 같은 이미지로 단계별 평가하기
 
-위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다. 마지막 두 명령은 원본 로그를 이용해 LiDAR 측정 분포, ROS 구독 정보, 최종 단계 첫 주행의 첫 랩 그림을 생성하고 검증한다.
+위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. `runs/replay`와 `runs/replay-report`는 새 폴더 이름을 쓴다. 중단된 실행은 미완성 주행 폴더가 없을 때만 첫 명령에 `--resume`을 붙여 이어갈 수 있다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다. 마지막 두 명령은 원본 로그를 이용해 LiDAR 측정 분포, ROS 구독 정보, 최종 단계 첫 주행의 첫 랩 그림을 생성하고 검증한다.
 
 ```bash
 exp=experiments/berlin-official
@@ -134,6 +169,6 @@ python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report --verify
 - 두 고난도 시험은 장애물 개수별 평균이 각각 12.5초 이하여야 한다.
 - 각 그룹에서 10랩 무충돌 완주율 99% 이상과 평균 제어 연산 시간 15ms 이하를 요구한다. 반올림 전의 기록으로 판정한다. 가장 빠른 랩과 가장 느린 랩도 별도로 기록한다.
 
-시뮬레이터는 한 번에 하나만 실행하고 CPU 사용량에 인위적인 제한을 두지 않는다. 일반과 공식 규칙 고난도에서는 주행 파일을 마운트하지 않는다. 매 랩 고난도는 장애물 조합 목록만 바꾼 설정 사본을 읽기 전용으로 전달하는 별도 시험이다. 채점 코드는 모두 동일하다.
+시뮬레이터는 한 번에 하나만 실행한다. 주행 전마다 Docker가 실제로 적용한 이미지 ID, 네트워크 격리와 CPU 제한 여부를 확인하고 각 주행의 `runtime.json`과 단계별 JSON에 기록한다. 이 시험에서는 CPU 할당량과 코어 수를 제한하지 않는다. 일반과 공식 규칙 고난도에서는 주행 파일을 마운트하지 않는다. 매 랩 고난도는 장애물 조합 목록만 바꾼 설정 사본을 읽기 전용으로 전달하는 별도 시험이다. 채점 코드는 모두 동일하다.
 
 주행과 주행 사이에 중단됐다면 첫 명령에 `--resume`을 붙인다. 이미지와 설정을 대조하고 저장된 주행을 다시 검증한다. 미완주 기록을 덮어쓰지 않는다. 제어기나 설정을 변경했다면 새 경로에서 첫 단계부터 실행한다.

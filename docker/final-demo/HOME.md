@@ -2,7 +2,7 @@
 
 ## [레이스 스택 사용법]
 
-호스트는 Linux x86-64, Docker, NVIDIA 드라이버와 Docker GPU 연동이 필요하다. 받은 설치 폴더를 사용하는 경우 호스트에서 그 폴더로 이동해 먼저 `bash build.sh`를 실행한다. 원본 `misys:forza_full` 이미지가 로컬에 있어야 한다. 실습실 이미지 이름은 `misys:final_demo`다. 아래 명령은 호스트 터미널에서 한 줄씩 실행한다. 각 주행에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기가 한 컨테이너에서 시작되고 종료된다. ROS 환경 설정은 실행기가 처리한다. 숫자 2026은 시험용 시드다. 채점자는 각 줄의 마지막 숫자를 지정된 시드로 바꾼다.
+호스트는 Linux x86-64, Docker, NVIDIA 드라이버와 Docker GPU 연동이 필요하다. `misys:final_demo`를 이미 불러온 PC에서는 아래 명령부터 실행한다. 설치 폴더에서 새로 빌드할 때만 원본 `misys:forza_full` 이미지와 호스트의 `bash build.sh`가 필요하다. 실습실 이미지 이름은 `misys:final_demo`다. 아래 명령은 호스트 터미널에서 한 줄씩 실행한다. 각 주행에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기가 한 컨테이너에서 시작되고 종료된다. ROS 환경 설정은 실행기가 처리한다. 숫자 2026은 시험용 시드다. 채점자는 각 줄의 마지막 숫자를 지정된 시드로 바꾼다.
 
 ```bash
 docker run --rm --pull=never --network none misys:final_demo --check
@@ -59,7 +59,7 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - `/home/misys/RouterTLN`에 소스와 Git 이력, Berlin 지도, 제어기와 평가 도구를 설치했다. `/workspace`는 이 저장소를 가리킨다. `/build/el_controller`는 CUDA 경로 탐색과 기하 기반 제어를 수행한다. RaceTLN과 신경망 보정은 사용하지 않는다.
 - `/home/misys`에 이 안내서, `run_demo.sh`, `install_final_demo.sh`, `git_commit_history.txt`, `.routertln-package`와 결과 폴더를 준비했다. `/home/misys/run_demo.sh --check-submission`은 영상과 발표 PDF의 포함 여부도 확인한다.
 - 강의 자료 `final_setting.tar.gz`의 `stack_master/config/SIM/sim.yaml`, `utilities/nodes/race_manager/config/race_manager_params.yaml` 및 `utilities/nodes/race_manager/race_manager/`의 `obstacle_spawner.py`, `report.py`, `scorer.py`를 소스와 ROS 설치 경로에 원본 그대로 배치했다. `stack_master/maps/berlin`과 ROS 설치 경로의 지도는 저장소의 Berlin 폴더를 가리킨다. Gym과 채점 알고리즘에는 팀이 수정한 코드가 없다.
-- 주행 중 제어기는 노이즈를 추가한 LiDAR 스캔과 정적 Berlin 지도만 사용한다. 모든 조건에서 속도 상한은 7.5 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
+- 주행 중 제어기는 노이즈를 추가한 LiDAR 스캔과 정적 Berlin 지도만 사용한다. 모든 조건에서 속도 상한은 8.1 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
 - 차량 위치는 스캔과 지도 벽을 정합해 추정한다. 장애물의 위치·방향·한 변 길이는 원래 해상도의 LiDAR 반사점으로 추정한다. 정사각형 단면을 가정하며 크기는 고정하지 않는다. 가림으로 양쪽 끝이 보이지 않으면 반사점과 직전 관측을 사용한다.
 - 제어기·기록기·RViz는 자차나 장애물의 GT 토픽과 시뮬레이터 TF를 구독하지 않는다. 공식 시뮬레이터와 채점기 내부의 GT 처리는 배포본 그대로다. 기록기는 채점 랩 수를 종료 판정에만 쓰고, 장애물 수와 시드를 제어기에 전달하지 않는다. 화면은 정적 지도와 제어기의 추정값을 보여 준다.
 

@@ -19,7 +19,8 @@ import pristine_panel as panel
 ROOT = panel.repo
 HERE = Path(__file__).resolve().parent
 ARCHIVE_SHA = '261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a'
-SPEED = 7.5
+ARCHIVED_SPEED = 7.5  # final-noise and stable-noise were measured at this cap
+SPEED = 8.1
 LAP_LIMIT_S = {1: 12.0, 3: 12.0, 5: 12.3}
 SIM_CFG = panel.base + '/stack_master/config/SIM'
 RACE = panel.base + '/install/race_manager'
@@ -76,6 +77,13 @@ def demo_mounts(settings, original, count, continuous):
     return mounts
 
 
+def check_runtime(runtime, image):
+    """Review only the launch settings relevant to the fixed offline panel."""
+    if (not re.fullmatch(r'sha256:[a-f0-9]{64}', image) or runtime != dict(
+            image=image, network='none', cpuset='', cpu_quota=0, nano_cpus=0)):
+        raise ValueError('Changed image, network enabled or CPU limit detected')
+
+
 class DemoImage:
     """Pin the submitted image once and use its binary for the entire panel."""
     def __init__(self, tag, archive, output):
@@ -119,6 +127,14 @@ class DemoImage:
                   '-e', 'ROUTERTLN_PANEL=1', *mounts, self.image, str(count), str(seed),
                   stdout=subprocess.PIPE).stdout.decode().strip()
         try:
+            # Check the actual Docker configuration before the timer starts.
+            # Don't keep host paths, environment variables or other metadata.
+            fields = ('{"image":{{json .Image}},"network":{{json .HostConfig.NetworkMode}},'
+                      '"cpuset":{{json .HostConfig.CpusetCpus}},'
+                      '"cpu_quota":{{.HostConfig.CpuQuota}},"nano_cpus":{{.HostConfig.NanoCpus}}}')
+            runtime = json.loads(run('inspect', '-f', fields, cid, stdout=subprocess.PIPE).stdout)
+            check_runtime(runtime, self.image)
+            (folder/'runtime.json').write_text(json.dumps(runtime, indent=2)+'\n')
             with (folder/'demo.log').open('wb') as log:
                 run('start', '-a', cid, stdout=log, stderr=subprocess.STDOUT, timeout=360)
             code = run('inspect', '-f', '{{.State.ExitCode}}', cid, stdout=subprocess.PIPE)

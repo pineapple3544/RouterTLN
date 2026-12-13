@@ -154,7 +154,7 @@ class FinalPanel(unittest.TestCase):
         settings_sha = panel.digest(folder/'settings.json')
         self.assertTrue(manifest['lidar_noise'])
         self.assertEqual(manifest['archive'], panel.ARCHIVE_SHA)
-        self.assertEqual(manifest['max_speed_mps'], panel.SPEED)
+        self.assertEqual(manifest['max_speed_mps'], panel.ARCHIVED_SPEED)
         self.assertEqual([t['n'] for t in timing], [3, 5, 10])
         stages = []
         settings = set()
