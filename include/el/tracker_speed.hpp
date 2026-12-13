@@ -90,6 +90,23 @@ inline float forward_clearance_cap(const State& car,const Boxes& boxes,
   return cap;
 }
 
+// A box behind the next bend can lie outside the straight-ahead sensor
+// corridor. Brake against the remaining path distance as well, preserving
+// the release for a box already alongside. The speed window only constrains
+// the approach; the scanned clearance checks still decide the actual pass.
+// curved_approach_cap 함수는 KN_Yeon 담당
+inline float curved_approach_cap(float station,float ahead,float distance,
+                                 float size,float speed,float brake,float cap){
+  if(station<.05f || ahead<=.34f)return cap;
+  const float release=clamp((1.42f-fminf(station,ahead))/.98f,0.f,1.f);
+  const float edge=distance-.707107f*size;
+  const float space=clamp((edge-.40f)/.65f,0.f,1.f);
+  const float room=fmaxf(0.f,station-.84f-.178f*speed);
+  const float limit=sqrtf(3.93f*3.93f+2.f*fminf(7.45f,brake)*room);
+  if(limit>=cap)return cap;
+  return limit+fmaxf(release,space)*(cap-limit);
+}
+
 // Continue steering down the currently observed path when rolling out
 // a stop. No waypoint beyond the verified prefix may be used as a target.
 struct BrakeGuide {
@@ -179,9 +196,9 @@ inline float steering_reserve_cap(const Frame& frame){
     const float k=fabsf(wrap(frame.ref[j+2].yaw-frame.ref[j-2].yaw))/(4.f*frame.spacing);
     const float sharp=clamp((k-.82f)/.20f,0.f,1.f);
     if(sharp<=0.f)continue;
-    const float pace=4.19f+(1.f-sharp)*2.45f;
-    const float room=fmaxf(0.f,j*frame.spacing-1.13f-.123f*frame.car.v);
-    cap=fminf(cap,sqrtf(pace*pace+2.f*fminf(frame.brake,6.25f)*room));
+    const float pace=4.01f+(1.f-sharp)*2.45f;
+    const float room=fmaxf(0.f,j*frame.spacing-1.29f-.145f*frame.car.v);
+    cap=fminf(cap,sqrtf(pace*pace+2.f*fminf(frame.brake,6.1f)*room));
   }
   return cap;
 }

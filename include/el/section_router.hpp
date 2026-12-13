@@ -129,6 +129,16 @@ class SectionRouter {
     // (actuator delay plus a planner period), then a complete stop. Above
     // the stable tracking range require a stop with a fixed wheel instead.
     const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
+    // A loaded front axle needs less wheel to hold a turn. Correct a
+    // growing sideslip before it consumes the available countersteer.
+    if(envelope && allow_low_speed_preview && plan_valid && car.v>4.1f &&
+       command.speed<car.v-.08f && command.speed>0.f){
+      const float slide=clamp((fabsf(stop_slip_)-.095f)/.11f,0.f,1.f);
+      const float braking=clamp((car.v-command.speed)/.5f,0.f,1.f);
+      const float correction=brake_steer(dyn,command.steer)-command.steer;
+      command.steer=clamp(command.steer+braking*slide*clamp(correction,-.105f,.105f),
+                          -steer_limit,steer_limit);
+    }
     const bool verified=envelope && allow_low_speed_preview && plan_valid &&
         envelope->guide.count>=3 && envelope->guide.count<=scenario::points;
     const auto* guide=verified && car.v<=7.5f ? &envelope->guide : nullptr;

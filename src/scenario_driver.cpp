@@ -481,6 +481,13 @@ bool recover_exit_speed(Action& out,const Path& path,int near,const SeenBoxes& b
     const float room=fmaxf(0,range-.53f-.10f*car.v);
     limit=fminf(limit,sqrtf(passing*passing+2*frame.brake*room));
   }
+  // A feasible passing path can still diverge from the following bend.
+  // Keep steering authority until the body can follow the exit tangent.
+  const float displacement=clamp((fabsf(frame.offset)-.38f)/.52f,0.f,1.f);
+  const auto& tangent=frame.ref[std::min(points-1,int(1.45f/frame.spacing))];
+  const float change=fabsf(wrap(tangent.yaw-car.yaw));
+  const float bend=clamp((change-.34f)/.50f,0.f,1.f);
+  limit=fminf(limit,frame.cap-(frame.cap-3.23f)*displacement*bend);
   if(!exit && path.tight_dynamic)return false;
   if(route.count<6 || !std::isfinite(limit) || limit<=out.command.speed)return false;
   out.envelope.guide=route;
@@ -1685,6 +1692,9 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     const float along=(box.x-car.x)*cs+(box.y-car.y)*sn;
     if(dist<1.35f && (nearest>0 || along>-.55f)){
       const float station=nearest*frame.spacing;
+      if(tracker_only && scan.stamp-box.stamp<.42)
+        out.envelope.command_cap=fminf(out.envelope.command_cap,
+            curved_approach_cap(station,along,dist,box.size,car.v,a.cfg.brake,cap));
       avoid_approach=true;
       tight_pass=tight_pass || !tracker_only || station<(corner_gate && a.boxes.size()>1?4.1f:3.4f);
       approach_cap=fminf(approach_cap,tracker_only?approach_speed(station,envelope.speed,a.cfg.brake):
@@ -1701,7 +1711,10 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     }
   }
   const float turn_reserve=tracker_only?steering_reserve_cap(frame):cap;
-  if(tracker_only)entry_limit=fminf(entry_limit,turn_reserve);
+  if(tracker_only){
+    entry_limit=fminf(entry_limit,turn_reserve);
+    out.envelope.command_cap=fminf(out.envelope.command_cap,turn_reserve);
+  }
   const float observed_approach_cap=approach_cap;
   approach_cap=fminf(approach_cap,provisional_bend_cap);
   // Preserve close-passage resolution and the learned geometry in clutter.

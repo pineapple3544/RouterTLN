@@ -228,6 +228,15 @@ int main(int argc,char** argv){
     check(test_passage({first})<small,"use the measured width when computing side clearance");
     first.stamp=.05;
     check(test_passage({first})==8.1f,"ignore stale faces in the approach cap");
+    const float distant=curved_approach_cap(4.65f,4.2f,.29f,.32f,7.2f,8.35f,8.1f);
+    const float approach_limit=curved_approach_cap(3.55f,3.2f,.29f,.32f,7.2f,8.35f,8.1f);
+    check(approach_limit<distant && distant<8.1f,"brake for a box around a bend");
+    check(curved_approach_cap(2.5f,.28f,.17f,.32f,4.5f,8.35f,8.1f)==8.1f,
+          "release approach speed as the front clears a face");
+    check(curved_approach_cap(1.9f,1.9f,1.3f,.32f,5.f,8.35f,8.1f)==8.1f,
+          "an object outside the upcoming path does not set a speed target");
+    check(curved_approach_cap(2.5f,2.4f,.28f,.36f,5.f,8.35f,2.15f)<=2.15f,
+          "keep a slower pre-existing speed cap");
     const auto stopped=SectionRouter::final_brake(map,{},0.f,{});
     check(stopped.speed==0.f && stopped.steer==0.f,"a stationary shutdown stays at rest");
     State moving=f.car;moving.v=7.35f;moving.yaw_rate=1.5f;moving.steer=.12f;
