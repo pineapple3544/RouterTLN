@@ -25,6 +25,15 @@ bash ./run-berlin.sh 3 2026 --rviz
 bash ./run-berlin.sh 5 2026 --rviz
 ```
 
+### 충돌 후 RViz에서 다시 출발하기
+
+1. `--rviz`로 실행한다. 충돌로 차가 멈추면 RViz 위쪽의 **2D Pose Estimate**를 누른다.
+2. 레이스라인을 따라 충돌 지점보다 **3m를 넘게 뒤쪽**의 빈 차로를 누르고 진행 방향으로 드래그한 뒤 놓는다. 경계 오차를 감안해 3m보다 여유를 둔다. 충돌 지점 앞으로 옮기면 새 세션이 열리지 않는다.
+3. 원본 Gym 브리지가 `/initialpose`를 적용한다. 별도 노드 `manual_relocalization`은 메시지 도착만 감지하고 `/el/reset_memory`에 빈 요청을 한 번 보낸다. 제어기는 직접 위치를 받지 않고 LiDAR로 다시 위치를 추정한다. 요청 결과는 주행 폴더의 `manual-reset.log`에서 확인한다. 주행 중에는 초기화가 거절될 수 있다.
+4. 장애물 배치와 180초 제한은 유지된다. 재배치 직후의 부분 랩은 점수에서 제외한다. 최종 출력은 공식 채점기가 인정한 한 세션 안에서 완주 랩 수와 최고 랩을 함께 고른다.
+
+### 원본 컨테이너에 설치하기
+
 원본 컨테이너에 같은 데모를 설치하는 절차도 호스트에서 시작한다. 원본 이미지가 이미 로컬에 있어야 한다. 아래 예시는 새 컨테이너를 만들며 네트워크에 연결하지 않는다.
 
 ```bash
@@ -74,6 +83,26 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - `src/scenario_driver.cpp`, `src/scenario_plan.cu`, `src/path_reuse.cpp`, `include/el/scenario_plan.hpp`, `include/el/bend_reference.hpp`, `include/el/bend_passage.hpp`, `include/el/chicane.hpp`, `include/el/tracker_clearance.hpp`, `include/el/section_router.hpp`에서 후보 경로, 연속 장애물 통과, 조향과 제동 검사를 처리한다.
 - `CMakeLists.txt`, `src/tracker_only.cpp`, `docker/final-demo/`, `scripts/official_berlin_trial.py`, `experiments/berlin-official/` 및 `tests/`에 빌드, 실행, 노이즈, 회귀 평가와 기록 검증 절차가 있다. 기존 신경망 실험 파일은 비교 이력이며 이번 주행에 사용하지 않는다.
 
+### Git 이력과 담당 범위
+
+최종 주행 코드의 담당 표기는 **KN_Yeon**으로 통일했다. Git 작성자명 `KN_Yeon`과 `pineapple4566`은 동일한 GitHub 계정 `pineapple3544`의 기록이다. 원래 커밋은 보존했고, 아래 표는 구현과 디버깅 근거를 정리했다. 주석 추가와 서식 변경은 기여량 산정에서 제외한다.
+
+| 담당 | 구현 및 검증 | 대표 커밋 |
+|---|---|---|
+| KN_Yeon | CUDA 경로 후보 탐색과 속도 계획, 가려진 코너의 시야 평가 | `3334bd1`, `ef35a65`, `592280f` |
+| KN_Yeon | 장애물 쌍 통과 경로 비교, 조향 전환과 정지 거리 검증 | `915556c`, `d7e553f`, `aeb86ab` |
+| KN_Yeon | LiDAR로 장애물 크기 추정, 팀 노드의 GT·시뮬레이터 TF 입력 제거 | `5b33f9f`, `22b396d` |
+| KN_Yeon | 센서 공백 복구, 가려진 출구의 재계획, 저속 복귀와 반대 조향 검사 | `6ad469d`, `2a6fb3f`, `77282df`, `e6e56d4` |
+| KN_Yeon | 오프라인 설치, 반복 주행 결과 검증, 각 랩과 최종 최고 랩 출력 | `ada8625`, `2fcb3fd`, `a131254` |
+
+**별도 브랜치에 남은 작업** · Git 작성자 `Zoe Kim`이 [Juhwan_Kim-eval-prep](https://github.com/pineapple3544/RouterTLN/tree/Juhwan_Kim-eval-prep)에서 CPU 빌드·장시간 시험과 노이즈 주입을 준비했고(`58bd233`, `b8a9ea8`), [submission/final-demo](https://github.com/pineapple3544/RouterTLN/tree/submission/final-demo)에서 CUDA 설치·GT 점검과 데모 설정을 작업했다(`5305b45`, `9279e2d`, `51289d0`). [test/3080ti-results](https://github.com/pineapple3544/RouterTLN/tree/test/3080ti-results)에는 RTX 3080 Ti의 장애물 수별 시험과 노이즈 비교가 있다(`61893ea`, `08c2813`). 해당 커밋들은 최종 주행 소스에 병합되지 않아 이미지의 Git 이력과 함수별 담당 목록에서 제외했다.
+
+[함수별 담당자와 근거 커밋](RouterTLN/docs/function-owners.csv)에는 주행 코드, 헤더, 실행 도구와 시험 함수의 경로를 기록했다. `docker/final-demo/berlin.rviz`는 수동 재배치 도구를 설정하고 `docker/final-demo/manual_reset.py`가 재배치 알림을 처리한다. `scripts/run_berlin_rviz.sh`는 화면 연결을 준비한다.
+
+### 조향 선택의 근거
+
+평가용 `tracker`는 한 제어기 안에서 관측한 통로 폭, 직전 조향, 다음 장애물의 가시성에 따라 조향식을 선택한다. 열린 경로에서는 조향 지연을 반영해 목표점을 추종하고, 좁은 통로에서는 경로에 더 가깝게 붙는다. 매 랩 고난도 3개 시드 `1915086726`에서는 가려진 두 번째 장애물이 나타나 6랩에서 정지했다. 두 면을 함께 관측하면 출구까지 다시 계획하는 이유다. 일반 5개 시드 `1685762365`의 8랩 정지 이후에는 저속에서 반대로 꺾을 때도 차체가 회전할 공간을 확인한다. 두 시드 모두 최종 시험에서 10랩을 마쳤다. [상황별 분기와 실패 기록](RouterTLN/docs/berlin-steering.md)
+
 ## [자체 평가 결과]
 
 final_demo.mp4에 대응해 제공된 각 주행의 공식 채점 기록이다. 발표 PDF 미첨부.
@@ -89,6 +118,6 @@ final_demo.mp4에 대응해 제공된 각 주행의 공식 채점 기록이다. 
 | obs5_best_lap_time | 10.649 s | 838512855 |
 | obs5_highest_lap_count | 10 | 838512855 |
 
-소스 커밋 `a131254b0aa37cb79f82d59419f7540657f70c68`
+소스 커밋 `c041c9db8f82cb1a80de5fd775f6f75d65c86a4b`
 
 실행 파일 SHA-256 `d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6`

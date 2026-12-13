@@ -18,6 +18,7 @@ root=${RESULTS_DIR:-$PWD/results}
 mkdir -p "$root"
 out=$(mktemp -d "$root/obs$1-seed$2-XXXXXXXX")
 id=$(docker create "${args[@]}" "$image" "$@")
+# finish 함수는 KN_Yeon 담당 (Git 이력 기준)
 finish() {
     code=$?
     trap - EXIT INT TERM

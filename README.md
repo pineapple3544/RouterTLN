@@ -8,11 +8,11 @@ Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지
 
 ## 실습실의 기존 이미지 업데이트
 
-이전 `misys:final_demo` 이미지(소스 `74b2b264` 또는 `e6e56d464`, 발표 PDF 미포함)를 사용 중이라면 실습실 호스트에서 아래 명령을 실행한다. 첫 줄에서 [업데이트 파일](upgrade/README.md)만 내려받는다. 강의 원본 이미지가 없어도 된다.
+이전 `misys:final_demo` 이미지(소스 `74b2b264`, `e6e56d464` 또는 `a131254b0`, 발표 PDF 미포함)를 사용 중이라면 실습실 호스트에서 아래 명령을 실행한다. 첫 줄에서 [업데이트 파일](upgrade/README.md)만 내려받는다. 강의 원본 이미지가 없어도 된다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 -b berlin-laps-a131254 https://github.com/pineapple3544/RouterTLN.git ~/berlin-laps-a131254 &&
-cd ~/berlin-laps-a131254 &&
+git -c advice.detachedHead=false clone --depth 1 -b berlin-pose-c041c9d https://github.com/pineapple3544/RouterTLN.git ~/berlin-pose-c041c9d &&
+cd ~/berlin-pose-c041c9d &&
 bash upgrade.sh
 ```
 

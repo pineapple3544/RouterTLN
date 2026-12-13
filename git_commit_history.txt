@@ -1,3 +1,196 @@
+commit 14a66beb32f98b7e0f99e726c67e351f495100e1
+Merge: 0e71f30 c041c9d
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 18:01:24 2026 +0900
+
+    Integrate the assessed source, manual RViz tool and steering analysis
+
+commit c041c9db8f82cb1a80de5fd775f6f75d65c86a4b
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 18:00:41 2026 +0900
+
+    Index assessed functions with source paths and supporting implementation commits
+
+ docs/function-owners.csv | 653 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 653 insertions(+)
+
+commit 4c7fe175145e7a931f02fe8c169bb1903904deea
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 18:00:06 2026 +0900
+
+    Enable manual RViz re-localization, document steering failures and attribute assessed functions
+
+ README.md                                          | 29 +++++++++++++
+ docker/final-demo/HOME.md                          | 29 +++++++++++++
+ docker/final-demo/README.md                        |  7 ++++
+ docker/final-demo/add_pdf.py                       |  5 +++
+ docker/final-demo/berlin.rviz                      |  2 +
+ docker/final-demo/course.py                        |  4 ++
+ docker/final-demo/demo.py                          |  6 +++
+ docker/final-demo/demo_evidence.py                 |  3 ++
+ docker/final-demo/manual_reset.py                  | 47 ++++++++++++++++++++++
+ docker/final-demo/package.py                       | 37 +++++++++++++++--
+ docker/final-demo/run.sh                           |  1 +
+ docs/berlin-steering.md                            | 32 +++++++++++++++
+ experiments/berlin-official/compare_lidar.py       |  7 ++++
+ experiments/berlin-official/final_panel.py         | 31 ++++++++++++++
+ experiments/berlin-official/final_timing.py        |  7 ++++
+ experiments/berlin-official/lidar_evidence.py      |  7 ++++
+ experiments/berlin-official/lidar_panel.py         | 14 +++++++
+ experiments/berlin-official/noisy_scan.py          |  1 +
+ experiments/berlin-official/panel_timing.py        |  3 ++
+ experiments/berlin-official/pristine_panel.py      |  2 +
+ experiments/berlin-official/run_release.py         |  2 +
+ experiments/berlin-official/stability_report.py    |  8 ++++
+ experiments/berlin-official/stress_panel.py        | 16 ++++++++
+ experiments/berlin-official/strict_panel.py        |  1 +
+ .../berlin-official/summarize_pristine_panel.py    |  1 +
+ include/el/avoid_corridor.hpp                      | 24 +++++++++++
+ include/el/bend_passage.hpp                        | 13 ++++++
+ include/el/bend_reference.hpp                      |  3 ++
+ include/el/chicane.hpp                             | 16 ++++++++
+ include/el/control_timing.hpp                      |  7 ++++
+ include/el/core.hpp                                | 12 ++++++
+ include/el/dynamics.hpp                            |  5 +++
+ include/el/lap_epoch.hpp                           |  2 +
+ include/el/lap_plan.hpp                            | 26 ++++++++++++
+ include/el/lidar_box.hpp                           |  5 +++
+ include/el/map_paths.hpp                           |  4 ++
+ include/el/pair_passage.hpp                        |  6 +++
+ include/el/passage_dynamics.hpp                    |  2 +
+ include/el/passage_field.hpp                       |  6 +++
+ include/el/passage_search.hpp                      |  3 ++
+ include/el/path_residual.hpp                       |  1 +
+ include/el/path_reuse_capture.hpp                  |  3 ++
+ include/el/race_speed.hpp                          |  2 +
+ include/el/scan_filter.hpp                         |  2 +
+ include/el/scan_localizer.hpp                      | 17 ++++++++
+ include/el/scenario_compute.hpp                    |  6 +++
+ include/el/scenario_driver.hpp                     |  2 +
+ include/el/scenario_guide.hpp                      |  1 +
+ include/el/scenario_motion_search.hpp              |  1 +
+ include/el/scenario_plan.hpp                       | 11 +++++
+ include/el/scenario_transition.hpp                 |  3 ++
+ include/el/scenario_visibility.hpp                 | 10 +++++
+ include/el/scenarios.hpp                           |  4 ++
+ include/el/section_router.hpp                      | 20 +++++++++
+ include/el/startup_scans.hpp                       |  3 ++
+ include/el/tracker_clearance.hpp                   | 12 ++++++
+ include/el/tracker_speed.hpp                       | 12 ++++++
+ scripts/official_berlin_trial.py                   |  9 ++++-
+ scripts/score_drive.py                             |  3 ++
+ src/core.cpp                                       | 28 +++++++++++++
+ src/dataset.cpp                                    |  9 +++++
+ src/node.cpp                                       | 13 ++++++
+ src/path_residual_geometry.cpp                     |  6 +++
+ src/path_reuse.cpp                                 |  2 +
+ src/scenario_driver.cpp                            | 46 +++++++++++++++++++++
+ src/scenario_plan.cu                               |  9 +++++
+ src/tracker_only.cpp                               |  6 +++
+ tests/berlin_graph_fixture.py                      |  2 +
+ tests/berlin_parallel_test.py                      |  9 +++++
+ tests/berlin_retry_test.py                         |  8 ++++
+ tests/checkpoint_tests.cpp                         |  2 +
+ tests/chicane.cpp                                  | 24 +++++++++++
+ tests/demo_lap_output_test.py                      |  4 ++
+ tests/demo_package_test.py                         | 12 +++++-
+ tests/final_panel_test.py                          | 30 ++++++++++++++
+ tests/hybrid_control.cpp                           |  2 +
+ tests/installed_panel_test.py                      |  5 +++
+ tests/lap_epoch.cpp                                |  1 +
+ tests/lidar_box.cpp                                |  4 ++
+ tests/lidar_report_test.py                         |  6 +++
+ tests/memory_replay.cpp                            |  5 +++
+ tests/path_residual_model.cpp                      |  1 +
+ tests/scan_localizer_test.cpp                      |  6 +++
+ tests/scenario_compute.cpp                         |  2 +
+ tests/scenario_cuda.cpp                            |  1 +
+ tests/scenario_geometry.cpp                        |  2 +
+ tests/scenario_pair_passage.cpp                    |  4 ++
+ tests/scenario_residual_gate.cpp                   |  1 +
+ tests/scenario_transition.cpp                      |  2 +
+ tests/scenario_visibility.cpp                      |  2 +
+ tests/stress_panel_test.py                         | 20 +++++++++
+ tests/teacher_tests.cpp                            |  2 +
+ tests/test_score_drive.py                          | 10 +++++
+ tests/tests.cpp                                    |  4 ++
+ tests/tracker_only.cpp                             |  1 +
+ tests/tracker_speed.cpp                            |  2 +
+ 96 files changed, 846 insertions(+), 5 deletions(-)
+
+commit 1769b3fa1380340c0c532f315fa67eb3de2a685b
+Merge: 2fcb3fd a131254
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 17:47:12 2026 +0900
+
+    Bring the per-lap demo output into the documented controller source
+
+commit 0e71f300af3c097ca96179f81f675e33b645bb75
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 17:33:01 2026 +0900
+
+    Refresh the offline kit and support lap display updates from either previous Berlin image
+
+ README.md                     |   8 ++++----
+ offline/README.md             |   4 +++-
+ offline/SHA256SUMS            |   6 +++---
+ offline/install_final_demo.sh | Bin 83980998 -> 83980998 bytes
+ offline/package.json          |   2 +-
+ upgrade/Dockerfile            |  10 +++++++---
+ upgrade/README.md             |  24 +++++++++++++++++-------
+ upgrade/SHA256SUMS            |   8 ++++----
+ upgrade/install_final_demo.sh | Bin 83980998 -> 83980998 bytes
+ upgrade/package.json          |   2 +-
+ upgrade/upgrade.sh            |  32 +++++++++++++++++++-------------
+ 11 files changed, 59 insertions(+), 37 deletions(-)
+
+commit 07e76abc9d9b1f82ee4488e793fb9ce24790b95d
+Merge: 8042601 a131254
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 17:30:14 2026 +0900
+
+    Include end-of-run best lap and per-crossing timing in the Berlin launcher
+
+commit a131254b0aa37cb79f82d59419f7540657f70c68
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 17:29:39 2026 +0900
+
+    Print each race manager lap as it finishes and show the selected best lap after shutdown
+
+ docker/final-demo/HOME.md     |  2 ++
+ docker/final-demo/demo.py     | 43 +++++++++++++++++++++++++++----------
+ tests/demo_lap_output_test.py | 49 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 83 insertions(+), 11 deletions(-)
+
+commit 8042601094efcdfb8f4e47e69f8f6b73d89b0fa0
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 17:22:25 2026 +0900
+
+    Distribute a standalone offline update for the previous Berlin demo image
+
+ README.md                       |  12 +++++++++
+ upgrade/.gitattributes          |   2 ++
+ upgrade/.gitignore              |   1 +
+ upgrade/Dockerfile              |  25 ++++++++++++++++++
+ upgrade/Dockerfile.dockerignore |   3 +++
+ upgrade/README.md               |  46 +++++++++++++++++++++++++++++++++
+ upgrade/SHA256SUMS              |   7 +++++
+ upgrade/install_final_demo.sh   | Bin 0 -> 83980998 bytes
+ upgrade/package.json            |  15 +++++++++++
+ upgrade/run.sh                  |  38 +++++++++++++++++++++++++++
+ upgrade/run_berlin_rviz.sh      |  55 ++++++++++++++++++++++++++++++++++++++++
+ upgrade/upgrade.sh              |  51 +++++++++++++++++++++++++++++++++++++
+ 12 files changed, 255 insertions(+)
+
+commit 448179bb13468563ec447e697b4354e94d8ae358
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:54:51 2026 +0900
+
+    Refresh team contribution history through the offline release
+
+ git_commit_history.txt | 2379 +++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 1757 insertions(+), 622 deletions(-)
+
 commit 4603163e895b946683bd3dbfd5179cab93acc76a
 Author: pineapple4566 <nyko2006@gmail.com>
 Date:   Sun Dec 13 16:54:07 2026 +0900
