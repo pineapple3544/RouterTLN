@@ -65,6 +65,12 @@ def assets(directory):
     with (directory/'ego.urdf').open('wb') as f:
         subprocess.run(['xacro', str(MODEL)], stdout=f, check=True)
     m = json.loads(pathlib.Path('/workspace/maps/berlin/global_waypoints.json').read_text())
+    route = m['global_traj_wpnts_iqp']['wpnts']
+    first = route[0]
+    with (directory/'finish.txt').open('w') as f:
+        print(first['psi_rad'], first['d_left'], first['d_right'], file=f)
+        for p in route:
+            print(p['x_m'], p['y_m'], p['s_m'], file=f)
     with (directory/'route.txt').open('w') as f:
         for p in m['global_traj_wpnts_iqp']['wpnts']:
             print(p['x_m'], p['y_m'], file=f)

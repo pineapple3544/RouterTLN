@@ -24,6 +24,8 @@ def rviz_command(course):
     view = VIEW
     if course:
         view = COURSE/'berlin.rviz'
+    # The standalone viewer already supplied a complete display environment.
+    if course or not os.environ.get('BERLIN_DISPLAY_DIR'):
         prefix = ['env', f'BERLIN_DISPLAY_DIR={COURSE}',
                   f'AMENT_PREFIX_PATH={COURSE}:' + os.environ['AMENT_PREFIX_PATH'],
                   f'LD_LIBRARY_PATH={COURSE}/lib:' + os.environ['LD_LIBRARY_PATH']]
