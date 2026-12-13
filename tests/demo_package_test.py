@@ -35,10 +35,13 @@ class DemoEvidenceTest(unittest.TestCase):
             (d/'stage10.json').write_text(json.dumps({'passed': True, 'rows': []}))
             self.assertIn('미측정', demo.evidence(d, None, 'candidate'))
 
-    def test_display_uses_the_controllers_noisy_scan(self):
+    def test_display_uses_estimates_in_map_frame(self):
         import demo as runner
         text = runner.VIEW.read_text()
-        self.assertIn('Value: /evaluation/scan_noise\n', text)
+        self.assertIn('Value: /el/lidar_view\n', text)
+        self.assertIn('Value: /map\n', text)
+        for forbidden in ('/evaluation/scan_noise', '/tf', '/car_state/', '/sim/obstacles'):
+            self.assertNotIn(forbidden, text)
         self.assertNotIn('Value: /scan\n', text)
         self.assertNotIn('Value: /initialpose\n', text)
         self.assertNotIn('Value: /goal_pose\n', text)

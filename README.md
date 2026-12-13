@@ -2,9 +2,9 @@
 
 Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치와 장애물을 추정한다. 직선, 코너, 장애물 회피에 하나의 기하 기반 제어기를 사용한다. 평가용 빌드는 신경망을 불러오지 않는다.
 
-**노이즈를 적용한 로컬 평가 142회 모두 충돌이나 위치 재설정 없이 10랩을 완주했다.** 일반 54회와 고난도 두 시험 각 44회, 총 1,420랩이다. 같은 Docker 이미지와 제어 설정을 고정하고 장애물 배치만 바꿨다.
+주행용 제어기는 노이즈를 적용한 LiDAR 스캔만 구독한다. 정적 Berlin 지도와 스캔을 맞춰 차량 위치를 추정하고, 장애물의 보이는 면과 외곽을 이용해 위치·방향·한 변 길이를 추정한다. 정사각형 단면을 가정하며 크기를 미리 지정하지 않는다. 공식 시뮬레이터와 채점기 내부 처리는 유지한다. 제어기, 기록기, RViz는 정답 위치·장애물 토픽과 시뮬레이터 TF를 읽지 않는다.
 
-[설치와 실행](docker/final-demo/README.md) · [평가 방법과 전체 결과](experiments/berlin-official/stable-noise/README.md) · [최종 요약 CSV](experiments/berlin-official/stable-noise/final-summary.csv) · [단계별 CSV](experiments/berlin-official/stable-noise/stages.csv) · [사용한 설정](experiments/berlin-official/stable-noise/settings.json)
+[설치와 실행](docker/final-demo/README.md) · [크기 추정 코드](include/el/lidar_box.hpp) · [검증 절차](experiments/berlin-official/lidar_panel.py)
 
 ## 오프라인 실행
 
@@ -30,11 +30,15 @@ bash run.sh 5 2026
 
 주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
 
-실습실 PC에서 RViz 창이 닫히거나 `/tmp/demo-xauth` 로그 복사 오류가 발생하면 [별도 화면 실행기](scripts/run_berlin_rviz.sh)를 사용한다. [실행 방법](docker/final-demo/README.md#실습실에서-rviz-창이-바로-닫힐-때)에 따라 이미지 재빌드 없이 `bash run_berlin_rviz.sh 5 2026`으로 주행할 수 있다.
+화면에서는 파란 차체와 화살표가 추정 위치와 방향, 주황색 상자가 추정 장애물, 분홍색 점이 LiDAR 반사점을 나타낸다. [Rootless Docker에서 화면 실행하기](docker/final-demo/README.md)
 
-## 장애물 수별 최종 기록
+## LiDAR 크기 추정 버전의 평가 기준
 
-모든 조건은 3회를 통과한 뒤 5회로 확장했다. 일반은 1·3·5개 모두 10회로 한 번 더 확장했다. 고난도는 1개를 5회에서 마치고 3·5개만 10회로 확장했다. 아래 표는 각 조건의 **마지막 단계**에 해당한다. 5회면 50랩, 10회면 100랩을 사용했다. 첫 랩과 감속으로 늦어진 랩도 포함했다.
+일반과 두 고난도 시험에서 장애물 1·3·5개를 각각 3회, 5회, 10회 순으로 주행한다. 아홉 그룹이 모두 통과해야 다음 단계로 넘어간다. 일반은 1·3개 각각 평균 12초 미만, 5개 12.3초 미만이 목표다. 고난도는 각각 평균 12.5초 이하가 목표다. 그룹별로 10랩 완주율 99% 이상과 제어 연산 평균 15ms 이하를 함께 확인한다.
+
+## 이전 고정 크기 버전의 기록
+
+이전 버전은 일반 54회와 두 고난도 시험 각 44회를 주행했다. 고난도 1개는 5회 단계에서 마쳤다. 다음 표와 그림은 [이전 버전의 평가 결과](experiments/berlin-official/stable-noise/README.md)다.
 
 | 조건 | 장애물 | 10랩 완주 | 최단(초) | 평균(초) | 최장(초) | P95(초) | 제어 연산(ms) | 명령 간격(ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -56,7 +60,7 @@ bash run.sh 5 2026
 
 시드와 추가 노이즈의 세기는 로컬 평가용이다. 실습실의 미공개 조건에서 같은 완주율을 보장하지 않는다. [주행별 기록과 제어 지연 분석](experiments/berlin-official/stable-noise/README.md)에 배치 수가 달라진 랩, 제어 시간 분포와 별도 실행 결과를 담았다. 본 평가 이후 시드 `2026`에서 논리 CPU를 4개로 제한한 첫 시도는 정지로 시간 초과됐다. 제한을 해제한 재시험과 같은 제한으로 반복한 재시험은 모두 10랩을 완주했다.
 
-## 고난도에서 달라진 점
+### 이전 버전에서 고난도 주행을 개선한 방법
 
 [이전 버전 7404e31](https://github.com/pineapple3544/RouterTLN/commit/7404e3114e289b1d671fd6ce998539625bf4cba8)은 고난도 기본 18회 중 4회에서 장애물 앞에 멈춘 채 제한 시간에 도달했다. 같은 18회에서 이번에는 180랩을 모두 완주했다. [네 배치의 전후 기록](experiments/berlin-official/stable-noise/prior-stress.json)과 [일반 평가의 이전 기록](experiments/berlin-official/final-noise/)을 함께 남겼다.
 

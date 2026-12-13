@@ -11,11 +11,12 @@ docker run --rm --pull=never --network none --gpus all --init misys:final_demo 3
 docker run --rm --pull=never --network none --gpus all --init misys:final_demo 5 2026
 ```
 
-RViz를 함께 띄우고 기록을 보관하려면 X11 데스크톱에서 다음을 실행한다. 이 명령은 이미지에 들어 있는 호스트 실행기를 꺼낸다. GUI 없이 기록만 남기려면 각 명령의 `--rviz`를 뺀다. 결과는 현재 폴더 아래 `results`의 주행별 폴더에 저장된다. 위의 `--rm` 예시는 터미널에 요약만 남긴다. RViz에서 파란 화살표는 차량, 주황색 표식은 장애물, 분홍색 점은 제어기가 수신하는 노이즈 적용 LiDAR다.
+RViz를 함께 띄우고 기록을 보관하려면 X11 데스크톱에서 다음을 실행한다. 이 명령은 이미지에 들어 있는 호스트 실행기를 꺼낸다. GUI 없이 기록만 남기려면 각 명령의 `--rviz`를 뺀다. 결과는 현재 폴더 아래 `results`의 주행별 폴더에 저장된다. 위의 `--rm` 예시는 터미널에 요약만 남긴다. 파란 차체와 화살표는 추정한 위치와 방향이다. 주황색 상자는 LiDAR로 인식한 장애물이다. 관측이 부족하면 상자가 나타나지 않을 수 있다. 분홍색 점은 노이즈를 적용한 LiDAR 반사점이다.
 
 ```bash
 id=$(docker create --pull=never misys:final_demo)
 docker cp "$id:/home/misys/RouterTLN/docker/final-demo/run.sh" ./run-berlin.sh
+docker cp "$id:/home/misys/RouterTLN/scripts/run_berlin_rviz.sh" ./run_berlin_rviz.sh
 docker rm "$id"
 bash ./run-berlin.sh 1 2026 --rviz
 bash ./run-berlin.sh 3 2026 --rviz
@@ -58,13 +59,15 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - `/home/misys/RouterTLN`에 소스와 Git 이력, Berlin 지도, 제어기와 평가 도구를 설치했다. `/workspace`는 이 저장소를 가리킨다. `/build/el_controller`는 CUDA 경로 탐색과 기하 기반 제어를 수행한다. RaceTLN과 신경망 보정은 사용하지 않는다.
 - `/home/misys`에 이 안내서, `run_demo.sh`, `install_final_demo.sh`, `git_commit_history.txt`, `.routertln-package`와 결과 폴더를 준비했다. `/home/misys/run_demo.sh --check-submission`은 영상과 발표 PDF의 포함 여부도 확인한다.
 - 강의 자료 `final_setting.tar.gz`의 `stack_master/config/SIM/sim.yaml`, `utilities/nodes/race_manager/config/race_manager_params.yaml` 및 `utilities/nodes/race_manager/race_manager/`의 `obstacle_spawner.py`, `report.py`, `scorer.py`를 소스와 ROS 설치 경로에 원본 그대로 배치했다. `stack_master/maps/berlin`과 ROS 설치 경로의 지도는 저장소의 Berlin 폴더를 가리킨다. Gym과 채점 알고리즘에는 팀이 수정한 코드가 없다.
-- 입력은 LiDAR 신호와 정적 지도다. 주행마다 같은 속도 상한 7.5 m/s와 같은 설정을 쓴다. 주행용 LiDAR에는 평가용 노드가 추가 노이즈를 넣는다. 공식 센서 노이즈의 크기는 비공개다. GT 위치와 장애물은 시뮬레이터, 채점, 기록 및 RViz 표시용이다. 제어기가 정답 위치, 장애물 배치, 시드 또는 장애물 수를 전달받지 않는다. 장애물 크기는 강의 설정과 같은 한 변 0.30m를 모든 구간에 가정하며, 각 장애물의 정답 크기나 자세를 주행 중 조회하지 않는다.
+- 주행 중 제어기는 노이즈를 추가한 LiDAR 스캔과 정적 Berlin 지도만 사용한다. 모든 조건에서 속도 상한은 7.5 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
+- 차량 위치는 스캔과 지도 벽을 정합해 추정한다. 장애물의 위치·방향·한 변 길이는 원래 해상도의 LiDAR 반사점으로 추정한다. 정사각형 단면을 가정하며 크기는 고정하지 않는다. 가림으로 양쪽 끝이 보이지 않으면 반사점과 직전 관측을 사용한다.
+- 제어기·기록기·RViz는 자차나 장애물의 GT 토픽과 시뮬레이터 TF를 구독하지 않는다. 공식 시뮬레이터와 채점기 내부의 GT 처리는 배포본 그대로다. 기록기는 채점 랩 수를 종료 판정에만 쓰고, 장애물 수와 시드를 제어기에 전달하지 않는다. 화면은 정적 지도와 제어기의 추정값을 보여 준다.
 
 ## [내부 조사가 요구되는 파일들]
 
 아래 경로는 모두 `/home/misys/RouterTLN`의 Git 이력에 속한다. 실제 작성자와 파일별 변경량은 `git -C /home/misys/RouterTLN log --stat` 및 `/home/misys/git_commit_history.txt`에서 확인한다.
 
-- `src/node.cpp`, `src/core.cpp`, `include/el/scan_filter.hpp`, `include/el/scan_localizer.hpp`에서 센서 입력, 점유 지도, 위치 추정과 연산 제한을 처리한다.
+- `src/node.cpp`, `src/core.cpp`, `include/el/scan_filter.hpp`, `include/el/lidar_box.hpp`, `include/el/scan_localizer.hpp`에서 센서 입력, 점유 지도, 위치 추정과 연산 제한을 처리한다.
 - `src/scenario_driver.cpp`, `src/scenario_plan.cu`, `src/path_reuse.cpp`, `include/el/scenario_plan.hpp`, `include/el/bend_reference.hpp`, `include/el/bend_passage.hpp`, `include/el/chicane.hpp`, `include/el/tracker_clearance.hpp`, `include/el/section_router.hpp`에서 후보 경로, 연속 장애물 통과, 조향과 제동 검사를 처리한다.
 - `CMakeLists.txt`, `src/tracker_only.cpp`, `docker/final-demo/`, `scripts/official_berlin_trial.py`, `experiments/berlin-official/` 및 `tests/`에 빌드, 실행, 노이즈, 회귀 평가와 기록 검증 절차가 있다. 기존 신경망 실험 파일은 비교 이력이며 이번 주행에 사용하지 않는다.
 
