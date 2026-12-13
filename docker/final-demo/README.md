@@ -152,15 +152,19 @@ docker run --rm --network none --pull=never misys:final_demo --check-submission
 
 ## 같은 이미지로 단계별 평가하기
 
-위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. `runs/replay`와 `runs/replay-report`는 새 폴더 이름을 쓴다. 중단된 실행은 미완성 주행 폴더가 없을 때만 첫 명령에 `--resume`을 붙여 이어갈 수 있다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다. 마지막 두 명령은 원본 로그를 이용해 LiDAR 측정 분포, ROS 구독 정보, 최종 단계 첫 주행의 첫 랩 그림을 생성하고 검증한다.
+위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. `runs/replay`와 `runs/replay-report`는 새 폴더 이름을 쓴다. 중단된 실행은 미완성 주행 폴더가 없을 때만 첫 명령에 `--resume`을 붙여 이어갈 수 있다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다. 이후 LiDAR 추정 크기·ROS 구독·첫 랩 그림·동시 주행 시간·센서 간격과 기존 버전의 시드별 비교를 기록하고 재검증한다.
 
 ```bash
 exp=experiments/berlin-official
-python3 -B "$exp/lidar_panel.py" runs/replay --archive runs/final_setting.tar.gz --demo-image misys:final_demo
+python3 -B "$exp/lidar_panel.py" runs/replay --archive runs/final_setting.tar.gz --demo-image misys:final_demo --jobs 2
 python3 -B "$exp/lidar_panel.py" runs/replay --verify --compact runs/replay-report
 python3 -B "$exp/stability_report.py" runs/replay-report --verify
 python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report
 python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report --verify
+python3 -B "$exp/panel_timing.py" runs/replay --csv runs/replay-report/intervals.csv
+python3 -B "$exp/panel_timing.py" runs/replay --csv runs/replay-report/intervals.csv --verify
+python3 -B "$exp/compare_lidar.py" --current runs/replay-report
+python3 -B "$exp/compare_lidar.py" --current runs/replay-report --verify
 ```
 
 일반, 공식 규칙 고난도, 매 랩 고난도에 장애물 1·3·5개를 각각 3회씩 적용한다. 아홉 그룹이 모두 통과해야 5회, 10회로 확장한다. 각 단계는 새로운 시드를 사용한다. 총 주행 수는 27회, 45회, 90회로 모두 162회다. 최종 표는 마지막 단계만 사용한다.
@@ -169,6 +173,8 @@ python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report --verify
 - 두 고난도 시험은 장애물 개수별 평균이 각각 12.5초 이하여야 한다.
 - 각 그룹에서 10랩 무충돌 완주율 99% 이상과 평균 제어 연산 시간 15ms 이하를 요구한다. 반올림 전의 기록으로 판정한다. 가장 빠른 랩과 가장 느린 랩도 별도로 기록한다.
 
-시뮬레이터는 한 번에 하나만 실행한다. 주행 전마다 Docker가 실제로 적용한 이미지 ID, 네트워크 격리와 CPU 제한 여부를 확인하고 각 주행의 `runtime.json`과 단계별 JSON에 기록한다. 이 시험에서는 CPU 할당량과 코어 수를 제한하지 않는다. 일반과 공식 규칙 고난도에서는 주행 파일을 마운트하지 않는다. 매 랩 고난도는 장애물 조합 목록만 바꾼 설정 사본을 읽기 전용으로 전달하는 별도 시험이다. 채점 코드는 모두 동일하다.
+호스트의 평가 도구는 기본적으로 한 번에 하나씩 실행한다. `--jobs 2`를 붙이면 같은 장애물 수에서 최대 두 개의 독립 컨테이너를 병렬 실행한다. 두 시뮬레이터는 네트워크와 ROS 통신을 서로 공유하지 않으며 같은 GPU와 호스트 CPU를 사용한다. 어느 한 주행이 실패하면 이미 시작한 주행의 기록까지 저장하고 멈춘다. 단계별 판정은 주행을 제출한 순서로 다시 정렬해 계산한다. 실습실에서 한 번씩 달릴 때는 `bash run.sh` 명령을 사용한다.
+
+주행 전마다 Docker가 실제로 적용한 이미지 ID, 네트워크 격리와 CPU 제한 여부를 확인하고 각 주행의 `runtime.json`과 단계별 JSON에 기록한다. 이 시험에서는 CPU 할당량과 코어 수를 제한하지 않는다. 일반과 공식 규칙 고난도에서는 주행 파일을 마운트하지 않는다. 매 랩 고난도는 장애물 조합 목록만 바꾼 설정 사본을 읽기 전용으로 전달하는 별도 시험이다. 채점 코드는 모두 동일하다.
 
 주행과 주행 사이에 중단됐다면 첫 명령에 `--resume`을 붙인다. 이미지와 설정을 대조하고 저장된 주행을 다시 검증한다. 미완주 기록을 덮어쓰지 않는다. 제어기나 설정을 변경했다면 새 경로에서 첫 단계부터 실행한다.

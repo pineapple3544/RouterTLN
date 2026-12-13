@@ -1,8 +1,11 @@
-"""Run the frozen noisy LiDAR image serially: 3, 5, 10 trials per group."""
+"""Run the frozen noisy LiDAR image with one or two isolated simulators: 3, 5, 10 trials per group."""
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from itertools import groupby
 import shutil
 import tempfile
 from pathlib import Path
+from threading import Lock
 
 import final_panel as p
 import final_timing
@@ -10,6 +13,7 @@ import stability_report
 import stress_panel as stress
 
 MODES = ('regular', *stress.MODES)
+_settings_lock = Lock()
 
 
 def tests(mode, n):
@@ -97,10 +101,11 @@ def drive(root, n, case, demo, verify):
         row.update(verified_layouts=stress.inspect_layout(run, case), aim=case['aim'])
     compare_or_save(record, row, verify)
     settings = root/'settings.json'
-    if not verify and not settings.exists():
-        shutil.copy2(run/'drive/settings.json', settings)
-    if row['settings_sha256'] != p.digest(settings):
-        raise ValueError('Controller parameters have changed between trials')
+    with _settings_lock:
+        if not verify and not settings.exists():
+            shutil.copy2(run/'drive/settings.json', settings)
+        if row['settings_sha256'] != p.digest(settings):
+            raise ValueError('Controller parameters have changed between trials')
     if not row['completed']:
         raise ValueError(f"Failed {run}: {row['reason']}, {len(row['laps'])} laps")
     print(f"End {n=} {mode} obs{k} seed={seed} mean={p.summarize([row])['lap_s']:.4f} "
@@ -146,14 +151,46 @@ def compact(root, output):
     stability_report.export(output, True)
 
 
-def run(root, demo, verify, through):
+def paired_cases(cases, task):
+    """Finish the current obstacle count before starting another.
+
+    Only submit the next draw when a slot is free. If either draw fails,
+    keep the other log, stop issuing work, and propagate the failure.
+    """
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for _, group in groupby(cases, key=lambda case: case['count']):
+            jobs = {}
+            while True:
+                while len(jobs) < 2:
+                    case = next(group, None)
+                    if case is None:
+                        break
+                    jobs[pool.submit(task, case)] = case
+                if not jobs:
+                    break
+                done, _ = wait(jobs, return_when=FIRST_COMPLETED)
+                for job in done:
+                    yield jobs.pop(job), job.result()
+
+
+def run(root, demo, verify, through, jobs=1):
+    if jobs not in (1, 2):
+        raise ValueError('Choose one or two isolated simulators')
     history = {mode: [] for mode in MODES}
     for n in stress.STAGES:
         check_inputs(root)
         rows = {}
-        for case in schedule(n):
+
+        def execute(case):
+            return drive(root, n, case, demo, verify)
+
+        if jobs == 2 and not verify:
+            results = paired_cases(schedule(n), execute)
+        else:
+            results = ((case, execute(case)) for case in schedule(n))
+        for case, row in results:
             key = case['mode'], case['count'], case['seed']
-            rows[key] = drive(root, n, case, demo, verify)
+            rows[key] = row
         check_inputs(root)
         passed = [stage(root, n, mode, rows, history[mode], verify) for mode in MODES]
         if not all(passed):
@@ -177,6 +214,8 @@ def main():
     parser.add_argument('--archive', type=Path, default=p.ROOT.parent/'final_setting.tar.gz')
     parser.add_argument('--demo-image', default='misys:final_demo')
     parser.add_argument('--through', type=int, choices=stress.STAGES, default=10)
+    parser.add_argument('--jobs', type=int, choices=(1, 2), default=1,
+                        help='Maximum simultaneous offline containers per obstacle count')
     parser.add_argument('--compact', type=Path)
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--resume', action='store_true')
@@ -186,7 +225,7 @@ def main():
     if args.through != 10 and args.compact:
         parser.error('Compact reports require all stages')
     demo = prepare(root, args.demo_image, args.archive.resolve(), args.resume, args.verify)
-    run(root, demo, args.verify, args.through)
+    run(root, demo, args.verify, args.through, args.jobs)
     if args.compact:
         compact(root, args.compact.resolve())
 
