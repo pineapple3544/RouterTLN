@@ -117,7 +117,7 @@ class Controller:public rclcpp::Node {
       cfg.plan_age=declare_parameter<double>("scenario_max_age_s",.55);
       cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",scenario_tracker_only_?11.8:cfg.lateral_accel);
       cfg.accel=declare_parameter<double>("scenario_accel",scenario_tracker_only_?9.3:cfg.accel);
-      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?7.8:cfg.brake);
+      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?8.35:cfg.brake);
       cfg.position_step=declare_parameter<double>("scenario_position_step_m",.20);
       cfg.assume_passable=declare_parameter<bool>("scenario_assume_passable",false);
       cfg.visibility_enabled=declare_parameter<bool>("scenario_visibility",true);
@@ -488,6 +488,8 @@ class Controller:public rclcpp::Node {
         if(action.residual_evaluated)tracker_fallback=&action.base;
       }
       auto smoothing=transition_options_;
+      if(scenario_tracker_only_ && action.reference_lateral>0)
+        smoothing.lateral_accel=action.reference_lateral;
       if(compute_.level()!=scenario::ComputeLevel::fixed){
         smoothing_budget_allowed=compute_.allow_smoothing((steady()-begin)*1000,deadline_);
         if(!smoothing_budget_allowed){smoothing.entry=false;smoothing.exit=false;}

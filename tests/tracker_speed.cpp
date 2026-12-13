@@ -54,6 +54,16 @@ int main(int argc,char** argv){
         "prefer the open outside on either turn direction");
   check(setup_bias(.35f,.9f,1.f,.75f)==0 && setup_bias(1.1f,.9f,.60f,.75f)==0,
         "no turn preference on a straight or into a narrow side");
+  {
+    const float a=11.8f,full=reference_lateral_request(a,2.8f,.05f,-.03f);
+    check(full>a && full<=1.25f*a,"bounded open-reference steering request");
+    check(reference_lateral_request(a,1.1f,0,0)==a &&
+          reference_lateral_request(a,3.f,-.18f,0)==a &&
+          reference_lateral_request(a,3.f,0,.12f)==a &&
+          reference_lateral_request(a,NAN,0,0)==a,"no excess request without observation and alignment");
+    check(reference_lateral_request(a,1.8f,.05f,-.03f)<full &&
+          reference_lateral_request(a,3.f,-.05f,.03f)==full,"continuous and symmetric transition");
+  }
   const float base=clearance_pace(.15f,.12f,false,false);
   check(base==clearance_pace(.15f,.12f,true,true) &&
         base==clearance_pace(.15f,-.4f,true,false),"no pace increase without steering and braking reserves");

@@ -1532,22 +1532,6 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   approach_cap=fminf(approach_cap,provisional_bend_cap);
   // Preserve close-passage resolution and the learned geometry in clutter.
   if(tight_pass && spacing>station_step)frame=frame_for(t,widths,car,cap,a.cfg);
-  // Use extra cornering capacity only on a well observed, wide reference
-  // line. At obstacles and during a large tracking error use the nominal limit.
-  if(tracker_only && !avoid_approach && fabsf(frame.offset)<.18f && fabsf(slip)<.12f){
-    float verified=0;
-    for(int j=1;j<points && j*frame.spacing<=2.8f;++j){
-      const auto& r=frame.ref[j];State pose{r.x,r.y,r.yaw};
-      if(footprint(m,pose,.23f)>.5f || gym_front_blocked(m,pose,.16f))break;
-      const float nx=-sinf(r.yaw),ny=cosf(r.yaw);
-      if(!recently_free(m,r.x+.20f*nx,r.y+.20f*ny,scan.stamp) ||
-         !recently_free(m,r.x-.20f*nx,r.y-.20f*ny,scan.stamp))break;
-      verified=j*frame.spacing;
-    }
-    const float room=clamp((verified-1.f)/1.6f,0.f,1.f);
-    frame.lateral_accel+=room*fmaxf(0.f,fminf(.22f*a.cfg.lateral_accel,
-                            .72f*Vehicle{}.mu*9.81f-a.cfg.lateral_accel));
-  }
   const float request_period=tracker_only?envelope.period:a.cfg.request_period;
   // A new face can change the reachable side before the next periodic
   // request. Refresh the measured gates on this scan in a tight bend.
@@ -1797,8 +1781,25 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
       return out;
     }
   }
-  if(tracker_only && !corner_gate && !avoid_approach && !forward_obstacle &&
-     reference_command(frame,m,a.previous_command,slip,scan.stamp,out))return out;
+  if(tracker_only && !corner_gate && !avoid_approach && !forward_obstacle){
+    // Do not raise the planner or obstacle-passage limits. The open-line
+    // request is local to this tick, including any guard steering offset.
+    float verified=0;
+    for(int j=1;j<points && j*frame.spacing<=2.8f;++j){
+      const auto& r=frame.ref[j];State pose{r.x,r.y,r.yaw};
+      if(footprint(m,pose,.23f)>.5f || gym_front_blocked(m,pose,.16f))break;
+      const float nx=-sinf(r.yaw),ny=cosf(r.yaw);
+      if(!recently_free(m,r.x+.20f*nx,r.y+.20f*ny,scan.stamp) ||
+         !recently_free(m,r.x-.20f*nx,r.y-.20f*ny,scan.stamp))break;
+      verified=j*frame.spacing;
+    }
+    Frame open=frame;
+    open.lateral_accel=reference_lateral_request(frame.lateral_accel,verified,frame.offset,slip);
+    if(reference_command(open,m,a.previous_command,slip,scan.stamp,out)){
+      out.reference_lateral=open.lateral_accel;
+      return out;
+    }
+  }
   bool motion_path=active_ok && a.active.candidate>=candidates;
   // Keep a connected motion path on open turns. Re-solve a constrained
   // exit when the cross-section narrows or there is no usable path.

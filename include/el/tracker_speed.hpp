@@ -13,6 +13,17 @@ inline float braking_cap(float distance,float brake){
   const float delay_speed=brake*brake_delay;
   return fmaxf(0.f,sqrtf(delay_speed*delay_speed+2*brake*fmaxf(0.f,distance-stop_margin))-delay_speed);
 }
+// This is a kinematic steering request, not a change in tyre friction.
+// Raise it only when both shoulders of the reference are observed, the
+// axle is on course and the measured motion follows the body heading.
+// The two independent stopping rollouts still use the original vehicle.
+inline float reference_lateral_request(float nominal,float verified,float offset,float slip){
+  if(!std::isfinite(verified) || !std::isfinite(offset) || !std::isfinite(slip))return nominal;
+  const float room=clamp((verified-1.2f)/1.4f,0.f,1.f);
+  const float centered=clamp((.18f-fabsf(offset))/.08f,0.f,1.f);
+  const float settled=clamp((.12f-fabsf(slip))/.06f,0.f,1.f);
+  return nominal*(1.f+.24f*room*centered*settled);
+}
 // A lower speed setpoint takes time to reach. Preserve its braking demand
 // while admitting only the wheel angle supported by the present axle speed.
 inline Control reachable_tracking_command(Control requested,float speed,float lateral_accel){
