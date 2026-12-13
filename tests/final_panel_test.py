@@ -367,6 +367,31 @@ class FinalPanel(unittest.TestCase):
         self.assertAlmostEqual(s['lap_s'], 135./11)
         self.assertEqual(s['compute_ms'], 12.)
 
+    # test_submission_uses_official_scan 함수는 KN_Yeon 담당 (Git 이력 기준)
+    def test_submission_uses_official_scan(self):
+        obs = display_observations()
+        obs.update(lidar_noise=False, noisy_scan_frames=0)
+        for g in obs['ros_graph']:
+            g.pop('eval_lidar_noise')
+            g.update(scan_publishers=[], raw_scan_publishers=['bridge'])
+            g['el_native_controller']['subscribed'] = ['/scan', '/parameter_events']
+            g['external_trial_observer']['subscribed'].remove('/evaluation/scan_noise')
+        panel.validate_lidar_graph(obs, require_display=True, noisy=False)
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(obs)
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(display_observations(), noisy=False)
+        graph = obs['ros_graph'][1]
+        for key, bad in [('scan_publishers', ['eval_lidar_noise']), ('raw_scan_publishers', []),
+                         ('raw_scan_publishers', ['bridge', 'other']),
+                         ('external_trial_observer', dict(subscribed=['/scan', '/drive', '/sim/lap_count', '/tf'])),
+                         ('el_native_controller', dict(subscribed=['/evaluation/scan_noise'])),
+                         ('el_native_controller', dict(subscribed=['/scan', '/sim/obstacles']))]:
+            saved, graph[key] = graph[key], bad
+            with self.assertRaises(ValueError):
+                panel.validate_lidar_graph(obs, noisy=False)
+            graph[key] = saved
+
     # test_sensor_graph_must_not_leak_truth 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_sensor_graph_must_not_leak_truth(self):
         obs = scan_observations()

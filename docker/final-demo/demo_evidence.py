@@ -44,7 +44,7 @@ def evidence(regular, media, binary):
                 raise ValueError(f'Missing noisy LiDAR evidence in {folder}')
             panel.validate_lidar_graph(observed, require_display=True)
             scores[count] = score
-        source = 'final_demo.mp4에 대응해 제공된 각 주행의 공식 채점 기록이다.'
+        source = 'final_demo.mp4에 수록된 자체 노이즈 벤치마크의 공식 채점 기록이다. 제출 주행에서는 자체 노이즈를 추가하지 않는다.'
     else:
         source = '영상 미첨부. 아래 값은 이 실행 파일의 일반 노이즈 2차 확장 주행에서 얻은 참고 기록이다.'
         manifest = regular/'manifest.json'

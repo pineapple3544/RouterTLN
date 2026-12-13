@@ -1,4 +1,4 @@
-"""Run the entire noisy Berlin demo inside one network-isolated container."""
+"""Run the Berlin demo inside one network-isolated container."""
 import argparse
 import json
 import os
@@ -47,7 +47,8 @@ def run(count, seed, rviz):
     if rviz and not os.environ.get('DISPLAY'):
         raise SystemExit('RViz needs X11. Start the host launcher with --rviz.')
     subprocess.run(['nvidia-smi', '-L'], check=True)
-    if os.environ.get('ROUTERTLN_PANEL') == '1':
+    benchmark = os.environ.get('ROUTERTLN_PANEL') == '1'
+    if benchmark:
         # The panel compares settings byte-for-byte, including log paths.
         out = Path('/evidence')
         if any(out.iterdir()):
@@ -55,6 +56,7 @@ def run(count, seed, rviz):
     else:
         out = Path(tempfile.mkdtemp(prefix=f'obs{count}-seed{seed}-', dir=HOME/'results'))
     print(f'Berlin · {count} obstacles · seed {seed} · {out}', flush=True)
+    print('LiDAR · ' + ('benchmark /evaluation/scan_noise' if benchmark else 'official /scan'), flush=True)
     processes = []
 
     # launch 함수는 KN_Yeon 담당 (Git 이력 기준)
@@ -92,7 +94,7 @@ def run(count, seed, rviz):
                        '--competition-window', '--external-race-stack', '--hybrid-control', 'tracker',
                        '--verify-track-join', '--transition-smoothing', 'both', '--same-side-pairs',
                        'on', '--adaptive-compute', 'on', '--max-speed', str(panel.SPEED),
-                       '--lidar-noise', '--final-session')
+                       '--final-session', *(['--lidar-noise'] if benchmark else []))
         printed = 0
         while trial.poll() is None:
             for name, proc in processes[:-1]:
@@ -133,10 +135,12 @@ def run(count, seed, rviz):
     # The trial can exit before the next poll sees the last crossing.
     print_new_laps(race, printed)
     observed = json.loads((out/'drive/observations.json').read_text())
-    if not observed['noisy_scan_frames'] or race['seed'] != seed:
-        raise RuntimeError('Missing perturbed LiDAR or unexpected seed')
-    if observed['reason'] == 'ten_laps':
-        panel.validate_lidar_graph(observed, require_display=rviz)
+    if race['seed'] != seed:
+        raise RuntimeError('Unexpected seed')
+    if observed['lidar_noise'] != benchmark or (observed['noisy_scan_frames'] > 0) != benchmark:
+        raise RuntimeError('LiDAR path does not match the requested run mode')
+    if observed['reason'] == 'ten_laps' or len(observed['ros_graph']) == 3:
+        panel.validate_lidar_graph(observed, require_display=rviz, noisy=benchmark)
     print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
     print_final_score(count, race)
 
