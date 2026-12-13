@@ -1,0 +1,5 @@
+<library path="berlin_course_view">
+  <class name="berlin_course_view/EstimatedCar" type="berlin::EstimatedCar" base_class_type="rviz_common::Display">
+    <description>Course F1TENTH model and observations in the map frame, driven by LiDAR estimates only.</description>
+  </class>
+</library>
