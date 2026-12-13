@@ -248,7 +248,21 @@ class ScanLocalizer {
   bool locked()const{return locked_;}
   void reset(){preceding_stamp_=-1;actuator_.reset();locked_=false;used_motion_prior_=false;stamp_=-1;pose_={};previous_points_.clear();previous_bearings_.clear();}
   const char* rejection()const{return rejection_;}
+  // Never relax update()'s 150 ms limit or drive directly from a gap.
+  // A short loss may be registered at zero command, provided the new scan
+  // independently fits both the map and the previous measured surfaces.
+  static constexpr double max_recovery_s=.40;
+  bool register_after_gap(const Scan& scan,const Track& track,Control previous){
+    if(!locked_ || !verify_motion_ || !(scan.stamp-stamp_>.15 &&
+       scan.stamp-stamp_<=max_recovery_s))return false;
+    return match(scan,track,previous,nullptr,true).has_value();
+  }
   std::optional<State> update(const Scan& scan,const Track& track,Control previous,RegistrationFit* diagnostic=nullptr){
+    return match(scan,track,previous,diagnostic,false);
+  }
+ private:
+  std::optional<State> match(const Scan& scan,const Track& track,Control previous,
+                             RegistrationFit* diagnostic,bool gap){
     std::vector<Point> points;points.reserve(beams);
     for(int i=0;i<beams;++i){
       const float r=scan.ranges[i];
@@ -262,7 +276,7 @@ class ScanLocalizer {
       locked_=true;stamp_=scan.stamp;if(verify_motion_)last_fit_loss_=loss(pose_,points,1,.12f);remember_scan(points);return pose_;
     }
     const float dt=scan.stamp-stamp_;
-    if(!(dt>0 && dt<=.15f))return reject("scan_interval");
+    if(!gap && !(dt>0 && dt<=.15f))return reject("scan_interval");
     const State prior=predict_command_tick(pose_,previous,dt);
     State next=prior;
     const bool fitted=refine(next,points,.18f,5);
@@ -342,6 +356,37 @@ class ScanLocalizer {
         }
       }
     }
+    if(gap){
+      // A stalled simulator can advance one physics tick despite a large
+      // stamp jump. Search from the last fit as well as the predicted pose.
+      // Disallow a jump down a straight even if both walls still match.
+      const float reach=fminf(1.5f,.10f+fmaxf(pose_.v,prior.v)*dt);
+      float best=INFINITY;
+      State choice{};
+      auto consider=[&](const State& trial){
+        const float dx=trial.x-pose_.x,dy=trial.y-pose_.y;
+        if(hypotf(dx,dy)>reach || dx*cosf(pose_.yaw)+dy*sinf(pose_.yaw)<-.015f ||
+           fabsf(wrap(trial.yaw-pose_.yaw))>.65f)return;
+        float score=loss(trial,points,1,.12f),error=INFINITY;
+        if(score>.065f || !scan_agrees(trial,points,nullptr,&error))return;
+        score+=sqrtf(error);
+        if(score<best){best=score;choice=trial;}
+      };
+      if(fit_loss<=.065f)consider(next);
+      for(float d=0;d<=reach;d+=.12f){
+        const float a=clamp(pose_.yaw_rate*d/fmaxf(.5f,pose_.v),-.65f,.65f);
+        State trial=prior;
+        trial.x=pose_.x+d*cosf(pose_.yaw+.5f*a);
+        trial.y=pose_.y+d*sinf(pose_.yaw+.5f*a);
+        trial.yaw=wrap(pose_.yaw+a);
+        if(refine(trial,points,.18f,5))consider(trial);
+      }
+      if(!std::isfinite(best))return reject("gap_registration");
+      next=choice;motion_origin=pose_;fit_loss=loss(next,points,1,.12f);
+      // The source clock may have skipped without physical acceleration.
+      // Keep speed conservative until the next independent observation.
+      next.v=fmaxf(next.v,pose_.v);
+    }
     if(!(fit_loss<=.065f)){
       if(diagnostic){diagnostic->dt=dt;diagnostic->loss=fit_loss;}
       return reject(fitted?"residual":"map_fit");
@@ -350,7 +395,7 @@ class ScanLocalizer {
       const float mid=motion_origin.yaw+.5f*wrap(next.yaw-motion_origin.yaw);
       return ((next.x-motion_origin.x)*cosf(mid)+(next.y-motion_origin.y)*sinf(mid))/dt;
     };
-    if(verify_motion_ && dt>.035f && pose_.v>1.f && forward_speed()*dt<.008f &&
+    if(!gap && verify_motion_ && dt>.035f && pose_.v>1.f && forward_speed()*dt<.008f &&
        measured_forward(next,prior,points,dt)){
       motion_origin=pose_;fit_loss=loss(next,points,1,.12f);
     }
@@ -373,6 +418,7 @@ class ScanLocalizer {
       travel<=.15f+std::max(pose_.v,prior.v)*dt && scan_agrees(next,points);
     if(supported && reversed)return reject("reverse_scan_order");
     const bool confirmed=inconsistent && supported;
+    if(gap && (reversed || (inconsistent && !confirmed)))return reject("gap_motion");
     if(inconsistent && !confirmed){
       // Scan matching can slide along a corridor even with a low residual.
       // A forward displacement can also imply impossible deceleration.

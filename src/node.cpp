@@ -192,7 +192,7 @@ class Controller:public rclcpp::Node {
     scan_executor_.add_callback_group(scan_group_,get_node_base_interface());
     reset_=create_service<std_srvs::srv::Trigger>("/el/reset_memory",[this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,std::shared_ptr<std_srvs::srv::Trigger::Response> response){
       response->success=(!localizer_->locked() || (!scans_.empty() && fabs(scans_.back().pose.v)<.1));
-      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
+      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;gap_registered_=false;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
       response->message=response->success?"memory reset":"stop vehicle before memory reset";
     });
     last_publish_=steady();watchdog_=std::thread([this]{while(alive_){std::this_thread::sleep_for(std::chrono::milliseconds(20));if(rclcpp::ok()&&steady()-last_publish_.load()>.18){try{publish({0,0});}catch(...){}}}});
@@ -230,6 +230,18 @@ class Controller:public rclcpp::Node {
       reported_fault_=true;
     }
     last_={0,0};publish(last_);
+  }
+  // The watchdog continues to brake during a sensor stall. Do not clear a
+  // latched safety fault, reset lap state or use a stale scan for control.
+  void scan_hold(const char* reason){
+    const double age=source_now()-last_scan_;
+    if(!scenario_ || last_scan_<0 || !(age>=0 && age<=ScanLocalizer::max_recovery_s)){
+      refuse(reason);return;
+    }
+    router_.reset_transition();
+    last_={last_.steer,0};publish(last_);
+    scenario_->applied(last_);
+    RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),1000,"braking for fresh scan: %s",reason);
   }
   bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
     current.stamp=rclcpp::Time(msg.header.stamp).seconds();
@@ -312,14 +324,15 @@ class Controller:public rclcpp::Node {
       return;
     }
     if(pending_scans.empty() || scan_age>.15){
-      if(last_scan_>=0)refuse("sensor_timeout");else publish({0,0});
+      if(last_scan_>=0)scan_hold("sensor_timeout");else publish({0,0});
       return;
     }
     if(count_publishers("/drive")>1){refuse("drive_publisher_conflict");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),3000,"multiple /drive publishers; refuse control");return;}
     const auto scan_=pending_scans.back();
     const double stamp=rclcpp::Time(scan_->header.stamp).seconds();
     if(source_now()-stamp>.15 || (local_sim_clock_ && stamp>source_now())){
-      refuse("scan_timeout");return;
+      if(stamp>source_now())refuse("sensor_clock_mismatch");else scan_hold("scan_timeout");
+      return;
     }
     if(stamp<=last_scan_ || stamp==held_scan_)return;
     auto begin=steady();ControlTiming timing;
@@ -328,14 +341,33 @@ class Controller:public rclcpp::Node {
     // A callback burst may contain an intermediate frame needed for scan-to-scan
     // registration. Only the newest fresh frame is eligible for a drive command.
     if(scenario_mode_ && last_scan_>=0 && stamp-last_scan_>.15){
+      // Feed queued intermediate frames only to registration. A true gap
+      // has no usable intermediate data and must be handled while braking.
       for(const auto& msg:pending_scans){
+        if(stamp-last_scan_<=.025 || (steady()-begin)*1000>deadline_*.5)break;
         const double intermediate=rclcpp::Time(msg->header.stamp).seconds();
-        if(intermediate<=last_scan_ || intermediate-last_scan_>.15 ||
-           intermediate>=stamp || stamp-intermediate>.15)continue;
+        if(intermediate-last_scan_<.006 || intermediate-last_scan_>.15 ||
+           stamp-intermediate<.006)continue;
         Scan bridge;
-        if(decode_scan(*msg,bridge) && localizer_->update(bridge,*track_,last_)){
-          last_scan_=intermediate;break;
+        if(decode_scan(*msg,bridge) && localizer_->update(bridge,*track_,last_))
+          last_scan_=intermediate;
+      }
+      if(stamp-last_scan_>.15){
+        const auto prior=last_;
+        held_scan_=stamp;
+        scan_hold("scan_interval");
+        if(!reported_fault_ && source_now()-stamp<=.15 &&
+           localizer_->register_after_gap(current,*track_,prior)){
+          RCLCPP_WARN(get_logger(),"verified registration after %.1f ms, awaiting next scan",
+                      (stamp-last_scan_)*1000);
+          last_scan_=stamp;
+          // Preserve the map, observed occupancy and lap counter. Invalidate
+          // any plan computed before the stop; rebuild from the next scan.
+          scenario_->invalidate();scenario_clear_since_=-1;
+          scenario_->applied(last_);scans_.clear();
+          gap_registered_=true;
         }
+        return;
       }
     }
     if(registration_log_.is_open()){
@@ -384,6 +416,9 @@ class Controller:public rclcpp::Node {
     }
     held_scan_=-1;
     const State state=*estimate;current.pose=state;
+    if(gap_registered_){
+      router_.record_withheld_command(state);gap_registered_=false;
+    }
     // Acquire global localization at rest. Only fresh tracking cycles may drive.
     if(initializing){last_scan_=stamp;publish({0,0});return;}
     timing.mark(ControlTiming::scan);
@@ -470,7 +505,7 @@ class Controller:public rclcpp::Node {
     else if(source_time-stamp>.15) refusal="scan_timeout";
     else if(local_sim_clock_ && stamp>source_time) refusal="sensor_clock_mismatch";
     if(refusal){
-      if(scenario_mode_ && std::string(refusal)=="deadline")
+      if(scenario_mode_ && (std::string(refusal)=="deadline" || std::string(refusal)=="scan_timeout"))
         router_.record_withheld_command(state);
       else router_.stop(refusal);
       if(selected!=Mode::Emergency)result.reason=refusal;
@@ -520,6 +555,7 @@ class Controller:public rclcpp::Node {
   std::ofstream scenario_metrics_,box_metrics_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr view_;
   double held_scan_=-1;
+  bool gap_registered_=false;
   LapEpoch finish_;
   bool startup_ready_=false, startup_command_sent_=false;
   StartupScans startup_scans_;

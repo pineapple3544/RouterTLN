@@ -188,6 +188,12 @@ inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double
 inline Control align_bend_exit(const Frame& frame,const Memory& memory,double stamp,
                                float slip,Control previous,float limit,
                                const std::vector<Obstacle>& gates={}){
+  // Retain the same steering, stop and footprint tests for the extra
+  // speed candidate. It must also fit the limited visible exit distance.
+  if(limit>2.8f && fabsf(slip)<.12f && fabsf(frame.car.steer)<.30f){
+    const auto open=simulate_bend_exit(frame,memory,stamp,slip,previous,limit,fminf(limit,3.f),gates);
+    if(open.speed>0)return open;
+  }
   if(limit>2.35f){
     const auto brisk=simulate_bend_exit(frame,memory,stamp,slip,previous,limit,fminf(limit,2.80f),gates);
     if(brisk.speed>0)return brisk;

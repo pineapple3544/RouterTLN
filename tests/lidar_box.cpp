@@ -40,6 +40,16 @@ int main(){
     expect(size_error/detected<(noise?.024f:.015f),"poor size estimate");
     expect(center_error/detected<(noise?.025f:.016f),"poor center estimate");
   }
+  // Two independent sizes in the same frame. Neither track may borrow
+  // the other's dimensions even when one beam is missing.
+  const int left=render(2.1f,-.54f,.18f,.3f,true);
+  const auto saved=ranges;
+  const int right=render(3.4f,.51f,.53f,-.6f,true);
+  for(int k=0;k<scan.count;++k)ranges[k]=fminf(saved[k],ranges[k]);
+  ranges[right+1]=NAN;
+  auto small=measure_box(scan,left),large=measure_box(scan,right);
+  expect(small && large && fabsf(small.size-.18f)<.025f &&
+         fabsf(large.size-.53f)<.025f,"simultaneous mixed sizes");
   struct Corner {
     bool static_blocked(float x,float y)const{return x>=1.5f && y>=.15f;}
     bool base_free_disc(float x,float y,float r)const{return !static_blocked(x+r,y+r);}

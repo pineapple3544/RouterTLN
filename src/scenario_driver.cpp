@@ -377,10 +377,12 @@ void update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView r
   auto finish=[&]{
     const int start=first;
     first=-1;
-    if(start<0 || last<=start)return;
+    if(start<0 || last<start)return;
     const int seed=int(std::lround(double((start+last)/2)*(raw.count-1)/(beams-1)));
     BoxFit fit=measure_box(raw,seed);
-    if(!fit)return;
+    // A single sparse beam can still cover a complete, well-resolved
+    // face in the original scan. Reject isolated returns, not thin objects.
+    if(!fit || (last==start && (fit.samples<7 || fit.rms>.032f)))return;
     const float x=sx+cs*fit.x-sn*fit.y,y=sy+sn*fit.x+cs*fit.y;
     fit.x=x;fit.y=y;fit.yaw=wrap(fit.yaw+car.yaw);
     if(!fits_free_space(map,fit))return;
@@ -596,8 +598,12 @@ void tune_bend_entry(Path& path,const Frame& frame,const Memory& memory,
     if(j==points-1 || p.speed<1.64f || !observed_front(memory,p.x,p.y,p.yaw,stamp))continue;
     float gap=INFINITY;
     for(const auto& box:boxes)gap=fminf(gap,pair_passage::box_gap(p,{box.x,box.y,box.size}));
-    const float limit=fminf(frame.cap,entry?2.95f:bend_passage_limit(p.kappa,gap));
-    for(float trial:{2.95f,2.65f,2.35f,2.10f,1.85f}){
+    // An open section beyond a measured gate can recover speed while the
+    // entire delayed rollout and its two lateral perturbations still fit.
+    const bool open=gap>.225f && fabsf(atanf(.3302f*p.kappa))<.24f;
+    const float upper=entry?(open?3.15f:2.95f):(open?2.65f:bend_passage_limit(p.kappa,gap));
+    const float limit=fminf(frame.cap,upper);
+    for(float trial:{3.15f,2.95f,2.65f,2.35f,2.10f,1.85f}){
       if(trial>limit || trial*trial*fabsf(p.kappa)>frame.lateral_accel)continue;
       if(bend_stop_clear(memory,p,trial,frame.brake)){local[j]=trial;break;}
     }
@@ -1026,6 +1032,7 @@ Features features(const Scan& scan,const Memory& m,const Path& p,int n,Control b
       if(d<best&&dx*cosf(car.yaw)+dy*sinf(car.yaw)>0){best=d;target.x=h[0];target.y=h[1];}
     }
   }
+  // Historical neural checkpoint feature units, never a perception input.
   x[56]=target.size/.3f;
   float lo=INFINITY,hi=-INFINITY,left=INFINITY,right=-INFINITY;int count=0;
   for(auto h:observed){
@@ -1937,9 +1944,11 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
                                 race_steering_cap(car.steer,frame.lateral_accel),
                                 race_steering_cap(steer,frame.lateral_accel)});
     float attempt=INFINITY;
-    const float cruise=p.passage_reserve>=.075f?3.35f:2.55f;
-    for(float ceiling:{cruise,2.95f,2.65f,2.35f,2.05f}){
-      const float speed=fminf(bound,ceiling);
+    const bool settled=fabsf(ey)<.065f && fabsf(heading)<.10f && fabsf(slip)<.09f &&
+                       fabsf(steer)<.24f && fabsf(car.steer)<.25f;
+    const float cruise=p.passage_reserve>=.075f?(settled?3.65f:3.35f):(settled?2.85f:2.55f);
+    for(float ceiling:{cruise,3.35f,2.95f,2.65f,2.35f,2.05f}){
+      const float speed=fminf(bound,fminf(cruise,ceiling));
       if(speed<=safe+.03f || speed>=attempt)continue;
       attempt=speed;
       if(passage_preview(p,near,car,slip,a.previous_command,m,scan.stamp,visibility,
@@ -1981,7 +1990,8 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     if(tracker_only && !tight_pass && p.candidate<candidates)
       out.command=reachable_tracking_command(out.command,car.v,frame.lateral_accel);
     out.base=out.command;
-    a.last_features=features(scan,m,p,near,out.base,observed);
+    if(a.net.enabled() || a.log.is_open() || !a.cfg.gate_capture.empty())
+      a.last_features=features(scan,m,p,near,out.base,observed);
   }
   if(tracker_only && motion_path && tight_pass && car.v>.65f && car.v<3.2f){
     Path segment;BendGates gates;

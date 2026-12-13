@@ -79,7 +79,7 @@ inline BoxFit fit_silhouette(const BeamView& scan,int first,int last){
   for(int i=-22;i<=22;++i)candidate(i*step);
   const float angle=best.yaw-center;
   for(int i=-3;i<=3;++i)candidate(std::clamp(angle+i*step*.25f,-pi/4,pi/4));
-  if(!(best.size>0 && best.rms<.04f+best.pitch && std::isfinite(best.x) && std::isfinite(best.y)))return {};
+  if(!(best.size>0 && std::isfinite(best.size) && best.rms<.04f+best.pitch && std::isfinite(best.x) && std::isfinite(best.y)))return {};
   return best;
 }
 
@@ -88,7 +88,7 @@ inline BoxFit fit_silhouette(const BeamView& scan,int first,int last){
 // Sample the interior and all four edges, in the fitted object's frame.
 template<class Map>
 inline bool fits_free_space(const Map& map,const BoxFit& box){
-  if(!box || !map.base_free_disc(box.x,box.y,.095f))return false;
+  if(!box || !std::isfinite(box.size) || !map.base_free_disc(box.x,box.y,.095f))return false;
   const float c=cosf(box.yaw),s=sinf(box.yaw);
   const int steps=std::max(2,int(ceilf(box.size/.08f)));
   for(int i=0;i<=steps;++i){
