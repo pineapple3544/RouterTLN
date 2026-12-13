@@ -19,7 +19,8 @@ import pristine_panel as panel
 ROOT = panel.repo
 HERE = Path(__file__).resolve().parent
 ARCHIVE_SHA = '261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a'
-SPEED = 7.5
+ARCHIVED_SPEED = 7.5  # final-noise and stable-noise were measured at this cap
+SPEED = 8.1
 LAP_LIMIT_S = {1: 12.0, 3: 12.0, 5: 12.3}
 SIM_CFG = panel.base + '/stack_master/config/SIM'
 RACE = panel.base + '/install/race_manager'
@@ -76,6 +77,13 @@ def demo_mounts(settings, original, count, continuous):
     return mounts
 
 
+def check_runtime(runtime, image):
+    """Review only the launch settings relevant to the fixed offline panel."""
+    if (not re.fullmatch(r'sha256:[a-f0-9]{64}', image) or runtime != dict(
+            image=image, network='none', cpuset='', cpu_quota=0, nano_cpus=0)):
+        raise ValueError('Changed image, network enabled or CPU limit detected')
+
+
 class DemoImage:
     """Pin the submitted image once and use its binary for the entire panel."""
     def __init__(self, tag, archive, output):
@@ -119,6 +127,14 @@ class DemoImage:
                   '-e', 'ROUTERTLN_PANEL=1', *mounts, self.image, str(count), str(seed),
                   stdout=subprocess.PIPE).stdout.decode().strip()
         try:
+            # Check the actual Docker configuration before the timer starts.
+            # Don't keep host paths, environment variables or other metadata.
+            fields = ('{"image":{{json .Image}},"network":{{json .HostConfig.NetworkMode}},'
+                      '"cpuset":{{json .HostConfig.CpusetCpus}},'
+                      '"cpu_quota":{{.HostConfig.CpuQuota}},"nano_cpus":{{.HostConfig.NanoCpus}}}')
+            runtime = json.loads(run('inspect', '-f', fields, cid, stdout=subprocess.PIPE).stdout)
+            check_runtime(runtime, self.image)
+            (folder/'runtime.json').write_text(json.dumps(runtime, indent=2)+'\n')
             with (folder/'demo.log').open('wb') as log:
                 run('start', '-a', cid, stdout=log, stderr=subprocess.STDOUT, timeout=360)
             code = run('inspect', '-f', '{{.State.ExitCode}}', cid, stdout=subprocess.PIPE)
@@ -128,6 +144,15 @@ class DemoImage:
             run('stop', '-t', '22', cid, stdout=subprocess.DEVNULL)
             run('cp', cid+':/evidence/.', str(folder))
             run('rm', cid, stdout=subprocess.DEVNULL)
+
+
+def retry_folder(first):
+    """A second trial never overwrites any part of the original recording."""
+    return first.with_name(first.name + '-retry')
+
+
+def selected_folder(first, result):
+    return retry_folder(first) if 'first_attempt' in result else first
 
 
 def trial(folder, exe, count, seed, demo=None, continuous=False):
@@ -195,6 +220,65 @@ def session_score(race):
     return clean, best
 
 
+def validate_lidar_graph(obs, *, require_display=False):
+    """Reject a second drive source or any unexpected sensor/pose input."""
+    if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
+            or len(obs.get('ros_graph', ())) != 3):
+        raise ValueError('Missing scan-only telemetry or graph samples')
+    expected = {
+        'el_native_controller': {'/evaluation/scan_noise'},
+        'eval_lidar_noise': {'/scan'},
+        'external_trial_observer': {'/scan', '/drive', '/sim/lap_count', '/evaluation/scan_noise'},
+    }
+    for graph in obs['ros_graph']:
+        if graph['drive_publishers'] != ['el_native_controller']:
+            raise ValueError('Unexpected drive publisher')
+        if graph['scan_publishers'] != ['eval_lidar_noise']:
+            raise ValueError('Unexpected noisy scan publisher')
+        # Humble calls the process rviz2, but its graph node is usually
+        # /rviz and TF is handled by a separate generated listener node.
+        views = {'rviz', 'rviz2'} & graph.keys()
+        listeners = [k for k in graph if k.startswith('transform_listener_impl_')]
+        if require_display or views or listeners:
+            if len(views) != 1 or not listeners:
+                raise ValueError('Missing display or TF listener provenance')
+            display = set(graph[next(iter(views))]['subscribed'])
+            required = {'/el/lidar_view', '/map'}
+            if not required <= display <= required | {'/map_updates', '/parameter_events'}:
+                raise ValueError('Unexpected RViz inputs')
+            for listener in listeners:
+                channels = set(graph[listener]['subscribed']) - {'/parameter_events'}
+                if channels != {'/el/display_tf', '/el/display_tf_static'}:
+                    raise ValueError('Unexpected RViz TF listener')
+            if graph.get('display_publishers') != {
+                    '/map': ['map_server'], '/el/lidar_view': ['el_native_controller'],
+                    '/el/display_tf': [], '/el/display_tf_static': []}:
+                raise ValueError('Unexpected RViz data source')
+        for node, inputs in expected.items():
+            if set(graph[node]['subscribed']) - {'/parameter_events'} != inputs:
+                raise ValueError(f'Unexpected inputs on {node}')
+
+
+def lidar_measurements(path, completed):
+    """Summarize only observations supported by this scan, not held tracks."""
+    sizes, residuals = [], []
+    with path.open() as stream:
+        for row in csv.DictReader(stream):
+            if float(row['age_s']) != 0:
+                continue
+            side, error = float(row['side_m']), float(row['fit_rms_m'])
+            if (not math.isfinite(side) or side <= 0 or not math.isfinite(error)
+                    or error < 0 or int(row['fit_samples']) < 2):
+                raise ValueError('Invalid LiDAR fit')
+            sizes.append(side)
+            residuals.append(error)
+    if completed and not sizes:
+        raise ValueError('Missing LiDAR silhouette measurements')
+    return dict(boxes_sha256=digest(path), fresh_fits=len(sizes),
+                median_side_m=statistics.median(sizes) if sizes else None,
+                median_fit_rms_m=statistics.median(residuals) if sizes else None)
+
+
 def result(folder, count, seed):
     drive = folder/'drive'
     race_path, = folder.glob('race_result*.json')
@@ -208,22 +292,29 @@ def result(folder, count, seed):
             or race['session_max_laps'] != 10 or race['session_restart_back_m'] != 3
             or f'picking {count} per lap' not in log or settings['max_speed'] != SPEED
             or settings['mode'] != 'scenario' or settings['residual_checkpoint']
+            or settings.get('scenario_race_tln') is not False or 'race_checkpoint' in settings
             or not all(settings[k] for k in ('scenario_adaptive_compute', 'scenario_same_side_pairs',
                                              'scenario_smooth_entry', 'scenario_smooth_exit',
                                              'scenario_hybrid_control', 'scenario_verify_track_join'))
             or binary['files']['/build/el_controller'] != digest(folder.parent/'el_controller')):
         raise ValueError(f'Unexpected simulator or controller settings in {folder}')
-    if (obs['noisy_scan_frames'] <= 0 or not obs['layouts'] or
-            math.dist(obs['poses'][0][1:], (6.082, -10.535)) > .01 or
-            abs(obs['start_heading'] + 1.7291) > .01):
-        raise ValueError(f'Missing noisy LiDAR or incorrect starting pose in {folder}')
+    # The exact initial pose is fixed by the authenticated course sim.yaml.
+    # Check the first *estimate* independently, allowing for scan noise.
+    if obs['reason'] == 'ten_laps':
+        validate_lidar_graph(obs)
+    if (obs['noisy_scan_frames'] <= 0 or (obs['reason'] == 'ten_laps' and not obs['poses'])):
+        raise ValueError(f'Missing noisy LiDAR or pose estimates in {folder}')
+    if obs['poses'] and (
+            not math.dist(obs['poses'][0][1:], (6.082, -10.535)) <= .10
+            or not abs(obs['start_heading'] + 1.7291) <= .06):
+        raise ValueError(f'Missing noisy LiDAR or incorrect initial scan match in {folder}')
     with (drive/'control.csv').open() as f:
         durations = [float(r['compute_ms']) for r in csv.DictReader(f)]
     if any(not math.isfinite(d) or d < 0 for d in durations):
         raise ValueError(f'Invalid timing data in {folder}')
     clean, selected = session_score(race)
     laps = [lap['time'] for lap in clean]
-    completed = (len(race['sessions']) == 1 and selected['lap_count'] == 10
+    completed = (len(race['sessions']) == 1 and selected is not None and selected['lap_count'] == 10
                  and selected['ended_by'] == '10 laps' and len(race['laps']) == 10
                  and not race['collisions']['total'] and not race['teleports']
                  and obs['reason'] == 'ten_laps' and bool(durations))
@@ -232,6 +323,9 @@ def result(folder, count, seed):
     if any(n is None or not 0 <= n <= count for n in actual):
         raise ValueError(f'Incomplete obstacle log in {folder}')
     return dict(count=count, seed=seed, completed=completed, laps=laps,
+                **lidar_measurements(drive/'control.csv.boxes.csv', completed),
+                graph_samples=len(obs.get('ros_graph', ())),
+                telemetry_sha256=digest(drive/'observations.json'),
                 session=selected['id'] if selected else None,
                 highest_lap_count=selected['lap_count'] if selected else 0,
                 best_lap_s=selected['best_lap'] if selected else None,
@@ -375,7 +469,7 @@ def run_manifest(exe, settings):
                 archive=ARCHIVE_SHA, simulator=panel.image, max_speed_mps=SPEED,
                 stages={n: cases(n) for n in (3, 5, 10)}, lidar_noise=True,
                 noise_script=digest(HERE/'noisy_scan.py'),
-                controller_model=digest(ROOT/'models/v1.5/race.pt'),
+                controller_model=None, obstacle_size_source='noisy_lidar_silhouette',
                 invocation=digest(ROOT/'scripts/official_berlin_trial.py'),
                 waypoints=digest(ROOT/'maps/berlin/global_waypoints.json'))
 

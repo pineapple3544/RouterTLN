@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'experiments/berlin-official'))
 import final_panel as panel
 import final_timing
+from berlin_graph_fixture import scan_observations, display_observations
 
 
 def passing_rows(n):
@@ -153,7 +154,7 @@ class FinalPanel(unittest.TestCase):
         settings_sha = panel.digest(folder/'settings.json')
         self.assertTrue(manifest['lidar_noise'])
         self.assertEqual(manifest['archive'], panel.ARCHIVE_SHA)
-        self.assertEqual(manifest['max_speed_mps'], panel.SPEED)
+        self.assertEqual(manifest['max_speed_mps'], panel.ARCHIVED_SPEED)
         self.assertEqual([t['n'] for t in timing], [3, 5, 10])
         stages = []
         settings = set()
@@ -346,6 +347,33 @@ class FinalPanel(unittest.TestCase):
         self.assertAlmostEqual(s['lap_s'], 135./11)
         self.assertEqual(s['compute_ms'], 12.)
 
+    def test_sensor_graph_must_not_leak_truth(self):
+        obs = scan_observations()
+        panel.validate_lidar_graph(obs)
+        for name in ('external_trial_observer','el_native_controller','eval_lidar_noise'):
+            for topic in ('/tf', '/tf_static', '/car_state/odom_GT', '/car_state/pose_GT', '/sim/obstacles'):
+                changed = scan_observations()
+                changed['ros_graph'][1][name]['subscribed'].append(topic)
+                with self.assertRaises(ValueError):
+                    panel.validate_lidar_graph(changed)
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(obs, require_display=True)
+        for name in ('rviz', 'rviz2'):
+            obs = display_observations(name)
+            panel.validate_lidar_graph(obs, require_display=True)
+            for node in (name, 'transform_listener_impl_1'):
+                changed = display_observations(name)
+                changed['ros_graph'][0][node]['subscribed'].append('/tf')
+                with self.assertRaises(ValueError):
+                    panel.validate_lidar_graph(changed)
+            obs['ros_graph'][0]['display_publishers']['/el/display_tf'].append('bridge')
+            with self.assertRaises(ValueError):
+                panel.validate_lidar_graph(obs)
+        obs = scan_observations()
+        obs['ros_graph'][2]['drive_publishers'].append('foreign')
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(obs)
+
     def test_no_stitching_and_no_partial_laps(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -354,17 +382,18 @@ class FinalPanel(unittest.TestCase):
             drive.mkdir(parents=True)
             exe = root/'el_controller'
             exe.write_bytes(b'test')
-            obs = dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
-                       noisy_scan_frames=20, reason='ten_laps', layouts=[{}])
+            obs = scan_observations()
             (drive/'observations.json').write_text(json.dumps(obs))
             (drive/'artifacts.json').write_text(json.dumps(
                 dict(seed=1, obstacle_count=5, files={'/build/el_controller':panel.digest(exe)})))
-            settings = dict(max_speed=panel.SPEED, mode='scenario', residual_checkpoint='',
+            settings = dict(max_speed=panel.SPEED, mode='scenario', residual_checkpoint='',scenario_race_tln=False,
                             scenario_adaptive_compute=True, scenario_same_side_pairs=True,
                             scenario_smooth_entry=True, scenario_smooth_exit=True,
                             scenario_hybrid_control=True, scenario_verify_track_join=True)
             (drive/'settings.json').write_text(json.dumps(settings))
             (drive/'control.csv').write_text('compute_ms\n4\n6\n')
+            (drive/'control.csv.boxes.csv').write_text(
+                'age_s,side_m,fit_rms_m,fit_samples\n0,.20,.01,10\n.1,.51,.02,8\n')
             (folder/'race-manager.log').write_text('picking 5 per lap\n' +
                 '\n'.join(f'lap {i} [test]: 4 obstacles' for i in range(10)))
             laps = [dict(lap=i+1, session=1+i//5, partial=False, total=0, time=11.) for i in range(10)]
@@ -380,6 +409,8 @@ class FinalPanel(unittest.TestCase):
             self.assertEqual(row['laps'], [11.] * 10)
             self.assertEqual(row['actual_counts'][0], 4)
             self.assertEqual(row['compute_ms'], 5.)
+            self.assertEqual(row['fresh_fits'], 1)
+            self.assertEqual(row['median_side_m'], .20)
             obs['noisy_scan_frames'] = 0
             (drive/'observations.json').write_text(json.dumps(obs))
             with self.assertRaises(ValueError):

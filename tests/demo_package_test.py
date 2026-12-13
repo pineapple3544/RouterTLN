@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'docker/final-demo'))
 import demo_evidence as demo
+from berlin_graph_fixture import display_observations
 
 
 class DemoEvidenceTest(unittest.TestCase):
@@ -35,10 +36,13 @@ class DemoEvidenceTest(unittest.TestCase):
             (d/'stage10.json').write_text(json.dumps({'passed': True, 'rows': []}))
             self.assertIn('미측정', demo.evidence(d, None, 'candidate'))
 
-    def test_display_uses_the_controllers_noisy_scan(self):
+    def test_display_uses_estimates_in_map_frame(self):
         import demo as runner
         text = runner.VIEW.read_text()
-        self.assertIn('Value: /evaluation/scan_noise\n', text)
+        self.assertIn('Value: /el/lidar_view\n', text)
+        self.assertIn('Value: /map\n', text)
+        for forbidden in ('/evaluation/scan_noise', '/tf', '/car_state/', '/sim/obstacles'):
+            self.assertNotIn(forbidden, text)
         self.assertNotIn('Value: /scan\n', text)
         self.assertNotIn('Value: /initialpose\n', text)
         self.assertNotIn('Value: /goal_pose\n', text)
@@ -56,11 +60,11 @@ class DemoEvidenceTest(unittest.TestCase):
                 (folder/'race_result_demo.json').write_text(json.dumps(race))
                 artifacts = dict(seed=719, obstacle_count=k, files={'/build/el_controller': 'frozen'})
                 (folder/'drive/artifacts.json').write_text(json.dumps(artifacts))
-                obs = dict(noisy_scan_frames=1424 if k != 5 else 0)
+                obs = dict(display_observations(), noisy_scan_frames=1424 if k != 5 else 0)
                 (folder/'drive/observations.json').write_text(json.dumps(obs))
             with self.assertRaisesRegex(ValueError, 'noisy'):
                 demo.evidence(d, d, 'frozen')
-            (d/'obs5/drive/observations.json').write_text('{"noisy_scan_frames":1424}')
+            (d/'obs5/drive/observations.json').write_text(json.dumps(display_observations()))
             text = demo.evidence(d, d, 'frozen')
             self.assertEqual(text.count('10.540 s'), 3)
             self.assertEqual(text.count('_highest_lap_count | 1 |'), 3)

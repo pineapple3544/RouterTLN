@@ -9,7 +9,7 @@ import tarfile
 import tempfile
 
 HOME_FILES = ('README.md', 'package.json')
-TOOLS = ('Dockerfile', 'Dockerfile.dockerignore', 'build.sh', 'run.sh', 'add_pdf.py')
+TOOLS = ('Dockerfile', 'Dockerfile.dockerignore', 'build.sh', 'run.sh', 'run_berlin_rviz.sh', 'add_pdf.py')
 INSTALLER = 'install_final_demo.sh'
 PDF = 'final_presentation.pdf'
 CORE = {'final_setting.tar.gz', 'source.bundle', 'el_controller', *HOME_FILES}
@@ -47,7 +47,10 @@ def write_kit(output, work, source, header, files):
             shutil.copyfileobj(tail, f)
     (kit/INSTALLER).chmod(0o755)
     for name in TOOLS:
-        shutil.copy2(source/name, kit/name)
+        tool = source/name
+        if name == 'run_berlin_rviz.sh' and not tool.is_file():
+            tool = source.parents[1]/'scripts'/name
+        shutil.copy2(tool, kit/name)
     for name in HOME_FILES:
         shutil.copyfile(files[name], kit/name)
     (kit/'SHA256SUMS').write_text(manifest(kit))

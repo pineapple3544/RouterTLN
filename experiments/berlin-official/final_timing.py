@@ -87,6 +87,15 @@ def gpu_requests(profile):
 
 def deployed_counts(observations, row, stress):
     """A verified stress draw may repeat the preceding pose array exactly."""
+    if observations.get('pose_source') == 'scan_matching':
+        panel.validate_lidar_graph(observations)
+        # result() parsed the official spawner log after shutdown. The
+        # stress audit independently matched all ordered IDs in that log.
+        actual = row['actual_counts']
+        if len(actual) != 10 or (stress and (row['verified_layouts'] != 10
+                or actual != [row['count']]*10)):
+            raise ValueError('Unverified spawner counts')
+        return actual
     deployed = [len(layout['boxes']) for layout in observations['layouts'][:10]]
     if stress:
         # stress_panel.inspect_layout checked every lap's ordered IDs,
@@ -123,7 +132,7 @@ def stage_timing(directory, n):
                 continue
             run = (directory / str(k) / f"run-{k}-{row['seed']}" if stress
                    else directory / f"s{n}-{k}-{row['seed']}")
-            drive = run / 'drive'
+            drive = panel.selected_folder(run, row) / 'drive'
             obs = json.loads((drive / 'observations.json').read_text())
             deployed = deployed_counts(obs, row, stress)
             for actual, lap in zip(deployed, row['laps'], strict=True):
@@ -135,6 +144,7 @@ def stage_timing(directory, n):
             mode = 'CPU RaceTLN disabled, deterministic Avoid tracker, control residual disabled, path residual disabled'
             controller = (drive / 'controller.log').read_text()
             holds += controller.count('holding for fresh scan after')
+            holds += controller.count('braking for fresh scan:')
             arrivals = json.loads((drive / 'sensor-arrivals.json').read_text())
             gaps = list(drive_intervals(obs, arrivals['drive']))
             if not gaps:

@@ -1,5 +1,6 @@
 """Run inside a sourced ROS Humble race_stack container with a CUDA controller build."""
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -11,13 +12,11 @@ import time
 
 import rclpy
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseArray, PoseWithCovarianceStamped
-from nav_msgs.msg import Odometry
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Int32, String
 from ackermann_msgs.msg import AckermannDriveStamped
 from rclpy.qos import qos_profile_sensor_data
-from race_manager.track import Track
 
 
 def main():
@@ -33,7 +32,7 @@ def main():
     parser.add_argument("--gate-capture", action="store_true", help="record sensor features for offline calibration")
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
     parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
-                        help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
+                        help="tracker uses one geometric controller on all sections, residual selects the legacy hybrid")
     parser.add_argument("--adaptive-compute", choices=["on", "off"], help="adapt optional scenario work to control latency")
     parser.add_argument("--same-side-pairs", choices=["on", "off"],
                         help="compare paired obstacle paths in the v3 tracker")
@@ -101,7 +100,6 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     wp = "/workspace/maps/berlin/global_waypoints.json"
     cfg = None if args.external_race_stack else str(Path(get_package_share_directory("race_manager")) / "config/race_manager_params.yaml")
-    track = Track(wp)
     processes = []
     def launch(name, cmd):
         with (out / (name+".log")).open("w") as log:
@@ -110,85 +108,59 @@ def main():
 
     rclpy.init()
     node = rclpy.create_node("external_trial_observer")
-    layouts, laps, passages = [], [], []
-    poses=[]
-    pose_samples=[]
-    odom = last_layout = first_s = prev_s = first_drive = last_motion = None
+    laps, graphs = [], []
+    first_drive = last_motion = hit = None
     scan_seen = False
-    previous_layout_rx = previous_layout_source = None
-    observed_heading = None
-    last_speed = 0.
-    slow_since = None
-    longest_slow_s = 0.
-    hit = None
-    def layout(msg):
-        nonlocal last_layout, first_s, previous_layout_rx, previous_layout_source
-        now = time.time()
-        source = msg.header.stamp.sec + msg.header.stamp.nanosec*1e-9
-        prior_rx, prior_source = previous_layout_rx, previous_layout_source
-        previous_layout_rx, previous_layout_source = now, source
-        boxes = [(p.position.x,p.position.y,p.orientation.z,p.orientation.w) for p in msg.poses]
-        if boxes == last_layout:
-            return
-        layouts.append(dict(t=now,monotonic_s=time.monotonic(),boxes=boxes,source=source,previous_rx=prior_rx,previous_source=prior_source))
-        last_layout = boxes
-        start_s = prev_s if prev_s is not None else 0.
-        if boxes:
-            stations = [track.nearest_s(x,y) for x,y,_,_ in boxes]
-            first_s = min(stations, key=lambda s:(s-start_s)%track.length)
+    timing = {"scan": [], "drive": []}
 
-    timing = {"scan": [], "odom": [], "drive": []}
-    def arrival(topic, msg):
-        if args.external_race_stack:
-            stamp = msg.header.stamp
-            timing[topic].append((time.monotonic_ns(), time.time_ns(),
-                                  stamp.sec * 1_000_000_000 + stamp.nanosec))
-    def pose(msg):
-        nonlocal odom, prev_s, first_s, last_motion, last_speed, slow_since, longest_slow_s
-        arrival("odom", msg)
-        nonlocal observed_heading
-        q = msg.pose.pose.orientation
-        observed_heading = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
-        p = msg.pose.pose.position
-        odom = (p.x,p.y)
-        t=time.time()
-        if not poses or t-poses[-1][0]>=.05:
-            poses.append((t,*odom))
-            pose_samples.append((msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9, float(msg.twist.twist.linear.x)))
-        s = track.nearest_s(*odom)
-        if prev_s is not None and first_s is not None:
-            delta = track.arc_delta(prev_s,s)
-            if 0 < delta < 1.5 and 0 < (first_s-prev_s)%track.length <= delta+1e-5:
-                passages.append(dict(layout=len(layouts)-1,t=time.time(),station=first_s))
-                first_s = None
-        prev_s = s
-        last_speed = abs(msg.twist.twist.linear.x)
-        if last_speed > .12:
-            last_motion = time.monotonic()
-            slow_since = None
-        elif last_motion is not None and first_drive is not None:
-            now = time.monotonic()
-            if slow_since is None:
-                slow_since = now
-            longest_slow_s = max(longest_slow_s, now-slow_since)
     def drive(msg):
-        nonlocal first_drive
+        nonlocal first_drive, last_motion
         if args.external_race_stack:
             timing["drive"].append((time.monotonic_ns(), time.time_ns(), msg.drive.speed))
-        if msg.drive.speed > .05 and first_drive is None:
-            first_drive=time.monotonic()
+        if msg.drive.speed > .05:
+            last_motion = time.monotonic()
+            if first_drive is None:
+                first_drive = last_motion
+
+    def graph_snapshot():
+        # Record topic names only, after the controller is already moving.
+        nodes = ["el_native_controller", "external_trial_observer"]
+        if args.lidar_noise:
+            nodes.append("eval_lidar_noise")
+        snapshot = {}
+        # Optional display uses a private, empty TF namespace and pre-projected markers.
+        display_nodes = [name for name, ns in node.get_node_names_and_namespaces()
+                         if ns == "/" and (name in ("rviz", "rviz2")
+                                           or name.startswith("transform_listener_impl_"))]
+        if display_nodes:
+            nodes += display_nodes
+            snapshot["display_publishers"] = {
+                topic: sorted(p.node_name for p in node.get_publishers_info_by_topic(topic))
+                for topic in ("/map", "/el/lidar_view", "/el/display_tf", "/el/display_tf_static")}
+
+        for name in nodes:
+            subs = node.get_subscriber_names_and_types_by_node(name, "/")
+            pubs = node.get_publisher_names_and_types_by_node(name, "/")
+            snapshot[name] = dict(subscribed=sorted(t for t,_ in subs),
+                                  published=sorted(t for t,_ in pubs))
+        snapshot["drive_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/drive"))
+        snapshot["scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/evaluation/scan_noise"))
+        graphs.append(snapshot)
+
     def collision(msg):
         nonlocal hit
         if msg.data in ("obstacle","wall"):
             hit=msg.data
     def scan(msg):
         nonlocal scan_seen
-        arrival("scan", msg)
+        if args.external_race_stack:
+            stamp = msg.header.stamp
+            timing["scan"].append((time.monotonic_ns(), time.time_ns(),
+                                   stamp.sec * 1_000_000_000 + stamp.nanosec))
         scan_seen=True
-    node.create_subscription(PoseArray,"/sim/obstacles",layout,10)
-    node.create_subscription(Odometry,"/car_state/odom_GT",pose,10)
     node.create_subscription(Int32,"/sim/lap_count",lambda m:laps.append(dict(lap=m.data,t=time.time(),monotonic_s=time.monotonic())),10)
-    node.create_subscription(String,"/sim/collision",collision,10)
+    if not args.competition_window:
+        node.create_subscription(String,"/sim/collision",collision,10)
     node.create_subscription(AckermannDriveStamped,"/drive",drive,10)
     node.create_subscription(LaserScan,"/scan",scan,qos_profile_sensor_data)
     def spin():
@@ -207,18 +179,12 @@ def main():
             launch("spawner",[*spawner,*base,"-p",f"num_obstacles:={args.count}"])
             launch("scorer",["ros2","run","race_manager","scorer",*base,"-p","map_name:=berlin","-p",f"log_dir:={out}"])
         start=time.monotonic()
-        # The official spawner can publish fewer boxes when its clearance rule binds.
-        def layout_ready():
-            if not last_layout:
-                return False
-            if args.external_race_stack:
-                return len(last_layout) <= args.count
-            return len(last_layout) == args.count
-
-        while not (scan_seen and odom and layout_ready()):
+        # The course bridge and scorer initialize independently. No position,
+        # layout or TF sample is needed to release the controller.
+        while not (scan_seen and node.count_publishers("/sim/lap_count")):
             spin()
             if time.monotonic()-start>90:
-                raise RuntimeError(f"setup timeout: scan={scan_seen} odom={odom} layout={last_layout}")
+                raise RuntimeError("setup timeout waiting for scanner and official scorer")
         if args.start_file:
             item=json.loads(args.start_file.read_text())[str(args.seed)]
             if item["count"] != args.count:
@@ -240,21 +206,20 @@ def main():
             msg.pose.covariance[35] = math.radians(15)**2
             sent = time.time()
             pub.publish(msg)
-            while True:
+            # Historical off-path diagnostic only (forbidden with --final-session).
+            # Log the request without claiming a simulator pose confirmation.
+            until = time.monotonic()+.8
+            while time.monotonic()<until:
                 spin()
-                pose_error = math.dist(odom, (target["x"],target["y"]))
-                yaw_error = math.remainder(observed_heading - target["yaw"],2*math.pi)
-                if pose_error<.04 and abs(yaw_error)<math.radians(2):
-                    break
-                if time.monotonic()>deadline:
-                    raise RuntimeError(f"requested start not confirmed: {pose_error=} {yaw_error=}")
-            (out/"start-pose.json").write_text(json.dumps(dict(candidate=index,requested=target,
-                observed_xy=odom,observed_yaw=observed_heading,xy_error_m=pose_error,yaw_error_rad=yaw_error,
-                setup_obstacle_clearance_center_m=min((math.hypot(odom[0]-b[0],odom[1]-b[1]) for b in last_layout),default=None),
-                sent_wall_s=sent,confirmed_wall_s=time.time()),indent=2))
+            (out/"start-pose.json").write_text(json.dumps(dict(candidate=index,
+                requested=target, sent_wall_s=sent), indent=2))
         params = dict(mode="scenario" if args.mode=="v3" else "moe",inference_device="cpu",
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
-                      race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
+                      metrics=str(out/"control.csv"))
+        if args.hybrid_control == "tracker":
+            params["scenario_race_tln"] = False
+        else:
+            params["race_checkpoint"] = "/workspace/models/v1.5/race.pt"
         if args.mode=="v3":
             if args.adaptive_compute is not None:
                 params["scenario_adaptive_compute"] = args.adaptive_compute == "on"
@@ -312,7 +277,6 @@ def main():
                 spin()
                 if time.monotonic()-noise_start>20:raise RuntimeError("no noisy scan received")
             cmd.extend(["-r","/scan:=/evaluation/scan_noise"])
-        start_heading=observed_heading
         launch("controller",cmd)
         started=time.monotonic()
         while True:
@@ -325,6 +289,8 @@ def main():
                 reason="ten_laps"
                 break
             if first_drive is not None:
+                if args.final_session and len(graphs)<3 and now-first_drive >= (5, 40, 80)[len(graphs)]:
+                    graph_snapshot()
                 if args.latency_window is not None and now-first_drive >= args.latency_window:
                     reason="latency_window"
                     break
@@ -342,13 +308,14 @@ def main():
                 break
         for _ in range(20):
             rclpy.spin_once(node,timeout_sec=.01)
-        (out/"observations.json").write_text(json.dumps(dict(reason=reason,first_drive_monotonic_s=first_drive,end_monotonic_s=now,elapsed_s=now-(first_drive or started),
-            longest_slow_s=longest_slow_s,full_duration=args.full_duration,latency_window=args.latency_window,
-            noisy_scan_frames=len(noisy_seen),start_heading=start_heading,
-            poses=poses,pose_samples=pose_samples,layouts=layouts,lap_events=laps,first_obstacle_station_passages=passages,final_speed=last_speed),indent=2))
+        observations = dict(reason=reason,first_drive_monotonic_s=first_drive,
+            end_monotonic_s=now,elapsed_s=now-(first_drive or started),
+            full_duration=args.full_duration,latency_window=args.latency_window,
+            noisy_scan_frames=len(noisy_seen),lap_events=laps,
+            pose_source="scan_matching",ros_graph=graphs)
         if args.external_race_stack:
             (out/"sensor-arrivals.json").write_text(json.dumps(timing))
-        print(out.name,reason,len(laps),len(layouts),flush=True)
+        print(out.name,reason,len(laps),flush=True)
     finally:
         for _,proc in reversed(processes):
             if proc.poll() is None:
@@ -361,6 +328,29 @@ def main():
                 proc.wait()
         node.destroy_node()
         rclpy.shutdown()
+
+    # Post-run telemetry from the controller's own scan matching only.
+    poses, pose_samples = [], []
+    slow_since = None
+    longest_slow_s = 0.
+    heading = None
+    with (out/"control.csv").open() as controls:
+        for row in csv.DictReader(controls):
+            t, speed = float(row["stamp"]), float(row["speed"])
+            if heading is None:
+                heading = float(row["yaw_rad"])
+            if not poses or t-poses[-1][0]>=.05:
+                poses.append([t,float(row["x"]),float(row["y"])])
+                pose_samples.append([t,speed])
+            if abs(speed)>.12:
+                slow_since = None
+            elif slow_since is None:
+                slow_since = t
+            else:
+                longest_slow_s = max(longest_slow_s,t-slow_since)
+    observations.update(poses=poses,pose_samples=pose_samples,start_heading=heading,
+                        longest_slow_s=longest_slow_s)
+    (out/"observations.json").write_text(json.dumps(observations,indent=2,allow_nan=False))
 
 
 if __name__=="__main__":

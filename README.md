@@ -2,9 +2,9 @@
 
 Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치와 장애물을 추정한다. 직선, 코너, 장애물 회피에 하나의 기하 기반 제어기를 사용한다. 평가용 빌드는 신경망을 불러오지 않는다.
 
-**노이즈를 적용한 로컬 평가 142회 모두 충돌이나 위치 재설정 없이 10랩을 완주했다.** 일반 54회와 고난도 두 시험 각 44회, 총 1,420랩이다. 같은 Docker 이미지와 제어 설정을 고정하고 장애물 배치만 바꿨다.
+주행용 제어기는 노이즈를 적용한 LiDAR 스캔만 구독한다. 정적 Berlin 지도와 스캔을 맞춰 차량 위치를 추정하고, 장애물의 보이는 면과 외곽을 이용해 위치·방향·한 변 길이를 추정한다. 정사각형 단면을 가정하며 크기를 미리 지정하지 않는다. 공식 시뮬레이터와 채점기 내부 처리는 유지한다. 제어기, 기록기, RViz는 정답 위치·장애물 토픽과 시뮬레이터 TF를 읽지 않는다.
 
-[설치와 실행](docker/final-demo/README.md) · [평가 방법과 전체 결과](experiments/berlin-official/stable-noise/README.md) · [최종 요약 CSV](experiments/berlin-official/stable-noise/final-summary.csv) · [단계별 CSV](experiments/berlin-official/stable-noise/stages.csv) · [사용한 설정](experiments/berlin-official/stable-noise/settings.json)
+[주행 기록](experiments/berlin-official/lidar-only/README.md) · [설치와 실행](docker/final-demo/README.md) · [크기 추정 코드](include/el/lidar_box.hpp) · [검증 절차](experiments/berlin-official/lidar_panel.py)
 
 ## 오프라인 실행
 
@@ -14,9 +14,10 @@ Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지
 
 ```bash
 git clone https://github.com/pineapple3544/RouterTLN.git
+cd RouterTLN/offline
 ```
 
-실습실 PC에는 Linux x86-64, NVIDIA GPU를 쓸 수 있는 Docker와 강의 원본 `misys:forza_full`이 필요하다. **호스트에서 `offline` 폴더로 이동**한 뒤 아래 명령을 실행한다. `2026`은 예시이며 평가자가 지정한 시드를 세 주행에 적용한다.
+완성 이미지를 옮겨 설치할 때는 [이미지 가져오기](docker/final-demo/README.md)를 따른다. 직접 빌드할 PC에는 Linux x86-64, NVIDIA GPU를 쓸 수 있는 Docker와 강의 원본 `misys:forza_full`이 필요하다. **호스트에서 `offline` 폴더로 이동**한 뒤 아래 명령을 실행한다. `2026`은 예시이며 평가자가 지정한 시드를 세 주행에 적용한다.
 
 ```bash
 docker image inspect misys:forza_full --format '{{.Id}}'
@@ -30,11 +31,59 @@ bash run.sh 5 2026
 
 주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
 
-실습실 PC에서 RViz 창이 닫히거나 `/tmp/demo-xauth` 로그 복사 오류가 발생하면 [별도 화면 실행기](scripts/run_berlin_rviz.sh)를 사용한다. [실행 방법](docker/final-demo/README.md#실습실에서-rviz-창이-바로-닫힐-때)에 따라 이미지 재빌드 없이 `bash run_berlin_rviz.sh 5 2026`으로 주행할 수 있다.
+화면에서는 파란 차체와 화살표가 추정 위치와 방향, 주황색 상자가 추정 장애물, 분홍색 점이 LiDAR 반사점을 나타낸다. [Rootless Docker에서 화면 실행하기](docker/final-demo/README.md)
 
-## 장애물 수별 최종 기록
+## Berlin 노이즈 주행 결과
 
-모든 조건은 3회를 통과한 뒤 5회로 확장했다. 일반은 1·3·5개 모두 10회로 한 번 더 확장했다. 고난도는 1개를 5회에서 마치고 3·5개만 10회로 확장했다. 아래 표는 각 조건의 **마지막 단계**에 해당한다. 5회면 50랩, 10회면 100랩을 사용했다. 첫 랩과 감속으로 늦어진 랩도 포함했다.
+일반과 두 고난도 시험에서 장애물 1·3·5개를 각각 3회, 5회, 10회씩 주행했다. 첫 시도에서 **158/162회(97.53%)**가 10랩을 완주했다. 최종 10회 단계만 보면 첫 시도는 86/90회(95.56%)다. 미완주한 시드 4개를 같은 이미지와 설정으로 한 번씩 더 달려 모두 완주했다. 재시도를 포함한 주행 횟수 기준으로는 162/166회(97.59%) 완주했다. 표의 랩타임은 배치마다 한 세션씩 채택한 1,620랩을 사용했다.
+
+첫 시도 기준 완주율 99%에 미달한 그룹은 일반 5개(10회 단계, 9/10), 공식 규칙 고난도 3개(10회 단계, 9/10), 공식 규칙 고난도 5개(10회 단계, 9/10), 매 랩 고난도 5개(10회 단계, 9/10)다. 재시도를 반영하면 각 그룹이 완주율 기준을 충족한다. [전체 시도 기록](experiments/berlin-official/lidar-only/attempts.csv)에 첫 시도와 재시도를 모두 보존했다. 실습실 평가는 조건마다 한 번만 주행한다.
+
+일반은 54회, 고난도는 두 종류를 합쳐 108회 달렸다. 재시도 4회까지 합쳐 [총 166회에 걸쳐 1,637랩](experiments/berlin-official/lidar-only/README.md#주행-수와-랩-수-계산)을 마쳤다. 미완주 세션에서 마친 17랩은 성적에서 제외했다. 3회·5회·10회 단계에서 각각 270·450·900랩을 채택했다. 최종 표는 마지막 900랩만 사용했다. 공식 규칙 고난도 5개 시드 `1229523347`은 최초 0랩이었다. 동일 조건으로 재시도해 10랩을 완주했고 이때의 23.590초 첫 랩을 평균과 최장 시간에 포함했다. 각 행은 첫 랩을 포함한 100랩의 결과다. 장애물 수를 누르면 단계별 랩 기록을 볼 수 있다.
+
+| 조건 | 장애물 | 최초 완주 | 재시도 반영 | 최단(초) | 평균(초) | 최장(초) | 제어 연산(ms) | 명령 간격(ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 일반 | [1개](experiments/berlin-official/lidar-only/regular/laps-1.csv) | 10/10 | 10/10 | 9.300 | **9.9232** | 11.340 | 1.180 | 11.863 |
+| 일반 | [3개](experiments/berlin-official/lidar-only/regular/laps-3.csv) | 10/10 | 10/10 | 9.640 | **10.8595** | 12.698 | 1.293 | 11.766 |
+| 일반 | [5개](experiments/berlin-official/lidar-only/regular/laps-5.csv) | 9/10 | 10/10 | 10.308 | **11.4924** | 13.100 | 1.346 | 11.768 |
+| 공식 규칙 고난도 | [1개](experiments/berlin-official/lidar-only/official/laps-1.csv) | 10/10 | 10/10 | 9.350 | **9.9361** | 11.319 | 1.170 | 11.788 |
+| 공식 규칙 고난도 | [3개](experiments/berlin-official/lidar-only/official/laps-3.csv) | 9/10 | 10/10 | 9.880 | **10.8261** | 12.279 | 1.305 | 11.724 |
+| 공식 규칙 고난도 | [5개](experiments/berlin-official/lidar-only/official/laps-5.csv) | 9/10 | 10/10 | 10.260 | **11.7456** | 23.590 | 1.399 | 11.688 |
+| 매 랩 고난도 | [1개](experiments/berlin-official/lidar-only/continuous/laps-1.csv) | 10/10 | 10/10 | 10.031 | **10.4687** | 11.510 | 1.233 | 11.732 |
+| 매 랩 고난도 | [3개](experiments/berlin-official/lidar-only/continuous/laps-3.csv) | 10/10 | 10/10 | 10.260 | **11.0984** | 12.520 | 1.255 | 11.712 |
+| 매 랩 고난도 | [5개](experiments/berlin-official/lidar-only/continuous/laps-5.csv) | 9/10 | 10/10 | 10.980 | **12.0171** | 13.150 | 1.318 | 11.828 |
+
+일반은 1개와 3개가 각각 평균 12초 미만, 5개가 12.3초 미만이어야 한다. 두 고난도 평가는 각각 12.5초 이하가 기준이다. 각 그룹의 10랩 완주율은 99% 이상, 평균 제어 연산 시간은 15ms 이하여야 한다. 제어 연산은 명령 한 건을 계산한 평균 시간이고, 명령 간격은 외부에서 측정한 연속 수신 간격이다. 표는 요청한 장애물 수를 기준으로 집계했다. 일반 5개의 마지막 100랩 중 실제로 5개가 배치된 92랩의 평균은 11.5208초다. 원본 배치기가 일부 장애물을 놓지 못한 랩도 제외하지 않았다.
+
+- **일반**은 원본 배치기에 미리 정한 시드를 넣었다.
+- **공식 규칙 고난도**는 같은 설정에서 첫 랩에 장애물이 코너에 몰리거나 늦게 보이는 시드를 골랐다. 이후 9랩은 원본 배치 순서를 따른다.
+- **매 랩 고난도**는 별도 설정 사본에서 장애물 조합 목록만 바꿔 10랩 내내 시야가 짧거나 회피 변위가 큰 배치를 시험했다. Gym과 채점 코드, 주행 알고리즘은 동일하다.
+
+같은 설정으로 한 번에 최대 네 개의 독립 컨테이너를 실행했다. Docker 네트워크를 차단하고 CPU 할당량과 코어 수를 제한하지 않았다. 실습실의 미공개 시드와 노이즈에서 같은 완주율을 보장하지 않는다. [병렬 실행 부하](experiments/berlin-official/lidar-only/README.md#병렬-실행-확인)에는 동시 주행 수별 CPU·GPU 사용률과 최대 GPU 메모리 사용량이 있다.
+
+[최종 CSV](experiments/berlin-official/lidar-only/final-summary.csv) · [기존 30cm 고정 버전과 같은 시드 142쌍 비교](experiments/berlin-official/lidar-only/matched-summary.csv) · [단계별 CSV](experiments/berlin-official/lidar-only/stages.csv) · [측정과 검증](experiments/berlin-official/lidar-only/README.md) · [영상용 주행 결과](experiments/berlin-official/lidar-only/video-sessions.csv)
+
+![9개 조건별 첫 주행의 첫 랩 추정 궤적과 장애물 관측](experiments/berlin-official/lidar-only/first-laps.svg)
+
+## 주행 알고리즘
+
+[개발 중 정지 사례와 수정 내용](experiments/berlin-official/lidar-only/README.md#개발-중-발견한-정지-사례)을 별도로 공개한다. 같은 배치를 개발 과정에서 일부 재사용했다.
+
+- [위치 추정](include/el/scan_localizer.hpp)은 연속 스캔을 지도에 맞춘다. 센서가 잠시 끊기면 먼저 정지 명령을 내리고 새 스캔으로 위치와 움직임을 검증한 뒤 주행한다.
+- [연속 장애물 통과](include/el/chicane.hpp)는 두 번째 면이 뒤늦게 보일 때 이전 관측과 조향 여유를 확인하고 경로를 갱신한다.
+- [경로 추종](src/scenario_driver.cpp)은 진행 방향과 실제 이동이 일치하고 시야와 양쪽 여유가 충분한 코너에서만 속도를 높인다. [명령 검사](include/el/section_router.hpp)는 조향 지연과 제동 궤적을 검증한다.
+- [평가용 빌드](src/tracker_only.cpp)는 CUDA에서 후보 경로를 계산하고 하나의 기하 기반 추종기로 주행한다. 장애물 수와 시드에 따라 제어 파라미터를 교체하지 않는다.
+
+[크기 추정 테스트](tests/lidar_box.cpp) · [가림과 코너 테스트](tests/chicane.cpp) · [이전 고정 크기 버전의 기록](experiments/berlin-official/stable-noise/README.md)
+
+---
+
+<details>
+<summary>이전 30cm 고정 버전의 기록과 개발 과정</summary>
+
+## 이전 고정 크기 버전의 기록
+
+이전 버전은 일반 54회와 두 고난도 시험 각 44회를 주행했다. 고난도 1개는 5회 단계에서 마쳤다. 다음 표와 그림은 [이전 버전의 평가 결과](experiments/berlin-official/stable-noise/README.md)다.
 
 | 조건 | 장애물 | 10랩 완주 | 최단(초) | 평균(초) | 최장(초) | P95(초) | 제어 연산(ms) | 명령 간격(ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -56,7 +105,7 @@ bash run.sh 5 2026
 
 시드와 추가 노이즈의 세기는 로컬 평가용이다. 실습실의 미공개 조건에서 같은 완주율을 보장하지 않는다. [주행별 기록과 제어 지연 분석](experiments/berlin-official/stable-noise/README.md)에 배치 수가 달라진 랩, 제어 시간 분포와 별도 실행 결과를 담았다. 본 평가 이후 시드 `2026`에서 논리 CPU를 4개로 제한한 첫 시도는 정지로 시간 초과됐다. 제한을 해제한 재시험과 같은 제한으로 반복한 재시험은 모두 10랩을 완주했다.
 
-## 고난도에서 달라진 점
+### 이전 버전에서 고난도 주행을 개선한 방법
 
 [이전 버전 7404e31](https://github.com/pineapple3544/RouterTLN/commit/7404e3114e289b1d671fd6ce998539625bf4cba8)은 고난도 기본 18회 중 4회에서 장애물 앞에 멈춘 채 제한 시간에 도달했다. 같은 18회에서 이번에는 180랩을 모두 완주했다. [네 배치의 전후 기록](experiments/berlin-official/stable-noise/prior-stress.json)과 [일반 평가의 이전 기록](experiments/berlin-official/final-noise/)을 함께 남겼다.
 
@@ -72,6 +121,8 @@ bash run.sh 5 2026
 [회귀 테스트](tests/chicane.cpp) · [후보 배치와 시드](experiments/berlin-official/stress_cases.json) · [검증 스크립트](experiments/berlin-official/stability_report.py)
 
 ---
+
+</details>
 
 ## 이전 릴리스의 Berlin 9시드 평가
 

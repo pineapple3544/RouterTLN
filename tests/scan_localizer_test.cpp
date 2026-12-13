@@ -66,6 +66,24 @@ void synthetic(const Track& track, const Memory& walls, bool verify_motion) {
     require(fabsf(wrap(result->yaw-truth.yaw)) < .06f, "heading error");
     sample.stamp = .151;
     require(!estimator.update(sample, track, {}).has_value(), "accepted 151 ms sensor gap");
+    sample.stamp=.48;
+    require(!estimator.register_after_gap(sample,track,{}),"long gap accepted");
+    sample.stamp=.1527;
+    if(!verify_motion){
+      require(!estimator.register_after_gap(sample,track,{}),"unverified gap");
+      continue;
+    }
+    Scan empty{};
+    empty.stamp=sample.stamp;
+    require(!estimator.register_after_gap(empty,track,{}),"empty gap scan");
+    truth.x+=.055f*cosf(truth.yaw);truth.y+=.055f*sinf(truth.yaw);
+    sample=synthesize(walls,truth,.01f,random);sample.stamp=.1527;
+    require(estimator.register_after_gap(sample,track,{}),"fresh aligned scan not recovered");
+    require(!estimator.update(sample,track,{}),"duplicate used as fresh scan");
+    sample=synthesize(walls,truth,.01f,random);sample.stamp=.163;
+    auto recovered=estimator.update(sample,track,{});
+    require(recovered && hypotf(recovered->x-truth.x,recovered->y-truth.y)<.12f,
+            "fresh post-gap verification");
   }
 }
 

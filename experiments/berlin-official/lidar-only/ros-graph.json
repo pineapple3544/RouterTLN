@@ -1,0 +1,47 @@
+{
+  "graph": {
+    "drive_publishers": [
+      "el_native_controller"
+    ],
+    "el_native_controller": {
+      "published": [
+        "/drive",
+        "/el/lidar_view",
+        "/el/status",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "subscribed": [
+        "/evaluation/scan_noise",
+        "/parameter_events"
+      ]
+    },
+    "eval_lidar_noise": {
+      "published": [
+        "/evaluation/scan_noise",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "subscribed": [
+        "/scan"
+      ]
+    },
+    "external_trial_observer": {
+      "published": [
+        "/parameter_events",
+        "/rosout"
+      ],
+      "subscribed": [
+        "/drive",
+        "/evaluation/scan_noise",
+        "/scan",
+        "/sim/lap_count"
+      ]
+    },
+    "scan_publishers": [
+      "eval_lidar_noise"
+    ]
+  },
+  "runs": 162,
+  "samples": 486
+}

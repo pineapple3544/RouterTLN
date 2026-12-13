@@ -17,39 +17,11 @@ Visualization Manager:
         Durability Policy: Transient Local
         Reliability Policy: Reliable
     - Class: rviz_default_plugins/MarkerArray
-      Name: Obstacles (display only)
+      Name: LiDAR estimates (car, returns and tracked boxes)
       Enabled: true
       Topic:
-        Value: /sim/obstacles/markers
+        Value: /el/lidar_view
         Reliability Policy: Best Effort
-    - Class: rviz_default_plugins/LaserScan
-      Name: Noisy LiDAR
-      Enabled: true
-      Topic:
-        Value: /evaluation/scan_noise
-        Reliability Policy: Best Effort
-      Size (Pixels): 2
-      Style: Points
-      Color Transformer: FlatColor
-      Color: 240; 115; 175
-    - Class: rviz_default_plugins/Odometry
-      Name: Car (display only)
-      Enabled: true
-      Topic:
-        Value: /car_state/odom_GT
-        Reliability Policy: Best Effort
-      Keep: 1
-      Position Tolerance: 0.01
-      Angle Tolerance: 0.01
-      Shape:
-        Value: Arrow
-        Color: 0; 125; 235
-        Shaft Length: 0.65
-        Shaft Radius: 0.13
-        Head Length: 0.35
-        Head Radius: 0.25
-      Covariance:
-        Value: false
   Tools:
     - Class: rviz_default_plugins/Interact
     - Class: rviz_default_plugins/MoveCamera

@@ -54,6 +54,16 @@ int main(int argc,char** argv){
         "prefer the open outside on either turn direction");
   check(setup_bias(.35f,.9f,1.f,.75f)==0 && setup_bias(1.1f,.9f,.60f,.75f)==0,
         "no turn preference on a straight or into a narrow side");
+  {
+    const float a=11.8f,full=reference_lateral_request(a,2.8f,.05f,-.03f);
+    check(full>a && full<=1.25f*a,"bounded open-reference steering request");
+    check(reference_lateral_request(a,1.1f,0,0)==a &&
+          reference_lateral_request(a,3.f,-.18f,0)==a &&
+          reference_lateral_request(a,3.f,0,.12f)==a &&
+          reference_lateral_request(a,NAN,0,0)==a,"no excess request without observation and alignment");
+    check(reference_lateral_request(a,1.8f,.05f,-.03f)<full &&
+          reference_lateral_request(a,3.f,-.05f,.03f)==full,"continuous and symmetric transition");
+  }
   const float base=clearance_pace(.15f,.12f,false,false);
   check(base==clearance_pace(.15f,.12f,true,true) &&
         base==clearance_pace(.15f,-.4f,true,false),"no pace increase without steering and braking reserves");
@@ -69,6 +79,46 @@ int main(int argc,char** argv){
     check(bound<4.5f && bound>4.25f,"anticipate a bend across the angle wrap");
     for(auto& r:sector.ref)r.yaw=-r.yaw;
     check(fabsf(exit_braking_cap(sector)-bound)<.001f,"mirrored exit speed");
+  }
+  for(int sign:{-1,1}){
+    Frame corner;
+    corner.cap=7.5f;corner.spacing=.125f;corner.brake=7.f;
+    corner.offset=.44f*sign;
+    const int gate=5;
+    for(int j=0;j<points;++j){
+      auto& r=corner.ref[j];
+      const float distance=(j-gate)*corner.spacing;
+      r.yaw=wrap(sign*(2.85f+.72f*clamp(distance,0.f,2.f)));
+      r.wall_hi=1.40f;r.wall_lo=distance>=1.9f?-.54f:-1.40f;
+    }
+    auto caps=[&](){return bend_caps(corner,gate,4.f,2.80f);};
+    check(caps().entry<=2.8f && caps().entry>=2.5f,
+          "brake before an inside pass that tightens beyond the first gate");
+    check(bend_caps(corner,gate,4.f,2.1f).entry==2.1f,"preserve the narrower passage limit");
+    corner.offset*=-1;
+    check(caps().entry==corner.cap,"do not apply inside braking to an outside entry");
+    corner.offset*=-1;
+    for(auto& r:corner.ref)r.wall_lo=-1.40f;
+    check(caps().entry==corner.cap,"a wide exit retains the verified pass speed");
+    for(auto& r:corner.ref){r.yaw=2.85f;r.wall_lo=-.54f;}
+    check(caps().entry==corner.cap,"no turning correction on a straight exit");
+  }
+  for(int sign:{-1,1}){
+    Frame f;
+    f.cap=7.5f;f.spacing=.125f;f.brake=7.8f;
+    f.car={0,0,sign*1.18f,3.82f,-sign*.21f};
+    f.offset=sign*.78f;
+    for(int j=0;j<points;++j)
+      f.ref[j].yaw=wrap(sign*(1.46f+.74f*clamp(j*f.spacing-.65f,0.f,2.f)));
+    check(exit_alignment_cap(f,3.82f)<2.8f,"reserve steering reversal when the last gate falls behind");
+    f.offset*=-1;
+    check(exit_alignment_cap(f,3.82f)==f.cap,"outside line retains room");
+    f.offset*=-1;
+    f.car.steer=.32f*sign;
+    check(exit_alignment_cap(f,3.82f)==f.cap,"no extra reversal when already turned");
+    f.car.steer=-.21f*sign;
+    for(auto& row:f.ref)row.yaw=1.46f*sign;
+    check(exit_alignment_cap(f,3.82f)==f.cap,"do not slow a straight handoff");
   }
   // Measured high-speed handoff on the Berlin noise panel. The speed
   // setpoint falls immediately, but the axle is still travelling at 6.21 m/s.
@@ -269,6 +319,19 @@ int main(int argc,char** argv){
       const Obstacle far{bend.car.x+3.f*c,bend.car.y+3.f*s,.30f};
       check(align_bend_exit(bend,map,2.,0,{},2.8f,{far}).speed==brisk.speed,
             "a distant box leaves the current turn intact");
+      auto fast=bend;
+      fast.car.v=3.75f;
+      fast.offset=.40f*sign;
+      for(auto& r:fast.ref){
+        r.x+=fast.offset*sinf(fast.ref[0].yaw);
+        r.y-=fast.offset*cosf(fast.ref[0].yaw);
+      }
+      check(!align_bend_exit(fast,map,2.,0,{},2.8f).speed,"no early intervention without a measured gate");
+      const auto align=align_bend_exit(fast,map,2.,0,{},2.8f,{far});
+      check(align.steer*sign>0 && align.speed>0 && align.speed<=2.8f,
+            "start braking and aligning early when heading diverges at speed");
+      check(!align_bend_exit(fast,map,2.,0,{},2.8f,{gate}).speed,"a fast approach must clear the entire gate");
+      check(!align_bend_exit(fast,map,6.,0,{},2.8f,{far}).speed,"a fast approach requires live stopping room");
       check(!align_bend_exit(bend,map,6.,0,{},2.8f).speed,"never accelerate toward an unseen bend");
       check(!align_bend_exit(bend,map,6.,0,{},2.f).speed,"require current free-space observations");
       check(!align_bend_exit(bend,map,2.,0,{},.1f).speed,"low speed cap blocks correction");

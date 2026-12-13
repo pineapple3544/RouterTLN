@@ -76,8 +76,9 @@ def adapt(source, mode, count):
 
 
 def inspect_layout(folder, test):
-    """Compare the spawner IDs and independent pose records to the locked draws."""
-    layouts = read(folder/'drive/observations.json')['layouts']
+    """Post-run only. Match the official spawner's complete ordered draw log."""
+    observations = read(folder/'drive/observations.json')
+    layouts = observations.get('layouts')  # historical archives only
     events = {}
     for line in (folder/'race-manager.log').read_text().splitlines():
         match = re.search(r'lap (\d+) \[(.*?)\]: (\d+) obstacles', line)
@@ -96,7 +97,11 @@ def inspect_layout(folder, test):
         recipe, ids = events[number]
         if [recipe, ids] != test['draws'][number]:
             raise ValueError(f'Unexpected draw on lap {number+1}')
-        # An unchanged pose array is logged only once, even across laps.
+        if layouts is None:
+            if observations.get('pose_source') != 'scan_matching':
+                raise ValueError('Missing scan-only observer record')
+            continue
+        # Historical archives logged unchanged arrays only once.
         if ids != previous:
             previous = ids
             index += 1
@@ -125,8 +130,11 @@ def summarize(rows):
                 stdev_s=lap_deviation(laps) if laps else None)
 
 
-def report(mode, n, rows):
-    if [(t['count'], t['seed']) for t in cases(mode, n)] != [(r['count'], r['seed']) for r in rows]:
+def report(mode, n, rows, *, full_pool=False):
+    """Keep the previous published protocol reproducible. The LiDAR panel
+    runs all three counts at every stage and uses inclusive 12.5 s gates."""
+    counts = COUNTS if full_pool else SCHEDULE[n]
+    if [(t['count'], t['seed']) for t in cases(mode, n, full_pool=full_pool)] != [(r['count'], r['seed']) for r in rows]:
         raise ValueError('Wrong order, missing case or unplanned seed')
     ok = len({r['settings_sha256'] for r in rows}) == 1
     for r in rows:
@@ -134,10 +142,11 @@ def report(mode, n, rows):
                    and not r['collisions'] and not r['teleports'] and len(r['laps']) == 10
                    and r['actual_counts'] == [r['count']]*10
                    and all(0 < value <= 180 for value in r['laps']))
-    groups = {k: summarize([r for r in rows if r['count'] == k]) for k in SCHEDULE[n]}
+    groups = {k: summarize([r for r in rows if r['count'] == k]) for k in counts}
     for k, s in groups.items():
         ok &= (s['runs'] == n and 100*s['completed'] >= 99*n
-               and s['lap_s'] is not None and s['lap_s'] < LAP_LIMIT_S[k]
+               and s['lap_s'] is not None
+               and (s['lap_s'] <= 12.5 if full_pool else s['lap_s'] < LAP_LIMIT_S[k])
                and s['compute_ms'] is not None and s['compute_ms'] <= 15.)
     return p.as_json(dict(mode=mode, stage=n, summary=summarize(rows),
                           by_count=groups, passed=ok, rows=rows))

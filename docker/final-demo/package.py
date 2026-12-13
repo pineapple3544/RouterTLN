@@ -60,7 +60,7 @@ def package(output, settings, binary, media):
             for name in MEDIA:
                 if (media/name).is_file():
                     release['media'][name] = checksum(media/name)
-        scores = evidence(panel.HERE/'stable-noise/regular', media, sha)
+        scores = evidence(panel.HERE/'lidar-only/regular', media, sha)
         home = (HERE/'HOME.md').read_text().rstrip()+'\n\n'+scores
         home += f'\n소스 커밋 `{commit}`\n\n실행 파일 SHA-256 `{sha}`\n'
         (files/'README.md').write_text(home)

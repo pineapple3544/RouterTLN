@@ -13,6 +13,7 @@ import stress_panel as stress
 
 def check_input(item, base, mode, count=None):
     """Only the selected draws and the sustained-stress recipe may differ."""
+    speed = p.SPEED if base.get('obstacle_size_source') == 'noisy_lidar_silhouette' else p.ARCHIVED_SPEED
     settings = base['settings'].copy()
     if mode == 'regular':
         stages = p.as_json({n: p.cases(n) for n in stress.STAGES})
@@ -28,7 +29,7 @@ def check_input(item, base, mode, count=None):
     if (item != dict(base, stages=stages, settings=settings)
             or settings.keys() != p.MOUNTS.keys() or item['simulator'] != p.panel.image
             or not item['lidar_noise'] or item['archive'] != p.ARCHIVE_SHA
-            or item['max_speed_mps'] != p.SPEED):
+            or item['max_speed_mps'] != speed):
         raise ValueError(f'Inconsistent {mode} evaluation inputs')
 
 
@@ -70,9 +71,9 @@ def check_sessions(rows, timing):
         raise ValueError('Timing and session reports disagree')
 
 
-def records(mode, n, rows, timing):
+def records(mode, n, rows, timing, *, full_pool=False):
     """Preserve the seed and lap of each extreme in the original CSV."""
-    counts = p.LAP_LIMIT_S.keys() if mode == 'regular' else stress.SCHEDULE[n]
+    counts = stress.COUNTS if mode == 'regular' or full_pool else stress.SCHEDULE[n]
     if set(timing['by_count']) != {str(k) for k in counts}:
         raise ValueError('Unexpected timing groups')
     for row in csv.DictReader(io.StringIO(p.final_summary_csv(rows))):
@@ -89,7 +90,13 @@ def records(mode, n, rows, timing):
                 or not math.isclose(float(row['mean_compute_ms']), t['compute_ms']['mean'])):
             raise ValueError(f'Inconsistent {mode} timing for stage {n}, {count} obstacles')
         limits = p.LAP_LIMIT_S if mode == 'regular' else stress.LAP_LIMIT_S
-        yield dict(mode=mode, stage=n, **row, mean_lap_limit_exclusive_s=limits[int(count)],
+        gate = dict(mean_lap_limit_exclusive_s=limits[int(count)])
+        if full_pool:
+            regular = mode == 'regular'
+            gate = dict(mean_lap_limit_s=limits[int(count)] if regular else 12.5,
+                        mean_lap_inclusive=not regular, passed=True,
+                        fresh_lidar_fits=sum(r['fresh_fits'] for r in group))
+        yield dict(mode=mode, stage=n, **row, **gate,
                    stdev_lap_s=stress.lap_deviation(laps),
                    p95_lap_s=dist['p95'], p99_lap_s=dist['p99'],
                    p99_compute_ms=t['compute_ms']['p99'],
@@ -104,6 +111,7 @@ def records(mode, n, rows, timing):
 
 def panel_records(mode, root, base, settings):
     """Validate compact artifacts without requiring Docker or the original logs."""
+    full_pool = base.get('obstacle_size_source') == 'noisy_lidar_silhouette'
     meta = stress.read(root/'manifest.json')
     if mode == 'regular':
         check_input(meta, base, mode)
@@ -118,27 +126,96 @@ def panel_records(mode, root, base, settings):
         stage = stress.read(root/f'stage{n}.json')
         rows = stage['rows']
         expected = (p.as_json(p.stage_report(rows, n)) if mode == 'regular'
-                    else stress.report(mode, n, rows))
+                    else stress.report(mode, n, rows, full_pool=full_pool))
         if not expected['passed'] or expected != stage:
             raise ValueError(f'Invalid {mode} stage {n}')
+        if full_pool and any(r['graph_samples'] != 3 or r['fresh_fits'] <= 0
+                             or not 0 < r['median_side_m'] < math.inf
+                             or not 0 <= r['median_fit_rms_m'] < math.inf
+                             or len(r['boxes_sha256']) != 64 or len(r['telemetry_sha256']) != 64
+                             for r in rows):
+            raise ValueError('Missing scan graph or measurement evidence')
+        if full_pool:
+            image = stress.read(root/'deployment.json')['image']
+            for row in rows:
+                p.check_runtime(row.get('runtime'), image)
         check_sessions(rows, t)
         if (t['n'] != n or t['controller'] != base['controller'] or t['settings'] != settings
                 or t['tln_invocations'] or any(r['settings_sha256'] != settings for r in rows)):
             raise ValueError(f'Mixed settings or unexpected telemetry in {mode} stage {n}')
         stages.append((n, rows))
-        yield from records(mode, n, rows, t)
+        yield from records(mode, n, rows, t, full_pool=full_pool)
     for k in stress.COUNTS:
         if (root/f'laps-{k}.csv').read_text() != p.lap_csv(stages, k):
             raise ValueError(f'Changed lap export for {mode} with {k} obstacles')
-    final = stages[-1][1] if mode == 'regular' else stress.final_rows(stages)
+    final = stages[-1][1] if mode == 'regular' or full_pool else stress.final_rows(stages)
     if ((root/'final-runs.csv').read_text() != p.final_runs_csv(final)
             or (root/'final-summary.csv').read_text() != p.final_summary_csv(final)):
         raise ValueError(f'Changed final CSV for {mode}')
 
 
+def attempts_for(row):
+    """Check and expose the initial attempt as well as the selected session."""
+    if 'first_attempt' in row:
+        first = row['first_attempt']
+        if ('first_attempt' in first or first['completed'] or not row['completed']
+                or any(first[k] != row[k] for k in ('seed', 'count', 'runtime', 'settings_sha256'))
+                or first['race_sha256'] == row['race_sha256']
+                or first['telemetry_sha256'] == row['telemetry_sha256']
+                or len(first['laps']) != len(first['actual_counts']) or len(first['laps']) > 10
+                or any(not math.isfinite(t) or t <= 0 for t in first['laps'])
+                or any(k < 0 or k > row['count'] for k in first['actual_counts'])
+                or first['cycles'] <= 0 or first['noisy_frames'] <= 0
+                or not math.isclose(first['compute_sum_ms']/first['cycles'], first['compute_ms'])
+                or first['best_lap_s'] != min(first['laps'], default=None)):
+            raise ValueError(f"Invalid first attempt or changed retry for seed {row['seed']}")
+        yield first
+    yield row
+
+
+def include_attempts(root, rows):
+    """Attach first-attempt statistics without mixing laps from two attempts."""
+    attempts = []
+    for entry in rows:
+        mode, n, k = entry['mode'], entry['stage'], int(entry['requested_obstacles'])
+        stage = stress.read(root/mode/f'stage{n}.json')
+        group = [r for r in stage['rows'] if r['count'] == k]
+        firsts = []
+        for selected in group:
+            pair = list(attempts_for(selected))
+            firsts.append(pair[0])
+            for i, trial in enumerate(pair, 1):
+                laps = trial['laps']
+                attempts.append(dict(
+                    mode=mode, stage=n, requested_obstacles=k, seed=trial['seed'],
+                    attempt=i, selected=i == len(pair), completed=trial['completed'],
+                    clean_laps=len(laps), reason=trial['reason'], session=trial['session'],
+                    fastest_lap_s=min(laps, default=''),
+                    mean_lap_s=math.fsum(laps)/len(laps) if laps else '',
+                    slowest_lap_s=max(laps, default=''), mean_compute_ms=trial['compute_ms'],
+                    collisions=trial['collisions'], teleports=trial['teleports'],
+                    actual_obstacles=' '.join(map(str, trial['actual_counts'])),
+                    lap_times_s=' '.join(map(str, laps)), image=trial['runtime']['image'],
+                    settings_sha256=trial['settings_sha256'], race_sha256=trial['race_sha256'],
+                    telemetry_sha256=trial['telemetry_sha256']))
+        completed = sum(t['completed'] for t in firsts)
+        retries = len(group)-completed
+        initial = [lap for t in firsts for lap in t['laps']]
+        entry.update(completion_basis="one_selected_session_per_seed", first_completed_runs=completed, first_completion_pct=100*completed/len(group),
+                     first_completion_passed=100*completed >= 99*len(group),
+                     first_valid_laps=len(initial),
+                     first_mean_lap_s=math.fsum(initial)/len(initial) if initial else '',
+                     retry_count=retries, total_attempts=len(group)+retries,
+                     all_attempts_completion_pct=100*len(group)/(len(group)+retries))
+    return attempts
+
+
 def export(root, verify):
     base = stress.read(root/'regular/manifest.json')
     deployments = [root/mode/'deployment.json' for mode in ('regular', *stress.MODES)]
+    full_pool = base.get('obstacle_size_source') == 'noisy_lidar_silhouette'
+    if full_pool and (base['controller_model'] is not None or not all(f.exists() for f in deployments)):
+        raise ValueError('Missing frozen LiDAR deployment')
     if any(path.exists() for path in deployments):
         installed = stress.read(deployments[0])
         if any(stress.read(path) != installed for path in deployments[1:]):
@@ -147,11 +224,16 @@ def export(root, verify):
     settings = p.digest(root/'settings.json')
     rows = [r for mode in ('regular', *stress.MODES)
             for r in panel_records(mode, root/mode, base, settings)]
-    final = [r for r in rows if r['stage'] == (10 if r['mode'] == 'regular'
+    final = [r for r in rows if r['stage'] == (10 if r['mode'] == 'regular' or full_pool
              else stress.final_stage(int(r['requested_obstacles'])))]
-    for name, data in [('stages', rows), ('final-summary', final)]:
+    tables = [('stages', rows), ('final-summary', final)]
+    # Historical and already recorded raw panels use the older two-table format.
+    # A new compact LiDAR export always includes the audit table.
+    if full_pool and (not verify or (root/'attempts.csv').exists()):
+        tables.append(('attempts', include_attempts(root, rows)))
+    for name, data in tables:
         stream = io.StringIO(newline='')
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
+        writer = csv.DictWriter(stream, fieldnames=list(data[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(data)
         path = root/f'{name}.csv'

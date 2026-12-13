@@ -19,10 +19,32 @@ struct OfflineSnapshot {
       map.seen_[k]=2.;
       map.odds_[k]=-1.f;
       for(const auto& m:pair)
-        if(fabsf(m.box.x-x)<.15f && fabsf(m.box.y-y)<.15f)map.odds_[k]=1.f;
+        if(fabsf(m.box.x-x)<.5f*m.box.size && fabsf(m.box.y-y)<.5f*m.box.size)map.odds_[k]=1.f;
     }
   }
 };
+}
+
+static void rejoin(const char* yaml,float side){
+  Frame f;
+  f.car={-.10f,-4.f+side*.55f,-side*.41f,.14f,side*.35f};
+  f.offset=side*.55f;
+  f.brake=7.8f;
+  for(int i=0;i<points;++i){
+    f.ref[i]={i*f.spacing-.10f,-4.f,0,-.8f,.8f,-1.f,1.f};
+  }
+  Memory map(yaml);
+  Control held{f.car.steer,0.f};
+  OfflineSnapshot::patch(map,{});
+  auto correction=rejoin_bend(f,map,2.,held);
+  check(correction.speed>0 && correction.speed<=.75f,"recover a clear, slow forward arc after a lost handoff");
+  check(!rejoin_bend(f,map,6.,held).speed,"a stale map cannot validate a new forward arc");
+  auto fast=f;fast.car.v=2.f;
+  check(!rejoin_bend(fast,map,2.,held).speed,"the short recovery is for a stopped or creeping car");
+  std::vector<MeasuredBlock> wall;
+  for(int i=-4;i<=4;++i)wall.push_back({{.64f,-4.f+i*.28f,.3f},.74f,0,0,0,true});
+  OfflineSnapshot::patch(map,wall);
+  check(!rejoin_bend(f,map,2.,held).speed,"brake when the full forward arc cannot be observed clear");
 }
 
 static void exercise(const char* yaml,float mirror){
@@ -928,8 +950,118 @@ static void braking_pair(const char* yaml,int phase){
   check(clear,"leave room for a crossing with the steering rack still turning");
 }
 
+// Regression for two measured silhouettes around a blind corner. The
+// second fitting occurs after most of the turn, when re-applying the
+// original entry angle test would discard the new gate. No layout files
+// are passed to the tracker. Vary the reveal time and initial steering.
+static bool occluded_gap(const char* yaml,int reveal,bool prompt,int shift){
+  Memory map(yaml);
+  Frame f; f.brake=7.8f;f.slip=.008f;
+  f.car=prompt?State{-.451f,-5.115f,1.335f,3.957f,.210f,2.3f}
+              :State{-.428f,-5.009f,1.397f,3.707f,.241f,2.75f};
+  Control prev=prompt?Control{.207f,4.136f}:Control{.339f,2.106f};
+  f.car.yaw+=shift*.012f;f.car.steer+=shift*.008f;
+  const std::vector<MeasuredBlock> pair={
+      {{-1.985f,-4.041f,.304f},2.099f,.113f,3.115f,-1,true},
+      {{-2.998f,-3.993f,.301f},3.112f,.102f,2.998f,1,true}};
+  std::vector<MeasuredBlock> first={pair.front()};
+  OfflineSnapshot::patch(map,first,true);
+  Chicane bend;
+  for(int i=0;i<points;++i){
+    auto& r=f.ref[i];r.yaw=1.66f+std::min(1.45f,.092f*i);
+    r.x=-1.98f-(i-17)*f.spacing;
+    r.y=-3.93f+.04f*(i-17)/8;
+    r.wall_hi=.45f+.05f*fabsf(i-9.f);
+    r.wall_lo=i>=23?-.50f:-1.25f;
+  }
+  if(!bend.observe(f,first,2.))return false;
+  DynamicState dyn{{f.car.x,f.car.y,f.car.steer,f.car.v,f.car.yaw,f.car.yaw_rate,f.slip},{prev.steer,prev.steer}};
+  bool near=false,far=false,seen=false;
+  for(int i=0;i<310;++i){
+    f.car=basic(dyn);
+    if(i==reveal){
+      auto measured=pair;
+      for(auto& b:measured)b.ahead-=1.15f;
+      for(int j=0;j<points;++j){
+        auto& r=f.ref[j];r.yaw=2.647f+std::min(.47f,.06f*j);
+        r.wall_hi=.45f+.05f*j;r.wall_lo=j>12?-.51f:-1.25f;
+      }
+      OfflineSnapshot::patch(map,pair,true);
+      auto stale=measured;
+      stale.back().fresh=false;
+      auto probe=bend;
+      probe.observe(f,stale,2.+.01*i);
+      check(probe.awaiting_exit(2.+.01*i),"a stale second observation cannot commit the crossing");
+      seen=bend.observe(f,measured,2.+.01*i);
+    }
+    auto u=bend.follow(f.car,map,2.+.01*i,dyn.z[6],prev,3.25f);
+    if(footprint(map,f.car,.04f) || gym_front_blocked(map,f.car,.025f))return false;
+    if(fabsf(f.car.x+1.985f)<.04f && f.car.y>-3.66f)near=true;
+    if(fabsf(f.car.x+2.998f)<.04f && f.car.y<-4.36f)far=true;
+    if(near && far && seen)return true;
+    if(u.speed<=0)break;
+    dyn=physics_step(dyn,u,Vehicle{});
+    prev=u;
+  }
+  return false;
+}
+
+// A fast, nearly transverse approach from the inside of a turn. An
+// unmeasured second return used to prompt a sharp outward hook. A late
+// reversal then left the steering saturated at the outside wall.
+static void late_reversal(const char* yaml){
+  Frame f;
+  f.car={-1.0791f,-5.16986f,1.07365f,3.6221f,.00266f,-.5f};
+  f.brake=8.35f;f.slip=.03362f;f.offset=.5286f;
+  for(int i=0;i<points;++i){
+    auto& r=f.ref[i];
+    r.x=-1.518f-(i-13)*f.spacing;r.y=-3.925f;
+    r.yaw=clamp(1.6631f+.096f*i,1.6631f,3.13f);
+    r.wall_lo=-clamp(.68f+.13f*(21-i),.52f,2.10f);
+    r.wall_hi=.44f+.07f*std::max(0,i-10);
+  }
+  std::vector<MeasuredBlock> first={{{-1.48848f,-3.89089f,.3049f},1.611f,-.0855f,2.9321f,0,true}};
+  Memory map(yaml);
+  OfflineSnapshot::patch(map,first,true);
+  for(float rate:{-1.4f,-.9f,-.5f,-.3f,0.f,.2f}){
+    Chicane bend;
+    f.car.yaw_rate=rate;
+    check(bend.observe(f,first,2.),"recognize an acute entry with a hidden exit");
+    const Control prev{-.09793f,2.10625f};
+    const auto u=bend.follow(f.car,map,2.,f.slip,prev,3.25f);
+    check(!u.speed || u.steer>=0,"reject unstable outward hook on a fast blind entry");
+  }
+}
+
+// A slower car can still spend the entire entry slewing away from
+// the bend and back again. This is a one-face LiDAR observation.
+static void loaded_wheel(const char* yaml){
+  Frame f;
+  f.car={-.71673f,-5.05324f,1.15328f,2.48392f,.22536f,.7661f};
+  f.brake=8.35f;f.slip=.0302f;f.offset=.1557f;
+  for(int i=0;i<points;++i){
+    auto& r=f.ref[i];
+    r.x=-1.4685f-(i-12)*f.spacing;r.y=-3.9284f;
+    r.yaw=clamp(1.7005f+.103f*i,1.70f,3.13f);
+    r.wall_lo=-clamp(.66f+.09f*(20-i),.56f,2.20f);
+    r.wall_hi=.44f+.069f*std::max(0,i-8);
+  }
+  std::vector<MeasuredBlock> first={{{-1.48524f,-3.99522f,.29894f},1.51f,.0159f,2.9321f,0,true}};
+  Memory map(yaml);
+  OfflineSnapshot::patch(map,first,true);
+  for(float rate:{.20f,.45f,.76f,1.06f,1.30f}){
+    Chicane bend;f.car.yaw_rate=rate;
+    check(bend.observe(f,first,2.),"detect transverse entry while already steering");
+    const auto u=bend.follow(f.car,map,2.,f.slip,{.16f,3.f},3.25f);
+    check(!u.speed || u.steer>=0,"preserve wheel response at an occluded bend below 2.8 m/s");
+  }
+}
+
 int main(int argc,char** argv){
   check(argc==2,"map path");
+  for(float side:{-1.f,1.f})rejoin(argv[1],side);
+  loaded_wheel(argv[1]);
+  late_reversal(argv[1]);
   for(int phase:{0,18,39,112,113})braking_pair(argv[1],phase);
   crest_pair(argv[1],0,true,false,true);
   crest_pair(argv[1],3,true,true);
@@ -944,6 +1076,9 @@ int main(int argc,char** argv){
   exercise(argv[1],1.f);
   exercise(argv[1],-1.f);
   for(int i=0;i<=4;++i)off_center(argv[1],i);
+  for(bool prompt:{false,true})for(int delay:{45,55,65,70,75,80})
+    for(int shift=-2;shift<=2;++shift)
+      check(occluded_gap(argv[1],delay,prompt,shift),"commit measured exit after delayed visibility");
   blind_entry(argv[1]);
   inside_turn(argv[1]);
   narrow_entry(argv[1]);

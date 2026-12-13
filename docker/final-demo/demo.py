@@ -54,7 +54,8 @@ def run(count, seed, rviz):
             launch('lifecycle', 'ros2', 'run', 'nav2_lifecycle_manager', 'lifecycle_manager',
                    '--ros-args', '-r', '__node:=lifecycle_manager_demo', '-p', 'autostart:=true',
                    '-p', 'node_names:=[map_server]')
-            launch('rviz', 'rviz2', '-d', str(VIEW))
+            launch('rviz', 'rviz2', '-d', str(VIEW), '--ros-args',
+                   '-r', '/tf:=/el/display_tf', '-r', '/tf_static:=/el/display_tf_static')
         trial = launch('trial', sys.executable, '-u', 'scripts/official_berlin_trial.py',
                        'v3', str(count), str(out/'drive'), '--seed', str(seed),
                        '--competition-window', '--external-race-stack', '--hybrid-control', 'tracker',
@@ -102,6 +103,8 @@ def run(count, seed, rviz):
     observed = json.loads((out/'drive/observations.json').read_text())
     if not observed['noisy_scan_frames'] or race['seed'] != seed:
         raise RuntimeError('Missing perturbed LiDAR or unexpected seed')
+    if observed['reason'] == 'ten_laps':
+        panel.validate_lidar_graph(observed, require_display=rviz)
     _, session = panel.session_score(race)
     print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
     if session and session['lap_count']:

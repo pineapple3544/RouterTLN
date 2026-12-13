@@ -6,7 +6,7 @@
 namespace el::scenario {
 constexpr int bend_candidate=candidates+3;
 
-struct BendGate {float x,y,yaw,station=0;};
+struct BendGate {float x,y,yaw,station=0,size=0;};
 using BendGates=std::vector<BendGate>;
 
 inline bool locate_bend_gates(const Path& route,BendGates& gates){
@@ -23,9 +23,9 @@ inline bool locate_bend_gates(const Path& route,BendGates& gates){
   const auto& end=route.p[points-1];const auto& gate=gates.back();
   return (end.x-gate.x)*cosf(gate.yaw)+(end.y-gate.y)*sinf(gate.yaw)>.50f;
 }
-inline bool bend_entry_room(const BendGates& gates,float station,float size){
+inline bool bend_entry_room(const BendGates& gates,float station){
   if(gates.empty() || station>=gates.back().station)return false;
-  for(const auto& g:gates)if(fabsf(station-g.station)<.5f*size+.30f)return false;
+  for(const auto& g:gates)if(fabsf(station-g.station)<.5f*g.size+.30f)return false;
   return true;
 }
 

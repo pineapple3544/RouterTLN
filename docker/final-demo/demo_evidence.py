@@ -39,6 +39,7 @@ def evidence(regular, media, binary):
             observed = read(folder/'drive/observations.json')
             if observed.get('noisy_scan_frames', 0) <= 0:
                 raise ValueError(f'Missing noisy LiDAR evidence in {folder}')
+            panel.validate_lidar_graph(observed, require_display=True)
             scores[count] = score
         source = 'final_demo.mp4에 대응해 제공된 각 주행의 공식 채점 기록이다.'
     else:

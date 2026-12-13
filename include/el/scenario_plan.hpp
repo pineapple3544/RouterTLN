@@ -18,8 +18,7 @@ struct MapView {
 };
 struct Row {float x=0,y=0,yaw=0,lo=0,hi=0,wall_lo=0,wall_hi=0;};
 // Full side length; a circumscribed disc covers every square orientation.
-constexpr float default_obstacle_size=.30f;
-struct Obstacle {float x=0,y=0,size=default_obstacle_size;};
+struct Obstacle {float x=0,y=0,size=0;};
 struct SensorGeometry {
   float angle_min=-2.35f,angle_max=2.35f,range=18.f,offset=.27f;
   int rays=beams,min_hits=2;

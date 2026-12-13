@@ -13,6 +13,7 @@
 
 #include <ackermann_msgs/msg/ackermann_drive_stamped.hpp>
 #include <std_msgs/msg/string.hpp>
+#include <visualization_msgs/msg/marker_array.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <nlohmann/json.hpp>
 #include <filesystem>
@@ -116,8 +117,7 @@ class Controller:public rclcpp::Node {
       cfg.plan_age=declare_parameter<double>("scenario_max_age_s",.55);
       cfg.lateral_accel=declare_parameter<double>("scenario_lateral_accel",scenario_tracker_only_?11.8:cfg.lateral_accel);
       cfg.accel=declare_parameter<double>("scenario_accel",scenario_tracker_only_?9.3:cfg.accel);
-      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?7.8:cfg.brake);
-      cfg.nominal_size=declare_parameter<double>("scenario_nominal_size_m",cfg.nominal_size);
+      cfg.brake=declare_parameter<double>("scenario_brake",scenario_tracker_only_?8.35:cfg.brake);
       cfg.position_step=declare_parameter<double>("scenario_position_step_m",.20);
       cfg.assume_passable=declare_parameter<bool>("scenario_assume_passable",false);
       cfg.visibility_enabled=declare_parameter<bool>("scenario_visibility",true);
@@ -161,9 +161,15 @@ class Controller:public rclcpp::Node {
     if(!metrics_)throw std::runtime_error("cannot create metrics");
     metrics_<<"step,stamp,x,y,speed,mode,hazard,valid,compute_ms,steer,target_speed,collision,remembered_cells,progress_m,reason,side,plan_ready,planned_entries,plan_brake_steps";
     ControlTiming::header(metrics_);
-    metrics_<<",scan_source_age_ms,pose_source_age_ms,policy_speed,lap_cap,corridor_cap,before_guard_speed,preview_brake,curve_cap,sight_cap,steering_cap,race_plan_cap,avoid_policy_steer,avoid_policy_verified,whole_lap_path_ready,cluster_evaluated,cluster_changed,exit_evaluated,exit_smoothed\n";
+    metrics_<<",scan_source_age_ms,pose_source_age_ms,policy_speed,lap_cap,corridor_cap,before_guard_speed,preview_brake,curve_cap,sight_cap,steering_cap,race_plan_cap,avoid_policy_steer,avoid_policy_verified,whole_lap_path_ready,cluster_evaluated,cluster_changed,exit_evaluated,exit_smoothed,yaw_rad\n";
     if(scenario_mode_){scenario_metrics_.open(metrics+".scenario.csv");if(!scenario_metrics_)throw std::runtime_error("cannot create scenario metrics");
       scenario_metrics_<<"step,stamp,epoch,generation,paths,candidate,plan_valid,plan_ms,age_ms,visible_m,base_steer,base_speed,residual_steer,residual_speed,desired_steer,desired_speed,final_steer,final_speed,reason,visibility_candidates,visibility_completed,first_visible_lead_m,response_slack_s,reveal_eta_s,race_safe_cap,race_learned_speed,track_envelope,tracking_cap,measured_steer,track_proposal_speed,track_proposal_steer,obstacle_exit,exit_increment,join_changed,residual_evaluated,transition_tested,transition_smoothed,envelope_speed_mps,required_stop_m,plan_age_limit_s,guard_preview_s,compute_level,smoothing_budget_allowed\n";}
+    if(scenario_mode_){
+      box_metrics_.open(metrics+".boxes.csv");
+      if(!box_metrics_)throw std::runtime_error("cannot create LiDAR metrics");
+      box_metrics_<<"step,stamp,epoch,x_m,y_m,yaw_rad,side_m,fit_rms_m,beam_pitch_m,fit_samples,age_s\n";
+      view_=create_publisher<visualization_msgs::msg::MarkerArray>("/el/lidar_view",rclcpp::SensorDataQoS());
+    }
     stop_laps_=declare_parameter<int>("stop_after_laps",0);
     drive_=create_publisher<ackermann_msgs::msg::AckermannDriveStamped>("/drive",1);
     debug_=create_publisher<std_msgs::msg::String>("/el/status",1);
@@ -186,7 +192,7 @@ class Controller:public rclcpp::Node {
     scan_executor_.add_callback_group(scan_group_,get_node_base_interface());
     reset_=create_service<std_srvs::srv::Trigger>("/el/reset_memory",[this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,std::shared_ptr<std_srvs::srv::Trigger::Response> response){
       response->success=(!localizer_->locked() || (!scans_.empty() && fabs(scans_.back().pose.v)<.1));
-      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
+      if(response->success){if(scenario_){scenario_->invalidate();++scenario_epoch_;scenario_clear_since_=-1;}held_scan_=-1;gap_registered_=false;finish_.reset();memory_->reset();router_.reset();localizer_->reset();scans_.clear();{std::lock_guard<std::mutex> lock(scan_mutex_);incoming_scans_.clear();scan_received_=0;}last_scan_=-1;last_progress_=-1;progress_=0;last_={};reported_fault_=false;finished_=false;}
       response->message=response->success?"memory reset":"stop vehicle before memory reset";
     });
     last_publish_=steady();watchdog_=std::thread([this]{while(alive_){std::this_thread::sleep_for(std::chrono::milliseconds(20));if(rclcpp::ok()&&steady()-last_publish_.load()>.18){try{publish({0,0});}catch(...){}}}});
@@ -225,6 +231,18 @@ class Controller:public rclcpp::Node {
     }
     last_={0,0};publish(last_);
   }
+  // The watchdog continues to brake during a sensor stall. Do not clear a
+  // latched safety fault, reset lap state or use a stale scan for control.
+  void scan_hold(const char* reason){
+    const double age=source_now()-last_scan_;
+    if(!scenario_ || last_scan_<0 || !(age>=0 && age<=ScanLocalizer::max_recovery_s)){
+      refuse(reason);return;
+    }
+    router_.reset_transition();
+    last_={last_.steer,0};publish(last_);
+    scenario_->applied(last_);
+    RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),1000,"braking for fresh scan: %s",reason);
+  }
   bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
     current.stamp=rclcpp::Time(msg.header.stamp).seconds();
     current.angle_min=msg.angle_min;current.angle_max=msg.angle_max;
@@ -240,6 +258,40 @@ class Controller:public rclcpp::Node {
       current.ranges[b]=valid?clamp(r,0,current.range_max):current.range_max;current.valid[b]=valid;good+=valid;
     }
     return good>=beams*.8;
+  }
+  // Visualization uses only the estimated map pose and measured returns.
+  // All points already have map coordinates. No TF listener is involved.
+  void show_scan(const Scan& scan){
+    const auto boxes=scenario_->lidar_tracks();
+    for(const auto& b:boxes)
+      box_metrics_<<step_<<','<<std::fixed<<scan.stamp<<','<<scenario_epoch_<<','<<b.x<<','<<b.y<<','<<b.yaw
+                  <<','<<b.size<<','<<b.rms<<','<<b.pitch<<','<<b.samples<<','<<scan.stamp-b.stamp<<'\n';
+    if(!view_->get_subscription_count())return;
+    using Marker=visualization_msgs::msg::Marker;
+    visualization_msgs::msg::MarkerArray scene;
+    const auto& car=scan.pose;
+    auto add=[&](int type,float x,float y,float yaw,float a,float b,float h,float r,float g,float blue)->Marker&{
+      auto& m=scene.markers.emplace_back();
+      m.header.frame_id="map";m.id=int(scene.markers.size());m.type=type;m.action=Marker::ADD;
+      m.pose.position.x=x;m.pose.position.y=y;m.pose.position.z=h/2;
+      m.pose.orientation.z=sin(.5*yaw);m.pose.orientation.w=cos(.5*yaw);
+      m.scale.x=a;m.scale.y=b;m.scale.z=h;
+      m.color.r=r;m.color.g=g;m.color.b=blue;m.color.a=1;
+      m.lifetime.nanosec=180000000;
+      return m;
+    };
+    add(Marker::CUBE,car.x,car.y,car.yaw,.58f,.2032f,.14f,.04f,.46f,.94f);
+    add(Marker::ARROW,car.x,car.y,car.yaw,.54f,.09f,.38f,.14f,.9f,1.f);
+    auto& dots=add(Marker::POINTS,0,0,0,.04f,.04f,.04f,1.f,.42f,.74f);
+    for(int i=0;i<beams;++i){
+      if(!scan.valid[i]||scan.ranges[i]>=scan.range_max-.02f)continue;
+      auto& pt=dots.points.emplace_back();
+      pt.x=car.x+.27f*cosf(car.yaw)+scan.ranges[i]*cosf(car.yaw+scan.angles[i]);
+      pt.y=car.y+.27f*sinf(car.yaw)+scan.ranges[i]*sinf(car.yaw+scan.angles[i]);
+    }
+    for(const auto& b:boxes)
+      add(Marker::CUBE,b.x,b.y,b.yaw,b.size,b.size,.20f,1.f,.51f,.07f);
+    view_->publish(scene);
   }
   void tick(){try{
     if(finished_){last_tick_=steady();publish({0,0});return;}
@@ -272,14 +324,15 @@ class Controller:public rclcpp::Node {
       return;
     }
     if(pending_scans.empty() || scan_age>.15){
-      if(last_scan_>=0)refuse("sensor_timeout");else publish({0,0});
+      if(last_scan_>=0)scan_hold("sensor_timeout");else publish({0,0});
       return;
     }
     if(count_publishers("/drive")>1){refuse("drive_publisher_conflict");RCLCPP_ERROR_THROTTLE(get_logger(),*get_clock(),3000,"multiple /drive publishers; refuse control");return;}
     const auto scan_=pending_scans.back();
     const double stamp=rclcpp::Time(scan_->header.stamp).seconds();
     if(source_now()-stamp>.15 || (local_sim_clock_ && stamp>source_now())){
-      refuse("scan_timeout");return;
+      if(stamp>source_now())refuse("sensor_clock_mismatch");else scan_hold("scan_timeout");
+      return;
     }
     if(stamp<=last_scan_ || stamp==held_scan_)return;
     auto begin=steady();ControlTiming timing;
@@ -288,14 +341,33 @@ class Controller:public rclcpp::Node {
     // A callback burst may contain an intermediate frame needed for scan-to-scan
     // registration. Only the newest fresh frame is eligible for a drive command.
     if(scenario_mode_ && last_scan_>=0 && stamp-last_scan_>.15){
+      // Feed queued intermediate frames only to registration. A true gap
+      // has no usable intermediate data and must be handled while braking.
       for(const auto& msg:pending_scans){
+        if(stamp-last_scan_<=.025 || (steady()-begin)*1000>deadline_*.5)break;
         const double intermediate=rclcpp::Time(msg->header.stamp).seconds();
-        if(intermediate<=last_scan_ || intermediate-last_scan_>.15 ||
-           intermediate>=stamp || stamp-intermediate>.15)continue;
+        if(intermediate-last_scan_<.006 || intermediate-last_scan_>.15 ||
+           stamp-intermediate<.006)continue;
         Scan bridge;
-        if(decode_scan(*msg,bridge) && localizer_->update(bridge,*track_,last_)){
-          last_scan_=intermediate;break;
+        if(decode_scan(*msg,bridge) && localizer_->update(bridge,*track_,last_))
+          last_scan_=intermediate;
+      }
+      if(stamp-last_scan_>.15){
+        const auto prior=last_;
+        held_scan_=stamp;
+        scan_hold("scan_interval");
+        if(!reported_fault_ && source_now()-stamp<=.15 &&
+           localizer_->register_after_gap(current,*track_,prior)){
+          RCLCPP_WARN(get_logger(),"verified registration after %.1f ms, awaiting next scan",
+                      (stamp-last_scan_)*1000);
+          last_scan_=stamp;
+          // Preserve the map, observed occupancy and lap counter. Invalidate
+          // any plan computed before the stop; rebuild from the next scan.
+          scenario_->invalidate();scenario_clear_since_=-1;
+          scenario_->applied(last_);scans_.clear();
+          gap_registered_=true;
         }
+        return;
       }
     }
     if(registration_log_.is_open()){
@@ -344,6 +416,9 @@ class Controller:public rclcpp::Node {
     }
     held_scan_=-1;
     const State state=*estimate;current.pose=state;
+    if(gap_registered_){
+      router_.record_withheld_command(state);gap_registered_=false;
+    }
     // Acquire global localization at rest. Only fresh tracking cycles may drive.
     if(initializing){last_scan_=stamp;publish({0,0});return;}
     timing.mark(ControlTiming::scan);
@@ -366,7 +441,9 @@ class Controller:public rclcpp::Node {
       compute_.enable(get_parameter("scenario_adaptive_compute").as_bool());
       if(compute_.level()!=cycle_level)scenario_->set_compute_level(compute_.level());
       cycle_level=compute_.level();
-      action=scenario_->step(*track_,*memory_,current,vmax_);
+      const scenario::BeamView raw{scan_->ranges.data(),int(scan_->ranges.size()),scan_->angle_min,
+                                  scan_->angle_increment,scan_->range_min,scan_->range_max};
+      action=scenario_->step(*track_,*memory_,current,vmax_,raw);
       track_proposal=action.command;
       timing.mark(ControlTiming::corridor);
       const auto* envelope=scenario_tracker_only_?&action.envelope:nullptr;
@@ -411,6 +488,8 @@ class Controller:public rclcpp::Node {
         if(action.residual_evaluated)tracker_fallback=&action.base;
       }
       auto smoothing=transition_options_;
+      if(scenario_tracker_only_ && action.reference_lateral>0)
+        smoothing.lateral_accel=action.reference_lateral;
       if(compute_.level()!=scenario::ComputeLevel::fixed){
         smoothing_budget_allowed=compute_.allow_smoothing((steady()-begin)*1000,deadline_);
         if(!smoothing_budget_allowed){smoothing.entry=false;smoothing.exit=false;}
@@ -428,7 +507,7 @@ class Controller:public rclcpp::Node {
     else if(source_time-stamp>.15) refusal="scan_timeout";
     else if(local_sim_clock_ && stamp>source_time) refusal="sensor_clock_mismatch";
     if(refusal){
-      if(scenario_mode_ && std::string(refusal)=="deadline")
+      if(scenario_mode_ && (std::string(refusal)=="deadline" || std::string(refusal)=="scan_timeout"))
         router_.record_withheld_command(state);
       else router_.stop(refusal);
       if(selected!=Mode::Emergency)result.reason=refusal;
@@ -439,6 +518,7 @@ class Controller:public rclcpp::Node {
     last_=candidate;publish(candidate);
     if(scenario_){
       scenario_->applied(candidate);
+      if(step_%4==0)show_scan(current);
       compute_.observe(ms,deadline_);
       if(compute_.level()!=cycle_level)scenario_->set_compute_level(compute_.level());
       scenario_metrics_<<step_<<','<<std::fixed<<stamp<<','<<scenario_epoch_<<','<<action.generation<<','<<action.hypotheses<<','<<action.chosen<<','<<action.valid_plan<<','<<action.planner_ms<<','<<action.age_ms<<','<<action.visible_m<<','<<action.base.steer<<','<<action.base.speed<<','<<action.correction.steer<<','<<action.correction.speed<<','<<action.command.steer<<','<<action.command.speed<<','<<candidate.steer<<','<<candidate.speed<<','<<result.reason<<','<<action.visibility_candidates<<','<<action.visibility_completed<<','<<action.first_visible_lead<<','<<action.response_slack<<','<<action.reveal_eta<<','<<action.race_speed_cap<<','<<learned_race_speed<<','<<action.track_envelope<<','<<action.tracking_cap<<','<<state.steer<<','<<track_proposal.speed<<','<<track_proposal.steer<<','<<action.obstacle_exit<<','<<exit_increment<<','<<action.join_changed<<','<<action.residual_evaluated<<','<<result.transition_tested<<','<<(valid && result.transition_smoothed)
@@ -460,7 +540,7 @@ class Controller:public rclcpp::Node {
     timing.write(metrics_);
     metrics_<<','<<(source_time-stamp)*1000<<','<<(source_time-stamp)*1000
       <<','<<result.speed_limits.policy<<','<<result.speed_limits.lap<<','<<result.speed_limits.corridor
-      <<','<<result.speed_limits.before_guard<<','<<result.speed_limits.preview_brake<<','<<result.speed_limits.curve<<','<<result.speed_limits.sight<<','<<result.speed_limits.steering<<','<<result.speed_limits.planned<<','<<result.avoid_policy_steer<<','<<(valid && selected==Mode::Avoid && result.avoid_policy_verified && candidate.steer==result.avoid_policy_steer)<<','<<router_.lap_plan().has_route()<<','<<result.cluster_evaluated<<','<<result.cluster_changed<<','<<result.exit_evaluated<<','<<result.exit_smoothed<<'\n';
+      <<','<<result.speed_limits.before_guard<<','<<result.speed_limits.preview_brake<<','<<result.speed_limits.curve<<','<<result.speed_limits.sight<<','<<result.speed_limits.steering<<','<<result.speed_limits.planned<<','<<result.avoid_policy_steer<<','<<(valid && selected==Mode::Avoid && result.avoid_policy_verified && candidate.steer==result.avoid_policy_steer)<<','<<router_.lap_plan().has_route()<<','<<result.cluster_evaluated<<','<<result.cluster_changed<<','<<result.exit_evaluated<<','<<result.exit_smoothed<<','<<state.yaw<<'\n';
     if(finished_)metrics_.flush();
     if(step_%40==0){metrics_.flush();std_msgs::msg::String msg;
       msg.data=nlohmann::json({{"mode",(int)selected},{"hazard",hazard},{"valid",valid},{"compute_ms",ms},{"progress_m",progress_},{"finished",finished_}}).dump();debug_->publish(msg);
@@ -474,8 +554,10 @@ class Controller:public rclcpp::Node {
   scenario::ComputeGovernor compute_;
   double scenario_clear_since_=-1;
   std::unique_ptr<scenario::Driver> scenario_;std::string scenario_run_;uint64_t scenario_epoch_=1;
-  std::ofstream scenario_metrics_;
+  std::ofstream scenario_metrics_,box_metrics_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr view_;
   double held_scan_=-1;
+  bool gap_registered_=false;
   LapEpoch finish_;
   bool startup_ready_=false, startup_command_sent_=false;
   StartupScans startup_scans_;

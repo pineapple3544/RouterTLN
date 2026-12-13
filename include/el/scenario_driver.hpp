@@ -1,5 +1,6 @@
 #pragma once
 #include "el/tracker_speed.hpp"
+#include "el/lidar_box.hpp"
 #include "el/scenario_compute.hpp"
 #include <array>
 #include <string>
@@ -23,7 +24,7 @@ class Residual {
 struct Settings {
   float request_period=.10f,optional_budget_ms=55.f,plan_age=.55f;
   float lateral_accel=5.5f,accel=2.5f,brake=3.f;
-  float nominal_size=default_obstacle_size,position_step=.20f;
+  float position_step=.20f;
   bool assume_passable=false,visibility_enabled=true;
   float visibility_cost_weight=.12f;
   bool hybrid_control=false,same_side_pairs=true;
@@ -39,6 +40,7 @@ struct Action {
   bool valid_plan=false,race_clear=false;int hypotheses=0,chosen=-1;
   bool obstacle_exit=false,join_changed=false;
   float race_speed_cap=0,track_envelope=0,tracking_cap=0;
+  float reference_lateral=0;  // valid only for a verified open reference
   float planner_ms=0,age_ms=-1,visible_m=0;
   uint64_t generation=0;
   int visibility_candidates=0,visibility_completed=0;
@@ -61,7 +63,8 @@ class Driver {
   void set_compute_level(ComputeLevel level);
   float tracker_race_speed(const Action&,Control race,float measured_speed)const;
   float exit_race_speed(const Action& path,Control race,float measured_speed) const;
-  Action step(const Track&,const Memory&,const Scan&,float cap);
+  Action step(const Track&,const Memory&,const Scan&,float cap,BeamView raw={});
+  std::vector<BoxFit> lidar_tracks()const;
   void correct_selected_avoid(Action&);
   // Only for data collection, after publication; not a scored timing run.
   void record(const Memory&,const Scan&,const Action&,const std::string& run);

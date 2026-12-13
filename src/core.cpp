@@ -105,7 +105,7 @@ void Memory::update(const Scan& scan){
   std::vector<int> hits,feature_hits;
   auto& free_cells=free_scratch_;free_cells.clear();
   float sx=scan.pose.x+.27f*cosf(scan.pose.yaw),sy=scan.pose.y+.27f*sinf(scan.pose.yaw);
-  // In the near field the face of a 30 cm obstacle spans several beams.
+  // Only filter isolated near-wall noise surrounded by matching returns.
   // An isolated early sample between repeated mapped-wall returns is noise.
   // A contiguous foreground face, missing neighbours, or a depth edge
   // keeps the original immediate occupancy decision.
@@ -132,7 +132,7 @@ void Memory::update(const Scan& scan){
     return true;
   };
   // A small normal error produces a much larger range error at grazing incidence.
-  // Require a continuous observed surface longer than a box diagonal and the
+  // Require a continuous observed surface with the
   // mapped wall immediately behind that surface at both ends and at the hit.
   auto continuous_wall=[&](int beam,float x,float y,float dx,float dy){
     if(base_free_disc(x,y,.05f))return false;

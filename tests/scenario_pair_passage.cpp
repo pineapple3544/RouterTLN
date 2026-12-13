@@ -92,10 +92,10 @@ int main(int argc,char** argv){
   {
     Path path{};
     for(int j=0;j<points;++j){path.p[j].x=path.p[j].s=.12f*j;}
-    BendGates gates{{1.f,.6f,0.f},{2.5f,-.6f,0.f}};
+    BendGates gates{{1.f,.6f,0.f,0,.24f},{2.5f,-.6f,0.f,0,.42f}};
     check(locate_bend_gates(path,gates),"two crossings and last exit");
-    check(!bend_entry_room(gates,1.05f,.3f),"hold passage speed at first gate");
-    check(bend_entry_room(gates,1.75f,.3f),"reassess speed between gates");
+    check(!bend_entry_room(gates,1.05f),"hold passage speed at first gate");
+    check(bend_entry_room(gates,1.75f),"reassess speed between gates");
     gates.back().x=path.p[points-1].x-.2f;
     check(!locate_bend_gates(path,gates),"insufficient exit beyond second gate");
   }

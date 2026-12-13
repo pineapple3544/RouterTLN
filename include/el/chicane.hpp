@@ -109,6 +109,9 @@ class Chicane {
         if(count>1 && !approach_only && half<.67f && along(basic(initial))< -half-.78f &&
            y>-(radius+.25f))return INFINITY;
         approach_cost=1.45f*fabsf(y+.63f+entry_room)+.4f*fabsf(h-.45f);
+        // Before the exit is visible, leave room to adjust the crossing
+        // when the first support line shifts or the second face appears.
+        if(approach_only && inward<=.06f)approach_cost+=8.f*fmaxf(0.f,y+.58f);
         if(entry_room>0)approach_cost+=5.f*fmaxf(0.f,y+.55f+entry_room);
         entry=true;
       }
@@ -348,6 +351,11 @@ class Chicane {
     return {};
   }
  public:
+  bool awaiting_exit(double stamp)const{
+    return approach_only && updated>=0 && stamp>=updated &&
+           stamp-updated<.16 && stamp-acquired<3.5;
+  }
+
   bool observe(const Frame& f,const std::vector<MeasuredBlock>& boxes,double stamp){
     const bool tracking=updated>=0 && stamp>=updated && stamp-updated<.16 && stamp-acquired<3.5;
     const MeasuredBlock *a=nullptr,*b=nullptr;
@@ -384,6 +392,25 @@ class Chicane {
         }
       }
       return true;
+    }
+    // The far face may emerge after the car has turned far enough that
+    // the original bend-entry test no longer holds. Match the near face
+    // to the live approach before replacing its provisional exit.
+    if(tracking && approach_only && a && b && a->fresh && b->fresh &&
+       (a->ahead<.78f || fabsf(wrap(a->yaw-f.ref[0].yaw))<.70f ||
+        sign*wrap(a->yaw-f.car.yaw)<.60f) &&
+       a->ahead>.32f && b->ahead-a->ahead>=.72f && along(f.car)<-half-.10f &&
+       hypotf(a->box.x-mx+tx*half,a->box.y-my+ty*half)<.20f){
+      const float dx=b->box.x-a->box.x,dy=b->box.y-a->box.y;
+      const float length=hypotf(dx,dy);
+      if(length>=.86f && length<=1.34f && dx*tx+dy*ty>.88f*length &&
+         fabsf(wrap(atan2f(dy,dx)-b->yaw))<.56f){
+        mx=.5f*(a->box.x+b->box.x);my=.5f*(a->box.y+b->box.y);
+        tx=dx/length;ty=dy/length;half=.5f*length;angle=atan2f(ty,tx);
+        radius=.707107f*fmaxf(a->box.size,b->box.size);
+        approach_only=false;inner_option=false;refit=true;
+        return true;
+      }
     }
     if(!a || !a->fresh || a->ahead<.78f || a->ahead>2.85f || !(f.spacing>0))return false;
     if(tracking && !b)return true;
@@ -581,10 +608,23 @@ class Chicane {
         return Control{sign*move.wheel(x,0),pace(x,speed)};
       };
       auto clear=[&](const Move& move){
-        return std::isfinite(simulate(initial,move,speed,&map,stamp));
+        if(!std::isfinite(simulate(initial,move,speed,&map,stamp)))return false;
+        // Only one face is known. An outward hook across the entry can
+        // exhaust the turning circle before the opposite wall. Require
+        // space for a late wheel reversal across one control interval.
+        // Reversing an already turned wheel also costs steering time
+        // at low speed. Preserve the setup when already steering out.
+        const bool reversing=sign*car.steer>.08f;
+        if(approach_only && transverse && !warm && (car.v>2.8f || reversing) &&
+           move.lead<0 && move.hold>0){
+          Move late=move;
+          late.hold+=.025f*fmaxf(car.v,speed);
+          if(!std::isfinite(simulate(initial,late,speed,&map,stamp)))return false;
+        }
+        return true;
       };
       if(warm && clear(base))return apply(base);
-      std::array<Move,272> options;
+      std::array<Move,480> options;
       int n=0;
       auto add=[&](Move m,Prefix* prefix=nullptr){
         m.score=simulate(initial,m,speed,nullptr,stamp,prefix);
@@ -601,8 +641,19 @@ class Chicane {
       if(x<-.35f){
         // Resolve smaller changes in the long approach angle. Short
         // entries need the whole steering range to get across in time.
-        std::array<Prefix,12> progress{};
-        if(x< -1.8f){
+        std::array<Prefix,18> progress{};
+        if(approach_only && inward<=.06f && !warm && x< -1.8f){
+          // A small steering difference over a long blind entry can cost
+          // the full clearance of the rear axle at the second obstacle.
+          for(int k=1;k<=13;++k){
+            const float hold=.13f*k;
+            for(int j=0;j<17;++j){
+              const float lead=.04f*(j-8);
+              add({lead,hold,.40f,-.12f},&progress[j]);
+              add({lead,hold,.34f,-.12f},&progress[j]);
+            }
+          }
+        }else if(x< -1.8f){
           for(float hold:{.18f,.36f,.54f,.72f,.90f,1.08f,1.26f,1.44f,1.62f}){
             int j=0;
             for(float lead:{-.32f,-.20f,-.12f,-.08f,-.04f,0.f,.04f,.08f,.12f,.16f,.20f,.24f}){

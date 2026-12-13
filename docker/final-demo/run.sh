@@ -8,14 +8,11 @@ fi
 image=${DEMO_IMAGE:-misys:final_demo}
 args=(--pull=never --network none --gpus all --init)
 if [[ ${3:-} == --rviz ]]; then
-    : "${DISPLAY:?Start X11 or WSLg for --rviz}"
-    [[ -d /tmp/.X11-unix ]] || { echo 'Missing X11 socket' >&2; exit 1; }
-    args+=(-e DISPLAY -e QT_X11_NO_MITSHM=1 -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
-    if [[ -S /mnt/wslg/.X11-unix/X0 ]]; then args+=(-e LIBGL_ALWAYS_SOFTWARE=1); fi
-    auth=${XAUTHORITY:-$HOME/.Xauthority}
-    if [[ -r $auth ]]; then
-        args+=(--hostname "$(hostname)" -v "$auth:/tmp/demo-xauth:ro" -e XAUTHORITY=/tmp/demo-xauth)
-    fi
+    here=$(dirname "$(realpath "$0")")
+    runner="$here/run_berlin_rviz.sh"
+    if [[ ! -f $runner ]]; then runner="$here/../../scripts/run_berlin_rviz.sh"; fi
+    [[ -f $runner ]] || { echo 'Missing run_berlin_rviz.sh next to run.sh' >&2; exit 1; }
+    exec bash "$runner" "$1" "$2"
 fi
 root=${RESULTS_DIR:-$PWD/results}
 mkdir -p "$root"
