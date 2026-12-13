@@ -61,9 +61,25 @@ bash run.sh 5 2026
 
 화면에서는 파란 차체와 화살표가 추정 위치와 방향, 주황색 상자가 추정 장애물, 분홍색 점이 LiDAR 반사점을 나타낸다. [Rootless Docker에서 화면 실행하기](docker/final-demo/README.md)
 
+### 이미지에 내장된 강의 3D RViz
+
+Ubuntu 데스크톱 터미널에서 실행한다. 설치 폴더에 있는 호스트 실행기를 사용한다. `--rviz-3d`는 강의용 차량과 3D 카메라, `--rviz`는 기본 추정 화면을 연다. 화면 옵션을 생략하면 화면 없이 주행한다. 세 모드 모두 한 대의 시뮬레이터와 같은 제어기를 사용한다.
+
+```bash
+bash run.sh 5 2026 --rviz-3d
+```
+
+Docker 이미지만 받은 경우에도 다음 한 줄로 이미지 속 호스트 실행기를 불러와 주행할 수 있다. X11 또는 XWayland, xauth와 NVIDIA GPU를 사용할 수 있는 Docker가 필요하다.
+
+```bash
+docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /workspace/scripts/run_berlin_rviz.sh | bash -s -- 5 2026 --rviz-3d
+```
+
+설치 과정에서 강의의 `forza_rviz.rviz`와 `ego_racecar.xacro`를 읽고 표시 플러그인을 오프라인으로 빌드한다. 화면 설정, 차체, 기준선과 트랙 경계, 플러그인은 `/opt/routertln/course`에 설치된다. 주행 시 인터넷 연결과 추가 빌드가 필요 없다. 차량 위치와 주황색 장애물은 LiDAR 추정값이며 바퀴는 중립 각도로 표시한다. **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 해당 구간을 확대할 수 있다. **No tf data**가 표시될 수 있다. 시뮬레이터 TF 연결은 차단한 상태로 두고 **Ego Robot (LiDAR)**와 지도 표시를 확인한다.
+
 ### 충돌 후 RViz에서 다시 출발하기
 
-1. `--rviz`로 실행한다. 충돌로 차가 멈추면 RViz 위쪽의 **2D Pose Estimate**를 누른다.
+1. `--rviz` 또는 `--rviz-3d`로 실행한다. 충돌로 차가 멈추면 RViz 위쪽의 **2D Pose Estimate**를 누른다.
 2. 레이스라인을 따라 충돌 지점보다 **3m를 넘게 뒤쪽**의 빈 차로를 누르고 진행 방향으로 드래그한 뒤 놓는다. 경계 오차를 감안해 3m보다 여유를 둔다. 충돌 지점 앞으로 옮기면 새 세션이 열리지 않는다.
 3. 원본 Gym 브리지가 `/initialpose`를 적용한다. 별도 노드 `manual_relocalization`은 메시지 도착만 감지하고 `/el/reset_memory`에 빈 요청을 한 번 보낸다. 제어기는 직접 위치를 받지 않고 LiDAR로 다시 위치를 추정한다. 요청 결과는 주행 폴더의 `manual-reset.log`에서 확인한다. 주행 중에는 초기화가 거절될 수 있다.
 4. 장애물 배치와 180초 제한은 유지된다. 재배치 직후의 부분 랩은 점수에서 제외한다. 최종 출력은 공식 채점기가 인정한 한 세션 안에서 완주 랩 수와 최고 랩을 함께 고른다.

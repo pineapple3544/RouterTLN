@@ -3,6 +3,7 @@ import contextlib
 import io
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'docker/final-demo'))
@@ -13,6 +14,23 @@ import demo
 def lap(i, t, session=1, hits=0, partial=False):
     return dict(lap=i, time=t, total=hits, obstacle=hits, wall=0,
                 session=session, partial=partial)
+
+
+class DemoViewTest(unittest.TestCase):
+    # test_both_views_isolate_tf 함수는 KN_Yeon 담당
+    def test_both_views_isolate_tf(self):
+        with patch.dict(demo.os.environ, {'AMENT_PREFIX_PATH': '/ros', 'LD_LIBRARY_PATH': '/ros/lib'}):
+            basic = demo.rviz_command(False)
+            course = demo.rviz_command(True)
+            self.assertEqual(demo.os.environ['AMENT_PREFIX_PATH'], '/ros')
+            self.assertEqual(demo.os.environ['LD_LIBRARY_PATH'], '/ros/lib')
+        self.assertEqual(basic[:3], ['rviz2', '-d', str(demo.VIEW)])
+        self.assertIn('BERLIN_DISPLAY_DIR=/opt/routertln/course', course)
+        self.assertIn('/opt/routertln/course/berlin.rviz', course)
+        self.assertNotIn('/course/launch.sh', course)
+        for command in (basic, course):
+            self.assertEqual(command[-4:], ['-r', '/tf:=/el/display_tf',
+                                            '-r', '/tf_static:=/el/display_tf_static'])
 
 
 class DemoLapOutputTest(unittest.TestCase):

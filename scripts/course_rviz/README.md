@@ -2,7 +2,11 @@
 
 강의 이미지의 `forza_rviz.rviz`와 `ego_racecar.xacro`를 읽어 Berlin에 맞춘 화면을 연다. 시뮬레이터의 정답 위치에 의존하는 표시 항목은 제거하고 차량과 장애물을 LiDAR 추정값으로 표시한다. 기존 평가 실행기와 Docker 이미지는 그대로 유지된다.
 
-## 실습실에서 실행하기
+## 최신 제출 이미지
+
+이미지에 플러그인이 내장된 경우 설치 폴더의 `bash run.sh 5 2026 --rviz-3d`를 사용한다. 이 폴더의 별도 실행기는 이전 이미지를 위한 선택 사항이다.
+
+## 이전 이미지에서 별도 실행하기
 
 RouterTLN의 LiDAR 버전 `misys:final_demo` 이미지, NVIDIA GPU 사용이 가능한 Docker, X11 또는 XWayland와 xauth가 필요하다. 강의 원본 이미지만 있는 경우에는 먼저 RouterTLN 평가 이미지를 설치한다.
 

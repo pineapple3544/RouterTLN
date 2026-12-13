@@ -7,6 +7,8 @@ cd /workspace
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 if [[ ${1:-} == --check || ${1:-} == --check-submission ]]; then
     bash docker/final-demo/verify-binary.sh /build/el_controller
+    (cd /opt/routertln/course && sha256sum --quiet -c SHA256SUMS)
+    echo "Verified built-in Berlin 3D RViz (--rviz-3d)"
     exec python3 docker/final-demo/course.py "$1"
 fi
 exec python3 -u docker/final-demo/demo.py "$@"

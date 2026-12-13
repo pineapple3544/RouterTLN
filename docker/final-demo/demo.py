@@ -13,6 +13,22 @@ from demo_evidence import panel, video_score
 
 HOME = Path('/home/misys')
 VIEW = Path(__file__).with_name('berlin.rviz')
+COURSE = Path('/opt/routertln/course')
+
+
+# rviz_command 함수는 KN_Yeon 담당
+def rviz_command(course):
+    # Only the RViz child needs the extra plugin path. The controller and
+    # simulator use the original environment in all three modes.
+    prefix = []
+    view = VIEW
+    if course:
+        view = COURSE/'berlin.rviz'
+        prefix = ['env', f'BERLIN_DISPLAY_DIR={COURSE}',
+                  f'AMENT_PREFIX_PATH={COURSE}:' + os.environ['AMENT_PREFIX_PATH'],
+                  f'LD_LIBRARY_PATH={COURSE}/lib:' + os.environ['LD_LIBRARY_PATH']]
+    return [*prefix, 'rviz2', '-d', str(view), '--ros-args',
+            '-r', '/tf:=/el/display_tf', '-r', '/tf_static:=/el/display_tf_static']
 
 
 # print_new_laps 함수는 KN_Yeon 담당 (Git 이력 기준)
@@ -43,9 +59,10 @@ def print_final_score(count, race):
 
 
 # run 함수는 KN_Yeon 담당 (Git 이력 기준)
-def run(count, seed, rviz):
+def run(count, seed, rviz, course=False):
+    rviz = rviz or course
     if rviz and not os.environ.get('DISPLAY'):
-        raise SystemExit('RViz needs X11. Start the host launcher with --rviz.')
+        raise SystemExit('RViz needs X11. Use an X11 desktop with --rviz or --rviz-3d.')
     subprocess.run(['nvidia-smi', '-L'], check=True)
     benchmark = os.environ.get('ROUTERTLN_PANEL') == '1'
     if benchmark:
@@ -87,8 +104,9 @@ def run(count, seed, rviz):
                    '--ros-args', '-r', '__node:=lifecycle_manager_demo', '-p', 'autostart:=true',
                    '-p', 'node_names:=[map_server]')
             launch('manual-reset', sys.executable, '-u', str(VIEW.with_name('manual_reset.py')))
-            launch('rviz', 'rviz2', '-d', str(VIEW), '--ros-args',
-                   '-r', '/tf:=/el/display_tf', '-r', '/tf_static:=/el/display_tf_static')
+            if course:
+                print('RViz · Berlin 3D · LiDAR estimates', flush=True)
+            launch('rviz', *rviz_command(course))
         trial = launch('trial', sys.executable, '-u', 'scripts/official_berlin_trial.py',
                        'v3', str(count), str(out/'drive'), '--seed', str(seed),
                        '--competition-window', '--external-race-stack', '--hybrid-control', 'tracker',
@@ -134,6 +152,8 @@ def run(count, seed, rviz):
     race = json.loads(path.read_text())
     # The trial can exit before the next poll sees the last crossing.
     print_new_laps(race, printed)
+    if course and 'Berlin course model loaded:' not in (out/'rviz.log').read_text(errors='replace'):
+        raise RuntimeError(f'Course vehicle failed to load. See {out}/rviz.log')
     observed = json.loads((out/'drive/observations.json').read_text())
     if race['seed'] != seed:
         raise RuntimeError('Unexpected seed')
@@ -149,11 +169,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('count', type=int, choices=(1, 3, 5))
     parser.add_argument('seed', type=int)
-    parser.add_argument('--rviz', action='store_true')
+    views = parser.add_mutually_exclusive_group()
+    views.add_argument('--rviz', action='store_true', help='standard LiDAR display')
+    views.add_argument('--rviz-3d', action='store_true', help='course model and 3D cameras')
     args = parser.parse_args()
     if args.seed < 0:
         parser.error('seed must be nonnegative')
     try:
-        run(args.count, args.seed, args.rviz)
+        run(args.count, args.seed, args.rviz, args.rviz_3d)
     except KeyboardInterrupt:
         raise SystemExit(130)

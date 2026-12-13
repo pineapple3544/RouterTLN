@@ -40,6 +40,7 @@ for maps in "$stack/stack_master/maps" "$stack/install/stack_master/share/stack_
     if [[ ! -e $maps/berlin ]]; then ln -s "$repo/maps/berlin" "$maps/berlin"; fi
     cmp "$maps/berlin/global_waypoints.json" "$repo/maps/berlin/global_waypoints.json"
 done
+bash "$repo/docker/final-demo/install_view.sh" "$work/rviz-build"
 install -m644 "$work/README.md" "$home/README.md"
 install -m644 "$work/package.json" "$home/.routertln-package"
 for file in final_demo.mp4 final_presentation.pdf; do
