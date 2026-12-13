@@ -8,6 +8,7 @@ namespace el {
 inline constexpr char default_map_dir[] = "/workspace/maps/berlin";
 
 enum class EntryCandidates { both, half, full, continuity, rescue, coupled, graduated };
+// parse_entry_candidates 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline EntryCandidates parse_entry_candidates(const std::string& name){
   if(name=="both")return EntryCandidates::both;
   if(name=="half")return EntryCandidates::half;
@@ -40,6 +41,7 @@ struct RouterSettings {
   bool race_exit_speed=false;
   bool race_lap_speed=false;
   float race_brake_preview_s=.18f;
+  // validate_sim_band 함수는 KN_Yeon 담당 (Git 이력 기준)
   void validate_sim_band(float cap, bool simulator) const {
     if(race_lap_speed && (race_sight_speed || race_exit_speed))
       throw std::runtime_error("choose either the scout speed plan or the earlier Race envelope");
@@ -70,6 +72,7 @@ struct RouterSettings {
   float race_speed_scale=1.f;
 };
 
+// map_router_settings 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline RouterSettings map_router_settings(const std::filesystem::path& directory) {
   RouterSettings settings;
   const auto path = directory / "router.yaml";
@@ -86,6 +89,7 @@ inline RouterSettings map_router_settings(const std::filesystem::path& directory
   return settings;
 }
 
+// map_stem 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline std::string map_stem(const std::filesystem::path& directory) {
   const auto stem = directory / directory.filename();
   const auto original = stem.string() + "_orig";

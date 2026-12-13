@@ -3,10 +3,12 @@
 #include <string>
 
 using namespace el;
+// check 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void check(bool ok,const char* message){
   if(!ok)throw std::runtime_error(message);
 }
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   if(argc!=2)throw std::invalid_argument("expected Berlin map");
   Memory map(argv[1]);

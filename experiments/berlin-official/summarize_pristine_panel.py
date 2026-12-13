@@ -7,6 +7,7 @@ from pathlib import Path
 
 from summarize_zero_holdout import distinct_source_stop
 
+# measure 함수는 KN_Yeon 담당 (Git 이력 기준)
 def measure(folder):
     drive = folder / "drive"
     obs = json.loads((drive/"observations.json").read_text())

@@ -6,6 +6,7 @@ constexpr int pair_candidate=candidates+2;
 
 namespace pair_passage {
 struct Crossing {int end=0;float fraction=0,lateral=0,yaw=0;};
+// crossing 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Crossing crossing(const Path& path,float x,float y,float yaw){
   const float tx=cosf(yaw),ty=sinf(yaw);
   float before=(path.p[0].x-x)*tx+(path.p[0].y-y)*ty;
@@ -20,11 +21,13 @@ inline Crossing crossing(const Path& path,float x,float y,float yaw){
   }
   return {};
 }
+// box_gap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float box_gap(const PathPoint& p,const Obstacle& box){
   const float dx=box.x-p.x,dy=box.y-p.y,c=cosf(p.yaw),s=sinf(p.yaw);
   return hypotf(fmaxf(0.f,fabsf(c*dx+s*dy)-.29f),fmaxf(0.f,fabsf(c*dy-s*dx)-.1016f))-.707107f*box.size;
 }
 struct Score {float time=0,grid=INFINITY,box[2]={INFINITY,INFINITY};};
+// measure 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Score measure(const Path& path,const Crossing& finish,const Frame& frame,
                      const PassageField& field,const MeasuredBlock* const pair[2]){
   Score score;
@@ -52,6 +55,7 @@ inline Score measure(const Path& path,const Crossing& finish,const Frame& frame,
 // Interpolate between poses, expanding the tested rectangle by the maximum
 // motion to the nearest sample. The front edge must remain in observed space
 // through the comparison section and the initial delayed stopping distance.
+// verified 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool verified(const Path& path,MapView map,const Crossing& finish,float stop,float reserve,bool see_exit=true){
   const auto& a=path.p[finish.end-1];const auto& b=path.p[finish.end];
   const float needed=see_exit?fmaxf(stop,a.s+finish.fraction*(b.s-a.s)):stop;
@@ -79,9 +83,11 @@ inline bool verified(const Path& path,MapView map,const Crossing& finish,float s
   }
   return true;
 }
+// smooth 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float smooth(float t){t=clamp(t,0.f,1.f);return t*t*(3.f-2.f*t);}
 } // namespace pair_passage
 
+// select_pair_passage 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path select_pair_passage(const Frame& frame,MapView map,const PassageField& field,
                                 const std::vector<MeasuredBlock>& blocks,const Path& nominal){
   using namespace pair_passage;

@@ -11,6 +11,7 @@ from pathlib import Path
 import pristine_panel as panel
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("seed", type=int)
@@ -34,6 +35,7 @@ def main():
             "--entrypoint", "bash", panel.image, "-c", panel.setup +
             f"exec ros2 launch race_manager race_manager_launch.xml map_name:=berlin seed:={args.seed} "
             f"num_obstacles:={args.obstacles} plot:=false log_dir:=/evidence")
+        # finish 함수는 KN_Yeon 담당 (Git 이력 기준)
         def finish(name, logfile):
             subprocess.run(["docker","stop","--signal","SIGINT","--timeout","20",name],check=False)
             with (out/logfile).open("w") as f:

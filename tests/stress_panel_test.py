@@ -16,6 +16,7 @@ import stress_panel as stress
 import lidar_panel
 
 
+# passing 함수는 KN_Yeon 담당 (Git 이력 기준)
 def passing(mode, n, *, full_pool=False):
     return [dict(count=t['count'], seed=t['seed'], completed=True, laps=[11.90]*10,
                  actual_counts=[t['count']]*10, session=1, highest_lap_count=10,
@@ -25,11 +26,13 @@ def passing(mode, n, *, full_pool=False):
 
 
 class StressPanel(unittest.TestCase):
+    # test_population_deviation_matches_stored_precision 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_population_deviation_matches_stored_precision(self):
         # Python 3.10 originally rounded the variance before the square root.
         self.assertEqual(stress.lap_deviation([10.0, 10.1, 11.0]), 0.4496912521077348)
         self.assertEqual(stress.lap_deviation([10.25] * 3), 0.0)
 
+    # test_fixed_blind_expansions 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_fixed_blind_expansions(self):
         seeds = {seed for n in (3, 5, 10) for _, seed in p.cases(n)}
         first = set()
@@ -55,6 +58,7 @@ class StressPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             stress.cases('continuous', 4)
 
+    # test_last_hard_panel_keeps_one_obstacle_at_five 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_last_hard_panel_keeps_one_obstacle_at_five(self):
         import csv
         for mode in stress.MODES:
@@ -79,6 +83,7 @@ class StressPanel(unittest.TestCase):
                 self.assertEqual([int(r['runs']) for r in csv.DictReader(io.StringIO(text))], [5, 10, 10])
         self.assertEqual([count for count, _ in p.cases(10)], [1, 3, 5]*10)
 
+    # test_resume_rechecks_completed_races_and_preserves_failed_results 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_resume_rechecks_completed_races_and_preserves_failed_results(self):
         mode = 'official'
         successes = passing(mode, 3)
@@ -86,6 +91,7 @@ class StressPanel(unittest.TestCase):
         first = successes[0]
         first['completed'] = False
         visited = []
+        # replay 함수는 KN_Yeon 담당 (Git 이력 기준)
         def replay(root, case, verify, demo):
             visited.append((case['seed'], verify))
             return results[case['seed']]
@@ -102,6 +108,7 @@ class StressPanel(unittest.TestCase):
             self.assertFalse((root/'stage5.json').exists())
             self.assertEqual(stress.read(marker), first)
 
+    # test_hard_five_only 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_hard_five_only(self):
         self.assertEqual(p.LAP_LIMIT_S, {1: 12., 3: 12., 5: 12.3})
         for mode in stress.MODES:
@@ -114,6 +121,7 @@ class StressPanel(unittest.TestCase):
                 self.assertEqual(stress.report(mode, 3, rows)['passed'], ok)
         self.assertEqual(p.LAP_LIMIT_S, {1: 12., 3: 12., 5: 12.3})
 
+    # test_lidar_schedule_preserves_independent_draws 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_lidar_schedule_preserves_independent_draws(self):
         all_seeds = set()
         for n in stress.STAGES:
@@ -126,6 +134,7 @@ class StressPanel(unittest.TestCase):
                 all_seeds.add(c['seed'])
         self.assertEqual(len(all_seeds), 162)
 
+    # test_lidar_does_not_promote_past_failed_mode 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_lidar_does_not_promote_past_failed_mode(self):
         with patch.object(lidar_panel, 'check_inputs'), \
              patch.object(lidar_panel, 'drive', return_value={}) as drive, \
@@ -136,6 +145,7 @@ class StressPanel(unittest.TestCase):
             self.assertEqual(drive.call_count, 27)
             self.assertEqual(stage.call_count, 3)
 
+    # test_full_lidar_pool_inclusive_gate_per_count 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_full_lidar_pool_inclusive_gate_per_count(self):
         for mode in stress.MODES:
             for n in stress.STAGES:
@@ -151,6 +161,7 @@ class StressPanel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stress.report(mode, 10, passing(mode, 10), full_pool=True)
 
+    # test_promote_only_verified_runs 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_promote_only_verified_runs(self):
         for mode in ('official', 'continuous'):
             rows = passing(mode, 3)
@@ -167,8 +178,10 @@ class StressPanel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stress.report(mode, 3, list(reversed(rows)))
 
+    # test_repeated_pose_then_changed_location 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_repeated_pose_then_changed_location(self):
         box, other = list(stress.PLAN['layouts'])[:2]
+        # pose 함수는 KN_Yeon 담당 (Git 이력 기준)
         def pose(name):
             x, y, angle = stress.PLAN['layouts'][name]
             return [x, y, math.sin(angle/2), math.cos(angle/2)]
@@ -188,6 +201,7 @@ class StressPanel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stress.inspect_layout(root, case)
 
+    # test_changed_pose_array_may_omit_consecutive_repeats 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_changed_pose_array_may_omit_consecutive_repeats(self):
         obs = {'layouts': [{'boxes': ['one']}, {'boxes': ['one']}]}
         row = dict(actual_counts=[1]*10, count=1, verified_layouts=10)
@@ -200,6 +214,7 @@ class StressPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             final_timing.deployed_counts(obs, row, True)
 
+    # test_full_verification_rejects_trailing_lap_rows 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_full_verification_rejects_trailing_lap_rows(self):
         mode = 'continuous'
         stages = [(n, passing(mode, n)) for n in stress.STAGES]
@@ -218,6 +233,7 @@ class StressPanel(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Changed lap records'):
                 stress.process(root, mode, {}, verify=True)
 
+    # test_stability_table_preserves_group_tails 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_stability_table_preserves_group_tails(self):
         import stability_report
         rows = passing('continuous', 10)
@@ -247,6 +263,7 @@ class StressPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(stability_report.records('continuous', 10, rows, profile))
 
+    # test_compact_report_checks_telemetry_and_official_session 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_compact_report_checks_telemetry_and_official_session(self):
         import stability_report
         rows = [dict(t, reason='ten_laps') for t in passing('continuous', 3)]
@@ -264,6 +281,7 @@ class StressPanel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stability_report.check_sessions(rows, dict(profile, **extra))
 
+    # test_compact_report_matches_fixed_seeds_and_inputs 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_compact_report_matches_fixed_seeds_and_inputs(self):
         import stability_report as report
         base = dict(controller='f'*64, lidar_noise=True, archive=p.ARCHIVE_SHA,
@@ -290,6 +308,7 @@ class StressPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.check_input(dict(modified, stages=staged), base, 'official', 3)
 
+    # test_deployment_matches_track_noise_and_evaluated_files 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_deployment_matches_track_noise_and_evaluated_files(self):
         import stability_report as report
         base = dict(controller='f'*64, settings={k: 'a'*64 for k in p.MOUNTS},
@@ -304,6 +323,7 @@ class StressPanel(unittest.TestCase):
             with self.assertRaises(ValueError):
                 report.check_deployment({**files, key: '0'*64}, base)
 
+    # test_recipes_only 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_recipes_only(self):
         src = b'params:\n    recipes:\n      - old\n\nscorer:\n  time_limit: 180\n'
         self.assertEqual(stress.adapt(src, 'official', 5), src)

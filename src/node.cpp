@@ -25,9 +25,11 @@
 #include <algorithm>
 #include <csignal>
 using namespace el;
+// steady 함수는 KN_Yeon 담당 (Git 이력 기준)
 static double steady(){return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();}
 class Controller:public rclcpp::Node {
  public:
+  // Controller 함수는 KN_Yeon 담당 (Git 이력 기준)
   Controller():Node("el_native_controller"){
     auto root=declare_parameter<std::string>("map_dir",el::default_map_dir);
     track_=std::make_unique<Track>(root+"/global_waypoints.json");memory_=std::make_unique<Memory>(el::map_stem(root)+".yaml");
@@ -216,13 +218,18 @@ class Controller:public rclcpp::Node {
     });
     if(!scenario_mode_)RCLCPP_INFO(get_logger(),"section router: Race/Avoid TLN and latched STOP");
   }
+  // ~Controller 함수는 KN_Yeon 담당 (Git 이력 기준)
   ~Controller(){alive_=false;if(scan_receiver_.joinable())scan_receiver_.join();if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
+  // stop 함수는 KN_Yeon 담당 (Git 이력 기준)
   void stop(){finished_=true;publish({0,0});}
  private:
+  // publish 함수는 KN_Yeon 담당 (Git 이력 기준)
   void publish(Control u){ackermann_msgs::msg::AckermannDriveStamped msg;msg.header.stamp=now();msg.drive.steering_angle=u.steer;msg.drive.speed=u.speed;drive_->publish(msg);last_publish_=steady();}
   // In the native simulator the sensor stamps and this clock share the same
   // host monotonic epoch. A stalled or queued /clock cannot hide an old scan.
+  // source_now 함수는 KN_Yeon 담당 (Git 이력 기준)
   double source_now() {return local_sim_clock_ ? sim_clock_.now().seconds() : now().seconds();}
+  // refuse 함수는 KN_Yeon 담당 (Git 이력 기준)
   void refuse(const char* reason){
     router_.stop(reason);
     if(!reported_fault_){
@@ -233,6 +240,7 @@ class Controller:public rclcpp::Node {
   }
   // The watchdog continues to brake during a sensor stall. Do not clear a
   // latched safety fault, reset lap state or use a stale scan for control.
+  // scan_hold 함수는 KN_Yeon 담당 (Git 이력 기준)
   void scan_hold(const char* reason){
     const double age=source_now()-last_scan_;
     if(!scenario_ || last_scan_<0 || !(age>=0 && age<=ScanLocalizer::max_recovery_s)){
@@ -243,6 +251,7 @@ class Controller:public rclcpp::Node {
     scenario_->applied(last_);
     RCLCPP_WARN_THROTTLE(get_logger(),*get_clock(),1000,"braking for fresh scan: %s",reason);
   }
+  // decode_scan 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool decode_scan(const sensor_msgs::msg::LaserScan& msg,Scan& current){
     current.stamp=rclcpp::Time(msg.header.stamp).seconds();
     current.angle_min=msg.angle_min;current.angle_max=msg.angle_max;
@@ -261,6 +270,7 @@ class Controller:public rclcpp::Node {
   }
   // Visualization uses only the estimated map pose and measured returns.
   // All points already have map coordinates. No TF listener is involved.
+  // show_scan 함수는 KN_Yeon 담당 (Git 이력 기준)
   void show_scan(const Scan& scan){
     const auto boxes=scenario_->lidar_tracks();
     for(const auto& b:boxes)
@@ -293,6 +303,7 @@ class Controller:public rclcpp::Node {
       add(Marker::CUBE,b.x,b.y,b.yaw,b.size,b.size,.20f,1.f,.51f,.07f);
     view_->publish(scene);
   }
+  // tick 함수는 KN_Yeon 담당 (Git 이력 기준)
   void tick(){try{
     if(finished_){last_tick_=steady();publish({0,0});return;}
     const auto tick_time=steady();
@@ -575,7 +586,9 @@ class Controller:public rclcpp::Node {
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr reset_;rclcpp::TimerBase::SharedPtr timer_;
 };
 static volatile std::sig_atomic_t stop_requested=0;
+// request_stop 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void request_stop(int){stop_requested=1;}
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   rclcpp::init(argc,argv,rclcpp::InitOptions(),rclcpp::SignalHandlerOptions::None);
   std::signal(SIGINT,request_stop);std::signal(SIGTERM,request_stop);

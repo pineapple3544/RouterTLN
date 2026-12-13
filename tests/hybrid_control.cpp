@@ -5,10 +5,12 @@
 
 using namespace el;
 
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void require(bool condition,const char* message){
   if(!condition)throw std::runtime_error(message);
 }
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   if(argc!=3)throw std::invalid_argument("expected Berlin map and control residual weights");
   scenario::Action action;

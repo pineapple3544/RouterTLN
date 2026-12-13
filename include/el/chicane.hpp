@@ -12,6 +12,7 @@ class Chicane {
   struct Move {
     float lead=0,hold=0,lock=0,change=0;
     float score=INFINITY;
+    // wheel 함수는 KN_Yeon 담당 (Git 이력 기준)
     float wheel(float x,float travelled)const{
       return x>=change?-.40f:travelled<hold?lead:lock;
     }
@@ -29,16 +30,20 @@ class Chicane {
   float outer_side=0;
   float entry_heading=0,inward=0,entry_room=0;
 
+  // along 함수는 KN_Yeon 담당 (Git 이력 기준)
   float along(const State& car)const{return tx*(car.x-mx)+ty*(car.y-my);}
+  // lateral 함수는 KN_Yeon 담당 (Git 이력 기준)
   float lateral(const State& car)const{return sign*(tx*(car.y-my)-ty*(car.x-mx));}
   // Both the propagated heading and measured chord angle lie in
   // [-pi, pi]. One correction suffices inside the search loop.
+  // relative_heading 함수는 KN_Yeon 담당 (Git 이력 기준)
   float relative_heading(float yaw)const{
     const float delta=yaw-angle;
     return sign*(delta>pi?delta-2.f*pi:delta< -pi?delta+2.f*pi:delta);
   }
   // The steering reversal needs wheel travel in both directions.
   // Spend extra speed on the entry, then settle before that reversal.
+  // pace 함수는 KN_Yeon 담당 (Git 이력 기준)
   float pace(float x,float speed)const{
     if(inside || outside_lane)return speed;
     const float turn=speed<=2.15f?speed:fminf(speed,1.94f+.66f*clamp((-x-.48f)/.82f,0.f,1.f));
@@ -46,6 +51,7 @@ class Chicane {
     // braking arcs are checked by the same rollout as the entry.
     return fminf(speed_limit,turn+.68f*clamp((x+.04f)/.57f,0.f,1.f));
   }
+  // gap 함수는 KN_Yeon 담당 (Git 이력 기준)
   float gap(float x,float y,float c,float s)const{
     const float u=x*c+y*s;
     const float dx=fmaxf(0.f,u>0?u-.45f:-u-.29f);
@@ -64,6 +70,7 @@ class Chicane {
 
   // First rank in the obstacle frame. Only fully checked rollouts may
   // supply a command. The normal independent command guard still runs.
+  // simulate 함수는 KN_Yeon 담당 (Git 이력 기준)
   float simulate(const DynamicState& initial,const Move& move,float speed,
                  const Memory* map,double stamp,Prefix* prefix=nullptr)const{
     DynamicState state=initial;
@@ -140,6 +147,7 @@ class Chicane {
   // Keep the complete verified turn. A late scan can change which
   // steering samples are reachable in an open-loop replay, even if
   // the axle can still track the same route with feedback.
+  // remember 함수는 KN_Yeon 담당 (Git 이력 기준)
   void remember(DynamicState state,const Move& move,float speed){
     float distance=0;
     count=0;
@@ -154,6 +162,7 @@ class Chicane {
     }
   }
 
+  // track 함수는 KN_Yeon 담당 (Git 이력 기준)
   Control track(DynamicState state,const Memory& map,double stamp,float speed)const{
     const float stop=stopping_distance(fmaxf(state.z[3],pace(along(basic(state)),speed)),6.f);
     float distance=0;
@@ -200,6 +209,7 @@ class Chicane {
   // When the first obstacle is displaced toward the outside, try a
   // shorter inside arc. Keep a verified trajectory only if it passes the
   // entire box and can stop along the exit before unwinding the wheel.
+  // inside_turn 함수는 KN_Yeon 담당 (Git 이력 기준)
   Control inside_turn(const DynamicState& initial,const Memory& map,double stamp,float limit){
     std::array<Sample,360> trial;
     float tried=INFINITY;
@@ -254,6 +264,7 @@ class Chicane {
   // A wider pair on the approach can still force a switch. Compare
   // opposing wall restrictions, including the inner wall just past the
   // second box. Neither an isolated bend nor a stale box is enough.
+  // before_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool before_bend(const Frame& f,const MeasuredBlock& a,const MeasuredBlock& b,double stamp){
     const float spacing=b.ahead-a.ahead;
     if(!b.fresh || spacing<1.33f || spacing>1.75f || a.ahead>2.25f ||
@@ -287,6 +298,7 @@ class Chicane {
   // outside lane may be faster and avoid a late steering reversal.
   // Its full measured clearance and the stopping arcs are rechecked
   // before it can replace a previously accepted crossing.
+  // offer_outside 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool offer_outside(const Frame& f,const MeasuredBlock& a,const MeasuredBlock& b,double stamp){
     if(!a.fresh || !b.fresh || a.ahead<.22f || a.ahead>1.18f || !(f.spacing>0))return false;
     const int j=int(std::lround(b.ahead/f.spacing));
@@ -305,6 +317,7 @@ class Chicane {
     return true;
   }
 
+  // outside_turn 함수는 KN_Yeon 담당 (Git 이력 기준)
   Control outside_turn(const DynamicState& initial,const Memory& map,double stamp,float limit){
     std::array<Sample,230> trial;
     float best=INFINITY;
@@ -351,11 +364,13 @@ class Chicane {
     return {};
   }
  public:
+  // awaiting_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool awaiting_exit(double stamp)const{
     return approach_only && updated>=0 && stamp>=updated &&
            stamp-updated<.16 && stamp-acquired<3.5;
   }
 
+  // observe 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool observe(const Frame& f,const std::vector<MeasuredBlock>& boxes,double stamp){
     const bool tracking=updated>=0 && stamp>=updated && stamp-updated<.16 && stamp-acquired<3.5;
     const MeasuredBlock *a=nullptr,*b=nullptr;
@@ -506,6 +521,7 @@ class Chicane {
     return true;
   }
 
+  // follow 함수는 KN_Yeon 담당 (Git 이력 기준)
   Control follow(const State& car,const Memory& map,double stamp,float slip,Control previous,float limit){
     speed_limit=limit;
     const bool adjacent=updated>=0 && stamp>updated && stamp-updated<=.015;

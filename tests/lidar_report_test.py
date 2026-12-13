@@ -11,6 +11,7 @@ import panel_timing
 
 
 class LidarReportTest(unittest.TestCase):
+    # panels 함수는 KN_Yeon 담당 (Git 이력 기준)
     @staticmethod
     def panels():
         old, new = {}, {}
@@ -25,11 +26,13 @@ class LidarReportTest(unittest.TestCase):
                 new[key] = dict(row, laps=[11.2] * 10, race_sha256='2' * 64)
         return old, new
 
+    # compare 함수는 KN_Yeon 담당 (Git 이력 기준)
     def compare(self, old, new):
         with patch.object(compare_lidar, 'compare_inputs'), \
              patch.object(compare_lidar, 'index', side_effect=[old, new]):
             return list(compare_lidar.paired_rows(None, None))
 
+    # test_compare_all_overlapping_draws_with_actual_counts 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_compare_all_overlapping_draws_with_actual_counts(self):
         old, new = self.panels()
         k = next(key for key in old if key[0] == 'regular' and key[2] == 5)
@@ -42,6 +45,7 @@ class LidarReportTest(unittest.TestCase):
         self.assertTrue(all(row['delta_mean_s'] == .2 for row in groups))
         self.assertEqual(groups[2]['same_count_sequences'], 17)
 
+    # test_missing_and_incomplete_pairs_raise 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_missing_and_incomplete_pairs_raise(self):
         old, new = self.panels()
         missing = dict(new)
@@ -52,11 +56,13 @@ class LidarReportTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.compare(old, new)
 
+    # test_overlap_across_successive_neighbors 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_overlap_across_successive_neighbors(self):
         with patch.object(panel_timing, 'samples', return_value=[({}, 0, 10), ({}, 2, 5), ({}, 5, 8), ({}, 15, 17)]):
             rows = list(panel_timing.collect(None))
             self.assertEqual([row['overlap_s'] for row in rows], [6, 3, 3, 0])
 
+    # test_four_simulators_count_shared_seconds_once 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_four_simulators_count_shared_seconds_once(self):
         windows = [({}, 0, 10), ({}, 2, 6), ({}, 5, 8), ({}, 4, 7)]
         with patch.object(panel_timing, 'samples', return_value=windows):

@@ -2,7 +2,9 @@
 #include <iostream>
 #include <stdexcept>
 using namespace el;
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 void require(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){try{
   std::vector<float> x,y;for(int i=-10;i<=10;++i){float v=i*.05f;x.push_back(v);y.push_back(-.5f*(v-.13f)*(v-.13f)/(.2f*.2f));}
   require(fabs(fit_svg_sigma(x,y,.1,.01,1)-.2)<1e-4,"SVG weighted Gaussian fit incorrect");

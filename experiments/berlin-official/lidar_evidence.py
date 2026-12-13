@@ -16,17 +16,20 @@ import stability_report
 import stress_panel as stress
 
 
+# run_folder 함수는 KN_Yeon 담당 (Git 이력 기준)
 def run_folder(root, mode, n, k, seed):
     if mode == 'regular':
         return root/mode/f's{n}-{k}-{seed}'
     return root/mode/str(k)/f'run-{k}-{seed}'
 
 
+# data_rows 함수는 KN_Yeon 담당 (Git 이력 기준)
 def data_rows(path):
     with path.open(encoding='utf-8') as f:
         yield from csv.DictReader(f)
 
 
+# first_lap 함수는 KN_Yeon 담당 (Git 이력 기준)
 def first_lap(drive, events, fresh):
     """Only scan-matched poses and measured obstacle tracks during lap one."""
     start, end = [e['t'] for e in events[:2]]
@@ -59,6 +62,7 @@ def first_lap(drive, events, fresh):
     return poses, boxes
 
 
+# summary 함수는 KN_Yeon 담당 (Git 이력 기준)
 def summary(root):
     first, records, graph, samples = {}, [], None, 0
     for n in stress.STAGES:
@@ -94,6 +98,7 @@ def summary(root):
     return first, records, dict(runs=len(records), samples=samples, graph=graph)
 
 
+# chart 함수는 KN_Yeon 담당 (Git 이력 기준)
 def chart(first):
     """Embed the public map raster. No simulator poses or layout files are used."""
     directory = p.ROOT/'maps/berlin'
@@ -104,6 +109,7 @@ def chart(first):
     w, h = struct.unpack('>II', image[16:24])
     if angle != 0 or w != h:
         raise ValueError('Expected the north-up square Berlin map')
+    # project 함수는 KN_Yeon 담당 (Git 이력 기준)
     def project(x, y):
         return (x-ox)/scale, h-(y-oy)/scale
     raster = base64.b64encode(image).decode('ascii')
@@ -149,6 +155,7 @@ def chart(first):
     return '\n'.join(lines)+'\n'
 
 
+# render 함수는 KN_Yeon 담당 (Git 이력 기준)
 def render(root, output, verify):
     stability_report.export(root, True)
     first, records, graph = summary(root)

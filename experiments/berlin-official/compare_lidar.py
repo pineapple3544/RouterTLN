@@ -10,10 +10,12 @@ import stability_report
 import stress_panel
 
 
+# read 함수는 KN_Yeon 담당 (Git 이력 기준)
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+# index 함수는 KN_Yeon 담당 (Git 이력 기준)
 def index(folder):
     stability_report.export(folder, True)
     results = {}
@@ -28,6 +30,7 @@ def index(folder):
     return results
 
 
+# compare_inputs 함수는 KN_Yeon 담당 (Git 이력 기준)
 def compare_inputs(before, after):
     for mode in ('regular', *stress_panel.MODES):
         old, new = (read(d / mode / 'manifest.json') for d in (before, after))
@@ -41,6 +44,7 @@ def compare_inputs(before, after):
                     raise ValueError(f'Different {field} for {mode} obs{k}')
 
 
+# paired_rows 함수는 KN_Yeon 담당 (Git 이력 기준)
 def paired_rows(before, after):
     compare_inputs(before, after)
     old, new = index(before), index(after)
@@ -69,6 +73,7 @@ def paired_rows(before, after):
                    previous_race_sha256=a['race_sha256'], lidar_race_sha256=b['race_sha256'])
 
 
+# groups 함수는 KN_Yeon 담당 (Git 이력 기준)
 def groups(pairs):
     for mode in ('regular', *stress_panel.MODES):
         for k in stress_panel.COUNTS:
@@ -83,6 +88,7 @@ def groups(pairs):
                        faster_runs=sum(r['delta_mean_s'] < 0 for r in rows))
 
 
+# emit 함수는 KN_Yeon 담당 (Git 이력 기준)
 def emit(path, rows, verify):
     f = io.StringIO(newline='')
     writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
@@ -96,6 +102,7 @@ def emit(path, rows, verify):
             dst.write(f.getvalue())
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--previous', type=Path, default=Path(__file__).with_name('stable-noise'))

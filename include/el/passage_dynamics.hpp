@@ -7,6 +7,7 @@ namespace el::scenario {
 struct PassageDynamics {
   struct Change {float rate=0,slip=0,turn=0;};
   Change response[3];
+  // PassageDynamics 함수는 KN_Yeon 담당 (Git 이력 기준)
   PassageDynamics(float speed,float ds){
     const int steps=std::max(1,int(ceilf(ds/(speed*.005f))));
     const float dt=ds/(speed*steps);
@@ -21,6 +22,7 @@ struct PassageDynamics {
       response[k]={st.z[5],st.z[6],st.z[4]};
     }
   }
+  // step 함수는 KN_Yeon 담당 (Git 이력 기준)
   Change step(float rate,float slip,float steer)const{
     const auto& r=response[0];const auto& b=response[1];const auto& u=response[2];
     return {rate*r.rate+slip*b.rate+steer*u.rate,rate*r.slip+slip*b.slip+steer*u.slip,

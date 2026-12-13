@@ -6,10 +6,12 @@
 
 using namespace el;
 
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 void require(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
 }
 
+// steering_delay 함수는 KN_Yeon 담당 (Git 이력 기준)
 void steering_delay() {
   SteeringDelay actuator;
   auto close=[](float a,float b){return fabsf(a-b)<1.e-6f;};
@@ -34,6 +36,7 @@ void steering_delay() {
   require(close(wheel,.064f),"25 ms reversal");
 }
 
+// synthesize 함수는 KN_Yeon 담당 (Git 이력 기준)
 Scan synthesize(const Memory& walls, const State& truth, float noise, std::mt19937& random) {
   Scan scan;
   scan.range_max = 18;
@@ -50,6 +53,7 @@ Scan synthesize(const Memory& walls, const State& truth, float noise, std::mt199
   return scan;
 }
 
+// synthetic 함수는 KN_Yeon 담당 (Git 이력 기준)
 void synthetic(const Track& track, const Memory& walls, bool verify_motion) {
   std::mt19937 random(1543);
   ScanLocalizer estimator(walls, verify_motion);
@@ -87,6 +91,7 @@ void synthetic(const Track& track, const Memory& walls, bool verify_motion) {
   }
 }
 
+// replay 함수는 KN_Yeon 담당 (Git 이력 기준)
 void replay(const Track& track, const Memory& walls, const char* filename) {
   ScanLocalizer estimator(walls);
   std::ifstream input(filename);
@@ -124,6 +129,7 @@ void replay(const Track& track, const Memory& walls, const char* filename) {
   std::cout << report.dump() << '\n';
 }
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc, char** argv) {
   try {
     require(argc == 3 || argc == 4, "provide map YAML, waypoints and optional ticks file");

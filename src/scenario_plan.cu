@@ -4,12 +4,15 @@
 #include <stdexcept>
 namespace el::scenario {
 namespace {
+// check 함수는 KN_Yeon 담당 (Git 이력 기준)
 void check(cudaError_t x){if(x!=cudaSuccess)throw std::runtime_error(cudaGetErrorString(x));}
 struct Batch {Frame frame;MapView map;Hypothesis h[batch_size];int count=0;};
+// score 함수는 KN_Yeon 담당 (Git 이력 기준)
 __global__ void score(const Batch* b,float* costs){
   int k=blockIdx.x*blockDim.x+threadIdx.x;if(k>=b->count*candidates)return;
   Path p;costs[k]=evaluate(b->frame,b->map,b->h[k/candidates],k%candidates,p);
 }
+// materialize 함수는 KN_Yeon 담당 (Git 이력 기준)
 __global__ void materialize(const Batch* b,const int* best,Path* paths){
   int k=threadIdx.x;if(k>=b->count)return;
   if(best[k]<0){paths[k]=Path{};return;}
@@ -21,13 +24,18 @@ struct Optimizer::Impl{
   Batch* batch=nullptr;float* costs=nullptr;int* best=nullptr;Path* paths=nullptr;
   std::vector<float> host_costs=std::vector<float>(batch_size*candidates);
   cudaEvent_t timing[4]{};
+  // release 함수는 KN_Yeon 담당 (Git 이력 기준)
   void release(){for(auto event:timing)if(event)cudaEventDestroy(event);if(stream)cudaStreamSynchronize(stream);cudaFree(cells);cudaFree(batch);cudaFree(costs);cudaFree(best);cudaFree(paths);if(stream)cudaStreamDestroy(stream);}
+  // Impl 함수는 KN_Yeon 담당 (Git 이력 기준)
   Impl(){try{check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));check(cudaMalloc(&batch,sizeof(Batch)));
     check(cudaMalloc(&costs,batch_size*candidates*sizeof(float)));check(cudaMalloc(&best,batch_size*sizeof(int)));
     check(cudaMalloc(&paths,batch_size*sizeof(Path)));}catch(...){release();throw;}}
+  // ~Impl 함수는 KN_Yeon 담당 (Git 이력 기준)
   ~Impl(){release();}
 };
+// Optimizer::Optimizer 함수는 KN_Yeon 담당 (Git 이력 기준)
 Optimizer::Optimizer():impl_(new Impl){} Optimizer::~Optimizer()=default;
+// Optimizer::upload 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Optimizer::upload(MapView m){
   auto& a=*impl_;size_t n=size_t(m.width)*m.height;
   if(!m.data||m.width<=0||m.height<=0||!(m.resolution>0)||n>16000000)throw std::invalid_argument("invalid scenario map");
@@ -35,6 +43,7 @@ void Optimizer::upload(MapView m){
   check(cudaMemcpyAsync(a.cells,m.data,n,cudaMemcpyHostToDevice,a.stream));check(cudaStreamSynchronize(a.stream));
   a.map=m;a.map.data=a.cells;
 }
+// Optimizer::solve 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<Path> Optimizer::solve(const Frame& f,const std::vector<Hypothesis>& h,float* kernel_ms){
   auto& a=*impl_;if(h.empty()||h.size()>batch_size||!a.map.data)throw std::invalid_argument("invalid scenario batch");
   Batch b{};b.frame=f;b.map=a.map;b.count=int(h.size());

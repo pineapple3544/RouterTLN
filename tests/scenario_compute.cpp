@@ -3,8 +3,10 @@
 #include <stdexcept>
 using namespace el::scenario;
 
+// check 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){
   ComputeGovernor governor;
   governor.observe(50,25);

@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <algorithm>
 namespace el {
+// Track::Track 함수는 KN_Yeon 담당 (Git 이력 기준)
 Track::Track(const std::string& path){
   std::ifstream f(path);if(!f)throw std::runtime_error("cannot open waypoints: "+path);
   nlohmann::json j;f>>j;
@@ -16,12 +17,14 @@ Track::Track(const std::string& path){
   start_left=start.value("d_left",0.);start_right=start.value("d_right",0.);
   if(points.size()<20)throw std::runtime_error("too few waypoints");
 }
+// Track::closest 함수는 KN_Yeon 담당 (Git 이력 기준)
 int Track::closest(const State& s)const{
   int best=0;float d=1e20f;
   for(size_t i=0;i<points.size();++i){float dx=s.x-points[i].x,dy=s.y-points[i].y;
     if(dx*dx+dy*dy<d){best=i;d=dx*dx+dy*dy;}}
   return best;
 }
+// Track::problem 함수는 KN_Yeon 담당 (Git 이력 기준)
 Problem Track::problem(const State& s,const Grid& g,float vmax)const{
   Problem p;p.state=s;p.state.x=p.state.y=p.state.yaw=0;p.grid=g;p.max_speed=vmax;
   int start=closest(s);float distance=0,c=cosf(s.yaw),q=sinf(s.yaw);
@@ -31,6 +34,7 @@ Problem Track::problem(const State& s,const Grid& g,float vmax)const{
     p.ref[i]={c*x+q*y,-q*x+c*y,wrap(w.yaw-s.yaw),fminf(vmax,w.speed),distance};
   }return p;
 }
+// Track::pursuit 함수는 KN_Yeon 담당 (Git 이력 기준)
 Control Track::pursuit(const State& s,float vmax)const{
   int n=closest(s),target=n;float d=0,look=clamp(.7f+s.v*.22f,.7f,1.8f);
   while(d<look){int next=(target+1)%points.size();d+=hypotf(points[next].x-points[target].x,points[next].y-points[target].y);target=next;if(target==n)break;}
@@ -41,6 +45,7 @@ Control Track::pursuit(const State& s,float vmax)const{
   speed=fminf(speed,sqrtf(3.0f*.3302f/fmaxf(.02f,fabsf(tanf(steer)))));
   return {clamp(steer,-.4f,.4f),speed};
 }
+// Memory::Memory 함수는 KN_Yeon 담당 (Git 이력 기준)
 Memory::Memory(const std::string& path){
   auto y=YAML::LoadFile(path);resolution_=y["resolution"].as<float>();
   x0_=y["origin"][0].as<float>();y0_=y["origin"][1].as<float>();
@@ -61,11 +66,13 @@ Memory::Memory(const std::string& path){
     base_[row*width_+col]=occ<free?0.f:1.f; // Unknown base-map cells remain blocked.
   }
 }
+// Memory::occupancy 함수는 KN_Yeon 담당 (Git 이력 기준)
 float Memory::occupancy(int i)const{
   if(i<0)return 1.f;
   if(base_[i]>.5f)return 1.f;
   return odds_[i]>.5f?1.f:0.f;
 }
+// Memory::base_hit_range 함수는 KN_Yeon 담당 (Git 이력 기준)
 float Memory::base_hit_range(float sx,float sy,float dx,float dy,float limit)const{
   // Exact cell-entry distances avoid associating with a nearby wall off this ray.
   int x=(int)floorf((sx-x0_)/resolution_),y=(int)floorf((sy-y0_)/resolution_);
@@ -82,6 +89,7 @@ float Memory::base_hit_range(float sx,float sy,float dx,float dy,float limit)con
   }
   return INFINITY;
 }
+// Memory::obstacle_cells 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<int> Memory::obstacle_cells()const{
   std::vector<int> cells;
   for(size_t i=0;i<odds_.size();++i)
@@ -91,16 +99,19 @@ std::vector<int> Memory::obstacle_cells()const{
   cells.erase(std::unique(cells.begin(),cells.end()),cells.end());
   return cells;
 }
+// Memory::obstacle_at 함수는 KN_Yeon 담당 (Git 이력 기준)
 float Memory::obstacle_at(float x,float y)const{
   int k=index(x,y);
   return k>=0 && base_[k]<.5f && (odds_[k]>.5f || current_hit_mask_[k]);
 }
 // Preserve the sparse hit list for snapshots and update only touched bits.
+// Memory::replace_current_hits 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::replace_current_hits(std::vector<int> hits){
   for(int k:current_hits_)current_hit_mask_[k]=0;
   current_hits_=std::move(hits);
   for(int k:current_hits_)current_hit_mask_[k]=1;
 }
+// Memory::update 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::update(const Scan& scan){
   std::vector<int> hits,feature_hits;
   auto& free_cells=free_scratch_;free_cells.clear();
@@ -193,6 +204,7 @@ void Memory::update(const Scan& scan){
   for(int k:current_hits_)odds_[k]=fminf(4.f,odds_[k]+1.f);
   for(int k:feature_hits){update_flags_[k]=0;feature_odds_[k]=fminf(4.f,feature_odds_[k]+1.f);seen_[k]=scan.stamp;}
 }
+// Memory::local 함수는 KN_Yeon 담당 (Git 이력 기준)
 Grid Memory::local(const State& s,float resolution)const{
   Grid g;g.resolution=resolution;g.x0=-grid_n*resolution*.25f;g.y0=-grid_n*resolution*.5f;float c=cosf(s.yaw),q=sinf(s.yaw);
   for(int y=0;y<grid_n;++y)for(int x=0;x<grid_n;++x){
@@ -204,6 +216,7 @@ Grid Memory::local(const State& s,float resolution)const{
     g.cost[y*grid_n+x]=v;
   }return g;
 }
+// Memory::features 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::features(const State& s,double now,Observation& o)const{
   float c=cosf(s.yaw),q=sinf(s.yaw);
   for(int y=0;y<crop;++y)for(int x=0;x<crop;++x){
@@ -214,19 +227,25 @@ void Memory::features(const State& s,double now,Observation& o)const{
     o.map[2*crop*crop+i]=k>=0&&seen_[k]>=0?clamp((now-seen_[k])/60.,0,1):1.f;
   }
 }
+// Memory::reset 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::reset(){replace_current_hits({});std::fill(odds_.begin(),odds_.end(),0);std::fill(feature_odds_.begin(),feature_odds_.end(),0);std::fill(seen_.begin(),seen_.end(),-1);associated_wall_returns_=0;}
+// Memory::occupied 함수는 KN_Yeon 담당 (Git 이력 기준)
 size_t Memory::occupied()const{size_t n=0;for(size_t i=0;i<odds_.size();++i)if(base_[i]<.5f&&odds_[i]>.5f)++n;return n;}
+// Memory::copy_occupancy 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::copy_occupancy(std::vector<uint8_t>& cells,int& width,int& height,float& resolution,float& x0,float& y0)const{
   width=width_;height=height_;resolution=resolution_;x0=x0_;y0=y0_;cells.resize(base_.size());
   for(size_t i=0;i<cells.size();++i)cells[i]=occupancy(i)>.5f;
 }
+// Memory::static_blocked 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool Memory::static_blocked(float x,float y)const{
   int k=index(x,y);return k<0||base_[k]>.5f;
 }
+// Memory::copy_static_map 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::copy_static_map(std::vector<uint8_t>& cells,int& w,int& h,float& res,float& x0,float& y0)const{
   w=width_;h=height_;res=resolution_;x0=x0_;y0=y0_;
   cells.resize(base_.size());for(size_t i=0;i<cells.size();++i)cells[i]=base_[i]>.5f?2:1;
 }
+// Memory::scenario_cell 함수는 KN_Yeon 담당 (Git 이력 기준)
 uint8_t Memory::scenario_cell(float x,float y,double stamp)const{
   int k=index(x,y);
   if(k<0||base_[k]>.5f||odds_[k]>.5f||current_hit_mask_[k])return 2;
@@ -234,6 +253,7 @@ uint8_t Memory::scenario_cell(float x,float y,double stamp)const{
   if(seen_[k]>=0&&stamp>=seen_[k]&&stamp-seen_[k]<=3.0&&odds_[k]<-.3f)return 1;
   return 0;
 }
+// Memory::scenario_snapshot 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Memory::scenario_snapshot(std::vector<uint8_t>& cells,int& w,int& h,float& res,float& x0,float& y0,const State& car,double stamp,float radius_m)const{
   // Copy only the requested neighbourhood, clipped to the map boundaries.
   int cx=(int)floorf((car.x-x0_)/resolution_),cy=(int)floorf((car.y-y0_)/resolution_);
@@ -249,10 +269,12 @@ void Memory::scenario_snapshot(std::vector<uint8_t>& cells,int& w,int& h,float& 
       (seen_[k]>=0&&stamp>=seen_[k]&&stamp-seen_[k]<=3.0&&odds_[k]<-.3f?1:0);
   }
 }
+// Memory::base_free_disc 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool Memory::base_free_disc(float x,float y,float radius)const{
   for(float a=-radius;a<=radius+resolution_*.2f;a+=resolution_*.5f)for(float b=-radius;b<=radius+resolution_*.2f;b+=resolution_*.5f){
     if(a*a+b*b>radius*radius)continue;int k=index(x+a,y+b);if(k<0||base_[k]>.5f)return false;}return true;
 }
+// Memory::wall_hides_disc 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool Memory::wall_hides_disc(float sx,float sy,float x,float y,float radius)const{
   float d=hypotf(x-sx,y-sy);if(d<=radius+.5f)return false;float center=atan2f(y-sy,x-sx),span=asinf(radius/d);
   int rays=std::max(2,int(ceilf(2*span*d/(resolution_*.4f))));
@@ -260,6 +282,7 @@ bool Memory::wall_hides_disc(float sx,float sy,float x,float y,float radius)cons
     for(float r=.3f;r<d-radius-.25f;r+=resolution_*.4f){int k=index(sx+cosf(angle)*r,sy+sinf(angle)*r);if(k>=0&&base_[k]>.5f){blocked=true;break;}}
     if(!blocked)return false;}return true;
 }
+// observe 함수는 KN_Yeon 담당 (Git 이력 기준)
 Observation observe(const std::deque<Scan>& scans,const State& s,const Memory& mem,const Track& track,int mode,int side){
   Observation o;
   // Reproject historical endpoints to current sensor frame; unobserved bins retain validity=0.
@@ -286,6 +309,7 @@ Observation observe(const std::deque<Scan>& scans,const State& s,const Memory& m
   o.context[15]=std::min((int)scans.size(),history)/(float)history;
   return o;
 }
+// safe_stop 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool safe_stop(const Problem& p,Control u,float first_dt){
   if(!std::isfinite(u.steer)||!std::isfinite(u.speed)||u.speed<0||u.speed>p.max_speed+.01||fabs(u.steer)>.401)return false;
   State s=p.state;
@@ -295,21 +319,25 @@ bool safe_stop(const Problem& p,Control u,float first_dt){
   for(int i=0;i<steps;++i){s=advance(s,brake,.01f);if(footprint(p.grid,s)>.5f)return false;}
   return s.v<.05f;
 }
+// valid_plan 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool valid_plan(const Problem& p,const std::vector<Control>& controls,float dt){
   State s=p.state;
   for(auto u:controls){if(!std::isfinite(u.steer)||!std::isfinite(u.speed)||fabs(u.steer)>.401||u.speed<0||u.speed>p.max_speed+.01)return false;
     for(int j=0;j<4;++j){s=advance(s,u,dt/4);if(footprint(p.grid,s)>.5f)return false;}}
   Problem end=p;end.state=s;return safe_stop(end,{s.steer,0},.01f);
 }
+// Router::wants_avoid 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool Router::wants_avoid(bool hazard,double now){
   if(hazard){avoid_=true;clear_since_=-1;}
   else if(avoid_){if(clear_since_<0)clear_since_=now;if(now-clear_since_>.5){avoid_=false;clear_since_=-1;}}
   return avoid_;
 }
+// Router::update 함수는 KN_Yeon 담당 (Git 이력 기준)
 Mode Router::update(bool hazard,bool safe,bool mppi,double now){
   bool avoid=wants_avoid(hazard,now);
   mode_=safe?(avoid?Mode::Avoid:Mode::Race):(mppi?Mode::Mppi:Mode::Emergency);return mode_;
 }
+// Router::allow_candidate 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool Router::allow_candidate(bool safe,double now){
   if(!safe){safe_since_=-1;return false;}
   if(mode_!=Mode::Mppi&&mode_!=Mode::Emergency)return true;

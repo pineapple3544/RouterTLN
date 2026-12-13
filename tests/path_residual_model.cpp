@@ -3,6 +3,7 @@
 #include <fstream>
 #include <stdexcept>
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   if(argc!=3)throw std::invalid_argument("expected checkpoint and held-out fixtures");
   el::scenario::PathResidual model(argv[1]);

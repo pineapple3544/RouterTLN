@@ -9,11 +9,13 @@ namespace el::scenario {
 struct PassageGate {
   float x,y,tx,ty;
   int side;
+  // allows 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool allows(float px,float py)const{
     const float dx=px-x,dy=py-y;
     return fabsf(dx*tx+dy*ty)>.16f || side*(dy*tx-dx*ty)>0;
   }
 };
+// search_clearance_class 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path search_clearance_class(const Frame& frame,MapView map,const PassageField& field,float reserve,const Path* prior,int prior_near,bool fine=false,bool dynamic=false,const PassageGate* gate=nullptr,float approach_speed=0){
   struct Node {float x,y,yaw,steer,cost,length;int parent;float target;float rate=0,slip=0;};
   using Open=std::pair<float,int>;
@@ -138,6 +140,7 @@ inline Path search_clearance_class(const Frame& frame,MapView map,const PassageF
   path.cost=nodes[chosen].cost;return path;
 }
 
+// search_passage 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path search_passage(const Frame& frame,MapView map,const PassageField& field,
                            const Path* prior=nullptr,int prior_near=0,bool dynamic=false){
   Path best;float score=INFINITY;

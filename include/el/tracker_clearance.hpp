@@ -4,6 +4,7 @@
 #include "el/pair_passage.hpp"
 
 namespace el::scenario {
+// recently_free 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool recently_free(const Memory& m,float x,float y,double stamp){
   if(m.scenario_cell(x,y,stamp)==Occupied)return false;
   // Sparse lidar rays can leave a one-cell sampling gap; a nearby ray is evidence,
@@ -13,6 +14,7 @@ inline bool recently_free(const Memory& m,float x,float y,double stamp){
     if(m.scenario_cell(x+dx,y+dy,stamp)==Free)return true;
   return false;
 }
+// observed_front 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool observed_front(const Memory& map,float x,float y,float yaw,double stamp){
   const float c=cosf(yaw),s=sinf(yaw);
   for(float d:{-.10f,0.f,.10f})
@@ -21,6 +23,7 @@ inline bool observed_front(const Memory& map,float x,float y,float yaw,double st
 }
 // Once the planner has connected the passage, allow speed supported by the
 // continuously observed, buffered length of that particular path.
+// verified_passage_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float verified_passage_cap(const Path& path,int near,const Memory& memory,float visible,
                                   float entry_cap,float path_cap,float brake,double stamp){
   if(path_cap<=entry_cap || braking_cap(visible,brake)<=entry_cap)return entry_cap;
@@ -45,6 +48,7 @@ inline float verified_passage_cap(const Path& path,int near,const Memory& memory
 }
 // A trajectory can clear the next box while its stopping arc clips the
 // inside of the turn. Test the held-wheel braking arc at future rollout poses.
+// stopping_arc_clear 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool stopping_arc_clear(const Memory& memory,State pose){
   const Control braking{pose.steer,0};
   // At 5.5 m/s the kinematic brake takes longer than one second to settle.
@@ -64,6 +68,7 @@ inline bool stopping_arc_clear(const Memory& memory,State pose){
 // A sharp turn well beyond the next stop need not constrain the current
 // command. Follow the delayed wheel for the actual stopping distance.
 // Every stop and the final independent command guard must still fit.
+// passage_preview 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class Steering>
 inline bool passage_preview(const Path& path,int near,const State& car,float slip,Control previous,
                             const Memory& map,double stamp,float visible,float speed,float brake,
@@ -105,6 +110,7 @@ inline bool passage_preview(const Path& path,int near,const State& car,float sli
 // After the near gate falls behind the axle, the steering may still
 // point away from the exit. Reserve the metre used by align_bend_exit
 // and enough time to reverse the wheel before the heading error grows.
+// exit_alignment_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float exit_alignment_cap(const Frame& frame,float speed){
   if(!(frame.spacing>0) || fabsf(frame.offset)<=.28f)return frame.cap;
   const float side=copysignf(1.f,frame.offset);
@@ -124,6 +130,7 @@ inline float exit_alignment_cap(const Frame& frame,float speed){
 // preview cannot validate. The longer approach bound can be raised
 // once there is enough verified free space along the connected path.
 struct BendCaps {float approach,entry;};
+// bend_caps 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline BendCaps bend_caps(const Frame& frame,int center,float speed,float limit){
   const float diameter=2.f*.3302f/tanf(.38f);
   const float brake_room=fmaxf(0.f,center*frame.spacing-diameter-brake_delay*speed);
@@ -152,6 +159,7 @@ inline BendCaps bend_caps(const Frame& frame,int center,float speed,float limit)
 // Start a short forward segment only when the entire swept path is
 // observed and advances along the reference. The normal dynamic guard
 // still checks the first command and its two braking envelopes.
+// rejoin_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Control rejoin_bend(const Frame& frame,const Memory& map,double stamp,Control previous){
   const State& car=frame.car;
   if(!(car.v>=0 && car.v<.68f && frame.spacing>0 && frame.brake>0 && frame.cap>=.75f) ||
@@ -198,6 +206,7 @@ inline Control rejoin_bend(const Frame& frame,const Memory& map,double stamp,Con
 // A measured gate on the exit can appear while the car is still
 // crossing the lane at speed. A short motion path may point away
 // from the turn and exhaust the available steering before the apex.
+// fast_bend_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool fast_bend_entry(const Frame& f){
   const float lag=wrap(f.ref[0].yaw-f.car.yaw);
   if(f.car.v<=2.8f || fabsf(lag)<.40f || !(f.spacing>0))return false;
@@ -210,6 +219,7 @@ inline bool fast_bend_entry(const Frame& f){
 // the outside wall while the rack is unwinding. Compare steering from
 // the measured wheel, yaw rate and slip until the axle can follow the
 // next tangent again. Require a growing heading error ahead.
+// simulate_bend_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double stamp,
                                float slip,Control previous,float limit,float speed,
                                const std::vector<Obstacle>& gates){
@@ -292,6 +302,7 @@ inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double
 // An alignment correction can span several metres of a wide bend.
 // Test the higher speed with the same steering delay, buffered footprint,
 // visibility and braking checks. Keep the slow option for short approaches.
+// align_bend_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Control align_bend_exit(const Frame& frame,const Memory& memory,double stamp,
                                float slip,Control previous,float limit,
                                const std::vector<Obstacle>& gates={}){
@@ -313,6 +324,7 @@ inline Control align_bend_exit(const Frame& frame,const Memory& memory,double st
 }
 
 struct RaceLine {bool clear;float speed;};
+// inspect_race_line 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline RaceLine inspect_race_line(const Frame& frame,const Memory& m,double stamp,
                                   float approach_cap,const TrackerEnvelope* envelope){
   const float v=fmaxf(0.f,frame.car.v);

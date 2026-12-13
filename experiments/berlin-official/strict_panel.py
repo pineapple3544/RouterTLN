@@ -6,6 +6,7 @@ from pathlib import Path
 import pristine_panel as panel
 from summarize_clock_repair import summarize
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser=argparse.ArgumentParser(description="Evaluate one fixed binary against the Berlin regression panel.")
     parser.add_argument('name')

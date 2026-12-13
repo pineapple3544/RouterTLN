@@ -16,6 +16,7 @@ HOME = Path('/home/misys')
 STACK = HOME/'forza_ws/race_stack'
 
 
+# paths 함수는 KN_Yeon 담당 (Git 이력 기준)
 def paths(source, target):
     yield STACK/source
     yield Path(target)
@@ -23,6 +24,7 @@ def paths(source, target):
         yield STACK/'install/stack_master/share/stack_master/config/SIM/sim.yaml'
 
 
+# install 함수는 KN_Yeon 담당 (Git 이력 기준)
 def install(archive):
     with tempfile.TemporaryDirectory() as tmp:
         panel.unpack_settings(archive, Path(tmp))
@@ -35,7 +37,9 @@ def install(archive):
                     raise ValueError(f'Copy failed: {dest}')
 
 
+# verify 함수는 KN_Yeon 담당 (Git 이력 기준)
 def verify(complete=False):
+    # git 함수는 KN_Yeon 담당 (Git 이력 기준)
     def git(*args):
         return subprocess.check_output(['git', '-C', ROOT, *args])
 

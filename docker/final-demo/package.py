@@ -1,5 +1,7 @@
 """Build a self-contained offline installation kit from a clean Git commit."""
 import argparse
+import hashlib
+import re
 import json
 import os
 from pathlib import Path
@@ -14,15 +16,40 @@ HERE = Path(__file__).resolve().parent
 MEDIA = ('final_demo.mp4', 'final_presentation.pdf')
 
 
+# git 함수는 KN_Yeon 담당 (Git 이력 기준)
 def git(*args):
     return subprocess.check_output(['git', '-C', ROOT, *args]).decode().strip()
 
 
+# sources 함수는 KN_Yeon 담당 (Git 이력 기준)
 def sources():
     paths = git('ls-files', 'CMakeLists.txt', 'include', 'src').splitlines()
     return ''.join(f'{checksum(ROOT/name)}  {name}\n' for name in sorted(paths))
 
 
+# verified_sources 함수는 KN_Yeon 담당 (Git 이력 기준)
+def verified_sources(manifest, annotated_from=None):
+    if not annotated_from:
+        return manifest == sources()
+    # Keep the exact controller measured in the video. Permit only whole-line
+    # author annotations added to the original tracked files, byte for byte.
+    base = git('rev-parse', '--verify', annotated_from + '^{commit}')
+    git('merge-base', '--is-ancestor', base, 'HEAD')
+    paths = ['CMakeLists.txt', 'include', 'src']
+    names = sorted(git('ls-files', *paths).splitlines())
+    if names != sorted(git('ls-tree', '-r', '--name-only', base, '--', *paths).splitlines()):
+        return False
+    original = []
+    label = re.compile(r'^[ \t]*// [^\r\n\\]+ 함수는 [^\r\n\\]+ 담당 \(Git 이력 기준\)\n'.encode(), re.M)
+    for name in names:
+        data = subprocess.check_output(['git', '-C', ROOT, 'show', f'{base}:{name}'])
+        if label.sub(b'', (ROOT/name).read_bytes()) != data:
+            return False
+        original.append(f'{hashlib.sha256(data).hexdigest()}  {name}\n')
+    return manifest == ''.join(original)
+
+
+# compile_tracker 함수는 KN_Yeon 담당 (Git 이력 기준)
 def compile_tracker(build):
     build.mkdir()
     subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--pull=never', '--gpus', 'all',
@@ -34,7 +61,8 @@ def compile_tracker(build):
     return build/'el_controller'
 
 
-def package(output, settings, binary, media):
+# package 함수는 KN_Yeon 담당 (Git 이력 기준)
+def package(output, settings, binary, media, annotated_from=None):
     if git('status', '--porcelain', '--untracked-files=normal'):
         raise SystemExit('Package from a clean Git checkout so code and history match.')
     commit = git('rev-parse', 'HEAD')
@@ -47,7 +75,7 @@ def package(output, settings, binary, media):
         files.mkdir()
         panel.unpack_settings(settings, work/'original')
         binary = binary or compile_tracker(work/'build')
-        if (binary.parent/'source.sha256').read_text() != sources():
+        if not verified_sources((binary.parent/'source.sha256').read_text(), annotated_from):
             raise ValueError('The selected controller was built from different source files')
         shutil.copyfile(binary, files/'el_controller')
         sha = checksum(files/'el_controller')
@@ -82,5 +110,8 @@ if __name__ == '__main__':
     parser.add_argument('--settings', type=Path, default=ROOT.parent/'final_setting.tar.gz')
     parser.add_argument('--binary', type=Path, help='frozen tracker with adjacent source.sha256')
     parser.add_argument('--media', type=Path, help='submission files and corresponding raw race logs')
+    parser.add_argument('--annotated-from', help='verify a pre-annotation controller against its Git source commit')
     args = parser.parse_args()
-    package(args.output.resolve(), args.settings.resolve(), args.binary, args.media)
+    if args.annotated_from and not args.binary:
+        parser.error('--annotated-from requires --binary')
+    package(args.output.resolve(), args.settings.resolve(), args.binary, args.media, args.annotated_from)

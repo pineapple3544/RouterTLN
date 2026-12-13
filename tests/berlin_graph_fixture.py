@@ -1,5 +1,6 @@
 """Representative Humble graph snapshots for offline validation."""
 
+# scan_observations 함수는 KN_Yeon 담당 (Git 이력 기준)
 def scan_observations():
     return dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
                 noisy_scan_frames=20, reason='ten_laps', pose_source='scan_matching',
@@ -10,6 +11,7 @@ def scan_observations():
                     for _ in range(3)])
 
 
+# display_observations 함수는 KN_Yeon 담당 (Git 이력 기준)
 def display_observations(name='rviz'):
     obs = scan_observations()
     for graph in obs['ros_graph']:

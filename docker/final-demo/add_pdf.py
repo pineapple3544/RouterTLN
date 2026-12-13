@@ -17,6 +17,7 @@ MARKER = b'__ROUTERTLN_ARCHIVE__\n'
 DIGEST = b'@PAYLOAD_SHA256@'
 
 
+# checksum 함수는 KN_Yeon 담당 (Git 이력 기준)
 def checksum(path):
     h = hashlib.sha256()
     with path.open('rb') as f:
@@ -25,11 +26,13 @@ def checksum(path):
     return h.hexdigest()
 
 
+# manifest 함수는 KN_Yeon 담당 (Git 이력 기준)
 def manifest(folder):
     names = sorted((*TOOLS, *HOME_FILES, INSTALLER))
     return ''.join(f'{checksum(folder/name)}  {name}\n' for name in names)
 
 
+# write_kit 함수는 KN_Yeon 담당 (Git 이력 기준)
 def write_kit(output, work, source, header, files):
     if output.exists():
         raise FileExistsError(output)
@@ -57,6 +60,7 @@ def write_kit(output, work, source, header, files):
     kit.rename(output)
 
 
+# unpack 함수는 KN_Yeon 담당 (Git 이력 기준)
 def unpack(kit, work):
     if manifest(kit) != (kit/'SHA256SUMS').read_text():
         raise ValueError('Kit checksum mismatch')
@@ -84,6 +88,7 @@ def unpack(kit, work):
     return header, files
 
 
+# attach 함수는 KN_Yeon 담당 (Git 이력 기준)
 def attach(kit, pdf, output):
     if output.exists():
         raise FileExistsError(output)

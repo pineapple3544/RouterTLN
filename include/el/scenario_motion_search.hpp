@@ -9,6 +9,7 @@ namespace el::scenario {
 // Reconnect a failed full-horizon solve by searching steering sequences
 // directly. Keep different positions and headings at the same progress so an
 // initially slower side of a chicane survives until its exit becomes visible.
+// search_motion 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path search_motion(const Frame& f, MapView map,const PassageField* passage=nullptr){
   constexpr int branches=7, beam=80, segments=(points-1)/3;
   struct Node {

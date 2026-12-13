@@ -14,7 +14,9 @@ class SteeringDelay {
   std::deque<Target> pending_;
   float applied_=0;
  public:
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset(){pending_.clear();applied_=0;}
+  // advance 함수는 KN_Yeon 담당 (Git 이력 기준)
   float advance(float wheel,float target,double dt){
     pending_.push_back({.020,target});
     double cursor=0;
@@ -55,8 +57,10 @@ class ScanLocalizer {
   std::vector<Point> previous_points_;
   std::vector<float> previous_bearings_;
   const char* rejection_="none";
+  // reject 함수는 KN_Yeon 담당 (Git 이력 기준)
   std::optional<State> reject(const char* reason){rejection_=reason;return {};}
 
+  // distance 함수는 KN_Yeon 담당 (Git 이력 기준)
   float distance(float x,float y,float* gx=nullptr,float* gy=nullptr) const {
     const float fx=(x-x0_)/res_-.5f,fy=(y-y0_)/res_-.5f;
     if(!(fx>=0 && fy>=0 && fx<width_-1 && fy<height_-1))return 1.f;
@@ -67,6 +71,7 @@ class ScanLocalizer {
     if(gy)*gy=((1-u)*(c-a)+u*(d-b))/res_;
     return (1-v)*(a+u*(b-a))+v*(c+u*(d-c));
   }
+  // loss 함수는 KN_Yeon 담당 (Git 이력 기준)
   float loss(const State& s,const std::vector<Point>& points,int stride,float limit)const{
     const float c=cosf(s.yaw),h=sinf(s.yaw);
     float total=0;int n=0;
@@ -77,6 +82,7 @@ class ScanLocalizer {
     }
     return total/std::max(1,n);
   }
+  // refine 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool refine(State& s,const std::vector<Point>& points,float window,int iterations,
               const Point* translation_axis=nullptr)const{
     for(int it=0;it<iterations;++it){
@@ -115,6 +121,7 @@ class ScanLocalizer {
   // Verify the map-derived transform against surfaces measured in the last
   // accepted scan. Point-to-line residuals avoid mistaking a different ray
   // on the same wall for longitudinal motion.
+  // scan_agrees 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool scan_agrees(const State& candidate, const std::vector<Point>& points, Eigen::Vector3f* increment=nullptr,float* quality=nullptr) const {
     if(previous_points_.size()<30)return false;
     const float c=cosf(pose_.yaw),s=sinf(pose_.yaw);
@@ -158,6 +165,7 @@ class ScanLocalizer {
   // A delayed timestamp can span one simulation step even at full speed.
   // Measure forward travel from the two scans instead of prescribing it
   // from elapsed wall time or accepting a backward map alignment.
+  // measured_forward 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool measured_forward(State& target,const State& prior,const std::vector<Point>& points,float dt)const{
     const float c=cosf(pose_.yaw),h=sinf(pose_.yaw);
     const float distance=fminf(.75f,fmaxf(pose_.v,prior.v)*dt+.04f);
@@ -186,12 +194,14 @@ class ScanLocalizer {
     if(!found || best>=.97f*backward)return false;
     target=chosen;return true;
   }
+  // remember_scan 함수는 KN_Yeon 담당 (Git 이력 기준)
   void remember_scan(const std::vector<Point>& points){
     if(!verify_motion_)return;
     previous_points_=points;
     previous_bearings_.clear();
     for(const auto& p:points)previous_bearings_.push_back(atan2f(p.y,p.x-.27f));
   }
+  // initialize 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool initialize(const Track& track,const std::vector<Point>& points,State& result)const{
     struct Hypothesis {State pose;float score;};
     std::vector<Hypothesis> candidates;
@@ -223,6 +233,7 @@ class ScanLocalizer {
     result=best->pose;return true;
   }
  public:
+  // ScanLocalizer 함수는 KN_Yeon 담당 (Git 이력 기준)
   ScanLocalizer(const Memory& empty_map,bool verify_motion=false):verify_motion_(verify_motion){
     std::vector<uint8_t> map;
     empty_map.copy_occupancy(map,width_,height_,res_,x0_,y0_);
@@ -245,22 +256,28 @@ class ScanLocalizer {
     field_=transform(true);const auto free=transform(false);
     for(size_t i=0;i<map.size();++i)field_[i]=(map[i]?(.5f-free[i]):(field_[i]-.5f))*res_;
   }
+  // locked 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool locked()const{return locked_;}
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset(){preceding_stamp_=-1;actuator_.reset();locked_=false;used_motion_prior_=false;stamp_=-1;pose_={};previous_points_.clear();previous_bearings_.clear();}
+  // rejection 함수는 KN_Yeon 담당 (Git 이력 기준)
   const char* rejection()const{return rejection_;}
   // Never relax update()'s 150 ms limit or drive directly from a gap.
   // A short loss may be registered at zero command, provided the new scan
   // independently fits both the map and the previous measured surfaces.
   static constexpr double max_recovery_s=.40;
+  // register_after_gap 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool register_after_gap(const Scan& scan,const Track& track,Control previous){
     if(!locked_ || !verify_motion_ || !(scan.stamp-stamp_>.15 &&
        scan.stamp-stamp_<=max_recovery_s))return false;
     return match(scan,track,previous,nullptr,true).has_value();
   }
+  // update 함수는 KN_Yeon 담당 (Git 이력 기준)
   std::optional<State> update(const Scan& scan,const Track& track,Control previous,RegistrationFit* diagnostic=nullptr){
     return match(scan,track,previous,diagnostic,false);
   }
  private:
+  // match 함수는 KN_Yeon 담당 (Git 이력 기준)
   std::optional<State> match(const Scan& scan,const Track& track,Control previous,
                              RegistrationFit* diagnostic,bool gap){
     std::vector<Point> points;points.reserve(beams);

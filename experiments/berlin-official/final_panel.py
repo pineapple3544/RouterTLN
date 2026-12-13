@@ -34,10 +34,12 @@ MOUNTS = {
 }
 
 
+# digest 함수는 KN_Yeon 담당 (Git 이력 기준)
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# unpack_settings 함수는 KN_Yeon 담당 (Git 이력 기준)
 def unpack_settings(archive, folder):
     if digest(archive) != ARCHIVE_SHA:
         raise ValueError('Unexpected final_setting.tar.gz checksum')
@@ -52,6 +54,7 @@ def unpack_settings(archive, folder):
             dest.write_bytes(tar.extractfile(member).read())
 
 
+# cases 함수는 KN_Yeon 담당 (Git 이력 기준)
 def cases(n):
     """Reuse the published nine seeds. The two expansions use disjoint draws."""
     if n not in (3, 5, 10):
@@ -63,6 +66,7 @@ def cases(n):
             for i in range(n) for count in (1, 3, 5)]
 
 
+# demo_mounts 함수는 KN_Yeon 담당 (Git 이력 기준)
 def demo_mounts(settings, original, count, continuous):
     """No mounts on official draws. Only an exact locked recipe on sustained stress."""
     mounts = []
@@ -77,6 +81,7 @@ def demo_mounts(settings, original, count, continuous):
     return mounts
 
 
+# check_runtime 함수는 KN_Yeon 담당 (Git 이력 기준)
 def check_runtime(runtime, image):
     """Review only the launch settings relevant to the fixed offline panel."""
     if (not re.fullmatch(r'sha256:[a-f0-9]{64}', image) or runtime != dict(
@@ -86,6 +91,7 @@ def check_runtime(runtime, image):
 
 class DemoImage:
     """Pin the submitted image once and use its binary for the entire panel."""
+    # __init__ 함수는 KN_Yeon 담당 (Git 이력 기준)
     def __init__(self, tag, archive, output):
         run = panel.docker
         image = run('image', 'inspect', '-f', '{{.Id}}', tag, stdout=subprocess.PIPE).stdout.decode().strip()
@@ -118,6 +124,7 @@ class DemoImage:
             raise ValueError('Installed controller hash mismatch')
         (output/'deployment.json').write_text(json.dumps(dict(image=image, files=actual), indent=2))
 
+    # trial 함수는 KN_Yeon 담당 (Git 이력 기준)
     def trial(self, folder, exe, count, seed, continuous):
         if digest(exe) != self.controller:
             raise ValueError('Controller changed during the panel')
@@ -146,15 +153,18 @@ class DemoImage:
             run('rm', cid, stdout=subprocess.DEVNULL)
 
 
+# retry_folder 함수는 KN_Yeon 담당 (Git 이력 기준)
 def retry_folder(first):
     """A second trial never overwrites any part of the original recording."""
     return first.with_name(first.name + '-retry')
 
 
+# selected_folder 함수는 KN_Yeon 담당 (Git 이력 기준)
 def selected_folder(first, result):
     return retry_folder(first) if 'first_attempt' in result else first
 
 
+# trial 함수는 KN_Yeon 담당 (Git 이력 기준)
 def trial(folder, exe, count, seed, demo=None, continuous=False):
     folder.mkdir()
     if demo:
@@ -203,6 +213,7 @@ def trial(folder, exe, count, seed, demo=None, continuous=False):
         run('rm', sim, stdout=subprocess.DEVNULL)
 
 
+# session_score 함수는 KN_Yeon 담당 (Git 이력 기준)
 def session_score(race):
     """Pick the longest conflict-free session, using only its own best time."""
     clean = [lap for lap in race['laps']
@@ -220,6 +231,7 @@ def session_score(race):
     return clean, best
 
 
+# validate_lidar_graph 함수는 KN_Yeon 담당 (Git 이력 기준)
 def validate_lidar_graph(obs, *, require_display=False):
     """Reject a second drive source or any unexpected sensor/pose input."""
     if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
@@ -239,6 +251,12 @@ def validate_lidar_graph(obs, *, require_display=False):
         # /rviz and TF is handled by a separate generated listener node.
         views = {'rviz', 'rviz2'} & graph.keys()
         listeners = [k for k in graph if k.startswith('transform_listener_impl_')]
+        # Archived runs predate the manual tool. Audit it whenever present.
+        if 'manual_relocalization' in graph:
+            helper = graph['manual_relocalization']
+            if (not views or set(helper['subscribed']) - {'/parameter_events'} != {'/initialpose'}
+                    or set(helper['published']) - {'/parameter_events', '/rosout'}):
+                raise ValueError('Unexpected manual reset inputs or outputs')
         if require_display or views or listeners:
             if len(views) != 1 or not listeners:
                 raise ValueError('Missing display or TF listener provenance')
@@ -259,6 +277,7 @@ def validate_lidar_graph(obs, *, require_display=False):
                 raise ValueError(f'Unexpected inputs on {node}')
 
 
+# lidar_measurements 함수는 KN_Yeon 담당 (Git 이력 기준)
 def lidar_measurements(path, completed):
     """Summarize only observations supported by this scan, not held tracks."""
     sizes, residuals = [], []
@@ -279,6 +298,7 @@ def lidar_measurements(path, completed):
                 median_fit_rms_m=statistics.median(residuals) if sizes else None)
 
 
+# result 함수는 KN_Yeon 담당 (Git 이력 기준)
 def result(folder, count, seed):
     drive = folder/'drive'
     race_path, = folder.glob('race_result*.json')
@@ -337,6 +357,7 @@ def result(folder, count, seed):
                 race_sha256=digest(race_path), control_sha256=digest(drive/'control.csv'))
 
 
+# summarize 함수는 KN_Yeon 담당 (Git 이력 기준)
 def summarize(rows):
     times = [t for row in rows for t in row['laps']]
     cycles = sum(x['cycles'] for x in rows)
@@ -354,6 +375,7 @@ def summarize(rows):
                 over_25_ms=sum(row['over_25_ms'] for row in rows))
 
 
+# passed 함수는 KN_Yeon 담당 (Git 이력 기준)
 def passed(rows, n):
     if [(row['count'], row['seed']) for row in rows] != cases(n):
         return False
@@ -371,12 +393,14 @@ def passed(rows, n):
     return True
 
 
+# stage_report 함수는 KN_Yeon 담당 (Git 이력 기준)
 def stage_report(rows, n):
     return dict(summary=summarize(rows),
                 by_count={k: summarize([r for r in rows if r['count'] == k]) for k in (1, 3, 5)},
                 passed=passed(rows, n), rows=rows)
 
 
+# lap_csv 함수는 KN_Yeon 담당 (Git 이력 기준)
 def lap_csv(stages, count):
     """One row per official clean lap, grouped by requested obstacle count."""
     f = io.StringIO(newline='')
@@ -396,6 +420,7 @@ def lap_csv(stages, count):
     return f.getvalue()
 
 
+# final_summary_csv 함수는 KN_Yeon 담당 (Git 이력 기준)
 def final_summary_csv(rows):
     """Final stage only. Resolve equal extremes by the first run and lap in panel order."""
     f = io.StringIO(newline='')
@@ -427,6 +452,7 @@ def final_summary_csv(rows):
     return f.getvalue()
 
 
+# final_runs_csv 함수는 KN_Yeon 담당 (Git 이력 기준)
 def final_runs_csv(rows):
     """One row per trial, keeping the scorer's selected session and time together."""
     f = io.StringIO(newline='')
@@ -448,6 +474,7 @@ def final_runs_csv(rows):
     return f.getvalue()
 
 
+# export_laps 함수는 KN_Yeon 담당 (Git 이력 기준)
 def export_laps(output, stages, *, final=None):
     for count in (1, 3, 5):
         (output/f'laps-{count}.csv').write_bytes(lap_csv(stages, count).encode())
@@ -459,11 +486,13 @@ def export_laps(output, stages, *, final=None):
             (output/'final-runs.csv').write_bytes(final_runs_csv(rows).encode())
 
 
+# as_json 함수는 KN_Yeon 담당 (Git 이력 기준)
 def as_json(value):
     """Normalize tuple pairs and integer keys as stored in the report."""
     return json.loads(json.dumps(value))
 
 
+# run_manifest 함수는 KN_Yeon 담당 (Git 이력 기준)
 def run_manifest(exe, settings):
     return dict(controller=digest(exe), settings={s: digest(settings/s) for s in MOUNTS},
                 archive=ARCHIVE_SHA, simulator=panel.image, max_speed_mps=SPEED,
@@ -474,6 +503,7 @@ def run_manifest(exe, settings):
                 waypoints=digest(ROOT/'maps/berlin/global_waypoints.json'))
 
 
+# verify 함수는 KN_Yeon 담당 (Git 이력 기준)
 def verify(output, through=10):
     """Recompute from raw official session logs, observer records and control CSVs."""
     manifest = json.loads((output/'manifest.json').read_text())
@@ -505,6 +535,7 @@ def verify(output, through=10):
         raise ValueError('Incorrect final run export')
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)

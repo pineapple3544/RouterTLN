@@ -10,6 +10,7 @@ import lidar_panel as panel
 
 
 class PairedPanelTest(unittest.TestCase):
+    # test_per_count_barrier_and_unique_draws 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_per_count_barrier_and_unique_draws(self):
         cases = list(panel.schedule(3))
         lock = threading.Lock()
@@ -17,6 +18,7 @@ class PairedPanelTest(unittest.TestCase):
         seen = []
         barrier = threading.Barrier(2, timeout=5)
 
+        # run 함수는 KN_Yeon 담당 (Git 이력 기준)
         def run(case):
             k = case['count']
             with lock:
@@ -36,10 +38,12 @@ class PairedPanelTest(unittest.TestCase):
         self.assertCountEqual([seed for _, seed in got], [case['seed'] for case in cases])
         self.assertTrue(all(case['seed'] == seed for case, seed in got))
 
+    # test_three_and_four_worker_batches 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_three_and_four_worker_batches(self):
         for limit in (3, 4):
             barrier = threading.Barrier(limit, timeout=5)
 
+            # one 함수는 KN_Yeon 담당 (Git 이력 기준)
             def one(case):
                 barrier.wait()
                 return case['seed']
@@ -49,6 +53,7 @@ class PairedPanelTest(unittest.TestCase):
             self.assertEqual(len(data), 3*limit)
             self.assertTrue(all(case['seed'] == seed for case, seed in data))
 
+    # test_failure_preserves_running_peer_and_stops_submission 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_failure_preserves_running_peer_and_stops_submission(self):
         started = []
         done = []
@@ -56,11 +61,13 @@ class PairedPanelTest(unittest.TestCase):
         release = threading.Event()
         real_wait = panel.wait
 
+        # wait_for_completion 함수는 KN_Yeon 담당 (Git 이력 기준)
         def wait_for_completion(jobs, **kwargs):
             completed = real_wait(jobs, **kwargs)
             release.set()
             return completed
 
+        # run 함수는 KN_Yeon 담당 (Git 이력 기준)
         def run(case):
             started.append(case['seed'])
             gate.wait()
@@ -76,6 +83,7 @@ class PairedPanelTest(unittest.TestCase):
         self.assertCountEqual(started, [0, 1])
         self.assertEqual(done, [1])
 
+    # test_parallel_stage_does_not_continue_after_failed_mean 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_parallel_stage_does_not_continue_after_failed_mean(self):
         with patch.object(panel, 'check_inputs'), patch.object(panel, 'drive', return_value={}) as drive, \
              patch.object(panel, 'stage', side_effect=[True, False, True]) as stage:
@@ -86,6 +94,7 @@ class PairedPanelTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.run(None, None, False, 3, jobs=5)
 
+    # test_verify_is_serial_even_when_parallel_was_used 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_verify_is_serial_even_when_parallel_was_used(self):
         with patch.object(panel, 'check_inputs'), patch.object(panel, 'drive', return_value={}) as drive, \
              patch.object(panel, 'stage', return_value=True), patch.object(panel, 'concurrent_cases') as jobs:

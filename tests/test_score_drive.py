@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from score_drive import score
 
 
+# write_csv 함수는 KN_Yeon 담당 (Git 이력 기준)
 def write_csv(path, header, rows):
     with path.open('w') as stream:
         writer = csv.writer(stream)
@@ -17,6 +18,7 @@ def write_csv(path, header, rows):
 
 
 class JudgeTest(unittest.TestCase):
+    # setUp 함수는 KN_Yeon 담당 (Git 이력 기준)
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -28,12 +30,14 @@ class JudgeTest(unittest.TestCase):
         write_csv(self.controls, ['stamp','mode','reason','collision','progress_m'],
                   [[0,0,'race','',0], [.08,0,'race','',999]])
 
+    # run_case 함수는 KN_Yeon 담당 (Git 이력 기준)
     def run_case(self, points, collision_at=None, stop_at=None):
         write_csv(self.physics, ['stamp','x','y','speed','collision'],
                   [(i*.01, x, y, 0 if i==stop_at else 1, 'wall' if i==collision_at else 'none')
                    for i,(x,y) in enumerate(points)])
         return score(self.controls,self.physics,self.map,2)
 
+    # test_timed_window_counts_all_laps_and_ignores_later_contact 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_timed_window_counts_all_laps_and_ignores_later_contact(self):
         points = self.line * 13 + [self.line[0]]
         write_csv(self.controls, ['stamp','mode','reason','collision','progress_m'],
@@ -49,6 +53,7 @@ class JudgeTest(unittest.TestCase):
         short = score(self.controls,self.physics,self.map,0,.60)
         self.assertEqual(short['failure'], 'short_timed_run')
 
+    # test_judge_endpoint_respects_control_clock_precision 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_judge_endpoint_respects_control_clock_precision(self):
         points = self.line * 2 + [self.line[0]]
         for lag, covered in [(0.0000003, True), (0.0000007, False)]:
@@ -61,6 +66,7 @@ class JudgeTest(unittest.TestCase):
                 if not covered:
                     self.assertEqual(result['failure'], 'incomplete_judge_coverage')
 
+    # test_fault_is_scoped_to_the_timed_window 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_fault_is_scoped_to_the_timed_window(self):
         self.run_case(self.line * 2 + [self.line[0]])
         log = self.controls.with_name('car-controller.log')
@@ -71,6 +77,7 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(scored['consecutive_laps'], 1)
         self.assertEqual(scored['controller_fault'], 'sensor_timeout')
 
+    # test_stop_after_third_lap_fails_timed_run 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_stop_after_third_lap_fails_timed_run(self):
         write_csv(self.controls, ['stamp','mode','reason','collision','progress_m'],
                   [[0,0,'race','',0], [.20,0,'race','',0]])
@@ -79,6 +86,7 @@ class JudgeTest(unittest.TestCase):
         self.assertFalse(scored['accepted'])
         self.assertEqual(scored['consecutive_laps'], 3)
 
+    # test_requires_physical_crossings 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_requires_physical_crossings(self):
         result = self.run_case(self.line*2 + [self.line[0]])
         self.assertEqual(result['physical_laps'], 2)
@@ -87,6 +95,7 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(short['physical_laps'], 1)
         self.assertFalse(short['accepted'])
 
+    # test_contact_between_command_frames 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_contact_between_command_frames(self):
         result = self.run_case(self.line*2 + [self.line[0]], collision_at=3)
         self.assertFalse(result['accepted'])
@@ -94,6 +103,7 @@ class JudgeTest(unittest.TestCase):
         with self.controls.open() as stream:
             self.assertEqual([r['collision'] for r in csv.DictReader(stream)], ['0','1'])
 
+    # test_stop_before_crossing_and_missing_judge_coverage 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_stop_before_crossing_and_missing_judge_coverage(self):
         result = self.run_case(self.line*2 + [self.line[0]], stop_at=3)
         self.assertFalse(result['accepted'])

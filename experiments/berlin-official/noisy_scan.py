@@ -12,6 +12,7 @@ rng=np.random.default_rng(int(sys.argv[1])^0x31BA82)
 pub=node.create_publisher(LaserScan,'/evaluation/scan_noise',qos_profile_sensor_data)
 bias=rng.normal(0.,.005)
 last=None
+# callback 함수는 KN_Yeon 담당 (Git 이력 기준)
 def callback(scan):
     global bias,last
     stamp=scan.header.stamp.sec+scan.header.stamp.nanosec*1.e-9

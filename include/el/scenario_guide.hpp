@@ -6,6 +6,7 @@
 namespace el::scenario {
 // Search for an open lane through the complete observed horizon. These
 // offsets are targets for the CUDA rollout and never bypass its guards.
+// build_observed_guide 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool build_observed_guide(Frame& f,MapView map){
   constexpr int half=22,cols=2*half+1,directions=5,rows=(points+1)/2;
   constexpr float pitch=.10f;

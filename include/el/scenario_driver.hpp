@@ -12,6 +12,7 @@ class Residual {
  public:
   explicit Residual(const std::string& checkpoint="");
   Control infer(const Features&, bool* defer=nullptr)const;
+  // enabled 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool enabled()const{return enabled_;}
  private:
   bool enabled_=false, has_gate_=false;
@@ -47,6 +48,7 @@ struct Action {
   float first_visible_lead=-1,response_slack=-1,reveal_eta=-1;
   const char* reason="scenario_wait";
 
+  // set_tracking_command 함수는 KN_Yeon 담당 (Git 이력 기준)
   void set_tracking_command(Control delta,float lateral_accel){
     correction=delta;
     const float steer=clamp(base.steer+delta.steer,-.4f,.4f);

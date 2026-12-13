@@ -24,10 +24,12 @@ SCHEDULE = {3: COUNTS, 5: COUNTS, 10: (3, 5)}
 LAP_LIMIT_S = {**p.LAP_LIMIT_S, 5: 12.5}
 
 
+# read 함수는 KN_Yeon 담당 (Git 이력 기준)
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+# save 함수는 KN_Yeon 담당 (Git 이력 기준)
 def save(path, value):
     with path.open('x', encoding='utf-8') as stream:
         json.dump(value, stream, indent=2, allow_nan=False)
@@ -39,6 +41,7 @@ if p.digest(FILE) != PLAN_SHA:
 PLAN = read(FILE)
 
 
+# cases 함수는 KN_Yeon 담당 (Git 이력 기준)
 def cases(mode, n, *, full_pool=False):
     """Select the active groups in their original order. Retain the full input pool for integrity checks."""
     if mode not in MODES or n not in STAGES:
@@ -50,10 +53,12 @@ def cases(mode, n, *, full_pool=False):
     return [t for row in zip(*buckets) for t in row]
 
 
+# final_stage 함수는 KN_Yeon 담당 (Git 이력 기준)
 def final_stage(count):
     return max(n for n, counts in SCHEDULE.items() if count in counts)
 
 
+# final_rows 함수는 KN_Yeon 담당 (Git 이력 기준)
 def final_rows(stages):
     """Use the last evaluated stage of each group, without pooling across stages."""
     if [n for n, _ in stages] != list(STAGES):
@@ -61,6 +66,7 @@ def final_rows(stages):
     return [r for n, rows in stages for r in rows if n == final_stage(r['count'])]
 
 
+# adapt 함수는 KN_Yeon 담당 (Git 이력 기준)
 def adapt(source, mode, count):
     """The sustained stress test changes only the copy of the recipe block."""
     if mode == 'official':
@@ -75,6 +81,7 @@ def adapt(source, mode, count):
     return (text[:start] + block + text[end:]).encode()
 
 
+# inspect_layout 함수는 KN_Yeon 담당 (Git 이력 기준)
 def inspect_layout(folder, test):
     """Post-run only. Match the official spawner's complete ordered draw log."""
     observations = read(folder/'drive/observations.json')
@@ -115,6 +122,7 @@ def inspect_layout(folder, test):
     return len(events)
 
 
+# lap_deviation 함수는 KN_Yeon 담당 (Git 이력 기준)
 def lap_deviation(laps):
     """Round once to binary64 even on the Python 3.10 course image."""
     with localcontext() as context:
@@ -122,6 +130,7 @@ def lap_deviation(laps):
         return float(statistics.pstdev(Decimal(v) for v in laps))
 
 
+# summarize 함수는 KN_Yeon 담당 (Git 이력 기준)
 def summarize(rows):
     stats = p.summarize(rows)
     laps = sorted(v for r in rows for v in r['laps'])
@@ -130,6 +139,7 @@ def summarize(rows):
                 stdev_s=lap_deviation(laps) if laps else None)
 
 
+# report 함수는 KN_Yeon 담당 (Git 이력 기준)
 def report(mode, n, rows, *, full_pool=False):
     """Keep the previous published protocol reproducible. The LiDAR panel
     runs all three counts at every stage and uses inclusive 12.5 s gates."""
@@ -152,6 +162,7 @@ def report(mode, n, rows, *, full_pool=False):
                           by_count=groups, passed=ok, rows=rows))
 
 
+# manifest 함수는 KN_Yeon 담당 (Git 이력 기준)
 def manifest(root, mode):
     data = dict(mode=mode, plan_sha256=PLAN_SHA, inputs={})
     for k in COUNTS:
@@ -166,6 +177,7 @@ def manifest(root, mode):
     return p.as_json(data)
 
 
+# prepare 함수는 KN_Yeon 담당 (Git 이력 기준)
 def prepare(root, mode, binary, archive, demo=None):
     if not demo:
         root.mkdir(parents=True)
@@ -181,6 +193,7 @@ def prepare(root, mode, binary, archive, demo=None):
     return frozen
 
 
+# drive 함수는 KN_Yeon 담당 (Git 이력 기준)
 def drive(root, case, verify=False, demo=None):
     count, seed = case['count'], case['seed']
     folder = root/str(count)
@@ -199,6 +212,7 @@ def drive(root, case, verify=False, demo=None):
     return row
 
 
+# process 함수는 KN_Yeon 담당 (Git 이력 기준)
 def process(root, mode, frozen, jobs=1, verify=False, through=10, demo=None, resume=False):
     stages = []
     settings = set()
@@ -208,6 +222,7 @@ def process(root, mode, frozen, jobs=1, verify=False, through=10, demo=None, res
         path = root/f'stage{n}.json'
         recorded = verify or (resume and path.exists())
 
+        # run 함수는 KN_Yeon 담당 (Git 이력 기준)
         def run(test):
             k = test['count']
             output = root/str(k)/f"run-{k}-{test['seed']}"
@@ -247,6 +262,7 @@ def process(root, mode, frozen, jobs=1, verify=False, through=10, demo=None, res
             return True
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=MODES, help='stock recipes or sustained difficult recipes')

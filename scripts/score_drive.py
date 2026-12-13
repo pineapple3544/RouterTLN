@@ -9,11 +9,13 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 
+# read_csv 함수는 KN_Yeon 담당 (Git 이력 기준)
 def read_csv(path):
     with path.open() as stream:
         return list(csv.DictReader(stream))
 
 
+# route_progress 함수는 KN_Yeon 담당 (Git 이력 기준)
 def route_progress(samples, route):
     """Project each physics sample onto the nearest adjacent racing-line segment."""
     points = np.array([(p['x_m'], p['y_m']) for p in route])
@@ -36,6 +38,7 @@ def route_progress(samples, route):
     return np.r_[0., np.cumsum(delta)], length
 
 
+# score 함수는 KN_Yeon 담당 (Git 이력 기준)
 def score(metrics, physics, waypoints, target, duration=0):
     controls, samples = read_csv(metrics), read_csv(physics)
     if not controls or len(samples) < 2:

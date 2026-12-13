@@ -4,12 +4,14 @@
 
 using namespace el;
 using namespace el::scenario;
+// check 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 
 // A synthetic observed patch with a pair of square returns. Keep the full
 // grid, clearance queries and vehicle model used by the production tracker.
 namespace el {
 struct OfflineSnapshot {
+  // patch 함수는 KN_Yeon 담당 (Git 이력 기준)
   static void patch(Memory& map,const std::vector<MeasuredBlock>& pair,bool keep_walls=false){
     for(int j=0;j<map.height_;++j)for(int i=0;i<map.width_;++i){
       const int k=j*map.width_+i;
@@ -25,6 +27,7 @@ struct OfflineSnapshot {
 };
 }
 
+// rejoin 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void rejoin(const char* yaml,float side){
   Frame f;
   f.car={-.10f,-4.f+side*.55f,-side*.41f,.14f,side*.35f};
@@ -47,6 +50,7 @@ static void rejoin(const char* yaml,float side){
   check(!rejoin_bend(f,map,2.,held).speed,"brake when the full forward arc cannot be observed clear");
 }
 
+// exercise 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void exercise(const char* yaml,float mirror){
   // Rounded inputs from a noisy detection preceding a blocked S-bend.
   // A side choice made at the first partial view points into a wall at
@@ -120,6 +124,7 @@ static void exercise(const char* yaml,float mirror){
 
 // The partial face of a receding second box can be displaced by about
 // 10 cm. A coarse set of turn-in times misses this narrow entry completely.
+// off_center 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void off_center(const char* yaml,int irregular){
   Frame f;
   f.car={-.38434f,-4.99703f,1.2925f,3.679f,.04566f,1.36122f};
@@ -172,6 +177,7 @@ static void off_center(const char* yaml,int irregular){
 
 // Measured lateral velocity and steering on approach. The second box is
 // initially hidden by the near face, but the outer wall narrows ahead.
+// blind_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void blind_entry(const char* yaml){
   Frame f;f.car={-.4315f,-5.0393f,1.3855f,3.3489f,.3112f,3.758f};
   f.slip=.0025f;f.brake=7.8f;
@@ -219,6 +225,7 @@ static void blind_entry(const char* yaml){
 
 // The narrow side of a turn can open before a late apex. Recheck the
 // full inside arc, including the nose and the braking arc past the box.
+// inside_turn 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void inside_turn(const char* yaml){
   Frame f;
   f.car={-.49136f,-5.22551f,1.32646f,3.64756f,.29484f,3.14217f};
@@ -260,6 +267,7 @@ static void inside_turn(const char* yaml){
 // A pair beyond the apex leaves ample room inside the corner even
 // though the wall was close a metre earlier. Commit to the same side
 // whether or not the farther box has already come into view.
+// exit_pair 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void exit_pair(const char* yaml,bool hidden){
   Frame f;f.car={-.49136f,-5.22551f,1.32646f,3.64756f,.29484f,3.14217f};
   f.slip=.0094f;f.brake=7.8f;
@@ -296,6 +304,7 @@ static void exit_pair(const char* yaml,bool hidden){
 
 // The far face is partially occluded. Once its closer edge is visible,
 // a shallow entry no longer has the distance needed for the reversal.
+// delayed_edge 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void delayed_edge(const char* yaml,bool early,int phase,bool visible=false){
   Frame f;
   f.car=early?State{-.3502f,-5.0659f,1.1588f,3.5783f,.2663f,1.8985f}:
@@ -371,6 +380,7 @@ static void delayed_edge(const char* yaml,bool early,int phase,bool visible=fals
 
 // The first return is offset to the outside but the inside wall still
 // covers the approach. The distant gate is hidden for the first 18 ticks.
+// narrow_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void narrow_entry(const char* yaml){
   Frame f;
   f.car={-.42192f,-5.27445f,1.03648f,4.06757f,.01124f,-.35272f};
@@ -429,6 +439,7 @@ static void narrow_entry(const char* yaml){
 
 // The first sliver of the farther obstacle overestimates its distance.
 // Preserve a safe approach until the full edge can be localized.
+// retain_approach 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void retain_approach(const char* yaml){
   Frame f;
   f.car={-.45604f,-5.11259f,1.36692f,3.64691f,.35148f,3.43874f};
@@ -484,6 +495,7 @@ static void retain_approach(const char* yaml){
 
 // A few centimetres of localization error on the first box must not
 // change which direction we reserve before the second one is visible.
+// shallow_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void shallow_entry(const char* yaml,float edge){
   Frame f;
   f.car={-.51934f,-5.35459f,1.20743f,4.24859f,.13654f,.74124f};
@@ -535,6 +547,7 @@ static void shallow_entry(const char* yaml,float edge){
 
 // The opposing wall closes well after this second gate. With the wide
 // radius, two gates still leave a same-side corridor.
+// open_chord 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void open_chord(float mirror){
   Frame f;
   f.car.yaw=1.6f*mirror;
@@ -555,6 +568,7 @@ static void open_chord(float mirror){
 
 // There is room for a shorter route around the inside of both boxes
 // when the first bend starts far enough before the apex.
+// direct_inside 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void direct_inside(const char* yaml){
   Frame f;
   f.car={-.51934f,-5.35459f,1.20743f,4.24859f,.13654f,.74124f};
@@ -591,6 +605,7 @@ static void direct_inside(const char* yaml){
 // Passing both boxes on the same side leaves the axle pointing into
 // the inner wall of the next bend. Use the free space between the boxes
 // to reach the outside before the bend begins.
+// before_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void before_bend(const char* yaml){
   Frame f;
   f.car={-1.10352f,-8.00066f,2.10119f,3.05237f,-.13409f,-1.14572f};
@@ -637,6 +652,7 @@ static void before_bend(const char* yaml){
 
 // Each obstacle is near the inside. Once both faces are in view there
 // is a continuous corridor on the outside of the second box.
+// outer_lane 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void outer_lane(const char* yaml){
   Frame f;
   f.car={-1.28705f,-3.46225f,2.65114f,1.74137f,.4f,1.89209f};
@@ -686,6 +702,7 @@ static void outer_lane(const char* yaml){
 
 // A partly occluded second face can initially appear farther inside
 // than the first. Reserve room at the apex until both centres settle.
+// uncertain_apex 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void uncertain_apex(const char* yaml){
   Frame f;
   const int phase=4;
@@ -738,6 +755,7 @@ static void uncertain_apex(const char* yaml){
 
 // The measured pair is nearly transverse to the car. Its projection on
 // the exit tangent is short while there is still room to prepare the turn.
+// oblique_approach 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void oblique_approach(const char* yaml,bool blind){
   Frame f;
   f.car=blind?State{-1.027f,-5.652f,1.091f,2.40f,-.101f,-1.03f}:
@@ -797,6 +815,7 @@ static void oblique_approach(const char* yaml,bool blind){
 // A partial return at the crest of the turn can make the projected
 // exit look wider than the measured pair. Keep room to unwind the wheel
 // while a second face resolves, including one skipped control tick.
+// crest_pair 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void crest_pair(const char* yaml,int phase,bool blocked=true,bool brake_test=false,
                        bool opens=false){
   Frame f;
@@ -885,6 +904,7 @@ static void crest_pair(const char* yaml,int phase,bool blocked=true,bool brake_t
 // A second face can be offset by one incomplete scan. On a fast
 // approach the steering rack starts near its limit. Retain room to
 // turn across the chord even with delayed and quantized steering.
+// braking_pair 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void braking_pair(const char* yaml,int phase){
   Frame f;
   f.car={-.478f,-5.218f,1.315f,3.807f,.354f,3.1f};
@@ -954,6 +974,7 @@ static void braking_pair(const char* yaml,int phase){
 // second fitting occurs after most of the turn, when re-applying the
 // original entry angle test would discard the new gate. No layout files
 // are passed to the tracker. Vary the reveal time and initial steering.
+// occluded_gap 함수는 KN_Yeon 담당 (Git 이력 기준)
 static bool occluded_gap(const char* yaml,int reveal,bool prompt,int shift){
   Memory map(yaml);
   Frame f; f.brake=7.8f;f.slip=.008f;
@@ -1009,6 +1030,7 @@ static bool occluded_gap(const char* yaml,int reveal,bool prompt,int shift){
 // A fast, nearly transverse approach from the inside of a turn. An
 // unmeasured second return used to prompt a sharp outward hook. A late
 // reversal then left the steering saturated at the outside wall.
+// late_reversal 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void late_reversal(const char* yaml){
   Frame f;
   f.car={-1.0791f,-5.16986f,1.07365f,3.6221f,.00266f,-.5f};
@@ -1035,6 +1057,7 @@ static void late_reversal(const char* yaml){
 
 // A slower car can still spend the entire entry slewing away from
 // the bend and back again. This is a one-face LiDAR observation.
+// loaded_wheel 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void loaded_wheel(const char* yaml){
   Frame f;
   f.car={-.71673f,-5.05324f,1.15328f,2.48392f,.22536f,.7661f};
@@ -1057,6 +1080,7 @@ static void loaded_wheel(const char* yaml){
   }
 }
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   check(argc==2,"map path");
   for(float side:{-1.f,1.f})rejoin(argv[1],side);

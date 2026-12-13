@@ -8,6 +8,7 @@ class PathResidual {
  public:
   explicit PathResidual(const std::string& weights);
   ~PathResidual();
+  // enabled 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool enabled()const{return bool(impl_);}
   bool predict(const PathFeatures&,std::array<float,4>& knots,bool& changed)const;
  private:

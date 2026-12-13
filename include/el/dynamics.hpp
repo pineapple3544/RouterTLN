@@ -5,6 +5,7 @@ namespace el {
 // F1TENTH single-track model shared by the teacher and the router safety check.
 struct Vehicle {float mu=1.0489f,cf=4.718f,cr=5.4562f,lf=.15875f,lr=.17145f,h=.074f,m=3.47f,inertia=.04712f;};
 struct DynamicState {float z[7]{};float delay[2]{};}; // x,y,steer,v,yaw,yawrate,beta; newest steering first
+// derivative 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline void derivative(const DynamicState& s,float sv,float a,const Vehicle& p,float* f){
   const float* x=s.z;float v=x[3],l=p.lf+p.lr;
   if((x[2]<=-.4189f&&sv<0)||(x[2]>=.4189f&&sv>0))sv=0;sv=clamp(sv,-3.2f,3.2f);
@@ -21,17 +22,20 @@ EL_HD inline void derivative(const DynamicState& s,float sv,float a,const Vehicl
     -p.mu/(v*l)*(p.cr*rear+p.cf*front)*x[6]+p.mu/(v*l)*p.cf*front*x[2];
 }
 constexpr float gym_forward_accel_gain=4.755f;
+// drive_acceleration 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float drive_acceleration(float speed,float target){
   const float error=target-speed;
   const float gain=speed>0 ? (error>0?gym_forward_accel_gain:19.02f) : (error>0?.951f:3.804f);
   return gain*error;
 }
+// predict_command_tick 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline State predict_command_tick(State state,Control command,float dt){
   const float dv=command.speed-state.v;
   float acceleration=clamp(dv/.15f,-6.f,4.f);
   if(dv>0)acceleration=std::max(acceleration,clamp(drive_acceleration(state.v,command.speed),0.f,9.51f));
   return advance_with_acceleration(state,command,dt,acceleration);
 }
+// physics_step 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline DynamicState physics_step(DynamicState s,Control u,const Vehicle& p){
   float steer=s.delay[1];s.delay[1]=s.delay[0];s.delay[0]=u.steer;
   float error=steer-s.z[2],sv=fabsf(error)>1e-4f?copysignf(3.2f,error):0;
@@ -42,5 +46,6 @@ EL_HD inline DynamicState physics_step(DynamicState s,Control u,const Vehicle& p
   for(int j=0;j<7;++j)s.z[j]+=.01f/6*(k[0][j]+2*k[1][j]+2*k[2][j]+k[3][j]);
   s.z[4]=wrap(s.z[4]);return s;
 }
+// basic 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline State basic(const DynamicState& s){return {s.z[0],s.z[1],s.z[4],s.z[3],s.z[2],s.z[5]};}
 }

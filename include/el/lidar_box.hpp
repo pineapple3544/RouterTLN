@@ -11,6 +11,7 @@ struct BeamView {
   const float* ranges=nullptr;
   int count=0;
   float angle_min=0, increment=0, minimum=0, maximum=0;
+  // valid 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool valid(int i) const {
     return i>=0 && i<count && ranges[i]>minimum && ranges[i]<maximum;
   }
@@ -20,6 +21,7 @@ struct BoxFit {
   float x=0,y=0,yaw=0,size=0,rms=0,pitch=0;
   int samples=0;
   double stamp=0;
+  // operator bool 함수는 KN_Yeon 담당 (Git 이력 기준)
   explicit operator bool() const {return size>0;}
 };
 
@@ -29,6 +31,7 @@ struct BoxFit {
 // Both silhouette rays are tangent to corners. This determines the two
 // plane offsets in units of side length for any trial orientation. Only
 // one scalar (the side) remains to fit by least squares. No size prior.
+// fit_silhouette 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline BoxFit fit_silhouette(const BeamView& scan,int first,int last){
   const int n=last-first+1;
   if(!scan.ranges || first<1 || last>=scan.count-1 || n<4 || !(scan.increment>0))return {};
@@ -86,6 +89,7 @@ inline BoxFit fit_silhouette(const BeamView& scan,int first,int last){
 // A wall edge can have two depth discontinuities as well. Reject fits
 // which cross a static wall, even if their center falls on drivable space.
 // Sample the interior and all four edges, in the fitted object's frame.
+// fits_free_space 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class Map>
 inline bool fits_free_space(const Map& map,const BoxFit& box){
   if(!box || !std::isfinite(box.size) || !map.base_free_disc(box.x,box.y,.095f))return false;
@@ -104,6 +108,7 @@ inline bool fits_free_space(const Map& map,const BoxFit& box){
 // Expand an occupied low-resolution beam back to the original noisy scan.
 // An occluder, missing edge or field-of-view cut gives only a lower bound:
 // retain the previous track and the raw occupied cells, never invent a side.
+// measure_box 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline BoxFit measure_box(const BeamView& scan,int seed){
   if(!scan.ranges || !scan.valid(seed) || !(scan.increment>0))return {};
   auto edge=[&](int direction){

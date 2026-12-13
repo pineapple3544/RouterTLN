@@ -8,10 +8,12 @@ sys.path.insert(0, str(ROOT/'experiments/berlin-official'))
 import final_panel as panel
 
 
+# read 함수는 KN_Yeon 담당 (Git 이력 기준)
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+# video_score 함수는 KN_Yeon 담당 (Git 이력 기준)
 def video_score(race):
     if (race['map'] != 'berlin' or race['time_limit_s'] != 180
             or race['session_max_laps'] != 10):
@@ -22,6 +24,7 @@ def video_score(race):
     return race['seed'], selected['lap_count'], selected['best_lap']
 
 
+# evidence 함수는 KN_Yeon 담당 (Git 이력 기준)
 def evidence(regular, media, binary):
     """Optional video takes must include the matching unedited race logs."""
     scores = {}

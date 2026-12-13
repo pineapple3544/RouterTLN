@@ -7,6 +7,7 @@
 using namespace el::scenario;
 
 // Compare deployment inference on recorded input vectors, including both gate outcomes.
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   if(argc!=4)throw std::invalid_argument("expected RCN1 RCN2 capture.jsonl");
   Residual base(argv[1]), programmed(argv[2]);

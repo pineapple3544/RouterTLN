@@ -4,8 +4,10 @@
 #include <stdexcept>
 using namespace el;
 using namespace el::scenario;
+// expect 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void expect(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
 
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){
   std::mt19937 rng(2957);
   std::array<float,1080> ranges;
@@ -51,7 +53,9 @@ int main(){
   expect(small && large && fabsf(small.size-.18f)<.025f &&
          fabsf(large.size-.53f)<.025f,"simultaneous mixed sizes");
   struct Corner {
+    // static_blocked 함수는 KN_Yeon 담당 (Git 이력 기준)
     bool static_blocked(float x,float y)const{return x>=1.5f && y>=.15f;}
+    // base_free_disc 함수는 KN_Yeon 담당 (Git 이력 기준)
     bool base_free_disc(float x,float y,float r)const{return !static_blocked(x+r,y+r);}
   };
   expect(!fits_free_space(Corner{},{1,0,.2f,2.f}),"wall face cannot be a box");

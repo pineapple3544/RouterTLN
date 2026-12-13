@@ -10,6 +10,7 @@ namespace el {
 
 // Apply v_next² <= v² + 2*a*ds in both directions on a closed route.
 // Start at the tightest target so braking and acceleration also cross the seam.
+// plan_cyclic_speeds 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void plan_cyclic_speeds(std::vector<float>& speed2,const std::vector<float>& ds,
                                float acceleration,float braking) {
   if(speed2.empty())return;
@@ -40,15 +41,20 @@ class ScoutRoute {
   bool attempted_=false;
 
  public:
+  // available 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool available() const {return !offsets_.empty();}
+  // status 함수는 KN_Yeon 담당 (Git 이력 기준)
   const char* status() const {
     if(available())return "planned";
     if(!attempted_)return "scouting";
     return std::find(free_.begin(),free_.end(),0u)!=free_.end()?"blocked_or_unseen_row":"disconnected";
   }
+  // line 함수는 KN_Yeon 담당 (Git 이력 기준)
   const std::vector<float>& line() const {return offsets_;}
+  // speed 함수는 KN_Yeon 담당 (Git 이력 기준)
   float speed(size_t i) const {return std::sqrt(speeds2_.at(i));}
 
+  // observe 함수는 KN_Yeon 담당 (Git 이력 기준)
   void observe(const std::vector<Waypoint>& pts,int index,const State& car,const Memory& memory){
     if(index==last_ || attempted_)return;
     const int n=static_cast<int>(pts.size());
@@ -77,6 +83,7 @@ class ScoutRoute {
     last_=index;
   }
 
+  // finish 함수는 KN_Yeon 담당 (Git 이력 기준)
   void finish(const std::vector<Waypoint>& pts,const std::vector<float>& scout,float cap,float floor){
     if(attempted_)return;
     attempted_=true;
@@ -214,34 +221,50 @@ class LapPlan {
   unsigned planned_entries_=0, brake_steps_=0;
 
  public:
+  // observe 함수는 KN_Yeon 담당 (Git 이력 기준)
   void observe(int index, size_t size, float lateral) {
     if (ready_ || scout_stopped_) return;
     if (scout_lateral_.empty())
       scout_lateral_.assign(size,std::numeric_limits<float>::quiet_NaN());
     scout_lateral_[index]=lateral;
   }
+  // observe_route 함수는 KN_Yeon 담당 (Git 이력 기준)
   void observe_route(const std::vector<Waypoint>& pts,int i,const State& car,const Memory& mem){
     if(!ready_ && !scout_stopped_)route_.observe(pts,i,car,mem);
   }
+  // finish_route 함수는 KN_Yeon 담당 (Git 이력 기준)
   void finish_route(const std::vector<Waypoint>& pts,float cruise,float floor){
     if(ready_)route_.finish(pts,scout_lateral_,cruise,floor);
   }
+  // has_route 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool has_route() const {return route_.available();}
+  // route_status 함수는 KN_Yeon 담당 (Git 이력 기준)
   const char* route_status() const {return route_.status();}
+  // route_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
   float route_speed(size_t i) const {return route_.speed(i);}
+  // scout_line 함수는 KN_Yeon 담당 (Git 이력 기준)
   const std::vector<float>& scout_line() const {return scout_lateral_;}
+  // avoidance_line 함수는 KN_Yeon 담당 (Git 이력 기준)
   const std::vector<float>* avoidance_line() const {
     if(route_.available())return &route_.line();
     return use_line_ ? &scout_lateral_ : nullptr;
   }
+  // invalidate_scout 함수는 KN_Yeon 담당 (Git 이력 기준)
   void invalidate_scout() {if (!ready_) scout_stopped_=true;}
+  // ready 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool ready() const {return ready_;}
+  // sections 함수는 KN_Yeon 담당 (Git 이력 기준)
   unsigned sections() const {return sections_.size();}
+  // entries 함수는 KN_Yeon 담당 (Git 이력 기준)
   unsigned entries() const {return planned_entries_;}
+  // brake_steps 함수는 KN_Yeon 담당 (Git 이력 기준)
   unsigned brake_steps() const {return brake_steps_;}
+  // legacy_avoid_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
   float legacy_avoid_cap()const{return legacy_avoid_cap_;}
+  // cap 함수는 KN_Yeon 담당 (Git 이력 기준)
   float cap() const {return cap_;}
 
+  // update 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool update(float pos, float length, float first, float speed, float cruise,
               const RouterSettings& settings) {
     // Finish any scout traversal crossing the start line before promoting it.
@@ -290,6 +313,7 @@ class LapPlan {
 
   // The first clean scout supplies obstacle sections and tracking offsets.
   // Station zero in sections is the scout start, which can be anywhere on the map.
+  // race_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
   float race_speed(const std::vector<Waypoint>& pts,size_t index,float position,
                    const State& car,float cruise,float avoid_entry) {
     if(!ready_)return 0;
@@ -353,6 +377,7 @@ class LapPlan {
     return sqrtf(std::max(0.f,limit));
   }
 
+  // enter 함수는 KN_Yeon 담당 (Git 이력 기준)
   void enter(float pos, float first, float speed, float scout_cap, bool scheduled) {
     if (scheduled) ++planned_entries_;
     if (!ready_ && !scout_stopped_ && std::isfinite(first)) {
@@ -360,6 +385,7 @@ class LapPlan {
       recording_=true;
     }
   }
+  // returned 함수는 KN_Yeon 담당 (Git 이력 기준)
   void returned(float pos) {
     if (!recording_) return;
     pending_.exit=pos;
