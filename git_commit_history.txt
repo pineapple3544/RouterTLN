@@ -1,14 +1,1554 @@
-69dae29aaf9dd29102d54b2c975ad7a167810bf3
-2026-11-23T00:29:43+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-Initial commit
+commit 4603163e895b946683bd3dbfd5179cab93acc76a
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:54:07 2026 +0900
 
+    Ship the tested offline installer, RViz launcher and three Berlin demo sessions
 
- README.md | 2 ++
- 1 file changed, 2 insertions(+)
-72301d903f7e635aabc0ee3bb6b75c1224c90677
-2026-11-23T00:38:40+09:00 | pineapple4566 <nyko2006@gmail.com>
-Publish Berlin RouterTLN controller, WSP experiments and ROS reproduction guide
+ offline/README.md             |  24 ++++++++++--------
+ offline/SHA256SUMS            |  11 +++++----
+ offline/add_pdf.py            |   7 ++++--
+ offline/install_final_demo.sh | Bin 95654598 -> 83980998 bytes
+ offline/package.json          |   6 ++---
+ offline/run.sh                |  13 ++++------
+ offline/run_berlin_rviz.sh    |  55 ++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 88 insertions(+), 28 deletions(-)
 
+commit b989d0f89b0957bc34d92e487eb314972ab4525f
+Merge: 5b0bd2b 2fcb3fd
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:54:05 2026 +0900
+
+    Merge the verified LiDAR-only Berlin controller with all attempt records
+
+commit 2fcb3fde89abf19efa4e83cc2e9de5d4ca713827
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:53:45 2026 +0900
+
+    Publish 162 Berlin scenarios and all 166 attempts with LiDAR-only timing and load
+
+ README.md                                          |   55 +-
+ experiments/berlin-official/lidar-only/README.md   |  197 ++
+ .../berlin-official/lidar-only/attempts.csv        |  167 ++
+ .../lidar-only/continuous/deployment.json          |   16 +
+ .../lidar-only/continuous/final-runs.csv           |   31 +
+ .../lidar-only/continuous/final-summary.csv        |    4 +
+ .../lidar-only/continuous/laps-1.csv               |  181 ++
+ .../lidar-only/continuous/laps-3.csv               |  181 ++
+ .../lidar-only/continuous/laps-5.csv               |  181 ++
+ .../lidar-only/continuous/manifest.json            |  141 ++
+ .../lidar-only/continuous/stage10.json             | 1869 +++++++++++++++++++
+ .../lidar-only/continuous/stage3.json              |  607 +++++++
+ .../lidar-only/continuous/stage5.json              |  955 ++++++++++
+ .../lidar-only/continuous/timing.json              |  587 ++++++
+ .../berlin-official/lidar-only/development.csv     |  118 ++
+ .../berlin-official/lidar-only/final-summary.csv   |   10 +
+ .../berlin-official/lidar-only/first-laps.svg      |  144 ++
+ .../berlin-official/lidar-only/four-check.csv      |    9 +
+ .../berlin-official/lidar-only/intervals.csv       |  163 ++
+ .../berlin-official/lidar-only/matched-runs.csv    |  143 ++
+ .../berlin-official/lidar-only/matched-summary.csv |   10 +
+ .../berlin-official/lidar-only/measurements.csv    |  163 ++
+ .../lidar-only/official/deployment.json            |   16 +
+ .../lidar-only/official/final-runs.csv             |   31 +
+ .../lidar-only/official/final-summary.csv          |    4 +
+ .../berlin-official/lidar-only/official/laps-1.csv |  181 ++
+ .../berlin-official/lidar-only/official/laps-3.csv |  181 ++
+ .../berlin-official/lidar-only/official/laps-5.csv |  181 ++
+ .../lidar-only/official/manifest.json              |  141 ++
+ .../lidar-only/official/stage10.json               | 1911 ++++++++++++++++++++
+ .../lidar-only/official/stage3.json                |  607 +++++++
+ .../lidar-only/official/stage5.json                |  955 ++++++++++
+ .../lidar-only/official/timing.json                |  587 ++++++
+ .../berlin-official/lidar-only/panel-load.csv      |    5 +
+ .../berlin-official/lidar-only/parallel-check.csv  |    8 +
+ .../lidar-only/regular/deployment.json             |   16 +
+ .../lidar-only/regular/final-runs.csv              |   31 +
+ .../lidar-only/regular/final-summary.csv           |    4 +
+ .../berlin-official/lidar-only/regular/laps-1.csv  |  181 ++
+ .../berlin-official/lidar-only/regular/laps-3.csv  |  181 ++
+ .../berlin-official/lidar-only/regular/laps-5.csv  |  181 ++
+ .../lidar-only/regular/manifest.json               |  243 +++
+ .../lidar-only/regular/stage10.json                | 1799 ++++++++++++++++++
+ .../berlin-official/lidar-only/regular/stage3.json |  571 ++++++
+ .../berlin-official/lidar-only/regular/stage5.json |  907 ++++++++++
+ .../berlin-official/lidar-only/regular/timing.json |  591 ++++++
+ .../berlin-official/lidar-only/resources.csv       |    4 +
+ .../berlin-official/lidar-only/retry-timing.csv    |    9 +
+ .../berlin-official/lidar-only/ros-graph.json      |   47 +
+ .../berlin-official/lidar-only/settings.json       |   18 +
+ experiments/berlin-official/lidar-only/stages.csv  |   28 +
+ .../berlin-official/lidar-only/video-sessions.csv  |   10 +
+ 52 files changed, 15557 insertions(+), 4 deletions(-)
+
+commit 82a4a1a28a209a5b1f38ad44db3f87da5207f68a
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:53:45 2026 +0900
+
+    Verify each staged CSV against its own header and round-trip the attempt audit
+
+ experiments/berlin-official/stability_report.py |  2 +-
+ tests/berlin_retry_test.py                      | 20 ++++++++++++++++++++
+ 2 files changed, 21 insertions(+), 1 deletion(-)
+
+commit f6af0b69feac39614e32455965090867b0cd8ad0
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 16:22:04 2026 +0900
+
+    Allow one same-seed retry with distinct logs and first-attempt completion metrics
+
+ docker/final-demo/README.md                     | 14 +++-
+ experiments/berlin-official/compare_lidar.py    |  3 +
+ experiments/berlin-official/final_panel.py      |  9 +++
+ experiments/berlin-official/final_timing.py     |  2 +-
+ experiments/berlin-official/lidar_evidence.py   |  2 +-
+ experiments/berlin-official/lidar_panel.py      | 42 +++++++++---
+ experiments/berlin-official/panel_timing.py     | 14 +++-
+ experiments/berlin-official/stability_report.py | 63 +++++++++++++++++-
+ tests/berlin_retry_test.py                      | 86 +++++++++++++++++++++++++
+ 9 files changed, 216 insertions(+), 19 deletions(-)
+
+commit e6e56d4649ab8378fee1fd1ee6d57a36a6cdda90
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 14:31:31 2026 +0900
+
+    Check steering reversals under load and bound offline evaluations to four independent simulators
+
+ docker/final-demo/README.md                 |  4 ++--
+ experiments/berlin-official/lidar_panel.py  | 24 +++++++++++++-----------
+ experiments/berlin-official/panel_timing.py | 16 ++++++++++++----
+ include/el/chicane.hpp                      |  6 +++++-
+ tests/berlin_parallel_test.py               | 21 +++++++++++++++++----
+ tests/chicane.cpp                           | 25 +++++++++++++++++++++++++
+ tests/lidar_report_test.py                  | 11 ++++++++---
+ 7 files changed, 82 insertions(+), 25 deletions(-)
+
+commit 56877e36730dcd5aaae91d19a2139424d93a6132
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 13:57:16 2026 +0900
+
+    Run the verified host panel in pairs and compare sensor timing and archived matching seeds
+
+ docker/final-demo/README.md                  |  12 ++-
+ experiments/berlin-official/compare_lidar.py | 109 +++++++++++++++++++++++++++
+ experiments/berlin-official/lidar_panel.py   |  57 +++++++++++---
+ experiments/berlin-official/panel_timing.py  |  90 ++++++++++++++++++++++
+ tests/berlin_parallel_test.py                |  85 +++++++++++++++++++++
+ tests/lidar_report_test.py                   |  67 ++++++++++++++++
+ 6 files changed, 408 insertions(+), 12 deletions(-)
+
+commit 77282df5f8621478bcf51722d480a730c4b5d420
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 13:21:42 2026 +0900
+
+    Reserve steering room on blind consecutive bends and verify slow forward rejoins
+
+ docker/final-demo/HOME.md        |   1 +
+ docker/final-demo/README.md      |   2 +-
+ include/el/chicane.hpp           |  11 +++-
+ include/el/tracker_clearance.hpp | 113 +++++++++++++++++++++++++++++++++++++--
+ src/scenario_driver.cpp          |  33 +++++++-----
+ tests/chicane.cpp                |  51 ++++++++++++++++++
+ tests/tracker_speed.cpp          |  53 ++++++++++++++++++
+ 7 files changed, 247 insertions(+), 17 deletions(-)
+
+commit 49855032870f55b62da4c7b94ad0e616abddf4f5
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 11:07:05 2026 +0900
+
+    Freeze the 8.1 m/s demo and verify offline Docker settings for each evaluation run
+
+ docker/final-demo/HOME.md                       |  4 +--
+ docker/final-demo/README.md                     | 45 ++++++++++++++++++++++---
+ docker/final-demo/package.py                    |  2 +-
+ experiments/berlin-official/final_panel.py      | 18 +++++++++-
+ experiments/berlin-official/lidar_panel.py      |  2 ++
+ experiments/berlin-official/stability_report.py |  7 +++-
+ tests/final_panel_test.py                       |  2 +-
+ tests/installed_panel_test.py                   | 11 ++++++
+ tests/stress_panel_test.py                      |  2 +-
+ 9 files changed, 81 insertions(+), 12 deletions(-)
+
+commit 020c3f413fc3f4db66b2456cf695d09855097ab5
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 11:07:05 2026 +0900
+
+    Recover speed only on observed, aligned reference bends with independent braking checks
+
+ include/el/scenario_driver.hpp |  1 +
+ include/el/tracker_speed.hpp   | 11 +++++++++++
+ src/node.cpp                   |  4 +++-
+ src/scenario_driver.cpp        | 37 +++++++++++++++++++------------------
+ tests/tracker_speed.cpp        | 10 ++++++++++
+ 5 files changed, 44 insertions(+), 19 deletions(-)
+
+commit 2a6fb3f547c936d54393506bcda83c2582cb9eb6
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 10:24:11 2026 +0900
+
+    Replan on newly visible LiDAR gates and retain steering room for occluded exits
+
+ include/el/chicane.hpp  | 44 ++++++++++++++++++++++++++++++++---
+ src/scenario_driver.cpp | 19 ++++++++++-----
+ tests/chicane.cpp       | 61 ++++++++++++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 114 insertions(+), 10 deletions(-)
+
+commit e448645c4dc4e4c862e070b973f8d100a1ec3a84
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 09:33:59 2026 +0900
+
+    Render recorded scan-matched tracks and audit fresh LiDAR measurements offline
+
+ docker/final-demo/README.md                   |   4 +-
+ experiments/berlin-official/lidar_evidence.py | 176 ++++++++++++++++++++++++++
+ 2 files changed, 179 insertions(+), 1 deletion(-)
+
+commit 01eec9b1e2606ba87045c4dcd309f665e4d05f46
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 09:22:59 2026 +0900
+
+    Audit the actual ROS 2 RViz node, its independent transform listener and display publishers
+
+ docker/final-demo/README.md                |  2 +-
+ docker/final-demo/demo.py                  |  2 ++
+ docker/final-demo/demo_evidence.py         |  1 +
+ experiments/berlin-official/final_panel.py | 25 +++++++++++++++++++------
+ scripts/official_berlin_trial.py           | 11 +++++++++--
+ tests/berlin_graph_fixture.py              | 22 ++++++++++++++++++++++
+ tests/demo_package_test.py                 |  5 +++--
+ tests/final_panel_test.py                  | 28 +++++++++++++---------------
+ 8 files changed, 70 insertions(+), 26 deletions(-)
+
+commit 6bebf49bc2532c690990d602960e48b121f40710
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 09:12:19 2026 +0900
+
+    Ship the rootless RViz launcher and document the scan-only Berlin setup
+
+ README.md                    | 16 ++++++++++------
+ docker/final-demo/HOME.md    |  9 ++++++---
+ docker/final-demo/README.md  | 35 ++++++++++++++++++-----------------
+ docker/final-demo/add_pdf.py |  7 +++++--
+ docker/final-demo/run.sh     | 13 +++++--------
+ scripts/run_berlin_rviz.sh   |  2 +-
+ tests/demo_package_test.py   |  7 +++++--
+ 7 files changed, 50 insertions(+), 39 deletions(-)
+
+commit 6e622923c59e91ed69ccf7f8a8e54513925249cd
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 09:12:19 2026 +0900
+
+    Gate all nine noisy Berlin groups on disjoint 3, 5 and 10 run stages and validate LiDAR evidence
+
+ experiments/berlin-official/final_panel.py      |  40 ++++-
+ experiments/berlin-official/final_timing.py     |   1 +
+ experiments/berlin-official/lidar_panel.py      | 193 ++++++++++++++++++++++++
+ experiments/berlin-official/stability_report.py |  30 +++-
+ experiments/berlin-official/stress_panel.py     |  12 +-
+ scripts/official_berlin_trial.py                |  12 +-
+ tests/final_panel_test.py                       |  15 +-
+ tests/stress_panel_test.py                      |  42 +++++-
+ 8 files changed, 324 insertions(+), 21 deletions(-)
+
+commit 6ad469d9846c9addb6bd56b5518a70b8c7e93f45
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 09:12:19 2026 +0900
+
+    Brake and re-register brief LiDAR gaps and verify speed recovery at measured gates
+
+ include/el/lidar_box.hpp         |  4 ++--
+ include/el/scan_localizer.hpp    | 50 ++++++++++++++++++++++++++++++++++++--
+ include/el/tracker_clearance.hpp |  6 +++++
+ src/node.cpp                     | 52 +++++++++++++++++++++++++++++++++-------
+ src/scenario_driver.cpp          | 26 +++++++++++++-------
+ tests/lidar_box.cpp              | 10 ++++++++
+ tests/scan_localizer_test.cpp    | 18 ++++++++++++++
+ 7 files changed, 146 insertions(+), 20 deletions(-)
+
+commit 22b396d9a7e701a96a4153e715f3bf3fbb66c37a
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 08:58:28 2026 +0900
+
+    Remove simulator pose, obstacle and TF inputs from the team observer and RViz
+
+    Start from scan availability and scorer discovery. Use the controller's scan-matched poses for diagnostics and the official spawner's ordered IDs after shutdown to audit draws. Check actual team subscriptions and the drive publisher three times per completed trial.
+
+ docker/final-demo/berlin.rviz               |  32 +-----
+ docker/final-demo/demo.py                   |   3 +-
+ experiments/berlin-official/final_panel.py  |  32 +++++-
+ experiments/berlin-official/final_timing.py |   9 ++
+ experiments/berlin-official/stress_panel.py |  11 +-
+ scripts/official_berlin_trial.py            | 169 ++++++++++++----------------
+ tests/final_panel_test.py                   |  26 ++++-
+ 7 files changed, 145 insertions(+), 137 deletions(-)
+
+commit 5b33f9f504b3e2ed2fa07838e1157a6c4c7832a1
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 08:58:28 2026 +0900
+
+    Fit variable-size obstacle silhouettes to noisy scans and propagate each track through the Berlin planner
+
+    Use full-resolution range edges and one or two visible faces to estimate center, heading and side length. Reject wall intersections, retain raw occupancy, and check per-object space for paired paths and delayed steering. Add a map-frame display of scan-localized estimates.
+
+ CMakeLists.txt                     |   6 +-
+ include/el/bend_passage.hpp        |   6 +-
+ include/el/lidar_box.hpp           | 130 +++++++++++++++++++++++
+ include/el/scenario_driver.hpp     |   6 +-
+ include/el/scenario_plan.hpp       |   3 +-
+ include/el/scenario_visibility.hpp |  11 +-
+ src/core.cpp                       |   4 +-
+ src/node.cpp                       |  54 +++++++++-
+ src/scenario_driver.cpp            | 206 ++++++++++++++++++++-----------------
+ tests/lidar_box.cpp                |  56 ++++++++++
+ tests/scenario_geometry.cpp        |   4 +-
+ tests/scenario_pair_passage.cpp    |   6 +-
+ tests/scenario_visibility.cpp      |   4 +-
+ 13 files changed, 376 insertions(+), 120 deletions(-)
+
+commit 0b376d0d5ee0bf28573c822dfeaaebd9e6b3139b
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 01:36:23 2026 +0900
+
+    Run Berlin RViz without mounting the host Xauthority file
+
+    Stream the selected display cookie over stdin and return the logs before container exit. Keep the existing offline image and evaluation configuration unchanged.
+
+    (cherry picked from commit 5b0bd2ba5b9b1746e163d32c6f4d63cd8cb6a20e)
+
+ README.md                   |  2 ++
+ docker/final-demo/README.md | 14 ++++++++++++
+ scripts/run_berlin_rviz.sh  | 55 +++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 71 insertions(+)
+
+commit 5b0bd2ba5b9b1746e163d32c6f4d63cd8cb6a20e
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 01:36:23 2026 +0900
+
+    Run Berlin RViz without mounting the host Xauthority file
+
+    Stream the selected display cookie over stdin and return the logs before container exit. Keep the existing offline image and evaluation configuration unchanged.
+
+ README.md                   |  2 ++
+ docker/final-demo/README.md | 14 ++++++++++++
+ scripts/run_berlin_rviz.sh  | 55 +++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 71 insertions(+)
+
+commit dbe887539e95c875a91520cb4cd72748fbefd4dc
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 00:51:41 2026 +0900
+
+    Ship the verified offline Berlin installer and lab commands
+
+    Bundle the five course files, the tested controller, source and Git history from 74b2b264b197f3817eb248dda59ffe08ea0d29d5 and the three scored ten-lap recordings. Include checksum verification, the stock-image reinstall procedure and a separate PDF attachment step.
+
+ offline/Dockerfile              |   9 ++++
+ offline/Dockerfile.dockerignore |   3 ++
+ offline/README.md               |  88 ++++++++++++++++++++++++++++++++
+ offline/SHA256SUMS              |   8 +++
+ offline/add_pdf.py              | 109 ++++++++++++++++++++++++++++++++++++++++
+ offline/build.sh                |  18 +++++++
+ offline/install_final_demo.sh   | Bin 0 -> 95654598 bytes
+ offline/package.json            |  15 ++++++
+ offline/run.sh                  |  41 +++++++++++++++
+ 9 files changed, 291 insertions(+)
+
+commit 74b2b264b197f3817eb248dda59ffe08ea0d29d5
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Sun Dec 13 00:49:49 2026 +0900
+
+    Reproduce the published lap deviations on course Python 3.10
+
+    Avoid rounding the variance before taking its square root. Keep the original race logs, CSV bytes, controller and benchmark thresholds unchanged.
+
+ experiments/berlin-official/stability_report.py |  3 +--
+ experiments/berlin-official/stress_panel.py     | 10 +++++++++-
+ tests/stress_panel_test.py                      |  5 +++++
+ 3 files changed, 15 insertions(+), 3 deletions(-)
+
+commit ada86259be498cccbeca93bc637dbb3026de6c48
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 00:46:41 2026 +0900
+
+    Keep Berlin tracking stable through occluded turns and package the offline race
+
+    Recheck changing gaps with steering and braking delays, keep the measured
+    vehicle footprint clear during corner exit, and cap steering at attainable
+    speed. Build the geometric CUDA tracker without neural network inference.
+
+    Run the controller from the installed course image with LiDAR noise. Check
+    54 regular and 88 difficult ten-lap races in gated groups. Stop the two
+    one-obstacle stress groups at five runs and expand the others to ten.
+    Record per-lap results, timing, and regressions in the evaluation report.
+
+    Include offline image, installer and media packaging tools. The installable archive with
+    the five course files and the recorded video is built from this commit.
+
+ .gitattributes                                     |    3 +
+ .gitignore                                         |    3 +
+ CMakeLists.txt                                     |  116 +-
+ README.md                                          |   81 +-
+ docker/final-demo/Dockerfile                       |    9 +
+ docker/final-demo/Dockerfile.dockerignore          |    3 +
+ docker/final-demo/HOME.md                          |   71 +
+ docker/final-demo/README.md                        |  122 ++
+ docker/final-demo/add_pdf.py                       |  109 ++
+ docker/final-demo/berlin.rviz                      |   70 +
+ docker/final-demo/build.sh                         |   18 +
+ docker/final-demo/compile.sh                       |   14 +
+ docker/final-demo/course.py                        |   88 ++
+ docker/final-demo/demo.py                          |  125 ++
+ docker/final-demo/demo_evidence.py                 |   69 +
+ docker/final-demo/installer.sh.in                  |   57 +
+ docker/final-demo/package.py                       |   86 ++
+ docker/final-demo/run.sh                           |   41 +
+ docker/final-demo/run_demo.sh                      |   12 +
+ docker/final-demo/verify-binary.sh                 |   17 +
+ experiments/berlin-official/final_panel.py         |   90 +-
+ experiments/berlin-official/final_timing.py        |   41 +-
+ experiments/berlin-official/stability_report.py    |  173 +++
+ experiments/berlin-official/stable-noise/README.md |  189 +++
+ .../berlin-official/stable-noise/confirm.json      |  158 +++
+ .../stable-noise/continuous/deployment.json        |   16 +
+ .../stable-noise/continuous/final-runs.csv         |   26 +
+ .../stable-noise/continuous/final-summary.csv      |    4 +
+ .../stable-noise/continuous/laps-1.csv             |   81 ++
+ .../stable-noise/continuous/laps-3.csv             |  181 +++
+ .../stable-noise/continuous/laps-5.csv             |  181 +++
+ .../stable-noise/continuous/manifest.json          |  138 ++
+ .../stable-noise/continuous/stage10.json           |  966 +++++++++++++
+ .../stable-noise/continuous/stage3.json            |  490 +++++++
+ .../stable-noise/continuous/stage5.json            |  760 +++++++++++
+ .../stable-noise/continuous/timing.json            |  540 ++++++++
+ .../berlin-official/stable-noise/final-summary.csv |   10 +
+ .../berlin-official/stable-noise/first-lap.svg     |   84 ++
+ .../berlin-official/stable-noise/holdout1.json     |  546 ++++++++
+ .../stable-noise/official/deployment.json          |   16 +
+ .../stable-noise/official/final-runs.csv           |   26 +
+ .../stable-noise/official/final-summary.csv        |    4 +
+ .../stable-noise/official/laps-1.csv               |   81 ++
+ .../stable-noise/official/laps-3.csv               |  181 +++
+ .../stable-noise/official/laps-5.csv               |  181 +++
+ .../stable-noise/official/manifest.json            |  138 ++
+ .../stable-noise/official/stage10.json             |  966 +++++++++++++
+ .../stable-noise/official/stage3.json              |  490 +++++++
+ .../stable-noise/official/stage5.json              |  760 +++++++++++
+ .../stable-noise/official/timing.json              |  537 ++++++++
+ .../berlin-official/stable-noise/prior-stress.json |  933 +++++++++++++
+ .../berlin-official/stable-noise/rebuild.json      |   16 +
+ .../berlin-official/stable-noise/recheck.json      |  246 ++++
+ .../stable-noise/regular/deployment.json           |   16 +
+ .../stable-noise/regular/final-runs.csv            |   31 +
+ .../stable-noise/regular/final-summary.csv         |    4 +
+ .../stable-noise/regular/laps-1.csv                |  181 +++
+ .../stable-noise/regular/laps-3.csv                |  181 +++
+ .../stable-noise/regular/laps-5.csv                |  181 +++
+ .../stable-noise/regular/manifest.json             |  242 ++++
+ .../stable-noise/regular/stage10.json              | 1357 +++++++++++++++++++
+ .../stable-noise/regular/stage3.json               |  454 +++++++
+ .../stable-noise/regular/stage5.json               |  712 ++++++++++
+ .../stable-noise/regular/timing.json               |  593 ++++++++
+ .../berlin-official/stable-noise/revisit.json      |   68 +
+ .../berlin-official/stable-noise/ros-graph.json    |   98 ++
+ .../berlin-official/stable-noise/settings.json     |   18 +
+ .../berlin-official/stable-noise/source.sha256     |   69 +
+ .../berlin-official/stable-noise/stages.csv        |   26 +
+ .../berlin-official/stable-noise/standalone.json   |  189 +++
+ .../berlin-official/stable-noise/whole-track.svg   |  137 ++
+ experiments/berlin-official/stress_cases.json      | 1424 ++++++++++++++++++++
+ experiments/berlin-official/stress_panel.py        |  283 ++++
+ include/el/chicane.hpp                             |  672 +++++++++
+ include/el/section_router.hpp                      |   10 +
+ include/el/tracker_clearance.hpp                   |   73 +-
+ scripts/build.sh                                   |   12 +-
+ src/node.cpp                                       |    9 +-
+ src/scenario_driver.cpp                            |   50 +-
+ src/tracker_only.cpp                               |   32 +
+ tests/chicane.cpp                                  |  962 +++++++++++++
+ tests/demo_package_test.py                         |  126 ++
+ tests/installed_panel_test.py                      |   48 +
+ tests/stress_panel_test.py                         |  273 ++++
+ tests/tests.cpp                                    |    8 +-
+ tests/tracker_only.cpp                             |   21 +
+ tests/tracker_speed.cpp                            |   39 +
+ 87 files changed, 18872 insertions(+), 90 deletions(-)
+
+commit 7404e3114e289b1d671fd6ce998539625bf4cba8
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sat Dec 12 13:55:08 2026 +0900
+
+    Tune Berlin lidar tracking and validate noisy 1, 3 and 5 obstacle runs
+
+    Adapt scan processing and passage planning from b218184, keep the residual-free tracker on a single controller, and verify turn entries, steering response and braking clearance against the current scan.
+
+    Use the final race-manager overlays in offline simulations. Gate each obstacle count separately before expanding the panel. Record the frozen build, all 54 clean ten-lap runs, timing statistics, and lap-by-lap CSVs with fastest, average and slowest times for each obstacle count.
+
+ CMakeLists.txt                                     |    6 +-
+ README.md                                          |   65 +-
+ experiments/berlin-official/final-noise/README.md  |  133 ++
+ .../berlin-official/final-noise/demo-9.json        |  438 +++++++
+ .../berlin-official/final-noise/final-runs.csv     |   31 +
+ .../berlin-official/final-noise/final-summary.csv  |    4 +
+ experiments/berlin-official/final-noise/laps-1.csv |  181 +++
+ experiments/berlin-official/final-noise/laps-3.csv |  181 +++
+ experiments/berlin-official/final-noise/laps-5.csv |  181 +++
+ .../berlin-official/final-noise/manifest.json      |  242 ++++
+ .../berlin-official/final-noise/settings.json      |   18 +
+ .../berlin-official/final-noise/stage10.json       | 1357 ++++++++++++++++++++
+ .../berlin-official/final-noise/stage3.json        |  454 +++++++
+ .../berlin-official/final-noise/stage5.json        |  712 ++++++++++
+ .../berlin-official/final-noise/timing.json        |  592 +++++++++
+ experiments/berlin-official/final_panel.py         |  398 ++++++
+ experiments/berlin-official/final_timing.py        |  173 +++
+ include/el/bend_passage.hpp                        |  355 +++++
+ include/el/bend_reference.hpp                      |   79 ++
+ include/el/pair_passage.hpp                        |    4 +-
+ include/el/passage_search.hpp                      |   33 +-
+ include/el/scan_filter.hpp                         |   36 +
+ include/el/scan_localizer.hpp                      |  113 +-
+ include/el/scenario_plan.hpp                       |    1 +
+ include/el/section_router.hpp                      |   49 +-
+ include/el/startup_scans.hpp                       |   43 +
+ include/el/tracker_clearance.hpp                   |   72 ++
+ include/el/tracker_speed.hpp                       |   35 +-
+ scripts/official_berlin_trial.py                   |   14 +-
+ src/core.cpp                                       |   61 +-
+ src/node.cpp                                       |  137 +-
+ src/scenario_driver.cpp                            |  814 ++++++++++--
+ tests/final_panel_test.py                          |  390 ++++++
+ tests/fixtures/pair-passage/entry-left.json        |    1 +
+ tests/fixtures/pair-passage/entry-right.json       |    1 +
+ tests/scan_localizer_test.cpp                      |   25 +
+ tests/scenario_pair_passage.cpp                    |  153 ++-
+ tests/tests.cpp                                    |   24 +
+ tests/tracker_speed.cpp                            |  146 +++
+ 39 files changed, 7566 insertions(+), 186 deletions(-)
+
+commit 5ab3541f6675e7a05f99be55ed3373173beb8f2c
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Tue Dec 8 21:20:00 2026 +0900
+
+    Ship evaluated controller and offline demo launcher
+
+ README.md                                          |  13 ++++++
+ docker/final-demo-reference/Dockerfile             |   9 ++++
+ .../final-demo-reference/Dockerfile.dockerignore   |   2 +
+ docker/final-demo-reference/README.md              |  45 +++++++++++++++++++
+ docker/final-demo-reference/SHA256SUMS             |   6 +++
+ docker/final-demo-reference/el_controller          | Bin 0 -> 6291336 bytes
+ docker/final-demo-reference/fetch-installer.sh     |  16 +++++++
+ docker/final-demo-reference/run.sh                 |  50 +++++++++++++++++++++
+ 8 files changed, 141 insertions(+)
+
+commit 3ee5ac5e43c7a2779f9a9bd77fd36cfd564699a5
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 23:22:57 2026 +0900
+
+    Record independent release-container driving checks
+
+ README.md                                          |  2 ++
+ .../berlin-official/offpath9/container-check.json  | 30 ++++++++++++++++++++++
+ 2 files changed, 32 insertions(+)
+
+commit 141a218b7c1a7cb006c990ce7ed917447480a518
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 23:21:14 2026 +0900
+
+    Illustrate the three failed Berlin layouts and matched lap trajectories
+
+ README.md                                          |  16 ++++
+ .../offpath9/layouts/1685762365.json               |   1 +
+ .../offpath9/layouts/1685762365.png                | Bin 0 -> 66224 bytes
+ .../offpath9/layouts/228855975.json                |   1 +
+ .../berlin-official/offpath9/layouts/228855975.png | Bin 0 -> 61436 bytes
+ .../offpath9/layouts/804599659.json                |   1 +
+ .../berlin-official/offpath9/layouts/804599659.png | Bin 0 -> 66397 bytes
+ .../berlin-official/offpath9/layouts/render.py     |  95 +++++++++++++++++++++
+ 8 files changed, 114 insertions(+)
+
+commit 4c041a68a4d7dbe4b1c63e115effd1d9f9d122d1
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 23:18:33 2026 +0900
+
+    Publish Berlin tracker, paired lidar evaluations and portable CUDA runtime
+
+ .gitignore                                         |   4 +
+ README.md                                          |  53 +-
+ docker/berlin-tracker/Dockerfile                   |  25 +
+ docker/berlin-tracker/Dockerfile.dockerignore      |  15 +
+ docker/berlin-tracker/README.md                    |  24 +
+ docker/berlin-tracker/entrypoint.sh                |  17 +
+ docker/berlin-tracker/load.sh                      |  21 +
+ experiments/berlin-official/noisy_scan.py          |  33 +
+ .../berlin-official/offpath9/bag-comparison.png    | Bin 0 -> 121327 bytes
+ .../offpath9/diagnostics/1685762365-grid.json      |   1 +
+ .../offpath9/diagnostics/1685762365.json           | 820 +++++++++++++++++++++
+ .../offpath9/diagnostics/228855975-grid.json       |   1 +
+ .../offpath9/diagnostics/228855975.json            | 221 ++++++
+ .../offpath9/diagnostics/804599659-stop.json       | 159 ++++
+ .../offpath9/diagnostics/chicane-geometry.json     |  26 +
+ .../diagnostics/noise-1685762365-fault.json        |  20 +
+ .../diagnostics/noise-1685762365-stop.json         | 160 ++++
+ .../offpath9/diagnostics/noise-228855975-stop.json | 153 ++++
+ .../offpath9/diagnostics/queue-results.csv         |  50 ++
+ .../diagnostics/second-box-visibility.json         |  42 ++
+ .../berlin-official/offpath9/recorder-qos.yaml     |   5 +
+ experiments/berlin-official/offpath9/results.json  | 558 ++++++++++++++
+ experiments/berlin-official/offpath9/starts.json   | 128 ++++
+ experiments/berlin-official/run_release.py         |  80 ++
+ .../berlin-official/tracker-pace-results.json      | 341 +++++++++
+ include/el/dynamics.hpp                            |   3 +-
+ include/el/passage_dynamics.hpp                    |  30 +
+ include/el/passage_search.hpp                      |  33 +-
+ include/el/scenario_plan.hpp                       |   4 +-
+ include/el/section_router.hpp                      |  22 +-
+ include/el/tracker_clearance.hpp                   |  24 +
+ include/el/tracker_speed.hpp                       |   3 +-
+ scripts/official_berlin_trial.py                   |  59 +-
+ src/node.cpp                                       |  25 +-
+ src/scenario_driver.cpp                            |  75 +-
+ tests/scenario_pair_passage.cpp                    |  17 +
+ tests/tracker_speed.cpp                            |  24 +-
+ 37 files changed, 3225 insertions(+), 51 deletions(-)
+
+commit 3127cec3ae4a2d86181fe3caa1e6785657128068
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 15:04:17 2026 +0900
+
+    Adapt optional scenario planning and handoff work to control latency
+
+ CMakeLists.txt                                |  3 ++
+ README.md                                     | 29 ++++++++++++
+ experiments/berlin-official/pristine_panel.py |  6 ++-
+ experiments/berlin-official/strict_panel.py   |  6 ++-
+ include/el/scenario_compute.hpp               | 63 +++++++++++++++++++++++++++
+ include/el/scenario_driver.hpp                |  2 +
+ include/el/scenario_plan.hpp                  |  2 +-
+ scripts/official_berlin_trial.py              |  5 +++
+ src/node.cpp                                  | 23 ++++++++--
+ src/scenario_driver.cpp                       | 28 +++++++++---
+ tests/scenario_compute.cpp                    | 43 ++++++++++++++++++
+ 11 files changed, 198 insertions(+), 12 deletions(-)
+
+commit 22c511308719313ea54ac0b0048865f54a517184
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 13:32:45 2026 +0900
+
+    Support a 9 m/s tracker ceiling with sensor-bounded planning and complete braking sweeps
+
+ CMakeLists.txt                                  |  3 ++-
+ README.md                                       | 13 +++++----
+ experiments/berlin-official/pristine_panel.py   |  4 ++-
+ experiments/berlin-official/strict_panel.py     |  6 +++--
+ include/el/core.hpp                             |  2 +-
+ include/el/scenario_visibility.hpp              |  4 +--
+ include/el/section_router.hpp                   | 35 ++++++++++++++++++++++---
+ include/el/tracker_clearance.hpp                | 17 ++++++++----
+ include/el/tracker_speed.hpp                    | 20 +++++++-------
+ scripts/official_berlin_trial.py                |  6 +++--
+ src/core.cpp                                    |  6 ++---
+ src/node.cpp                                    | 10 +++----
+ src/scenario_driver.cpp                         | 33 ++++++++++++++++-------
+ tests/fixtures/tracker-speed/long-straight.yaml |  7 +++++
+ tests/tracker_speed.cpp                         | 30 ++++++++++++++++-----
+ 15 files changed, 139 insertions(+), 57 deletions(-)
+
+commit aeb86ab15cb2aa919cd5286226172f15095d8ba6
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 13:18:21 2026 +0900
+
+    Derive tracker decisions and independent stopping checks from reachable speed
+
+ README.md                          | 22 ++++++++----
+ include/el/scenario_driver.hpp     |  3 +-
+ include/el/scenario_transition.hpp |  6 ++--
+ include/el/section_router.hpp      | 47 +++++++++++++++++--------
+ include/el/tracker_clearance.hpp   | 28 +++++++++------
+ include/el/tracker_speed.hpp       | 36 ++++++++++++++++---
+ src/node.cpp                       | 18 +++++-----
+ src/scenario_driver.cpp            | 71 ++++++++++++++++++++------------------
+ tests/tracker_speed.cpp            | 41 ++++++++++++++++------
+ 9 files changed, 181 insertions(+), 91 deletions(-)
+
+commit 982f4f46beab4ddb4f51db06f5347cc991a69e9a
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 12:51:28 2026 +0900
+
+    Adapt tracker horizons, Race handoff and braking previews for 5.5 m/s
+
+ CMakeLists.txt                                |   4 +
+ README.md                                     |  17 +++++
+ experiments/berlin-official/pristine_panel.py |   4 +-
+ experiments/berlin-official/strict_panel.py   |   4 +-
+ include/el/scenario_plan.hpp                  |   2 +-
+ include/el/scenario_visibility.hpp            |   6 +-
+ include/el/section_router.hpp                 |  13 +++-
+ include/el/tracker_clearance.hpp              |  78 ++++++++++++++++++++
+ include/el/tracker_speed.hpp                  |  34 +++++++++
+ scripts/official_berlin_trial.py              |   4 +-
+ src/node.cpp                                  |  26 +++++--
+ src/scenario_driver.cpp                       | 101 +++++++++-----------------
+ tests/tracker_speed.cpp                       |  67 +++++++++++++++++
+ 13 files changed, 276 insertions(+), 84 deletions(-)
+
+commit 915556c35b42a8d6e6794ea354d72e1ef041dea6
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 11:22:45 2026 +0900
+
+    Compare measured obstacle pairs against the nominal Avoid passage
+
+ CMakeLists.txt                                |   6 ++
+ README.md                                     |  19 +++-
+ experiments/berlin-official/pristine_panel.py |   6 +-
+ experiments/berlin-official/strict_panel.py   |   9 +-
+ include/el/pair_passage.hpp                   | 150 ++++++++++++++++++++++++++
+ include/el/scenario_driver.hpp                |   2 +-
+ include/el/scenario_plan.hpp                  |  10 +-
+ scripts/official_berlin_trial.py              |   8 ++
+ src/node.cpp                                  |   1 +
+ src/scenario_driver.cpp                       |  15 ++-
+ tests/fixtures/pair-passage/lap3.json         |   1 +
+ tests/fixtures/pair-passage/layout11.json     |   1 +
+ tests/scenario_pair_passage.cpp               |  89 +++++++++++++++
+ 13 files changed, 306 insertions(+), 11 deletions(-)
+
+commit 8f5794076bc4305dbbf8453d6cd015703c952a52
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 09:24:38 2026 +0900
+
+    Record Berlin transition trials and plan same-side paths for obstacle pairs
+
+ README.md                                          |   2 +-
+ .../berlin-official/transition-d7e553f/README.md   |  60 +++
+ .../transition-d7e553f/comparison.json             | 438 +++++++++++++++++++++
+ .../transition-d7e553f/obstacle-pair-metrics.json  | 134 +++++++
+ .../transition-d7e553f/obstacle-pairs.png          | Bin 0 -> 98706 bytes
+ .../transition-d7e553f/recordings.json             |  62 +++
+ 6 files changed, 695 insertions(+), 1 deletion(-)
+
+commit d7e553f8fbbc6e60d789d2c50aa7d5b19232e714
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Dec 3 01:24:34 2026 +0900
+
+    Smooth Race/Avoid steering transitions only inside observed braking clearance
+
+ CMakeLists.txt                                |  4 ++
+ README.md                                     | 19 ++++++-
+ experiments/berlin-official/pristine_panel.py |  6 ++-
+ experiments/berlin-official/strict_panel.py   |  8 ++-
+ include/el/scenario_transition.hpp            | 76 +++++++++++++++++++++++++++
+ include/el/section_router.hpp                 | 36 +++++++++++--
+ scripts/official_berlin_trial.py              |  9 ++++
+ src/node.cpp                                  | 15 ++++--
+ tests/scenario_transition.cpp                 | 73 +++++++++++++++++++++++++
+ 9 files changed, 234 insertions(+), 12 deletions(-)
+
+commit ebd1e7ab1b1c3bb46cc3d29f939ef481a20bf3b4
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 01:01:48 2026 +0900
+
+    Document abrupt Avoid entry and isolate entry and exit smoothing tests
+
+ README.md                                               |  2 +-
+ experiments/berlin-official/avoid-exit-review/README.md | 11 ++++++++---
+ 2 files changed, 9 insertions(+), 4 deletions(-)
+
+commit 51b2fdf1db6a07b226b62ad7e24dddeb3031953c
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 00:57:21 2026 +0900
+
+    Document Avoid exit steering, comparison plan and verified ROS bag recordings
+
+ README.md                                          |   2 +
+ .../berlin-official/avoid-exit-review/README.md    |  50 +++
+ .../avoid-exit-review/original-windows.csv         | 236 +++++++++++++
+ .../avoid-exit-review/recordings.json              | 392 +++++++++++++++++++++
+ .../avoid-exit-review/scans-1001-4.6.bin.gz        | Bin 0 -> 53934 bytes
+ .../avoid-exit-review/scans-99912391-5.0.bin.gz    | Bin 0 -> 52592 bytes
+ .../avoid-exit-review/scans-99912391-5.5.bin.gz    | Bin 0 -> 54581 bytes
+ .../avoid-exit-review/screened-events.csv          |  93 +++++
+ .../berlin-official/tracker-holdout30/README.md    |   2 +-
+ .../berlin-official/tracker-holdout30/berlin.rviz  |  18 +
+ 10 files changed, 792 insertions(+), 1 deletion(-)
+
+commit e46304e134ff01e8acc497e9a13e326e310da6cc
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Dec 3 00:05:56 2026 +0900
+
+    Publish 30-seed Berlin tracker evaluation and layout coverage
+
+ README.md                                          |   15 +-
+ .../berlin-official/tracker-holdout30/README.md    |  121 ++
+ .../berlin-official/tracker-holdout30/bags.json    |  354 ++++
+ .../berlin-official/tracker-holdout30/berlin.rviz  |   64 +
+ .../berlin-official/tracker-holdout30/layouts.csv  |  347 ++++
+ .../tracker-holdout30/manifest.json                |  165 ++
+ .../berlin-official/tracker-holdout30/results.json | 2177 ++++++++++++++++++++
+ .../berlin-official/tracker-holdout30/runs.csv     |   31 +
+ 8 files changed, 3272 insertions(+), 2 deletions(-)
+
+commit 4df217f861f40146031657ffe44f5a9a38c56784
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Wed Dec 2 20:15:59 2026 +0900
+
+    Improve the residual-free Berlin tracker and publish paired race results
+
+ README.md                                          | 282 ++--------
+ .../berlin-official/hybrid-control-comparison.json | 462 ++++++++++++++++
+ .../berlin-official/hybrid-control-comparison.md   |  27 +
+ .../berlin-official/tracker-envelope-results.json  | 612 +++++++++++++++++++++
+ experiments/berlin-official/tracker-envelope.md    |  68 +++
+ include/el/scenario_driver.hpp                     |   1 +
+ include/el/section_router.hpp                      |  21 +-
+ src/node.cpp                                       |   9 +-
+ src/scenario_driver.cpp                            | 186 +++++--
+ tests/hybrid_control.cpp                           |  13 +
+ 10 files changed, 1397 insertions(+), 284 deletions(-)
+
+commit 5ca42298d3a81163df63f51458c485594e7d92f8
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Wed Dec 2 13:52:04 2026 +0900
+
+    Gate Berlin control residual on Avoid selection and verify tracker fallback
+
+ CMakeLists.txt                                |  4 +++
+ README.md                                     | 17 ++++++++-
+ experiments/berlin-official/pristine_panel.py | 11 ++++--
+ experiments/berlin-official/strict_panel.py   | 13 +++++--
+ include/el/scenario_driver.hpp                | 10 ++++++
+ include/el/section_router.hpp                 | 13 +++++--
+ scripts/official_berlin_trial.py              | 11 ++++++
+ src/node.cpp                                  | 22 ++++++++----
+ src/scenario_driver.cpp                       | 30 +++++++++++++---
+ tests/hybrid_control.cpp                      | 51 +++++++++++++++++++++++++++
+ 10 files changed, 161 insertions(+), 21 deletions(-)
+
+commit 18b7a28c22c8bff5587b8b6a95f7860af7f1efb4
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Wed Dec 2 00:32:44 2026 +0900
+
+    Checkpoint Berlin race controller, strict-stop trials and regression fixtures
+
+ .gitignore                                         |    1 +
+ CMakeLists.txt                                     |   23 +-
+ README.md                                          |   12 +-
+ .../berlin-official/clock-repair-results.json      |  692 +++
+ experiments/berlin-official/clock-repair.md        |   20 +
+ .../berlin-official/compare_original_first.py      |  101 +
+ .../berlin-official/first-drive-results.json       |  278 ++
+ .../berlin-official/first_zero_gym_replay.py       |   43 +
+ experiments/berlin-official/first_zero_observer.py |   43 +
+ experiments/berlin-official/first_zero_pair.py     |   38 +
+ .../fixtures/path-delta-captures.tar.gz            |  Bin 0 -> 2739219 bytes
+ .../fixtures/zero-331200231-stop.json.gz           |  Bin 0 -> 8405 bytes
+ .../berlin-official/original-first-results.json    | 1374 ++++++
+ experiments/berlin-official/original-first.md      |   51 +
+ experiments/berlin-official/path-delta-ablation.md |   51 +
+ .../berlin-official/path-delta-results.json        | 3282 +++++++++++++++
+ .../berlin-official/path-residual-results.json     | 1817 ++++++++
+ experiments/berlin-official/path-residual.md       |   47 +
+ .../berlin-official/pristine-berlin-results.json   |  194 +
+ experiments/berlin-official/pristine_panel.py      |   73 +
+ .../berlin-official/registration-comparison.json   |  123 +
+ .../registration-holdout-results.json              | 1465 +++++++
+ .../registration-holdout-seeds.json                |  130 +
+ .../berlin-official/registration-holdout.md        |   51 +
+ .../berlin-official/registration-results.json      |  412 ++
+ .../berlin-official/registration-seed-replay.json  |   92 +
+ experiments/berlin-official/registration.md        |   42 +
+ .../berlin-official/registration_holdout.py        |   40 +
+ .../berlin-official/spawn-latency-results.json     | 2742 ++++++++++++
+ experiments/berlin-official/spawn-latency.md       |   58 +
+ experiments/berlin-official/strict-checkpoint.json | 1456 +++++++
+ experiments/berlin-official/strict-checkpoint.md   |   33 +
+ experiments/berlin-official/strict_panel.py        |   42 +
+ .../berlin-official/summarize_clock_repair.py      |   71 +
+ .../berlin-official/summarize_path_delta.py        |  108 +
+ .../berlin-official/summarize_path_residual.py     |  102 +
+ .../berlin-official/summarize_pristine_panel.py    |   47 +
+ .../berlin-official/summarize_registration.py      |   58 +
+ .../summarize_registration_holdout.py              |   46 +
+ .../berlin-official/summarize_spawn_latency.py     |  111 +
+ .../berlin-official/summarize_strict_panel.py      |   61 +
+ .../berlin-official/summarize_zero_holdout.py      |  224 +
+ experiments/berlin-official/trace_spawner.py       |   55 +
+ .../berlin-official/zero-holdout-results.json      | 4444 ++++++++++++++++++++
+ .../berlin-official/zero-holdout-seeds.json        |   35 +
+ experiments/berlin-official/zero-holdout.md        |   70 +
+ include/el/passage_field.hpp                       |   84 +
+ include/el/passage_search.hpp                      |  118 +
+ include/el/path_residual.hpp                       |   38 +
+ include/el/path_reuse_capture.hpp                  |   43 +
+ include/el/scan_localizer.hpp                      |  173 +-
+ include/el/scenario_driver.hpp                     |   10 +-
+ include/el/scenario_motion_search.hpp              |   20 +-
+ include/el/scenario_plan.hpp                       |   12 +-
+ include/el/section_router.hpp                      |   10 +-
+ models/v3/berlin-path-residual.pt                  |  Bin 0 -> 151065 bytes
+ scripts/official_berlin_trial.py                   |  102 +-
+ src/node.cpp                                       |  135 +-
+ src/path_residual_geometry.cpp                     |   94 +
+ src/path_residual_model.cpp                        |   27 +
+ src/path_reuse.cpp                                 |   83 +
+ src/scenario_driver.cpp                            |  646 ++-
+ tests/fixtures/path-residual/outputs.json          |  386 ++
+ tests/fixtures/registration/backward-jitter.bin.gz |  Bin 0 -> 33627 bytes
+ tests/fixtures/registration/forward-jitter.bin.gz  |  Bin 0 -> 33522 bytes
+ tests/fixtures/registration/long-step.bin.gz       |  Bin 0 -> 32196 bytes
+ tests/path_residual_model.cpp                      |   21 +
+ tests/registration_regression.py                   |   33 +
+ tests/scan_localizer_test.cpp                      |    9 +-
+ tests/scenario_geometry.cpp                        |   37 +
+ tools/replay_path_reuse.cpp                        |   66 +
+ tools/replay_registration.cpp                      |   35 +
+ 72 files changed, 22349 insertions(+), 91 deletions(-)
+
+commit f76e1d689f401fc543ce51ae3e199efd2ac163f8
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Nov 26 20:52:40 2026 +0900
+
+    Record reverse-order held-out ROS trials including both stops
+
+ experiments/berlin-official/README.md            |   2 +
+ experiments/berlin-official/wsp-gpu-results.json | 131 +++++++++++++++++++++++
+ 2 files changed, 133 insertions(+)
+
+commit 94287db3ca9170e04691b843a63afaabb256d296
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Thu Nov 26 20:50:19 2026 +0900
+
+    Preserve v3 official race baseline and optional WSP GPU scheduling experiment
+
+ .gitignore                                         |   6 +-
+ CMakeLists.txt                                     |   3 +
+ README.md                                          |  29 +-
+ docker/v1.5.Dockerfile                             |   2 +-
+ docker/v1.5.Dockerfile.dockerignore                |   3 +
+ experiments/berlin-official/README.md              | 131 ++++
+ .../fixtures/chicane-entry-3.json.gz               | Bin 0 -> 8185 bytes
+ .../fixtures/chicane-entry-5.json.gz               | Bin 0 -> 8252 bytes
+ .../berlin-official/fixtures/entrance-3.json.gz    | Bin 0 -> 8472 bytes
+ .../berlin-official/fixtures/final-3.json.gz       | Bin 0 -> 7848 bytes
+ .../berlin-official/fixtures/final-5.json.gz       | Bin 0 -> 7855 bytes
+ .../berlin-official/fixtures/near-wall-3.json.gz   | Bin 0 -> 7931 bytes
+ .../fixtures/wsp-calibration.tar.gz                | Bin 0 -> 1209924 bytes
+ experiments/berlin-official/replay_wsp_budget.py   |  66 ++
+ .../berlin-official/seed-2026-rcn-results.json     | 738 ++++++++++++++++++++
+ experiments/berlin-official/seed-2026-results.json | 330 +++++++++
+ experiments/berlin-official/steady_realtime.c      |  30 +
+ experiments/berlin-official/summarize.py           |  96 +++
+ experiments/berlin-official/summarize_wsp.py       |  87 +++
+ experiments/berlin-official/wsp-gate-fit.json      |  41 ++
+ experiments/berlin-official/wsp-gate-replay.json   |  11 +
+ experiments/berlin-official/wsp-gpu-results.json   | 773 +++++++++++++++++++++
+ include/el/core.hpp                                |   6 +-
+ include/el/lap_epoch.hpp                           |  40 ++
+ include/el/scan_localizer.hpp                      |  25 +-
+ include/el/scenario_driver.hpp                     |  12 +-
+ include/el/scenario_guide.hpp                      |  59 ++
+ include/el/scenario_motion_search.hpp              |  93 +++
+ include/el/scenario_plan.hpp                       | 137 +++-
+ include/el/scenario_visibility.hpp                 |   2 +-
+ include/el/section_router.hpp                      |  19 +
+ models/v3/berlin-wsp.rcn                           |   9 +
+ models/v3/berlin.rcn                               |   7 +
+ scripts/official_berlin_trial.py                   | 193 +++++
+ src/core.cpp                                       |  24 +-
+ src/node.cpp                                       |  38 +-
+ src/scenario_driver.cpp                            | 167 ++++-
+ src/scenario_plan.cu                               |  21 +-
+ src/scenario_plan_unavailable.cpp                  |   2 +-
+ tests/lap_epoch.cpp                                |  22 +
+ tests/scenario_geometry.cpp                        |  32 +-
+ tests/scenario_residual_gate.cpp                   |  30 +
+ tests/scenario_visibility.cpp                      |   4 +-
+ tools/program_residual_gate.py                     | 124 ++++
+ tools/replay_scenario_wait.cpp                     |  38 +
+ 45 files changed, 3350 insertions(+), 100 deletions(-)
+
+commit 34d958796fca98abbabca6c17cfd80388b997597
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:15:59 2026 +0900
+
+    Add blind-corner detection regression and record standalone host verification
+
+ README.md                     |  2 +-
+ tests/scenario_visibility.cpp | 13 +++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+commit 592280feb85b2f133fac4837130c8211833a4edc
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:13:55 2026 +0900
+
+    Prioritize blind-corner scenarios from map visibility, retain RaceTLN and document ablations
+
+ CMakeLists.txt                     |   3 +
+ README.md                          |  33 +++++++++--
+ include/el/scenario_driver.hpp     |   5 +-
+ include/el/scenario_visibility.hpp |   3 +-
+ src/node.cpp                       |   6 +-
+ src/scenario_driver.cpp            | 109 ++++++++++++++++++++++++++++++++++---
+ 6 files changed, 142 insertions(+), 17 deletions(-)
+
+commit ef35a6524604ef5ad94e97d7226a379d61621394
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:12:44 2026 +0900
+
+    Add static LiDAR visibility atlas and visibility-aware candidate scoring
+
+ include/el/core.hpp                |   1 +
+ include/el/scenario_plan.hpp       |  88 +++++++++++++++++++-
+ include/el/scenario_visibility.hpp | 160 +++++++++++++++++++++++++++++++++++++
+ src/core.cpp                       |   4 +
+ tests/scenario_visibility.cpp      |  33 ++++++++
+ 5 files changed, 282 insertions(+), 4 deletions(-)
+
+commit 56964a593b06546ac95cb17f8ec8bee9085a2621
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:04:44 2026 +0900
+
+    Decouple clear-track RaceTLN from GPU availability and document v3 build, scoring and training
+
+ README.md               | 460 ++++++++++++++++--------------------------------
+ src/node.cpp            |   6 +-
+ src/scenario_driver.cpp |  51 +++---
+ 3 files changed, 178 insertions(+), 339 deletions(-)
+
+commit 9e9237d9920d1863877d519ab5a87040c6c49375
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:03:38 2026 +0900
+
+    Retain CPU RaceTLN on verified clear racing line; cache and revalidate speculative paths
+
+ include/el/scenario_driver.hpp |  3 +-
+ include/el/scenario_plan.hpp   |  3 +-
+ include/el/section_router.hpp  |  4 +--
+ src/node.cpp                   | 33 ++++++++++++++----
+ src/scenario_driver.cpp        | 76 ++++++++++++++++++++++++++++++++++++------
+ 5 files changed, 99 insertions(+), 20 deletions(-)
+
+commit 34fe63fa206eb90f37aa45a0aa2b07b67ac5e850
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:01:54 2026 +0900
+
+    Integrate experimental scenario mode, existing safety guard and offline residual training pipeline
+
+ CMakeLists.txt                   | 25 +++++++++++++++-
+ include/el/section_router.hpp    | 31 +++++++++++++++++++
+ scripts/build.sh                 |  2 +-
+ src/node.cpp                     | 61 +++++++++++++++++++++++++++++++------
+ src/scenario_driver.cpp          |  2 +-
+ src/scenario_teacher.cpp         | 32 ++++++++++++++++++++
+ tests/scenario_cuda.cpp          | 18 +++++++++++
+ tools/train_scenario_residual.py | 65 ++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 224 insertions(+), 12 deletions(-)
+
+commit 685a045b13247a8633566c159504baf90e94a0a5
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 16:00:32 2026 +0900
+
+    Add map-conditioned scenario cache, asynchronous worker and bounded CPU residual controller
+
+ include/el/core.hpp            |   4 +
+ include/el/scenario_driver.hpp |  45 ++++++
+ src/core.cpp                   |  25 ++++
+ src/scenario_driver.cpp        | 320 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 394 insertions(+)
+
+commit 3334bd106809fb21ceb88ef1fee0c958e44fc74d
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Thu Nov 26 15:58:55 2026 +0900
+
+    Add CUDA multi-scenario path search and constrained velocity profile
+
+ include/el/scenario_plan.hpp      | 129 ++++++++++++++++++++++++++++++++++++++
+ src/scenario_plan.cu              |  52 +++++++++++++++
+ src/scenario_plan_unavailable.cpp |   9 +++
+ tests/scenario_geometry.cpp       |  21 +++++++
+ 4 files changed, 211 insertions(+)
+
+commit 475d777f38011b02329a5bd4165b868dfafd0930
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Wed Nov 25 23:39:29 2026 +0900
+
+    Publish Berlin v1.5 reliability controller and reproducible 900-layout evaluation
+
+ README.md                                          |     6 +
+ docker/v1.5.Dockerfile                             |     2 +
+ docker/v1.5.Dockerfile.dockerignore                |     1 +
+ .../v1.5/reliability/Dockerfile.incremental        |     3 +
+ .../berlin-endurance/v1.5/reliability/README.md    |    43 +
+ .../v1.5/reliability/build-and-tests.log           |    71 +
+ .../berlin-endurance/v1.5/reliability/draw.json    |    11 +
+ .../v1.5/reliability/evaluation-protocol.json      |    26 +
+ .../v1.5/reliability/fresh600/cases.csv            |   601 +
+ .../v1.5/reliability/fresh600/failures.csv         |    19 +
+ .../v1.5/reliability/fresh600/manifest.json        | 25802 +++++++++++++++++++
+ .../v1.5/reliability/fresh600/runs.jsonl.gz        |   Bin 0 -> 1077312 bytes
+ .../v1.5/reliability/fresh600/summary.json         |   100 +
+ .../v1.5/reliability/novelty-audit.json            |    18 +
+ .../v1.5/reliability/paired300/cases.csv           |   301 +
+ .../v1.5/reliability/paired300/draw-protocol.json  |   327 +
+ .../v1.5/reliability/paired300/failures.csv        |     2 +
+ .../v1.5/reliability/paired300/manifest.json       | 13202 ++++++++++
+ .../v1.5/reliability/paired300/runs.jsonl.gz       |   Bin 0 -> 551076 bytes
+ .../v1.5/reliability/paired300/summary.json        |    95 +
+ .../berlin-endurance/v1.5/reliability/report.md    |    68 +
+ include/el/avoid_corridor.hpp                      |   175 +-
+ include/el/lap_plan.hpp                            |     1 +
+ include/el/scan_localizer.hpp                      |    10 +-
+ include/el/section_router.hpp                      |    36 +
+ scripts/berlin_v15.py                              |    53 +-
+ 26 files changed, 40964 insertions(+), 9 deletions(-)
+
+commit b1d9c9f0bd91fb4abfb72d88a89f1a3be3ddd04d
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Wed Nov 25 19:43:13 2026 +0900
+
+    Record clean Docker build, frozen-layout parity and ROS endurance checks
+
+ README.md                                          |  2 +
+ .../berlin-endurance/v1.5/docker-verification.json | 71 ++++++++++++++++
+ git_commit_history.txt                             | 99 ++++++++++++++++++++++
+ 3 files changed, 172 insertions(+)
+
+commit 14dd4649d65c38213634696fd71617ae0c6e861a
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Wed Nov 25 19:36:33 2026 +0900
+
+    Package the Berlin v1.5 router, checkpoints and reproducible CPU evaluations
+
+ .gitignore                                         |    2 +
+ CMakeLists.txt                                     |   91 +-
+ README.md                                          |   41 +
+ SECTION_ROUTER.md                                  |   27 +
+ compose.yaml                                       |   11 +
+ docker/simulator/README.md                         |    3 +
+ docker/simulator/config/sim.yaml                   |   26 +
+ docker/simulator/config/sim_params.yaml            |   18 +
+ docker/simulator/f110_gym/LICENSE                  |   21 +
+ docker/simulator/f110_gym/__init__.py              |    5 +
+ docker/simulator/f110_gym/envs/__init__.py         |    5 +
+ docker/simulator/f110_gym/envs/base_classes.py     |  681 +++++
+ docker/simulator/f110_gym/envs/collision_models.py |  339 +++
+ docker/simulator/f110_gym/envs/dynamic_models.py   |  426 +++
+ docker/simulator/f110_gym/envs/f110_env.py         |  408 +++
+ docker/simulator/f110_gym/envs/laser_models.py     |  654 +++++
+ docker/simulator/f110_gym/envs/rendering.py        |  336 +++
+ docker/simulator/f1tenth_gym_ros/LICENSE           |   21 +
+ docker/simulator/f1tenth_gym_ros/__init__.py       |    0
+ docker/simulator/f1tenth_gym_ros/gym_bridge.py     |  653 +++++
+ docker/simulator/f1tenth_gym_ros/map_selection.py  |   29 +
+ docker/v1.5.Dockerfile                             |   33 +
+ docker/v1.5.Dockerfile.dockerignore                |   17 +
+ .../superpowers/plans/2026-11-24-berlin-laptime.md |   44 +
+ .../berlin-endurance/avoid-guide-comparison.md     |   96 +
+ .../berlin-endurance/berlin-verified-pace.md       |   40 +
+ experiments/berlin-endurance/entry-candidates.md   |   83 +
+ experiments/berlin-endurance/shared-scout-route.md |   50 +
+ experiments/berlin-endurance/v1.5/case-results.csv |  433 +++
+ experiments/berlin-endurance/v1.5/cases.json       | 2330 +++++++++++++++++
+ .../berlin-endurance/v1.5/entry-results.json       |  474 ++++
+ experiments/berlin-endurance/v1.5/paired-pass.csv  | 2752 ++++++++++++++++++++
+ experiments/berlin-endurance/v1.5/replays.json     |   17 +
+ experiments/berlin-endurance/v1.5/ros-cases.json   |   16 +
+ experiments/berlin-endurance/v1.5/ros-results.json |  116 +
+ .../berlin-endurance/v1.5/ros-selection.json       |   13 +
+ .../berlin-endurance/v1.5/same-state-results.json  |  254 ++
+ experiments/berlin-endurance/v1.5/suites.json      |   60 +
+ include/el/avoid_corridor.hpp                      |  216 +-
+ include/el/control_timing.hpp                      |    3 +
+ include/el/core.hpp                                |   14 +-
+ include/el/lap_plan.hpp                            |  184 +-
+ include/el/map_paths.hpp                           |   26 +
+ include/el/race_speed.hpp                          |   19 +
+ include/el/scan_localizer.hpp                      |    8 +-
+ include/el/section_router.hpp                      |  247 +-
+ models/v1.5/SHA256SUMS                             |    2 +
+ models/v1.5/avoid.pt                               |  Bin 0 -> 736250 bytes
+ models/v1.5/race.pt                                |  Bin 0 -> 785300 bytes
+ scripts/berlin_v15.py                              |  134 +
+ scripts/compare_berlin_v15.py                      |   95 +
+ scripts/local_gym_bridge.py                        |    8 +
+ scripts/run_sim.sh                                 |    7 +-
+ scripts/score_drive.py                             |    5 +-
+ scripts/smoke.sh                                   |   26 +-
+ scripts/warm_berlin_sim.py                         |   28 +
+ src/core.cpp                                       |    8 -
+ src/eval_avoid.cpp                                 |  145 +-
+ src/node.cpp                                       |   20 +-
+ src/offline_snapshot.hpp                           |   22 +
+ src/scenario.cpp                                   |    5 +-
+ src/teacher_unavailable.cpp                        |   13 +
+ tests/test_score_drive.py                          |   12 +
+ tests/tests.cpp                                    |  115 +
+ 64 files changed, 11879 insertions(+), 108 deletions(-)
+
+commit 23fa88608d98198f4bc22172c279503e58efd153
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Tue Nov 24 15:14:13 2026 +0900
+
+    docs: add high-speed Avoid TLN control authority hypothesis
+
+ README.md | 40 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)
+
+commit 87db46e7130ab539021e020f25ae2bcab80ea339
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Mon Nov 23 23:57:02 2026 +0900
+
+    Update README.md
+
+ README.md | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit 412054ded631ea82d022ceff62f37be693d87f73
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Mon Nov 23 23:50:04 2026 +0900
+
+    Document pre-speedup 300-layout endurance baseline and stop causes
+
+ README.md                              |  2 ++
+ experiments/berlin-endurance/README.md | 23 +++++++++++++++++++++++
+ 2 files changed, 25 insertions(+)
+
+commit 24640d90aea1d3af659398bed5f9166868a4adbb
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Mon Nov 23 23:46:15 2026 +0900
+
+    Refresh contribution history through the Berlin evaluation release
+
+ git_commit_history.txt | 826 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 826 insertions(+)
+
+commit ffb314ea83b7412a1a1b8a3d83488a90286356d7
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Mon Nov 23 23:46:14 2026 +0900
+
+    Publish sensor-only Berlin controller, scout speed planning and endurance results
+
+ CMakeLists.txt                                     |   14 +
+ README.md                                          |   61 +-
+ docker/Dockerfile                                  |    2 +-
+ docs/superpowers/plans/2026-11-23-berlin-12s.md    |   30 +
+ experiments/berlin-endurance/README.md             |   99 +
+ experiments/berlin-endurance/cap-3.65/paired.csv   |  346 ++
+ experiments/berlin-endurance/cap-3.65/results.json |  549 +++
+ experiments/berlin-endurance/common.json           |  446 +++
+ .../berlin-endurance/flying-lap-sectors.csv        |   78 +
+ .../berlin-endurance/lap12-envelope-cases.json     |  204 +
+ experiments/berlin-endurance/lap12-feasibility.md  |   37 +
+ .../berlin-endurance/lap12-implementation.md       |   75 +
+ experiments/berlin-endurance/lap12-trials.csv      |   73 +
+ experiments/berlin-endurance/layouts.json          |  816 ++++
+ experiments/berlin-endurance/offline.py            |   40 +
+ experiments/berlin-endurance/paired.csv            |  346 ++
+ experiments/berlin-endurance/protocol.json         |   19 +
+ experiments/berlin-endurance/results.json          |  582 +++
+ .../berlin-endurance/ros-development-scores.json   |  287 ++
+ experiments/berlin-endurance/ros-results.json      |  349 ++
+ experiments/berlin-endurance/ros.py                |   64 +
+ experiments/berlin-endurance/scout-replay.json     |  146 +
+ .../berlin-endurance/scout-speed-cases.json        |  198 +
+ experiments/berlin-endurance/scout-speed-plan.md   |   57 +
+ experiments/berlin-endurance/summary.py            |   95 +
+ experiments/berlin-localizer-recovery/README.md    |   54 +
+ experiments/berlin-localizer-recovery/holdout.json | 1682 ++++++++
+ experiments/berlin-localizer-recovery/paired.csv   |  361 ++
+ experiments/berlin-localizer-recovery/results.json |  295 ++
+ .../berlin-localizer-recovery/ros-layouts.json     |    1 +
+ experiments/berlin-localizer-recovery/verify.py    |   36 +
+ experiments/berlin-passage/README.md               |   90 +
+ experiments/berlin-passage/diagnostics.json        | 2390 ++++++++++++
+ experiments/berlin-passage/freeze.json             |    5 +
+ experiments/berlin-passage/paired.csv              |  601 +++
+ experiments/berlin-passage/passage.patch           |  244 ++
+ experiments/berlin-passage/random-300.json         |    1 +
+ experiments/berlin-passage/results.json            |  467 +++
+ experiments/berlin-passage/ros-layouts.json        |   20 +
+ experiments/berlin-passage/ros-results.json        |   99 +
+ experiments/berlin-passage/verify.py               |   49 +
+ experiments/berlin-race-speed/README.md            |   65 +
+ experiments/berlin-race-speed/evaluation.json      |    1 +
+ experiments/berlin-race-speed/offline.py           |   63 +
+ experiments/berlin-race-speed/paired-300.csv       |  301 ++
+ experiments/berlin-race-speed/pilot.json           |    1 +
+ experiments/berlin-race-speed/results.json         |  950 +++++
+ experiments/berlin-race-speed/ros-layouts.json     |   77 +
+ experiments/berlin-race-speed/ros_compare.py       |   97 +
+ include/el/avoid_corridor.hpp                      |  401 +-
+ include/el/core.hpp                                |    4 +
+ include/el/dynamics.hpp                            |    6 +
+ include/el/lap_plan.hpp                            |  114 +-
+ include/el/map_paths.hpp                           |   19 +
+ include/el/network.hpp                             |    2 +
+ include/el/policy.hpp                              |    1 +
+ include/el/race_speed.hpp                          |   32 +
+ include/el/scan_localizer.hpp                      |  184 +
+ include/el/section_router.hpp                      |  316 +-
+ models/avoid-corridor-v2-wsp-highspeed-lead.pt     |  Bin 0 -> 759426 bytes
+ models/unified-race-avoid-v2.pt                    |  Bin 0 -> 737754 bytes
+ models/unified-race-avoid-v2.pt.training.json      |  317 ++
+ runs/berlin-blind-300/audit.py                     |   43 +
+ runs/berlin-blind-300/evaluate.py                  |   23 +
+ runs/berlin-blind-300/layouts.json                 | 2702 +++++++++++++
+ runs/berlin-blind-300/offline.csv                  |  301 ++
+ runs/berlin-blind-300/offline_audit.py             |   50 +
+ runs/berlin-blind-300/preregister.json             |   60 +
+ runs/berlin-blind-300/report.py                    |   44 +
+ runs/berlin-blind-300/ros.py                       |   31 +
+ runs/berlin-brake-merge/ros.py                     |   14 +-
+ runs/berlin-control-timing/sensor_check.py         |    2 +-
+ runs/berlin-corridor-diagnosis/RESULTS.md          |   28 +
+ runs/berlin-corridor-diagnosis/audit.py            |   61 +
+ runs/berlin-corridor-diagnosis/compare.py          |   66 +
+ runs/berlin-corridor-diagnosis/diagnosis.json      |  218 ++
+ .../berlin-corridor-diagnosis/entry-comparison.png |  Bin 0 -> 143699 bytes
+ runs/berlin-corridor-diagnosis/plot.py             |   42 +
+ runs/berlin-corridor-diagnosis/results.json        | 1509 ++++++++
+ runs/berlin-corridor-diagnosis/snapshots.py        |   47 +
+ runs/berlin-corridor-diagnosis/watchdog.json       |    1 +
+ .../watchdog/check-controller.log                  |    6 +
+ runs/berlin-corridor-regressions/README.md         |   67 +
+ runs/berlin-corridor-regressions/audit.py          |   75 +
+ runs/berlin-corridor-regressions/build_old.py      |   18 +
+ .../corridor-only-hashes.json                      |    9 +
+ runs/berlin-corridor-regressions/diagnose.py       |   37 +
+ runs/berlin-corridor-regressions/evaluate.py       |   22 +
+ runs/berlin-corridor-regressions/failures.json     |  671 ++++
+ .../final-100/summary.json                         |  767 ++++
+ .../guarded-100/summary.json                       |  777 ++++
+ .../guarded-hashes.json                            |    9 +
+ runs/berlin-corridor-regressions/hashes.json       |    9 +
+ .../old/el/avoid_corridor.hpp                      |  378 ++
+ .../old/el/section_router.hpp                      |  194 +
+ runs/berlin-corridor-regressions/plot.py           |   44 +
+ runs/berlin-corridor-regressions/recovery.json     |   66 +
+ .../berlin-corridor-regressions/ros-clearance.json |  102 +
+ runs/berlin-corridor-regressions/ros.py            |   32 +
+ runs/berlin-corridor-regressions/router-before.hpp |  199 +
+ .../berlin-corridor-regressions/router-guarded.hpp |  222 ++
+ runs/berlin-corridor-regressions/trajectories.png  |  Bin 0 -> 196307 bytes
+ .../unwind-100/comparison.csv                      |  101 +
+ .../unwind-100/summary.json                        |  800 ++++
+ .../unwind-extra-9157059/summary.json              |  140 +
+ runs/berlin-corridor-regressions/unwind.log        |   38 +
+ runs/berlin-corridor-regressions/v87.hpp           |  403 ++
+ runs/berlin-entry-preview/README.md                |   41 +
+ runs/berlin-entry-preview/audit.py                 |   80 +
+ runs/berlin-entry-preview/branches.py              |   60 +
+ .../diagnostic/unchanged.jsonl                     |   48 +
+ runs/berlin-entry-preview/paired-v3/outcomes.csv   |   76 +
+ .../berlin-entry-preview/paired-v3/unchanged.jsonl |  596 +++
+ runs/berlin-entry-preview/results.json             |  890 +++++
+ runs/berlin-entry-preview/ros.py                   |    5 +
+ runs/berlin-entry-preview/test-v3.log              |   29 +
+ runs/berlin-forward-holdout-100/README.md          |   52 +
+ runs/berlin-forward-holdout-100/audit.py           |   82 +
+ runs/berlin-forward-holdout-100/confirmation.json  |  136 +
+ runs/berlin-forward-holdout-100/hashes.json        |    8 +
+ runs/berlin-forward-holdout-100/layouts.json       |  902 +++++
+ runs/berlin-forward-holdout-100/odom.py            |   36 +
+ runs/berlin-forward-holdout-100/offline.csv        |  101 +
+ runs/berlin-forward-holdout-100/offline.py         |   51 +
+ runs/berlin-forward-holdout-100/ros-results.json   | 1030 +++++
+ runs/berlin-forward-holdout-100/ros.csv            |   18 +
+ runs/berlin-forward-holdout-100/ros.py             |   53 +
+ runs/berlin-forward-holdout-100/select_ros.py      |   56 +
+ runs/berlin-forward-holdout-100/selection.json     |   24 +
+ runs/berlin-forward-holdout/RESULTS.md             |   33 +
+ runs/berlin-forward-holdout/random/layouts.json    |   38 +
+ runs/berlin-forward-holdout/random_layouts.py      |   23 +
+ runs/berlin-forward-holdout/report.py              |   83 +
+ runs/berlin-forward-holdout/results.json           | 1485 +++++++
+ runs/berlin-offline-39204/README.md                |   33 +
+ runs/berlin-offline-39204/experiment.py            |  104 +
+ runs/berlin-offline-39204/layout.json              |   25 +
+ runs/berlin-offline-39204/verified/capture.json    |   37 +
+ runs/berlin-offline-39204/verified/conditions.csv  |   76 +
+ runs/berlin-offline-39204/verified/conditions.png  |  Bin 0 -> 66196 bytes
+ runs/berlin-offline-39204/verified/summary.json    |   58 +
+ runs/berlin-offline-39204/verified/sweep0.json     |  832 ++++
+ runs/berlin-remaining-five/README.md               |   62 +
+ runs/berlin-remaining-five/audit.py                |   76 +
+ runs/berlin-remaining-five/baseline.hpp            |  413 ++
+ runs/berlin-remaining-five/check_restore.py        |   24 +
+ runs/berlin-remaining-five/compare.py              |   48 +
+ runs/berlin-remaining-five/diagnose.py             |   47 +
+ runs/berlin-remaining-five/diagnosis.json          |  862 +++++
+ runs/berlin-remaining-five/entry-grids.png         |  Bin 0 -> 230804 bytes
+ runs/berlin-remaining-five/evaluate.py             |   23 +
+ .../berlin-remaining-five/final-100/comparison.csv |  101 +
+ runs/berlin-remaining-five/final-100/summary.json  | 1067 +++++
+ runs/berlin-remaining-five/final-hashes.json       |   12 +
+ runs/berlin-remaining-five/geometry.json           |  157 +
+ runs/berlin-remaining-five/geometry.py             |   38 +
+ .../berlin-remaining-five/horizon-100/summary.json | 1033 +++++
+ runs/berlin-remaining-five/horizon-hashes.json     |    9 +
+ runs/berlin-remaining-five/report.py               |   67 +
+ runs/berlin-remaining-five/ros.py                  |   32 +
+ runs/berlin-remaining-five/timing.json             |   98 +
+ runs/berlin-remaining-five/timing.py               |   19 +
+ runs/berlin-ros-counterfactual/README.md           |   40 +
+ runs/berlin-ros-counterfactual/audit.py            |   41 +
+ runs/berlin-ros-counterfactual/brake-variants.json | 1978 ++++++++++
+ runs/berlin-ros-counterfactual/brake_variants.py   |   39 +
+ .../braking-geometry.json                          |  226 ++
+ runs/berlin-ros-counterfactual/build.py            |   25 +
+ runs/berlin-ros-counterfactual/comparison.png      |  Bin 0 -> 160551 bytes
+ runs/berlin-ros-counterfactual/figure.py           |   25 +
+ runs/berlin-ros-counterfactual/fit.cpp             |   50 +
+ runs/berlin-ros-counterfactual/forks.csv           |   25 +
+ runs/berlin-ros-counterfactual/geometry.py         |   34 +
+ runs/berlin-ros-counterfactual/prepare.py          |   66 +
+ .../recorded-brake-beams.json                      |  405 ++
+ runs/berlin-ros-counterfactual/recorded_beams.py   |   24 +
+ runs/berlin-ros-counterfactual/render.py           |   36 +
+ runs/berlin-ros-counterfactual/replay.cpp          |  139 +
+ runs/berlin-ros-counterfactual/reproduce.sh        |   37 +
+ runs/berlin-ros-counterfactual/spatial.csv         | 4084 ++++++++++++++++++++
+ runs/berlin-ros-counterfactual/summary.json        |  608 +++
+ runs/berlin-scout-speed-plan/README.md             |   16 +
+ runs/berlin-scout-speed-plan/branch.py             |   24 +
+ runs/berlin-scout-speed-plan/branch_clearance.py   |   19 +
+ runs/berlin-scout-speed-plan/estimate_from_log.py  |   26 +
+ runs/berlin-scout-speed-plan/layouts.json          |    1 +
+ runs/berlin-scout-speed-plan/sweep.py              |   27 +
+ runs/berlin-seed-repair/RESULTS.md                 |   49 +
+ runs/berlin-seed-repair/audit.py                   |   67 +
+ runs/berlin-seed-repair/blocked-control.json       |    1 +
+ runs/berlin-seed-repair/controller.sha256          |    1 +
+ runs/berlin-seed-repair/diagnose.py                |  153 +
+ runs/berlin-seed-repair/diagnosis.json             |   58 +
+ runs/berlin-seed-repair/lattice.py                 |   43 +
+ runs/berlin-seed-repair/refined-build.log          |   30 +
+ runs/berlin-seed-repair/report.py                  |   41 +
+ runs/berlin-seed-repair/results.json               | 1986 ++++++++++
+ runs/berlin-seed-repair/run.py                     |    9 +
+ .../snapshots/39103/comparison.png                 |  Bin 0 -> 106352 bytes
+ .../snapshots/39104/comparison.png                 |  Bin 0 -> 103196 bytes
+ runs/berlin-sensor-only/README.md                  |   57 +
+ runs/berlin-sensor-only/all-tests.log              |   36 +
+ runs/berlin-sensor-only/check_restore.py           |   24 +
+ runs/berlin-sensor-only/check_sensor_timeout.py    |   89 +
+ runs/berlin-sensor-only/evaluate.py                |   23 +
+ runs/berlin-sensor-only/evaluate_frozen.py         |   23 +
+ runs/berlin-sensor-only/evaluation-records.tar.gz  |  Bin 0 -> 35286793 bytes
+ runs/berlin-sensor-only/judge-tests.log            |    5 +
+ runs/berlin-sensor-only/localizer-test.log         |   70 +
+ runs/berlin-sensor-only/offline.csv                |  301 ++
+ runs/berlin-sensor-only/policy-comparison.csv      |    6 +
+ runs/berlin-sensor-only/provenance.json            |   40 +
+ runs/berlin-sensor-only/race-only-test.json        |   18 +
+ runs/berlin-sensor-only/race-only/summary.json     |   66 +
+ runs/berlin-sensor-only/ros-node-info.txt          |   24 +
+ .../ros-offline-disagreement.json                  |   34 +
+ runs/berlin-sensor-only/ros.csv                    |   61 +
+ runs/berlin-sensor-only/ros_trials.py              |   58 +
+ runs/berlin-sensor-only/single-network-cases.json  |  131 +
+ runs/berlin-sensor-only/summarize.py               |  127 +
+ runs/berlin-sensor-only/summary.json               |   36 +
+ runs/berlin-sensor-only/watchdog-final/report.json |    5 +
+ runs/berlin-sync-braking/README.md                 |   59 +
+ runs/berlin-sync-braking/audit-v1.log              |    3 +
+ runs/berlin-sync-braking/audit.py                  |   86 +
+ runs/berlin-sync-braking/brake-fit.json            |    1 +
+ runs/berlin-sync-braking/brake.json                |    1 +
+ runs/berlin-sync-braking/build.py                  |   25 +
+ runs/berlin-sync-braking/campaign.py               |   66 +
+ runs/berlin-sync-braking/comparison-v1.csv         |  101 +
+ runs/berlin-sync-braking/failed-fit.json           |    1 +
+ runs/berlin-sync-braking/failed.json               |    1 +
+ runs/berlin-sync-braking/hashes.json               |    9 +
+ runs/berlin-sync-braking/regression.log            |   26 +
+ runs/berlin-sync-braking/render.py                 |   36 +
+ runs/berlin-sync-braking/replay-summary.csv        |   11 +
+ runs/berlin-sync-braking/replay.cpp                |  139 +
+ runs/berlin-sync-braking/replay_cases.sh           |   15 +
+ runs/berlin-sync-braking/summary-v1.json           |  438 +++
+ scripts/local_gym_bridge.py                        |   73 +
+ scripts/run_sim.sh                                 |    4 +-
+ scripts/score_drive.py                             |  128 +
+ scripts/smoke.sh                                   |   41 +-
+ src/core.cpp                                       |   28 +-
+ src/eval_avoid.cpp                                 |  437 ++-
+ src/eval_race.cpp                                  |   24 +-
+ src/inspect.cpp                                    |   10 +-
+ src/node.cpp                                       |  142 +-
+ src/offline_gym_state.py                           |   58 +
+ src/offline_snapshot.hpp                           |  109 +
+ src/policy.cpp                                     |    5 +-
+ tests/fixtures/corridor/distributed/frame.json     |    1 +
+ tests/fixtures/corridor/distributed/map.png        |  Bin 0 -> 4582 bytes
+ tests/fixtures/corridor/distributed/map.yaml       |    9 +
+ tests/fixtures/corridor/original/frame.json        |    1 +
+ tests/fixtures/corridor/original/map.png           |  Bin 0 -> 4618 bytes
+ tests/fixtures/corridor/original/map.yaml          |    9 +
+ tests/fixtures/corridor/random-4135410/frame.json  |   11 +
+ tests/fixtures/corridor/random-4135410/map.png     |  Bin 0 -> 4570 bytes
+ tests/fixtures/corridor/random-4135410/map.yaml    |    9 +
+ tests/fixtures/corridor/random-6695374/frame.json  |   11 +
+ tests/fixtures/corridor/random-6695374/map.png     |  Bin 0 -> 4542 bytes
+ tests/fixtures/corridor/random-6695374/map.yaml    |    9 +
+ tests/fixtures/corridor/random-9157059/frame.json  |   11 +
+ tests/fixtures/corridor/random-9157059/map.png     |  Bin 0 -> 4615 bytes
+ tests/fixtures/corridor/random-9157059/map.yaml    |    9 +
+ tests/fixtures/corridor/random-9285660/frame.json  |   11 +
+ tests/fixtures/corridor/random-9285660/map.png     |  Bin 0 -> 4564 bytes
+ tests/fixtures/corridor/random-9285660/map.yaml    |    9 +
+ tests/fixtures/corridor/seed39103/frame.json       |    1 +
+ tests/fixtures/corridor/seed39103/map.png          |  Bin 0 -> 4623 bytes
+ tests/fixtures/corridor/seed39103/map.yaml         |    9 +
+ tests/fixtures/corridor/seed39104/frame.json       |    1 +
+ tests/fixtures/corridor/seed39104/map.png          |  Bin 0 -> 4600 bytes
+ tests/fixtures/corridor/seed39104/map.yaml         |    9 +
+ tests/scan_localizer_test.cpp                      |   96 +
+ tests/test_score_drive.py                          |   93 +
+ tests/tests.cpp                                    |   72 +
+ tools/make_avoid_highspeed_wsp.py                  |   95 +
+ tools/replay_corridor.cpp                          |   23 +
+ 280 files changed, 50131 insertions(+), 288 deletions(-)
+
+commit 9a351d920be832179e321e5c31be482f5de3ddc6
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Mon Nov 23 17:30:42 2026 +0900
+
+    Document Berlin policy comparison and specialist selection
+
+ README.md                         | 12 ++++++++++++
+ docs/berlin-policy-comparison.csv | 19 +++++++++++++++++++
+ 2 files changed, 31 insertions(+)
+
+commit 3cf812c68977151e0d59ee5eeef1e046b01bc616
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Mon Nov 23 00:51:26 2026 +0900
+
+    Update README.md
+
+ README.md | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+commit 7d335329bec688453667384a6cdc78071c88e6d9
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Mon Nov 23 00:46:36 2026 +0900
+
+    Update README.md
+
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit aaf025f6f123684b37cecf94511a320d663a3fc8
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Mon Nov 23 00:44:57 2026 +0900
+
+    Explain the lap-planning problem and document obstacle generation and scoring
+
+ README.md | 86 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 82 insertions(+), 4 deletions(-)
+
+commit 72301d903f7e635aabc0ee3bb6b75c1224c90677
+Author: pineapple4566 <nyko2006@gmail.com>
+Date:   Mon Nov 23 00:38:40 2026 +0900
+
+    Publish Berlin RouterTLN controller, WSP experiments and ROS reproduction guide
 
  .gitignore                                         |    7 +
  CMakeLists.txt                                     |   77 +
@@ -509,417 +2049,12 @@ Publish Berlin RouterTLN controller, WSP experiments and ROS reproduction guide
  tools/planner_metrics.cpp                          |   50 +
  tools/read_weights.py                              |   43 +
  498 files changed, 230185 insertions(+)
-aaf025f6f123684b37cecf94511a320d663a3fc8
-2026-11-23T00:44:57+09:00 | pineapple4566 <nyko2006@gmail.com>
-Explain the lap-planning problem and document obstacle generation and scoring
 
+commit 69dae29aaf9dd29102d54b2c975ad7a167810bf3
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Mon Nov 23 00:29:43 2026 +0900
 
- README.md | 86 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---
- 1 file changed, 82 insertions(+), 4 deletions(-)
-7d335329bec688453667384a6cdc78071c88e6d9
-2026-11-23T00:46:36+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-Update README.md
+    Initial commit
 
-
- README.md | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-3cf812c68977151e0d59ee5eeef1e046b01bc616
-2026-11-23T00:51:26+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-Update README.md
-
-
- README.md | 7 +++++--
- 1 file changed, 5 insertions(+), 2 deletions(-)
-9a351d920be832179e321e5c31be482f5de3ddc6
-2026-11-23T17:30:42+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-Document Berlin policy comparison and specialist selection
-
-
- README.md                         | 12 ++++++++++++
- docs/berlin-policy-comparison.csv | 19 +++++++++++++++++++
- 2 files changed, 31 insertions(+)
-ffb314ea83b7412a1a1b8a3d83488a90286356d7
-2026-11-23T23:46:14+09:00 | pineapple4566 <nyko2006@gmail.com>
-Publish sensor-only Berlin controller, scout speed planning and endurance results
-
-
- CMakeLists.txt                                     |   14 +
- README.md                                          |   61 +-
- docker/Dockerfile                                  |    2 +-
- docs/superpowers/plans/2026-11-23-berlin-12s.md    |   30 +
- experiments/berlin-endurance/README.md             |   99 +
- experiments/berlin-endurance/cap-3.65/paired.csv   |  346 ++
- experiments/berlin-endurance/cap-3.65/results.json |  549 +++
- experiments/berlin-endurance/common.json           |  446 +++
- .../berlin-endurance/flying-lap-sectors.csv        |   78 +
- .../berlin-endurance/lap12-envelope-cases.json     |  204 +
- experiments/berlin-endurance/lap12-feasibility.md  |   37 +
- .../berlin-endurance/lap12-implementation.md       |   75 +
- experiments/berlin-endurance/lap12-trials.csv      |   73 +
- experiments/berlin-endurance/layouts.json          |  816 ++++
- experiments/berlin-endurance/offline.py            |   40 +
- experiments/berlin-endurance/paired.csv            |  346 ++
- experiments/berlin-endurance/protocol.json         |   19 +
- experiments/berlin-endurance/results.json          |  582 +++
- .../berlin-endurance/ros-development-scores.json   |  287 ++
- experiments/berlin-endurance/ros-results.json      |  349 ++
- experiments/berlin-endurance/ros.py                |   64 +
- experiments/berlin-endurance/scout-replay.json     |  146 +
- .../berlin-endurance/scout-speed-cases.json        |  198 +
- experiments/berlin-endurance/scout-speed-plan.md   |   57 +
- experiments/berlin-endurance/summary.py            |   95 +
- experiments/berlin-localizer-recovery/README.md    |   54 +
- experiments/berlin-localizer-recovery/holdout.json | 1682 ++++++++
- experiments/berlin-localizer-recovery/paired.csv   |  361 ++
- experiments/berlin-localizer-recovery/results.json |  295 ++
- .../berlin-localizer-recovery/ros-layouts.json     |    1 +
- experiments/berlin-localizer-recovery/verify.py    |   36 +
- experiments/berlin-passage/README.md               |   90 +
- experiments/berlin-passage/diagnostics.json        | 2390 ++++++++++++
- experiments/berlin-passage/freeze.json             |    5 +
- experiments/berlin-passage/paired.csv              |  601 +++
- experiments/berlin-passage/passage.patch           |  244 ++
- experiments/berlin-passage/random-300.json         |    1 +
- experiments/berlin-passage/results.json            |  467 +++
- experiments/berlin-passage/ros-layouts.json        |   20 +
- experiments/berlin-passage/ros-results.json        |   99 +
- experiments/berlin-passage/verify.py               |   49 +
- experiments/berlin-race-speed/README.md            |   65 +
- experiments/berlin-race-speed/evaluation.json      |    1 +
- experiments/berlin-race-speed/offline.py           |   63 +
- experiments/berlin-race-speed/paired-300.csv       |  301 ++
- experiments/berlin-race-speed/pilot.json           |    1 +
- experiments/berlin-race-speed/results.json         |  950 +++++
- experiments/berlin-race-speed/ros-layouts.json     |   77 +
- experiments/berlin-race-speed/ros_compare.py       |   97 +
- include/el/avoid_corridor.hpp                      |  401 +-
- include/el/core.hpp                                |    4 +
- include/el/dynamics.hpp                            |    6 +
- include/el/lap_plan.hpp                            |  114 +-
- include/el/map_paths.hpp                           |   19 +
- include/el/network.hpp                             |    2 +
- include/el/policy.hpp                              |    1 +
- include/el/race_speed.hpp                          |   32 +
- include/el/scan_localizer.hpp                      |  184 +
- include/el/section_router.hpp                      |  316 +-
- models/avoid-corridor-v2-wsp-highspeed-lead.pt     |  Bin 0 -> 759426 bytes
- models/unified-race-avoid-v2.pt                    |  Bin 0 -> 737754 bytes
- models/unified-race-avoid-v2.pt.training.json      |  317 ++
- runs/berlin-blind-300/audit.py                     |   43 +
- runs/berlin-blind-300/evaluate.py                  |   23 +
- runs/berlin-blind-300/layouts.json                 | 2702 +++++++++++++
- runs/berlin-blind-300/offline.csv                  |  301 ++
- runs/berlin-blind-300/offline_audit.py             |   50 +
- runs/berlin-blind-300/preregister.json             |   60 +
- runs/berlin-blind-300/report.py                    |   44 +
- runs/berlin-blind-300/ros.py                       |   31 +
- runs/berlin-brake-merge/ros.py                     |   14 +-
- runs/berlin-control-timing/sensor_check.py         |    2 +-
- runs/berlin-corridor-diagnosis/RESULTS.md          |   28 +
- runs/berlin-corridor-diagnosis/audit.py            |   61 +
- runs/berlin-corridor-diagnosis/compare.py          |   66 +
- runs/berlin-corridor-diagnosis/diagnosis.json      |  218 ++
- .../berlin-corridor-diagnosis/entry-comparison.png |  Bin 0 -> 143699 bytes
- runs/berlin-corridor-diagnosis/plot.py             |   42 +
- runs/berlin-corridor-diagnosis/results.json        | 1509 ++++++++
- runs/berlin-corridor-diagnosis/snapshots.py        |   47 +
- runs/berlin-corridor-diagnosis/watchdog.json       |    1 +
- .../watchdog/check-controller.log                  |    6 +
- runs/berlin-corridor-regressions/README.md         |   67 +
- runs/berlin-corridor-regressions/audit.py          |   75 +
- runs/berlin-corridor-regressions/build_old.py      |   18 +
- .../corridor-only-hashes.json                      |    9 +
- runs/berlin-corridor-regressions/diagnose.py       |   37 +
- runs/berlin-corridor-regressions/evaluate.py       |   22 +
- runs/berlin-corridor-regressions/failures.json     |  671 ++++
- .../final-100/summary.json                         |  767 ++++
- .../guarded-100/summary.json                       |  777 ++++
- .../guarded-hashes.json                            |    9 +
- runs/berlin-corridor-regressions/hashes.json       |    9 +
- .../old/el/avoid_corridor.hpp                      |  378 ++
- .../old/el/section_router.hpp                      |  194 +
- runs/berlin-corridor-regressions/plot.py           |   44 +
- runs/berlin-corridor-regressions/recovery.json     |   66 +
- .../berlin-corridor-regressions/ros-clearance.json |  102 +
- runs/berlin-corridor-regressions/ros.py            |   32 +
- runs/berlin-corridor-regressions/router-before.hpp |  199 +
- .../berlin-corridor-regressions/router-guarded.hpp |  222 ++
- runs/berlin-corridor-regressions/trajectories.png  |  Bin 0 -> 196307 bytes
- .../unwind-100/comparison.csv                      |  101 +
- .../unwind-100/summary.json                        |  800 ++++
- .../unwind-extra-9157059/summary.json              |  140 +
- runs/berlin-corridor-regressions/unwind.log        |   38 +
- runs/berlin-corridor-regressions/v87.hpp           |  403 ++
- runs/berlin-entry-preview/README.md                |   41 +
- runs/berlin-entry-preview/audit.py                 |   80 +
- runs/berlin-entry-preview/branches.py              |   60 +
- .../diagnostic/unchanged.jsonl                     |   48 +
- runs/berlin-entry-preview/paired-v3/outcomes.csv   |   76 +
- .../berlin-entry-preview/paired-v3/unchanged.jsonl |  596 +++
- runs/berlin-entry-preview/results.json             |  890 +++++
- runs/berlin-entry-preview/ros.py                   |    5 +
- runs/berlin-entry-preview/test-v3.log              |   29 +
- runs/berlin-forward-holdout-100/README.md          |   52 +
- runs/berlin-forward-holdout-100/audit.py           |   82 +
- runs/berlin-forward-holdout-100/confirmation.json  |  136 +
- runs/berlin-forward-holdout-100/hashes.json        |    8 +
- runs/berlin-forward-holdout-100/layouts.json       |  902 +++++
- runs/berlin-forward-holdout-100/odom.py            |   36 +
- runs/berlin-forward-holdout-100/offline.csv        |  101 +
- runs/berlin-forward-holdout-100/offline.py         |   51 +
- runs/berlin-forward-holdout-100/ros-results.json   | 1030 +++++
- runs/berlin-forward-holdout-100/ros.csv            |   18 +
- runs/berlin-forward-holdout-100/ros.py             |   53 +
- runs/berlin-forward-holdout-100/select_ros.py      |   56 +
- runs/berlin-forward-holdout-100/selection.json     |   24 +
- runs/berlin-forward-holdout/RESULTS.md             |   33 +
- runs/berlin-forward-holdout/random/layouts.json    |   38 +
- runs/berlin-forward-holdout/random_layouts.py      |   23 +
- runs/berlin-forward-holdout/report.py              |   83 +
- runs/berlin-forward-holdout/results.json           | 1485 +++++++
- runs/berlin-offline-39204/README.md                |   33 +
- runs/berlin-offline-39204/experiment.py            |  104 +
- runs/berlin-offline-39204/layout.json              |   25 +
- runs/berlin-offline-39204/verified/capture.json    |   37 +
- runs/berlin-offline-39204/verified/conditions.csv  |   76 +
- runs/berlin-offline-39204/verified/conditions.png  |  Bin 0 -> 66196 bytes
- runs/berlin-offline-39204/verified/summary.json    |   58 +
- runs/berlin-offline-39204/verified/sweep0.json     |  832 ++++
- runs/berlin-remaining-five/README.md               |   62 +
- runs/berlin-remaining-five/audit.py                |   76 +
- runs/berlin-remaining-five/baseline.hpp            |  413 ++
- runs/berlin-remaining-five/check_restore.py        |   24 +
- runs/berlin-remaining-five/compare.py              |   48 +
- runs/berlin-remaining-five/diagnose.py             |   47 +
- runs/berlin-remaining-five/diagnosis.json          |  862 +++++
- runs/berlin-remaining-five/entry-grids.png         |  Bin 0 -> 230804 bytes
- runs/berlin-remaining-five/evaluate.py             |   23 +
- .../berlin-remaining-five/final-100/comparison.csv |  101 +
- runs/berlin-remaining-five/final-100/summary.json  | 1067 +++++
- runs/berlin-remaining-five/final-hashes.json       |   12 +
- runs/berlin-remaining-five/geometry.json           |  157 +
- runs/berlin-remaining-five/geometry.py             |   38 +
- .../berlin-remaining-five/horizon-100/summary.json | 1033 +++++
- runs/berlin-remaining-five/horizon-hashes.json     |    9 +
- runs/berlin-remaining-five/report.py               |   67 +
- runs/berlin-remaining-five/ros.py                  |   32 +
- runs/berlin-remaining-five/timing.json             |   98 +
- runs/berlin-remaining-five/timing.py               |   19 +
- runs/berlin-ros-counterfactual/README.md           |   40 +
- runs/berlin-ros-counterfactual/audit.py            |   41 +
- runs/berlin-ros-counterfactual/brake-variants.json | 1978 ++++++++++
- runs/berlin-ros-counterfactual/brake_variants.py   |   39 +
- .../braking-geometry.json                          |  226 ++
- runs/berlin-ros-counterfactual/build.py            |   25 +
- runs/berlin-ros-counterfactual/comparison.png      |  Bin 0 -> 160551 bytes
- runs/berlin-ros-counterfactual/figure.py           |   25 +
- runs/berlin-ros-counterfactual/fit.cpp             |   50 +
- runs/berlin-ros-counterfactual/forks.csv           |   25 +
- runs/berlin-ros-counterfactual/geometry.py         |   34 +
- runs/berlin-ros-counterfactual/prepare.py          |   66 +
- .../recorded-brake-beams.json                      |  405 ++
- runs/berlin-ros-counterfactual/recorded_beams.py   |   24 +
- runs/berlin-ros-counterfactual/render.py           |   36 +
- runs/berlin-ros-counterfactual/replay.cpp          |  139 +
- runs/berlin-ros-counterfactual/reproduce.sh        |   37 +
- runs/berlin-ros-counterfactual/spatial.csv         | 4084 ++++++++++++++++++++
- runs/berlin-ros-counterfactual/summary.json        |  608 +++
- runs/berlin-scout-speed-plan/README.md             |   16 +
- runs/berlin-scout-speed-plan/branch.py             |   24 +
- runs/berlin-scout-speed-plan/branch_clearance.py   |   19 +
- runs/berlin-scout-speed-plan/estimate_from_log.py  |   26 +
- runs/berlin-scout-speed-plan/layouts.json          |    1 +
- runs/berlin-scout-speed-plan/sweep.py              |   27 +
- runs/berlin-seed-repair/RESULTS.md                 |   49 +
- runs/berlin-seed-repair/audit.py                   |   67 +
- runs/berlin-seed-repair/blocked-control.json       |    1 +
- runs/berlin-seed-repair/controller.sha256          |    1 +
- runs/berlin-seed-repair/diagnose.py                |  153 +
- runs/berlin-seed-repair/diagnosis.json             |   58 +
- runs/berlin-seed-repair/lattice.py                 |   43 +
- runs/berlin-seed-repair/refined-build.log          |   30 +
- runs/berlin-seed-repair/report.py                  |   41 +
- runs/berlin-seed-repair/results.json               | 1986 ++++++++++
- runs/berlin-seed-repair/run.py                     |    9 +
- .../snapshots/39103/comparison.png                 |  Bin 0 -> 106352 bytes
- .../snapshots/39104/comparison.png                 |  Bin 0 -> 103196 bytes
- runs/berlin-sensor-only/README.md                  |   57 +
- runs/berlin-sensor-only/all-tests.log              |   36 +
- runs/berlin-sensor-only/check_restore.py           |   24 +
- runs/berlin-sensor-only/check_sensor_timeout.py    |   89 +
- runs/berlin-sensor-only/evaluate.py                |   23 +
- runs/berlin-sensor-only/evaluate_frozen.py         |   23 +
- runs/berlin-sensor-only/evaluation-records.tar.gz  |  Bin 0 -> 35286793 bytes
- runs/berlin-sensor-only/judge-tests.log            |    5 +
- runs/berlin-sensor-only/localizer-test.log         |   70 +
- runs/berlin-sensor-only/offline.csv                |  301 ++
- runs/berlin-sensor-only/policy-comparison.csv      |    6 +
- runs/berlin-sensor-only/provenance.json            |   40 +
- runs/berlin-sensor-only/race-only-test.json        |   18 +
- runs/berlin-sensor-only/race-only/summary.json     |   66 +
- runs/berlin-sensor-only/ros-node-info.txt          |   24 +
- .../ros-offline-disagreement.json                  |   34 +
- runs/berlin-sensor-only/ros.csv                    |   61 +
- runs/berlin-sensor-only/ros_trials.py              |   58 +
- runs/berlin-sensor-only/single-network-cases.json  |  131 +
- runs/berlin-sensor-only/summarize.py               |  127 +
- runs/berlin-sensor-only/summary.json               |   36 +
- runs/berlin-sensor-only/watchdog-final/report.json |    5 +
- runs/berlin-sync-braking/README.md                 |   59 +
- runs/berlin-sync-braking/audit-v1.log              |    3 +
- runs/berlin-sync-braking/audit.py                  |   86 +
- runs/berlin-sync-braking/brake-fit.json            |    1 +
- runs/berlin-sync-braking/brake.json                |    1 +
- runs/berlin-sync-braking/build.py                  |   25 +
- runs/berlin-sync-braking/campaign.py               |   66 +
- runs/berlin-sync-braking/comparison-v1.csv         |  101 +
- runs/berlin-sync-braking/failed-fit.json           |    1 +
- runs/berlin-sync-braking/failed.json               |    1 +
- runs/berlin-sync-braking/hashes.json               |    9 +
- runs/berlin-sync-braking/regression.log            |   26 +
- runs/berlin-sync-braking/render.py                 |   36 +
- runs/berlin-sync-braking/replay-summary.csv        |   11 +
- runs/berlin-sync-braking/replay.cpp                |  139 +
- runs/berlin-sync-braking/replay_cases.sh           |   15 +
- runs/berlin-sync-braking/summary-v1.json           |  438 +++
- scripts/local_gym_bridge.py                        |   73 +
- scripts/run_sim.sh                                 |    4 +-
- scripts/score_drive.py                             |  128 +
- scripts/smoke.sh                                   |   41 +-
- src/core.cpp                                       |   28 +-
- src/eval_avoid.cpp                                 |  437 ++-
- src/eval_race.cpp                                  |   24 +-
- src/inspect.cpp                                    |   10 +-
- src/node.cpp                                       |  142 +-
- src/offline_gym_state.py                           |   58 +
- src/offline_snapshot.hpp                           |  109 +
- src/policy.cpp                                     |    5 +-
- tests/fixtures/corridor/distributed/frame.json     |    1 +
- tests/fixtures/corridor/distributed/map.png        |  Bin 0 -> 4582 bytes
- tests/fixtures/corridor/distributed/map.yaml       |    9 +
- tests/fixtures/corridor/original/frame.json        |    1 +
- tests/fixtures/corridor/original/map.png           |  Bin 0 -> 4618 bytes
- tests/fixtures/corridor/original/map.yaml          |    9 +
- tests/fixtures/corridor/random-4135410/frame.json  |   11 +
- tests/fixtures/corridor/random-4135410/map.png     |  Bin 0 -> 4570 bytes
- tests/fixtures/corridor/random-4135410/map.yaml    |    9 +
- tests/fixtures/corridor/random-6695374/frame.json  |   11 +
- tests/fixtures/corridor/random-6695374/map.png     |  Bin 0 -> 4542 bytes
- tests/fixtures/corridor/random-6695374/map.yaml    |    9 +
- tests/fixtures/corridor/random-9157059/frame.json  |   11 +
- tests/fixtures/corridor/random-9157059/map.png     |  Bin 0 -> 4615 bytes
- tests/fixtures/corridor/random-9157059/map.yaml    |    9 +
- tests/fixtures/corridor/random-9285660/frame.json  |   11 +
- tests/fixtures/corridor/random-9285660/map.png     |  Bin 0 -> 4564 bytes
- tests/fixtures/corridor/random-9285660/map.yaml    |    9 +
- tests/fixtures/corridor/seed39103/frame.json       |    1 +
- tests/fixtures/corridor/seed39103/map.png          |  Bin 0 -> 4623 bytes
- tests/fixtures/corridor/seed39103/map.yaml         |    9 +
- tests/fixtures/corridor/seed39104/frame.json       |    1 +
- tests/fixtures/corridor/seed39104/map.png          |  Bin 0 -> 4600 bytes
- tests/fixtures/corridor/seed39104/map.yaml         |    9 +
- tests/scan_localizer_test.cpp                      |   96 +
- tests/test_score_drive.py                          |   93 +
- tests/tests.cpp                                    |   72 +
- tools/make_avoid_highspeed_wsp.py                  |   95 +
- tools/replay_corridor.cpp                          |   23 +
- 280 files changed, 50131 insertions(+), 288 deletions(-)
-24640d90aea1d3af659398bed5f9166868a4adbb
-2026-11-23T23:46:15+09:00 | pineapple4566 <nyko2006@gmail.com>
-Refresh contribution history through the Berlin evaluation release
-
-
- git_commit_history.txt | 826 +++++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 826 insertions(+)
-412054ded631ea82d022ceff62f37be693d87f73
-2026-11-23T23:50:04+09:00 | pineapple4566 <nyko2006@gmail.com>
-Document pre-speedup 300-layout endurance baseline and stop causes
-
-
- README.md                              |  2 ++
- experiments/berlin-endurance/README.md | 23 +++++++++++++++++++++++
- 2 files changed, 25 insertions(+)
-87db46e7130ab539021e020f25ae2bcab80ea339
-2026-11-23T23:57:02+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-Update README.md
-
-
- README.md | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-23fa88608d98198f4bc22172c279503e58efd153
-2026-11-24T15:14:13+09:00 | KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
-docs: add high-speed Avoid TLN control authority hypothesis
-
-
- README.md | 40 ++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 40 insertions(+)
-14dd4649d65c38213634696fd71617ae0c6e861a
-2026-11-25T19:36:33+09:00 | pineapple4566 <nyko2006@gmail.com>
-Package the Berlin v1.5 router, checkpoints and reproducible CPU evaluations
-
-
- .gitignore                                         |    2 +
- CMakeLists.txt                                     |   91 +-
- README.md                                          |   41 +
- SECTION_ROUTER.md                                  |   27 +
- compose.yaml                                       |   11 +
- docker/simulator/README.md                         |    3 +
- docker/simulator/config/sim.yaml                   |   26 +
- docker/simulator/config/sim_params.yaml            |   18 +
- docker/simulator/f110_gym/LICENSE                  |   21 +
- docker/simulator/f110_gym/__init__.py              |    5 +
- docker/simulator/f110_gym/envs/__init__.py         |    5 +
- docker/simulator/f110_gym/envs/base_classes.py     |  681 +++++
- docker/simulator/f110_gym/envs/collision_models.py |  339 +++
- docker/simulator/f110_gym/envs/dynamic_models.py   |  426 +++
- docker/simulator/f110_gym/envs/f110_env.py         |  408 +++
- docker/simulator/f110_gym/envs/laser_models.py     |  654 +++++
- docker/simulator/f110_gym/envs/rendering.py        |  336 +++
- docker/simulator/f1tenth_gym_ros/LICENSE           |   21 +
- docker/simulator/f1tenth_gym_ros/__init__.py       |    0
- docker/simulator/f1tenth_gym_ros/gym_bridge.py     |  653 +++++
- docker/simulator/f1tenth_gym_ros/map_selection.py  |   29 +
- docker/v1.5.Dockerfile                             |   33 +
- docker/v1.5.Dockerfile.dockerignore                |   17 +
- .../superpowers/plans/2026-11-24-berlin-laptime.md |   44 +
- .../berlin-endurance/avoid-guide-comparison.md     |   96 +
- .../berlin-endurance/berlin-verified-pace.md       |   40 +
- experiments/berlin-endurance/entry-candidates.md   |   83 +
- experiments/berlin-endurance/shared-scout-route.md |   50 +
- experiments/berlin-endurance/v1.5/case-results.csv |  433 +++
- experiments/berlin-endurance/v1.5/cases.json       | 2330 +++++++++++++++++
- .../berlin-endurance/v1.5/entry-results.json       |  474 ++++
- experiments/berlin-endurance/v1.5/paired-pass.csv  | 2752 ++++++++++++++++++++
- experiments/berlin-endurance/v1.5/replays.json     |   17 +
- experiments/berlin-endurance/v1.5/ros-cases.json   |   16 +
- experiments/berlin-endurance/v1.5/ros-results.json |  116 +
- .../berlin-endurance/v1.5/ros-selection.json       |   13 +
- .../berlin-endurance/v1.5/same-state-results.json  |  254 ++
- experiments/berlin-endurance/v1.5/suites.json      |   60 +
- include/el/avoid_corridor.hpp                      |  216 +-
- include/el/control_timing.hpp                      |    3 +
- include/el/core.hpp                                |   14 +-
- include/el/lap_plan.hpp                            |  184 +-
- include/el/map_paths.hpp                           |   26 +
- include/el/race_speed.hpp                          |   19 +
- include/el/scan_localizer.hpp                      |    8 +-
- include/el/section_router.hpp                      |  247 +-
- models/v1.5/SHA256SUMS                             |    2 +
- models/v1.5/avoid.pt                               |  Bin 0 -> 736250 bytes
- models/v1.5/race.pt                                |  Bin 0 -> 785300 bytes
- scripts/berlin_v15.py                              |  134 +
- scripts/compare_berlin_v15.py                      |   95 +
- scripts/local_gym_bridge.py                        |    8 +
- scripts/run_sim.sh                                 |    7 +-
- scripts/score_drive.py                             |    5 +-
- scripts/smoke.sh                                   |   26 +-
- scripts/warm_berlin_sim.py                         |   28 +
- src/core.cpp                                       |    8 -
- src/eval_avoid.cpp                                 |  145 +-
- src/node.cpp                                       |   20 +-
- src/offline_snapshot.hpp                           |   22 +
- src/scenario.cpp                                   |    5 +-
- src/teacher_unavailable.cpp                        |   13 +
- tests/test_score_drive.py                          |   12 +
- tests/tests.cpp                                    |  115 +
- 64 files changed, 11879 insertions(+), 108 deletions(-)
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
