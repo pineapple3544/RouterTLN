@@ -364,12 +364,13 @@ using SeenBoxes=std::vector<SeenBox>;
 // Seed a fit only from foreground returns in the live occupancy map. Work
 // in the LiDAR frame until the silhouette and size have been measured.
 // Missing or occluded faces keep raw occupancy and cannot shrink a track.
-void update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView raw,float range_limit){
+bool update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView raw,float range_limit){
   const auto& car=scan.pose;
   boxes.erase(std::remove_if(boxes.begin(),boxes.end(),[&](const SeenBox& b){
     return scan.stamp-b.stamp>1.4;
   }),boxes.end());
-  if(!raw.ranges || raw.count<beams)return;
+  if(!raw.ranges || raw.count<beams)return false;
+  bool acquired=false;
   const float cs=cosf(car.yaw),sn=sinf(car.yaw);
   const float sx=car.x+.27f*cs,sy=car.y+.27f*sn;
   int first=-1,last=-1;
@@ -393,7 +394,7 @@ void update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView r
     }
     if(closest==boxes.end()){
       fit.stamp=scan.stamp;
-      boxes.push_back({fit});
+      boxes.push_back({fit});acquired=true;
       return;
     }
     auto& b=*closest;
@@ -420,6 +421,7 @@ void update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView r
     last=i;prev_x=x;prev_y=y;
   }
   finish();
+  return acquired;
 }
 
 struct LocalPass {
@@ -1430,7 +1432,7 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   const auto& envelope=out.envelope;
   if(tracker_only)cap=envelope.command_cap;
   const float range_limit=tracker_only?fminf(scan.range_max,envelope.spacing*(points-1)):4.8f;
-  update_boxes(a.boxes,m,scan,raw,range_limit);
+  const bool acquired_box=update_boxes(a.boxes,m,scan,raw,range_limit);
   // The outside approach is a setup line. Once an obstacle is measured in
   // a sharp turn, evaluate the bypass and exit in the original course frame:
   // the setup shift cannot redefine the obstacle station or the exit tangent.
@@ -1547,7 +1549,12 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
                             .72f*Vehicle{}.mu*9.81f-a.cfg.lateral_accel));
   }
   const float request_period=tracker_only?envelope.period:a.cfg.request_period;
-  if(a.last_request<0||now-a.last_request>=request_period){
+  // A new face can change the reachable side before the next periodic
+  // request. Refresh the measured gates on this scan in a tight bend.
+  const bool evaluate_pair=tracker_only && a.cfg.same_side_pairs &&
+                           (corner_gate || a.chicane.awaiting_exit(scan.stamp));
+  if(a.last_request<0 || now-a.last_request>=request_period ||
+     (acquired_box && tight_pass && evaluate_pair)){
     auto req=std::make_unique<Request>();req->frame=frame;req->frame.slip=slip;
     req->generation=++a.generation;req->epoch=a.epoch;req->timestamp=now;req->optional_budget_ms=a.cfg.optional_budget_ms;
     req->request_period=request_period;
@@ -1608,7 +1615,7 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
         if(box.side)bias+=.7f*box.side;
         if(bias)req->pass_preferences.push_back({box.x,box.y,tx,ty,bias});
       }
-      if(tracker_only && a.cfg.same_side_pairs && corner_gate)
+      if(evaluate_pair)
         a.chicane.observe(req->frame,req->measured_blocks,scan.stamp);
       // Reserve only the supported core. The measured surfaces and the
       // extrusion into unknown space above already constrain the boundary.
