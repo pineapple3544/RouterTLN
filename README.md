@@ -22,6 +22,18 @@ bash upgrade.sh
 
 기본 주행은 공식 `/scan`을 그대로 사용한다. 자체 노이즈는 벤치마크에서만 추가한다. 매 랩이 끝날 때 해당 랩타임과 충돌 수를 출력하고, 주행 종료 후 `Best lap`에 채점 세션의 최단 랩 번호와 시간을 표시한다. 이전 이미지는 자동 백업한다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
 
+## 강의 3D 차량 모델로 주행하기
+
+위의 `misys:final_demo` 이미지가 설치된 PC에서 실행한다. [강의 RViz 실행기](scripts/course_rviz/README.md)만 내려받아 강의 차량 모델과 Berlin 지도를 표시한다. 차량과 장애물은 LiDAR 추정값으로 표시한다. 실행할 때마다 컨테이너 안에서 플러그인을 오프라인으로 빌드한다.
+
+```bash
+git -c advice.detachedHead=false clone --depth 1 -b berlin-3d https://github.com/pineapple3544/RouterTLN.git ~/berlin-3d &&
+cd ~/berlin-3d &&
+bash run.sh 5 2026
+```
+
+다음부터는 `cd ~/berlin-3d && bash run.sh 5 2026`을 사용한다. 왼쪽 아래 **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 차량이 해당 구간을 지날 때 가까이 볼 수 있다.
+
 ## 오프라인 실행
 
 [설치 폴더](https://github.com/pineapple3544/RouterTLN/tree/main/offline)에는 강의에서 배포한 설정과 채점 파일 5개, 제어기, Git 이력, 주행 영상이 들어 있다. [단독 설치 파일](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)은 원본 컨테이너 안에서 재설치할 때 사용한다. 발표 PDF는 나중에 추가한다.
