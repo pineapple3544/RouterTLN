@@ -233,7 +233,7 @@ def export(root, verify):
         tables.append(('attempts', include_attempts(root, rows)))
     for name, data in tables:
         stream = io.StringIO(newline='')
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
+        writer = csv.DictWriter(stream, fieldnames=list(data[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(data)
         path = root/f'{name}.csv'

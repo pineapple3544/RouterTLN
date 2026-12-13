@@ -67,6 +67,26 @@ class RetryTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     list(report.attempts_for(dict(self.second, first_attempt=dict(self.first, **change))))
 
+    def test_export_uses_the_attempt_columns_and_round_trips(self):
+        for mode in panel.MODES:
+            d = self.root/mode
+            d.mkdir()
+            (d/'deployment.json').write_text('{}')
+        (self.root/'settings.json').write_text('{}')
+        info = dict(obstacle_size_source='noisy_lidar_silhouette', controller_model=None, files={})
+        summary = [dict(mode='regular', stage=10, requested_obstacles=3)]
+        audit = [dict(attempt=1, clean_laps=2), dict(attempt=2, clean_laps=10)]
+        with patch.object(report.stress, 'read', return_value=info), \
+             patch.object(report, 'panel_records', return_value=summary), \
+             patch.object(report, 'check_deployment'), \
+             patch.object(report, 'include_attempts', return_value=audit):
+            report.export(self.root, False)
+            self.assertEqual((self.root/'attempts.csv').read_text(), 'attempt,clean_laps\n1,2\n2,10\n')
+            report.export(self.root, True)
+            (self.root/'attempts.csv').write_text('only successful trials')
+            with self.assertRaisesRegex(ValueError, 'Changed summary'):
+                report.export(self.root, True)
+
     def test_first_rate_and_selection(self):
         entry = dict(mode='official', stage=10, requested_obstacles=3)
         trials = [dict(self.second, seed=i) for i in range(9)]
