@@ -63,7 +63,15 @@ bash run.sh 5 2026
 
 마지막 숫자를 평가 시드로 바꾼다. 각 명령은 새 컨테이너 하나에서 주행하며 결과는 호스트의 `./results/` 아래로 복사된다. `RESULTS_DIR`로 저장 위치를 바꿀 수 있다. 예전 `misys:final_demo`가 있으면 빌드 스크립트가 이전 이미지 ID를 포함한 백업 태그를 붙인다. 새 이미지는 설치 검사에 통과한 뒤에만 최종 이름으로 등록된다.
 
-X11 또는 WSLg에 연결된 호스트에서 `bash run.sh 5 2026 --rviz`를 실행한다. 파란 차체와 화살표는 추정한 위치와 방향, 주황색 상자는 LiDAR에서 추정한 장애물, 분홍색 점은 노이즈가 있는 반사점이다. 정적 지도와 `/el/lidar_view`를 표시하며 시뮬레이터의 GT나 TF를 사용하지 않는다. 시야가 가려지면 장애물 표식이 잠시 사라질 수 있다.
+일반 실행과 `--rviz`는 공식 `/scan`을 그대로 사용한다. 공식 센서에 포함된 노이즈는 유지한다. 벤치마크 실행기 `lidar_panel.py`는 컨테이너에 `ROUTERTLN_PANEL=1`을 설정해 자체 노이즈를 추가한 `/evaluation/scan_noise`를 사용한다. 이 모드는 기록을 `/evidence`에 남긴다. 단일 벤치마크 예시는 다음과 같다.
+
+```bash
+docker run --rm --network none --pull=never --gpus all --init -e ROUTERTLN_PANEL=1 misys:final_demo 5 2026
+```
+
+일반 실행 시 시작 로그에 `official /scan`, 벤치마크에서는 `benchmark /evaluation/scan_noise`가 표시된다. `drive/observations.json`의 `lidar_noise`와 `noisy_scan_frames`는 팀이 추가한 노이즈만 집계한다.
+
+X11 또는 WSLg에 연결된 호스트에서 `bash run.sh 5 2026 --rviz`를 실행한다. 파란 차체와 화살표는 추정한 위치와 방향, 주황색 상자는 LiDAR에서 추정한 장애물, 분홍색 점은 LiDAR 반사점이다. 정적 지도와 `/el/lidar_view`를 표시하며 시뮬레이터의 GT나 TF를 사용하지 않는다. 시야가 가려지면 장애물 표식이 잠시 사라질 수 있다.
 
 ### 실습실의 Rootless Docker
 

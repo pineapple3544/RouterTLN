@@ -232,21 +232,31 @@ def session_score(race):
 
 
 # validate_lidar_graph 함수는 KN_Yeon 담당 (Git 이력 기준)
-def validate_lidar_graph(obs, *, require_display=False):
+def validate_lidar_graph(obs, *, require_display=False, noisy=True):
     """Reject a second drive source or any unexpected sensor/pose input."""
     if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
             or len(obs.get('ros_graph', ())) != 3):
         raise ValueError('Missing scan-only telemetry or graph samples')
+    # Older benchmark captures predate the mode field. Never infer the
+    # requested path from the recorded graph itself.
+    if obs.get('lidar_noise', True) is not noisy or (obs['noisy_scan_frames'] > 0) != noisy:
+        raise ValueError('Unexpected LiDAR noise mode')
     expected = {
-        'el_native_controller': {'/evaluation/scan_noise'},
-        'eval_lidar_noise': {'/scan'},
-        'external_trial_observer': {'/scan', '/drive', '/sim/lap_count', '/evaluation/scan_noise'},
+        'el_native_controller': {'/evaluation/scan_noise' if noisy else '/scan'},
+        'external_trial_observer': {'/scan', '/drive', '/sim/lap_count'},
     }
+    if noisy:
+        expected['eval_lidar_noise'] = {'/scan'}
+        expected['external_trial_observer'].add('/evaluation/scan_noise')
     for graph in obs['ros_graph']:
         if graph['drive_publishers'] != ['el_native_controller']:
             raise ValueError('Unexpected drive publisher')
-        if graph['scan_publishers'] != ['eval_lidar_noise']:
+        if graph['scan_publishers'] != (['eval_lidar_noise'] if noisy else []):
             raise ValueError('Unexpected noisy scan publisher')
+        if not noisy:
+            raw = graph.get('raw_scan_publishers', [])
+            if len(raw) != 1 or 'eval_lidar_noise' in raw or 'eval_lidar_noise' in graph:
+                raise ValueError('Expected a single official scan source')
         # Humble calls the process rviz2, but its graph node is usually
         # /rviz and TF is handled by a separate generated listener node.
         views = {'rviz', 'rviz2'} & graph.keys()

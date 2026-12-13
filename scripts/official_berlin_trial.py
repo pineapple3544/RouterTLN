@@ -149,6 +149,7 @@ def main():
                                   published=sorted(t for t,_ in pubs))
         snapshot["drive_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/drive"))
         snapshot["scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/evaluation/scan_noise"))
+        snapshot["raw_scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/scan"))
         graphs.append(snapshot)
 
     # collision 함수는 KN_Yeon 담당 (Git 이력 기준)
@@ -318,7 +319,7 @@ def main():
         observations = dict(reason=reason,first_drive_monotonic_s=first_drive,
             end_monotonic_s=now,elapsed_s=now-(first_drive or started),
             full_duration=args.full_duration,latency_window=args.latency_window,
-            noisy_scan_frames=len(noisy_seen),lap_events=laps,
+            lidar_noise=args.lidar_noise,noisy_scan_frames=len(noisy_seen),lap_events=laps,
             pose_source="scan_matching",ros_graph=graphs)
         if args.external_race_stack:
             (out/"sensor-arrivals.json").write_text(json.dumps(timing))

@@ -2,21 +2,25 @@
 
 Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지도로 위치와 장애물을 추정한다. 직선, 코너, 장애물 회피에 하나의 기하 기반 제어기를 사용한다. 평가용 빌드는 신경망을 불러오지 않는다.
 
-주행용 제어기는 노이즈를 적용한 LiDAR 스캔만 구독한다. 정적 Berlin 지도와 스캔을 맞춰 차량 위치를 추정하고, 장애물의 보이는 면과 외곽을 이용해 위치·방향·한 변 길이를 추정한다. 정사각형 단면을 가정하며 크기를 미리 지정하지 않는다. 공식 시뮬레이터와 채점기 내부 처리는 유지한다. 제어기, 기록기, RViz는 정답 위치·장애물 토픽과 시뮬레이터 TF를 읽지 않는다.
+제출 주행에서는 제어기가 공식 `/scan`을 그대로 구독한다. 자체 노이즈는 벤치마크에서만 추가한다. 정적 Berlin 지도와 스캔을 맞춰 차량 위치를 추정하고, 장애물의 보이는 면과 외곽을 이용해 위치·방향·한 변 길이를 추정한다. 정사각형 단면을 가정하며 크기를 미리 지정하지 않는다. 공식 시뮬레이터와 채점기 내부 처리는 유지한다. 제어기, 기록기, RViz는 정답 위치·장애물 토픽과 시뮬레이터 TF를 읽지 않는다.
 
 [주행 기록](experiments/berlin-official/lidar-only/README.md) · [설치와 실행](docker/final-demo/README.md) · [크기 추정 코드](include/el/lidar_box.hpp) · [검증 절차](experiments/berlin-official/lidar_panel.py)
 
 ## 실습실의 기존 이미지 업데이트
 
-이전 `misys:final_demo` 이미지(소스 `74b2b264`, `e6e56d464` 또는 `a131254b0`, 발표 PDF 미포함)를 사용 중이라면 실습실 호스트에서 아래 명령을 실행한다. 첫 줄에서 [업데이트 파일](upgrade/README.md)만 내려받는다. 강의 원본 이미지가 없어도 된다.
+실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
+
+인터넷 연결이 가능할 때 아래 명령으로 업데이트 폴더만 받는다. 다운로드 후 빌드와 주행은 오프라인에서 가능하다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 -b berlin-pose-c041c9d https://github.com/pineapple3544/RouterTLN.git ~/berlin-pose-c041c9d &&
-cd ~/berlin-pose-c041c9d &&
+git -c advice.detachedHead=false clone --depth 1 --branch berlin-scan-f158620 https://github.com/pineapple3544/RouterTLN.git ~/berlin-scan-f158620 &&
+cd ~/berlin-scan-f158620 &&
 bash upgrade.sh
 ```
 
-매 랩이 끝날 때 해당 랩타임과 충돌 수를 출력하고, 주행 종료 후 `Best lap`에 채점 세션의 최단 랩 번호와 시간을 표시한다. 이전 이미지는 자동 백업한다. 새 이미지의 검증이 끝나면 같은 폴더에서 `bash run.sh 5 2026 --rviz`로 주행할 수 있다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
+이미 이 버전의 폴더를 받았다면 `cd ~/berlin-scan-f158620 && bash upgrade.sh`로 설치를 재시도하거나 검사한다. 새 이미지에서 `bash run.sh 5 2026 --rviz`를 실행하면 `LiDAR · official /scan`이 출력된다. 화면 없이 실행하려면 `--rviz`를 생략한다. 한 번에 한 조건만 실행한다.
+
+기본 주행은 공식 `/scan`을 그대로 사용한다. 자체 노이즈는 벤치마크에서만 추가한다. 매 랩이 끝날 때 해당 랩타임과 충돌 수를 출력하고, 주행 종료 후 `Best lap`에 채점 세션의 최단 랩 번호와 시간을 표시한다. 이전 이미지는 자동 백업한다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
 
 ## 오프라인 실행
 
@@ -41,7 +45,7 @@ bash run.sh 3 2026
 bash run.sh 5 2026
 ```
 
-주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager, 노이즈 노드와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
+주행 한 번마다 새 컨테이너 한 개에서 시뮬레이터, 공식 race_manager와 제어기를 실행한다. X11 또는 WSLg에서 화면을 보려면 `bash run.sh 5 2026 --rviz`처럼 실행한다. 결과는 `./results`에 저장한다. [설치와 재빌드, 발표 PDF 추가 절차](docker/final-demo/README.md)와 [컨테이너 내부 명령](docker/final-demo/HOME.md)을 참고한다.
 
 화면에서는 파란 차체와 화살표가 추정 위치와 방향, 주황색 상자가 추정 장애물, 분홍색 점이 LiDAR 반사점을 나타낸다. [Rootless Docker에서 화면 실행하기](docker/final-demo/README.md)
 
