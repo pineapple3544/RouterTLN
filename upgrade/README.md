@@ -1,0 +1,46 @@
+# Berlin LiDAR 버전으로 업데이트
+
+실습실에 있는 `misys:final_demo` 이미지(기존 ID `d0c8a8bf0d4f`, 소스 `74b2b264`)를 갱신한다. Linux x86-64 호스트에서 이전 이미지가 보이는 사용자 계정과 Docker 환경을 그대로 사용한다. 별도 강의 이미지 `misys:forza_full`은 필요 없다.
+
+## 설치
+
+진행 중인 주행을 마치고 아래 명령을 실행한다. 첫 줄에서 업데이트 폴더만 GitHub에서 내려받는다. 설치와 주행은 오프라인에서도 가능하다.
+
+```bash
+git -c advice.detachedHead=false clone --depth 1 -b berlin-upgrade-e6e56d464 https://github.com/pineapple3544/RouterTLN.git ~/berlin-update-e6e56d464 &&
+cd ~/berlin-update-e6e56d464 &&
+bash upgrade.sh
+```
+
+이미 [업데이트 폴더](https://github.com/pineapple3544/RouterTLN/tree/main/upgrade)를 받았다면 그 안에서 `bash upgrade.sh`만 실행한다. [GitHub 압축 파일](https://github.com/pineapple3544/RouterTLN/archive/refs/tags/berlin-upgrade-e6e56d464.tar.gz)을 다른 PC에서 받아 옮겨도 된다. 압축을 푼 폴더에서 `SHA256SUMS`와 `upgrade.sh`를 확인한다. 설치 상태는 다음 명령으로 확인할 수 있다.
+
+```bash
+docker run --rm --network none --pull=never misys:final_demo --check
+```
+
+업데이트 도구는 구성 파일의 SHA-256과 기존 이미지의 레이어 목록을 대조한다. 구버전은 `misys:final_demo-backup-d0c8a8bf0d4f`로 보존한다. 별도의 빌드에서만 이전 프로그램을 교체한다. 새 이미지가 제어기, 소스와 Git 이력, 영상, 강의 원본 파일 5개 검증을 모두 통과하면 `misys:final_demo` 태그를 새 이미지로 옮긴다. 기존 컨테이너는 그대로 유지되며 다음 주행부터 새 컨테이너를 사용한다. 재실행하면 이미 설치한 버전을 확인한다.
+
+- 성공하면 `Verified e6e56d464...`와 `Ready`가 출력된다. 이미 설치했다면 `already has this verified release`가 출력된다.
+- `Missing submission media: final_presentation.pdf`는 나중에 넣을 발표 PDF 안내다. 주행에 필요한 파일은 설치되어 있다.
+- 직접 빌드하므로 전체 이미지 파일을 불러온 경우와 Docker 이미지 ID가 달라진다. 제어기 SHA-256은 `d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6`이다.
+- 이미지가 다르면 덮어쓰지 않고 중단한다. 이때는 전체 이미지 폴더의 `bash load.sh`를 쓴다. 강의 원본 이미지가 있다면 별도 배포한 `offline` 폴더에서 `bash build.sh`로 빌드할 수도 있다.
+- 백업을 보관하려면 Docker 이미지 정리 시 백업 태그도 유지한다.
+
+## 주행
+
+설치를 진행한 폴더에서 한 줄씩 실행한다. 2026은 예시 시드다. 실행할 때마다 네트워크를 차단한 컨테이너에서 최대 180초 또는 10랩까지 주행하고 결과를 이 폴더의 `results` 아래에 저장한다. 화면 주행은 X11 또는 XWayland와 xauth가 있는 Ubuntu 데스크톱 터미널에서 실행한다. 화면이 필요 없으면 `--rviz`를 뺀다.
+
+```bash
+bash run.sh 1 2026 --rviz
+bash run.sh 3 2026 --rviz
+bash run.sh 5 2026 --rviz
+```
+
+## 이전 버전으로 복구
+
+업데이트 때 출력된 백업 태그가 아래 예시와 같은 경우 다음 명령을 쓴다. 출력된 백업 태그가 다르면 그 이름을 사용한다.
+
+```bash
+docker tag misys:final_demo-backup-d0c8a8bf0d4f misys:final_demo
+docker run --rm --network none --pull=never misys:final_demo --check
+```

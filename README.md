@@ -6,6 +6,18 @@ Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지
 
 [주행 기록](experiments/berlin-official/lidar-only/README.md) · [설치와 실행](docker/final-demo/README.md) · [크기 추정 코드](include/el/lidar_box.hpp) · [검증 절차](experiments/berlin-official/lidar_panel.py)
 
+## 실습실의 기존 이미지 업데이트
+
+기존 `misys:final_demo` 이미지 ID가 `d0c8a8bf0d4f`라면 실습실 호스트에서 아래 명령을 실행한다. 첫 줄에서 [업데이트 파일](upgrade/README.md)만 내려받는다. 강의 원본 이미지가 없어도 된다.
+
+```bash
+git -c advice.detachedHead=false clone --depth 1 -b berlin-upgrade-e6e56d464 https://github.com/pineapple3544/RouterTLN.git ~/berlin-update-e6e56d464 &&
+cd ~/berlin-update-e6e56d464 &&
+bash upgrade.sh
+```
+
+이전 이미지는 자동 백업한다. 새 이미지의 검증이 끝나면 같은 폴더에서 `bash run.sh 5 2026 --rviz`로 주행할 수 있다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
+
 ## 오프라인 실행
 
 [설치 폴더](https://github.com/pineapple3544/RouterTLN/tree/main/offline)에는 강의에서 배포한 설정과 채점 파일 5개, 제어기, Git 이력, 주행 영상이 들어 있다. [단독 설치 파일](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)은 원본 컨테이너 안에서 재설치할 때 사용한다. 발표 PDF는 나중에 추가한다.
