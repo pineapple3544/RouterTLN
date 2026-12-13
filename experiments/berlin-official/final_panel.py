@@ -195,7 +195,7 @@ def session_score(race):
     return clean, best
 
 
-def validate_lidar_graph(obs):
+def validate_lidar_graph(obs, *, require_display=False):
     """Reject a second drive source or any unexpected sensor/pose input."""
     if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
             or len(obs.get('ros_graph', ())) != 3):
@@ -210,12 +210,25 @@ def validate_lidar_graph(obs):
             raise ValueError('Unexpected drive publisher')
         if graph['scan_publishers'] != ['eval_lidar_noise']:
             raise ValueError('Unexpected noisy scan publisher')
-        if 'rviz2' in graph:
-            display = set(graph['rviz2']['subscribed'])
-            if ('/el/lidar_view' not in display or '/map' not in display
-                    or display & {'/tf', '/tf_static', '/sim/obstacles/markers',
-                                  '/sim/obstacles', '/car_state/odom_GT', '/car_state/pose_GT'}):
+        # Humble calls the process rviz2, but its graph node is usually
+        # /rviz and TF is handled by a separate generated listener node.
+        views = {'rviz', 'rviz2'} & graph.keys()
+        listeners = [k for k in graph if k.startswith('transform_listener_impl_')]
+        if require_display or views or listeners:
+            if len(views) != 1 or not listeners:
+                raise ValueError('Missing display or TF listener provenance')
+            display = set(graph[next(iter(views))]['subscribed'])
+            required = {'/el/lidar_view', '/map'}
+            if not required <= display <= required | {'/map_updates', '/parameter_events'}:
                 raise ValueError('Unexpected RViz inputs')
+            for listener in listeners:
+                channels = set(graph[listener]['subscribed']) - {'/parameter_events'}
+                if channels != {'/el/display_tf', '/el/display_tf_static'}:
+                    raise ValueError('Unexpected RViz TF listener')
+            if graph.get('display_publishers') != {
+                    '/map': ['map_server'], '/el/lidar_view': ['el_native_controller'],
+                    '/el/display_tf': [], '/el/display_tf_static': []}:
+                raise ValueError('Unexpected RViz data source')
         for node, inputs in expected.items():
             if set(graph[node]['subscribed']) - {'/parameter_events'} != inputs:
                 raise ValueError(f'Unexpected inputs on {node}')

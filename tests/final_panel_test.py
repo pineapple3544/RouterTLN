@@ -13,16 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'experiments/berlin-official'))
 import final_panel as panel
 import final_timing
-
-
-def scan_observations():
-    return dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
-                noisy_scan_frames=20, reason='ten_laps', pose_source='scan_matching',
-                ros_graph=[dict(drive_publishers=['el_native_controller'],scan_publishers=['eval_lidar_noise'],
-                    external_trial_observer=dict(subscribed=['/drive','/sim/lap_count','/scan','/evaluation/scan_noise']),
-                    eval_lidar_noise=dict(subscribed=['/scan']),
-                    el_native_controller=dict(subscribed=['/evaluation/scan_noise','/parameter_events']))
-                    for _ in range(3)])
+from berlin_graph_fixture import scan_observations, display_observations
 
 
 def passing_rows(n):
@@ -365,12 +356,19 @@ class FinalPanel(unittest.TestCase):
                 changed['ros_graph'][1][name]['subscribed'].append(topic)
                 with self.assertRaises(ValueError):
                     panel.validate_lidar_graph(changed)
-        for display in obs['ros_graph']:
-            display['rviz2'] = dict(subscribed=['/el/lidar_view', '/map', '/el/display_tf'])
-        panel.validate_lidar_graph(obs)
-        obs['ros_graph'][0]['rviz2']['subscribed'].append('/tf')
         with self.assertRaises(ValueError):
-            panel.validate_lidar_graph(obs)
+            panel.validate_lidar_graph(obs, require_display=True)
+        for name in ('rviz', 'rviz2'):
+            obs = display_observations(name)
+            panel.validate_lidar_graph(obs, require_display=True)
+            for node in (name, 'transform_listener_impl_1'):
+                changed = display_observations(name)
+                changed['ros_graph'][0][node]['subscribed'].append('/tf')
+                with self.assertRaises(ValueError):
+                    panel.validate_lidar_graph(changed)
+            obs['ros_graph'][0]['display_publishers']['/el/display_tf'].append('bridge')
+            with self.assertRaises(ValueError):
+                panel.validate_lidar_graph(obs)
         obs = scan_observations()
         obs['ros_graph'][2]['drive_publishers'].append('foreign')
         with self.assertRaises(ValueError):

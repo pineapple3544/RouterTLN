@@ -103,6 +103,8 @@ def run(count, seed, rviz):
     observed = json.loads((out/'drive/observations.json').read_text())
     if not observed['noisy_scan_frames'] or race['seed'] != seed:
         raise RuntimeError('Missing perturbed LiDAR or unexpected seed')
+    if observed['reason'] == 'ten_laps':
+        panel.validate_lidar_graph(observed, require_display=rviz)
     _, session = panel.session_score(race)
     print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
     if session and session['lap_count']:

@@ -129,8 +129,15 @@ def main():
             nodes.append("eval_lidar_noise")
         snapshot = {}
         # Optional display uses a private, empty TF namespace and pre-projected markers.
-        nodes += [name for name,ns in node.get_node_names_and_namespaces()
-                  if ns == "/" and name == "rviz2"]
+        display_nodes = [name for name, ns in node.get_node_names_and_namespaces()
+                         if ns == "/" and (name in ("rviz", "rviz2")
+                                           or name.startswith("transform_listener_impl_"))]
+        if display_nodes:
+            nodes += display_nodes
+            snapshot["display_publishers"] = {
+                topic: sorted(p.node_name for p in node.get_publishers_info_by_topic(topic))
+                for topic in ("/map", "/el/lidar_view", "/el/display_tf", "/el/display_tf_static")}
+
         for name in nodes:
             subs = node.get_subscriber_names_and_types_by_node(name, "/")
             pubs = node.get_publisher_names_and_types_by_node(name, "/")
