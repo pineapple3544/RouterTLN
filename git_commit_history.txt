@@ -1,3 +1,76 @@
+commit 0bcfd2122b73663755afb118b3c311f6e2541622
+Merge: 53fc12f cc76c43
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:17:35 2026 +0900
+
+    Integrate the offline 3D viewer with the submission launcher and checks
+
+commit cc76c435bd0d33f563610430b2285f1f243d44f5
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:15:40 2026 +0900
+
+    Build the course 3D RViz plugin during installation and expose --rviz-3d offline
+
+ README.md                                 |  18 +++-
+ docker/final-demo/HOME.md                 |  24 ++++-
+ docker/final-demo/README.md               |  20 +++-
+ docker/final-demo/demo.py                 |  34 ++++--
+ docker/final-demo/install_view.sh         |  18 ++++
+ docker/final-demo/installer.sh.in         |   1 +
+ docker/final-demo/run.sh                  |   8 +-
+ docker/final-demo/run_demo.sh             |   2 +
+ scripts/course_rviz/.gitattributes        |   1 +
+ scripts/course_rviz/.gitignore            |   1 +
+ scripts/course_rviz/README.md             |  38 +++++++
+ scripts/course_rviz/plugin/CMakeLists.txt |  16 +++
+ scripts/course_rviz/plugin/course.py      |  81 +++++++++++++++
+ scripts/course_rviz/plugin/display.cpp    | 166 ++++++++++++++++++++++++++++++
+ scripts/course_rviz/plugin/display.xml    |   5 +
+ scripts/course_rviz/plugin/launch.sh      |  15 +++
+ scripts/course_rviz/plugin/package.xml    |  14 +++
+ scripts/course_rviz/run.sh                |  71 +++++++++++++
+ scripts/run_berlin_rviz.sh                |   9 +-
+ tests/demo_lap_output_test.py             |  18 ++++
+ 20 files changed, 539 insertions(+), 21 deletions(-)
+
+commit 53fc12f6cd610c7045bc90c0134e3122b9fc9807
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:08:49 2026 +0900
+
+    Add the standalone Berlin 3D RViz launcher with the course vehicle and LiDAR estimates
+
+ README.md                                 |  12 +++
+ scripts/course_rviz/.gitattributes        |   1 +
+ scripts/course_rviz/.gitignore            |   1 +
+ scripts/course_rviz/README.md             |  34 ++++++
+ scripts/course_rviz/plugin/CMakeLists.txt |  16 +++
+ scripts/course_rviz/plugin/course.py      |  81 +++++++++++++++
+ scripts/course_rviz/plugin/display.cpp    | 166 ++++++++++++++++++++++++++++++
+ scripts/course_rviz/plugin/display.xml    |   5 +
+ scripts/course_rviz/plugin/launch.sh      |  15 +++
+ scripts/course_rviz/plugin/package.xml    |  14 +++
+ scripts/course_rviz/run.sh                |  71 +++++++++++++
+ 11 files changed, 416 insertions(+)
+
+commit d349155274c826c7661e00be1a280971db4b5a5f
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:03:14 2026 +0900
+
+    Publish KN_Yeon offline installer and lab upgrade for the official LiDAR input
+
+ git_commit_history.txt        |  46 ++++++++++++++++++++++++++++++++++++++++++
+ offline/README.md             |   6 +++---
+ offline/SHA256SUMS            |   6 +++---
+ offline/install_final_demo.sh | Bin 84861638 -> 85516998 bytes
+ offline/package.json          |   2 +-
+ upgrade/Dockerfile            |   4 ++--
+ upgrade/README.md             |  16 +++++++--------
+ upgrade/SHA256SUMS            |   9 +++++----
+ upgrade/install_final_demo.sh | Bin 84861638 -> 85516998 bytes
+ upgrade/package.json          |   2 +-
+ upgrade/upgrade.sh            |   8 ++++----
+ 11 files changed, 73 insertions(+), 26 deletions(-)
+
 commit aa7943be0c752dd7ec08af9c9f0b8f77263c0c23
 Merge: e7169fd f158620
 Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>

@@ -8,31 +8,24 @@ Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지
 
 ## 실습실의 기존 이미지 업데이트
 
-실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
+실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54`, `f158620` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
 
 인터넷 연결이 가능할 때 아래 명령으로 업데이트 폴더만 받는다. 다운로드 후 빌드와 주행은 오프라인에서 가능하다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 --branch berlin-scan-f158620 https://github.com/pineapple3544/RouterTLN.git ~/berlin-scan-f158620 &&
-cd ~/berlin-scan-f158620 &&
+git -c advice.detachedHead=false clone --depth 1 --branch berlin-view https://github.com/pineapple3544/RouterTLN.git ~/berlin-view &&
+cd ~/berlin-view &&
 bash upgrade.sh
 ```
 
-이미 이 버전의 폴더를 받았다면 `cd ~/berlin-scan-f158620 && bash upgrade.sh`로 설치를 재시도하거나 검사한다. 새 이미지에서 `bash run.sh 5 2026 --rviz`를 실행하면 `LiDAR · official /scan`이 출력된다. 화면 없이 실행하려면 `--rviz`를 생략한다. 한 번에 한 조건만 실행한다.
-
-기본 주행은 공식 `/scan`을 그대로 사용한다. 자체 노이즈는 벤치마크에서만 추가한다. 매 랩이 끝날 때 해당 랩타임과 충돌 수를 출력하고, 주행 종료 후 `Best lap`에 채점 세션의 최단 랩 번호와 시간을 표시한다. 이전 이미지는 자동 백업한다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
-
-## 강의 3D 차량 모델로 주행하기
-
-위의 `misys:final_demo` 이미지가 설치된 PC에서 실행한다. [강의 RViz 실행기](scripts/course_rviz/README.md)만 내려받아 강의 차량 모델과 Berlin 지도를 표시한다. 차량과 장애물은 LiDAR 추정값으로 표시한다. 실행할 때마다 컨테이너 안에서 플러그인을 오프라인으로 빌드한다.
+설치 후 같은 폴더에서 한 번에 한 조건씩 실행한다. `--rviz-3d`는 이미지에 내장된 강의 차량과 3D 시점, `--rviz`는 기존 화살표 화면이다. 옵션을 생략하면 화면 없이 주행한다. 별도 `berlin-3d` 다운로드는 필요 없다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 -b berlin-3d https://github.com/pineapple3544/RouterTLN.git ~/berlin-3d &&
-cd ~/berlin-3d &&
-bash run.sh 5 2026
+cd ~/berlin-view
+bash run.sh 5 2026 --rviz-3d
 ```
 
-다음부터는 `cd ~/berlin-3d && bash run.sh 5 2026`을 사용한다. 왼쪽 아래 **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 차량이 해당 구간을 지날 때 가까이 볼 수 있다.
+기본 주행은 공식 `/scan`을 그대로 사용한다. 자체 노이즈는 벤치마크에서만 추가한다. 매 랩이 끝날 때 해당 랩타임과 충돌 수를 출력하고, 주행 종료 후 `Best lap`에 채점 세션의 최단 랩 번호와 시간을 표시한다. 이전 이미지는 자동 백업한다. `2026`은 예시 시드다. [설치 확인과 이전 버전 복구 방법](upgrade/README.md)도 참고한다.
 
 ## 오프라인 실행
 
