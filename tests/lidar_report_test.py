@@ -57,9 +57,14 @@ class LidarReportTest(unittest.TestCase):
             rows = list(panel_timing.collect(None))
             self.assertEqual([row['overlap_s'] for row in rows], [6, 3, 3, 0])
 
-    def test_three_concurrent_simulators_raise(self):
-        with patch.object(panel_timing, 'samples', return_value=[({}, 0, 10), ({}, 2, 6), ({}, 5, 8)]):
-            with self.assertRaisesRegex(ValueError, 'More than two'):
+    def test_four_simulators_count_shared_seconds_once(self):
+        windows = [({}, 0, 10), ({}, 2, 6), ({}, 5, 8), ({}, 4, 7)]
+        with patch.object(panel_timing, 'samples', return_value=windows):
+            rows = list(panel_timing.collect(None))
+            self.assertEqual([r['overlap_s'] for r in rows], [6, 4, 3, 3])
+            self.assertTrue(all(row['peak_running'] == 4 for row in rows))
+        with patch.object(panel_timing, 'samples', return_value=windows + [({}, 3, 6)]):
+            with self.assertRaisesRegex(ValueError, 'More than four'):
                 list(panel_timing.collect(None))
 
 

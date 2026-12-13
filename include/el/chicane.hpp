@@ -612,7 +612,11 @@ class Chicane {
         // Only one face is known. An outward hook across the entry can
         // exhaust the turning circle before the opposite wall. Require
         // space for a late wheel reversal across one control interval.
-        if(approach_only && transverse && !warm && car.v>2.8f && move.lead<0 && move.hold>0){
+        // Reversing an already turned wheel also costs steering time
+        // at low speed. Preserve the setup when already steering out.
+        const bool reversing=sign*car.steer>.08f;
+        if(approach_only && transverse && !warm && (car.v>2.8f || reversing) &&
+           move.lead<0 && move.hold>0){
           Move late=move;
           late.hold+=.025f*fmaxf(car.v,speed);
           if(!std::isfinite(simulate(initial,late,speed,&map,stamp)))return false;

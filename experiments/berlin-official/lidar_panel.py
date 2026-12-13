@@ -1,4 +1,4 @@
-"""Run the frozen noisy LiDAR image with one or two isolated simulators: 3, 5, 10 trials per group."""
+"""Run the frozen noisy LiDAR image with up to four isolated simulators: 3, 5, 10 trials per group."""
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from itertools import groupby
@@ -151,17 +151,19 @@ def compact(root, output):
     stability_report.export(output, True)
 
 
-def paired_cases(cases, task):
+def concurrent_cases(cases, task, workers=2):
     """Finish the current obstacle count before starting another.
 
-    Only submit the next draw when a slot is free. If either draw fails,
-    keep the other log, stop issuing work, and propagate the failure.
+    Only submit the next draw when a slot is free. If any draw fails,
+    keep all running logs, stop issuing work, and propagate the failure.
     """
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    if workers not in (2, 3, 4):
+        raise ValueError('Choose 2, 3 or 4 workers')
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         for _, group in groupby(cases, key=lambda case: case['count']):
             jobs = {}
             while True:
-                while len(jobs) < 2:
+                while len(jobs) < workers:
                     case = next(group, None)
                     if case is None:
                         break
@@ -174,8 +176,8 @@ def paired_cases(cases, task):
 
 
 def run(root, demo, verify, through, jobs=1):
-    if jobs not in (1, 2):
-        raise ValueError('Choose one or two isolated simulators')
+    if jobs not in (1, 2, 3, 4):
+        raise ValueError('Choose between one and four isolated simulators')
     history = {mode: [] for mode in MODES}
     for n in stress.STAGES:
         check_inputs(root)
@@ -184,8 +186,8 @@ def run(root, demo, verify, through, jobs=1):
         def execute(case):
             return drive(root, n, case, demo, verify)
 
-        if jobs == 2 and not verify:
-            results = paired_cases(schedule(n), execute)
+        if jobs > 1 and not verify:
+            results = concurrent_cases(schedule(n), execute, jobs)
         else:
             results = ((case, execute(case)) for case in schedule(n))
         for case, row in results:
@@ -214,7 +216,7 @@ def main():
     parser.add_argument('--archive', type=Path, default=p.ROOT.parent/'final_setting.tar.gz')
     parser.add_argument('--demo-image', default='misys:final_demo')
     parser.add_argument('--through', type=int, choices=stress.STAGES, default=10)
-    parser.add_argument('--jobs', type=int, choices=(1, 2), default=1,
+    parser.add_argument('--jobs', type=int, choices=(1, 2, 3, 4), default=1,
                         help='Maximum simultaneous offline containers per obstacle count')
     parser.add_argument('--compact', type=Path)
     action = parser.add_mutually_exclusive_group()

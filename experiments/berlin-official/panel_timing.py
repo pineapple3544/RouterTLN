@@ -49,10 +49,18 @@ def collect(raw):
     for info, begin, end in all_runs:
         others = [(max(begin, a), min(end, b)) for row, a, b in all_runs
                   if row is not info and a < end and b > begin]
-        others.sort()
-        if any(x[1] > y[0] for x, y in zip(others, others[1:])):
-            raise ValueError('More than two concurrent driving sessions')
-        info['overlap_s'] = round(sum(b - a for a, b in others), 5)
+        events = sorted(event for a, b in others for event in ((a, 1), (b, -1)))
+        previous, overlap, active, peak = begin, 0., 1, 1
+        for t, delta in events:
+            if active > 1:
+                overlap += t - previous
+            active += delta
+            peak = max(peak, active)
+            previous = t
+        if peak > 4:
+            raise ValueError('More than four concurrent driving sessions')
+        info['overlap_s'] = round(overlap, 5)
+        info['peak_running'] = peak
         yield info
 
 

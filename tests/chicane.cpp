@@ -1033,9 +1033,34 @@ static void late_reversal(const char* yaml){
   }
 }
 
+// A slower car can still spend the entire entry slewing away from
+// the bend and back again. This is a one-face LiDAR observation.
+static void loaded_wheel(const char* yaml){
+  Frame f;
+  f.car={-.71673f,-5.05324f,1.15328f,2.48392f,.22536f,.7661f};
+  f.brake=8.35f;f.slip=.0302f;f.offset=.1557f;
+  for(int i=0;i<points;++i){
+    auto& r=f.ref[i];
+    r.x=-1.4685f-(i-12)*f.spacing;r.y=-3.9284f;
+    r.yaw=clamp(1.7005f+.103f*i,1.70f,3.13f);
+    r.wall_lo=-clamp(.66f+.09f*(20-i),.56f,2.20f);
+    r.wall_hi=.44f+.069f*std::max(0,i-8);
+  }
+  std::vector<MeasuredBlock> first={{{-1.48524f,-3.99522f,.29894f},1.51f,.0159f,2.9321f,0,true}};
+  Memory map(yaml);
+  OfflineSnapshot::patch(map,first,true);
+  for(float rate:{.20f,.45f,.76f,1.06f,1.30f}){
+    Chicane bend;f.car.yaw_rate=rate;
+    check(bend.observe(f,first,2.),"detect transverse entry while already steering");
+    const auto u=bend.follow(f.car,map,2.,f.slip,{.16f,3.f},3.25f);
+    check(!u.speed || u.steer>=0,"preserve wheel response at an occluded bend below 2.8 m/s");
+  }
+}
+
 int main(int argc,char** argv){
   check(argc==2,"map path");
   for(float side:{-1.f,1.f})rejoin(argv[1],side);
+  loaded_wheel(argv[1]);
   late_reversal(argv[1]);
   for(int phase:{0,18,39,112,113})braking_pair(argv[1],phase);
   crest_pair(argv[1],0,true,false,true);

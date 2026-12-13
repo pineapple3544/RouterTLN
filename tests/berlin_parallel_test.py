@@ -31,10 +31,23 @@ class PairedPanelTest(unittest.TestCase):
                 active[k] -= 1
             return case['seed']
 
-        got = list(panel.paired_cases(cases, run))
+        got = list(panel.concurrent_cases(cases, run))
         self.assertEqual(seen, [case['count'] for case in cases])
         self.assertCountEqual([seed for _, seed in got], [case['seed'] for case in cases])
         self.assertTrue(all(case['seed'] == seed for case, seed in got))
+
+    def test_three_and_four_worker_batches(self):
+        for limit in (3, 4):
+            barrier = threading.Barrier(limit, timeout=5)
+
+            def one(case):
+                barrier.wait()
+                return case['seed']
+
+            cases = [dict(count=k, seed=i) for k in (1, 3, 5) for i in range(limit)]
+            data = list(panel.concurrent_cases(cases, one, limit))
+            self.assertEqual(len(data), 3*limit)
+            self.assertTrue(all(case['seed'] == seed for case, seed in data))
 
     def test_failure_preserves_running_peer_and_stops_submission(self):
         started = []
@@ -59,7 +72,7 @@ class PairedPanelTest(unittest.TestCase):
         cases = [dict(count=k, seed=i) for k in (1, 3) for i in range(5)]
         with patch.object(panel, 'wait', side_effect=wait_for_completion):
             with self.assertRaisesRegex(ValueError, 'incomplete race'):
-                list(panel.paired_cases(cases, run))
+                list(panel.concurrent_cases(cases, run))
         self.assertCountEqual(started, [0, 1])
         self.assertEqual(done, [1])
 
@@ -71,11 +84,11 @@ class PairedPanelTest(unittest.TestCase):
             self.assertEqual(drive.call_count, 27)
             self.assertEqual(stage.call_count, 3)
         with self.assertRaises(ValueError):
-            panel.run(None, None, False, 3, jobs=3)
+            panel.run(None, None, False, 3, jobs=5)
 
     def test_verify_is_serial_even_when_parallel_was_used(self):
         with patch.object(panel, 'check_inputs'), patch.object(panel, 'drive', return_value={}) as drive, \
-             patch.object(panel, 'stage', return_value=True), patch.object(panel, 'paired_cases') as jobs:
+             patch.object(panel, 'stage', return_value=True), patch.object(panel, 'concurrent_cases') as jobs:
             panel.run(None, None, True, 3, jobs=2)
             self.assertEqual(drive.call_count, 27)
             jobs.assert_not_called()
