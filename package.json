@@ -1,0 +1,15 @@
+{
+  "commit": "e6e56d4649ab8378fee1fd1ee6d57a36a6cdda90",
+  "controller": "d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6",
+  "archive": "261cfdabd44afb909d8901828b94cf36db66651fb43f18a10dcc7fda30ac342a",
+  "files": {
+    "stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+    "utilities/nodes/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e",
+    "utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+    "utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+    "utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4"
+  },
+  "media": {
+    "final_demo.mp4": "57e3221de7aa80f1596f753debfaee8087387445e6736b0d9529886a51fad385"
+  }
+}
