@@ -61,6 +61,7 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - 강의 자료 `final_setting.tar.gz`의 `stack_master/config/SIM/sim.yaml`, `utilities/nodes/race_manager/config/race_manager_params.yaml` 및 `utilities/nodes/race_manager/race_manager/`의 `obstacle_spawner.py`, `report.py`, `scorer.py`를 소스와 ROS 설치 경로에 원본 그대로 배치했다. `stack_master/maps/berlin`과 ROS 설치 경로의 지도는 저장소의 Berlin 폴더를 가리킨다. Gym과 채점 알고리즘에는 팀이 수정한 코드가 없다.
 - 주행 중 제어기는 노이즈를 추가한 LiDAR 스캔과 정적 Berlin 지도만 사용한다. 모든 조건에서 속도 상한은 8.1 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
 - 차량 위치는 스캔과 지도 벽을 정합해 추정한다. 장애물의 위치·방향·한 변 길이는 원래 해상도의 LiDAR 반사점으로 추정한다. 정사각형 단면을 가정하며 크기는 고정하지 않는다. 가림으로 양쪽 끝이 보이지 않으면 반사점과 직전 관측을 사용한다.
+- 연속 장애물에서는 LiDAR로 다음 면이 확인될 때 통과 경로를 다시 계산한다. 급커브에서는 조향 전환 시간과 제동거리를 반영해 진입 속도를 제한하고, 경로가 끊긴 저속 구간에서는 눈앞의 회전 경로와 정지 공간을 다시 확인한다.
 - 제어기·기록기·RViz는 자차나 장애물의 GT 토픽과 시뮬레이터 TF를 구독하지 않는다. 공식 시뮬레이터와 채점기 내부의 GT 처리는 배포본 그대로다. 기록기는 채점 랩 수를 종료 판정에만 쓰고, 장애물 수와 시드를 제어기에 전달하지 않는다. 화면은 정적 지도와 제어기의 추정값을 보여 준다.
 
 ## [내부 조사가 요구되는 파일들]

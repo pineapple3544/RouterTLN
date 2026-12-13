@@ -608,7 +608,16 @@ class Chicane {
         return Control{sign*move.wheel(x,0),pace(x,speed)};
       };
       auto clear=[&](const Move& move){
-        return std::isfinite(simulate(initial,move,speed,&map,stamp));
+        if(!std::isfinite(simulate(initial,move,speed,&map,stamp)))return false;
+        // Only one face is known. An outward hook across the entry can
+        // exhaust the turning circle before the opposite wall. Require
+        // space for a late wheel reversal across one control interval.
+        if(approach_only && transverse && !warm && car.v>2.8f && move.lead<0 && move.hold>0){
+          Move late=move;
+          late.hold+=.025f*fmaxf(car.v,speed);
+          if(!std::isfinite(simulate(initial,late,speed,&map,stamp)))return false;
+        }
+        return true;
       };
       if(warm && clear(base))return apply(base);
       std::array<Move,480> options;

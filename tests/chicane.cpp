@@ -25,6 +25,28 @@ struct OfflineSnapshot {
 };
 }
 
+static void rejoin(const char* yaml,float side){
+  Frame f;
+  f.car={-.10f,-4.f+side*.55f,-side*.41f,.14f,side*.35f};
+  f.offset=side*.55f;
+  f.brake=7.8f;
+  for(int i=0;i<points;++i){
+    f.ref[i]={i*f.spacing-.10f,-4.f,0,-.8f,.8f,-1.f,1.f};
+  }
+  Memory map(yaml);
+  Control held{f.car.steer,0.f};
+  OfflineSnapshot::patch(map,{});
+  auto correction=rejoin_bend(f,map,2.,held);
+  check(correction.speed>0 && correction.speed<=.75f,"recover a clear, slow forward arc after a lost handoff");
+  check(!rejoin_bend(f,map,6.,held).speed,"a stale map cannot validate a new forward arc");
+  auto fast=f;fast.car.v=2.f;
+  check(!rejoin_bend(fast,map,2.,held).speed,"the short recovery is for a stopped or creeping car");
+  std::vector<MeasuredBlock> wall;
+  for(int i=-4;i<=4;++i)wall.push_back({{.64f,-4.f+i*.28f,.3f},.74f,0,0,0,true});
+  OfflineSnapshot::patch(map,wall);
+  check(!rejoin_bend(f,map,2.,held).speed,"brake when the full forward arc cannot be observed clear");
+}
+
 static void exercise(const char* yaml,float mirror){
   // Rounded inputs from a noisy detection preceding a blocked S-bend.
   // A side choice made at the first partial view points into a wall at
@@ -984,8 +1006,37 @@ static bool occluded_gap(const char* yaml,int reveal,bool prompt,int shift){
   return false;
 }
 
+// A fast, nearly transverse approach from the inside of a turn. An
+// unmeasured second return used to prompt a sharp outward hook. A late
+// reversal then left the steering saturated at the outside wall.
+static void late_reversal(const char* yaml){
+  Frame f;
+  f.car={-1.0791f,-5.16986f,1.07365f,3.6221f,.00266f,-.5f};
+  f.brake=8.35f;f.slip=.03362f;f.offset=.5286f;
+  for(int i=0;i<points;++i){
+    auto& r=f.ref[i];
+    r.x=-1.518f-(i-13)*f.spacing;r.y=-3.925f;
+    r.yaw=clamp(1.6631f+.096f*i,1.6631f,3.13f);
+    r.wall_lo=-clamp(.68f+.13f*(21-i),.52f,2.10f);
+    r.wall_hi=.44f+.07f*std::max(0,i-10);
+  }
+  std::vector<MeasuredBlock> first={{{-1.48848f,-3.89089f,.3049f},1.611f,-.0855f,2.9321f,0,true}};
+  Memory map(yaml);
+  OfflineSnapshot::patch(map,first,true);
+  for(float rate:{-1.4f,-.9f,-.5f,-.3f,0.f,.2f}){
+    Chicane bend;
+    f.car.yaw_rate=rate;
+    check(bend.observe(f,first,2.),"recognize an acute entry with a hidden exit");
+    const Control prev{-.09793f,2.10625f};
+    const auto u=bend.follow(f.car,map,2.,f.slip,prev,3.25f);
+    check(!u.speed || u.steer>=0,"reject unstable outward hook on a fast blind entry");
+  }
+}
+
 int main(int argc,char** argv){
   check(argc==2,"map path");
+  for(float side:{-1.f,1.f})rejoin(argv[1],side);
+  late_reversal(argv[1]);
   for(int phase:{0,18,39,112,113})braking_pair(argv[1],phase);
   crest_pair(argv[1],0,true,false,true);
   crest_pair(argv[1],3,true,true);

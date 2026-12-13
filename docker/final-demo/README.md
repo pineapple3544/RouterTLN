@@ -12,7 +12,7 @@ cd RouterTLN/offline
 sha256sum -c SHA256SUMS
 ```
 
-[설치 파일 하나](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)에 강의 배포본 5개 파일과 검증한 제어기, Git 이력, 1·3·5개 주행 영상이 들어 있다. 이 파일은 내부에 바이너리 데이터를 담고 있으므로 텍스트 편집기로 다시 저장하지 않는다. 배포 폴더의 `package.json`에 적힌 `commit`은 이 설치 파일을 생성한 소스 커밋이다. 설치 파일을 추가한 커밋 바로 전까지의 이력을 포함한다.
+[설치 파일 하나](https://raw.githubusercontent.com/pineapple3544/RouterTLN/main/offline/install_final_demo.sh)에 강의 배포본 5개 파일과 검증한 제어기, Git 이력, 1·3·5개 주행 영상이 들어 있다. 이 파일은 내부에 바이너리 데이터를 담고 있으므로 텍스트 편집기로 다시 저장하지 않는다. 배포 폴더의 `package.json`에 적힌 `commit`은 이 설치 파일을 생성한 소스 커밋이다. 설치 파일에는 해당 소스 커밋까지의 개발 이력을 넣었다. 이후 GitHub에 추가한 평가 기록과 배포 파일은 포함하지 않는다.
 
 ## 실습실 PC에 완성 이미지 가져오기
 

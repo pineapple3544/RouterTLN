@@ -102,6 +102,110 @@ inline bool passage_preview(const Path& path,int near,const State& car,float sli
   return false;
 }
 
+// After the near gate falls behind the axle, the steering may still
+// point away from the exit. Reserve the metre used by align_bend_exit
+// and enough time to reverse the wheel before the heading error grows.
+inline float exit_alignment_cap(const Frame& frame,float speed){
+  if(!(frame.spacing>0) || fabsf(frame.offset)<=.28f)return frame.cap;
+  const float side=copysignf(1.f,frame.offset);
+  const float wheel=side*frame.car.steer;
+  if(wheel>.08f || side*wrap(frame.ref[0].yaw-frame.car.yaw)<-.10f)return frame.cap;
+  for(int j=1;j<points && j*frame.spacing<=2.5f;++j){
+    if(side*wrap(frame.ref[j].yaw-frame.car.yaw)<.80f ||
+       side*wrap(frame.ref[j].yaw-frame.ref[0].yaw)<.55f)continue;
+    const float delay=fmaxf(brake_delay,.04f+(.28f-wheel)/3.2f);
+    const float room=fmaxf(0.f,j*frame.spacing-1.f-delay*speed);
+    return fminf(frame.cap,sqrtf(2.65f*2.65f+2.f*frame.brake*room));
+  }
+  return frame.cap;
+}
+
+// Keep an independent entry bound for turns that a straight pass
+// preview cannot validate. The longer approach bound can be raised
+// once there is enough verified free space along the connected path.
+struct BendCaps {float approach,entry;};
+inline BendCaps bend_caps(const Frame& frame,int center,float speed,float limit){
+  const float diameter=2.f*.3302f/tanf(.38f);
+  const float brake_room=fmaxf(0.f,center*frame.spacing-diameter-brake_delay*speed);
+  const float approach=sqrtf(limit*limit+2.f*frame.brake*brake_room);
+  const int exit=std::min(points-1,center+int(ceilf(1.5f/frame.spacing)));
+  const float turn=wrap(frame.ref[exit].yaw-frame.ref[center].yaw);
+  if(fabsf(turn)>.78f && limit<2.5f)return {approach,approach};
+  // A wide first gate can hide a much narrower exit. On the inside
+  // line the rack must be ready to turn as we clear the first face.
+  // Reserve the actuator delay now, even if the straight approach is free.
+  if(fabsf(turn)>.90f && copysignf(1.f,turn)*frame.offset>.28f){
+    const int end=std::min(points-1,center+int(ceilf(2.25f/frame.spacing)));
+    for(int j=exit;j<=end;++j){
+      const float width=frame.ref[j].wall_hi-frame.ref[j].wall_lo;
+      if(width>0 && width<2.15f){
+        const float room=fmaxf(0.f,center*frame.spacing-brake_delay*speed);
+        constexpr float ready=2.65f; // margin below the 2.8 m/s alignment limit
+        return {approach,sqrtf(ready*ready+2.f*frame.brake*room)};
+      }
+    }
+  }
+  return {approach,frame.cap};
+}
+
+// A long path may stop being valid halfway through a tight passage.
+// Start a short forward segment only when the entire swept path is
+// observed and advances along the reference. The normal dynamic guard
+// still checks the first command and its two braking envelopes.
+inline Control rejoin_bend(const Frame& frame,const Memory& map,double stamp,Control previous){
+  const State& car=frame.car;
+  if(!(car.v>=0 && car.v<.68f && frame.spacing>0 && frame.brake>0 && frame.cap>=.75f) ||
+     (fabsf(frame.offset)<.23f && fabsf(wrap(car.yaw-frame.ref[0].yaw))<.24f))return {};
+  constexpr float speed=.75f;
+  Control chosen{};
+  float best=INFINITY;
+  for(float lead:{car.steer,-.4f,.4f,-.24f,.24f,0.f}){
+    for(float exit:{lead,0.f,-.4f,.4f}){
+      State pose=advance(car,previous,.01f);
+      float travel=0,cost=.04f*fabsf(lead-car.steer);
+      int near=0;
+      for(int step=0;step<84;++step){
+        if(!observed_front(map,pose.x,pose.y,pose.yaw,stamp) ||
+           footprint(map,pose,.065f)>.5f || gym_front_blocked(map,pose,.025f))break;
+        if(step%12==0 && !stopping_arc_clear(map,pose))break;
+        if(footprint(map,pose,.08f)>.5f || gym_front_blocked(map,pose,.04f))cost+=.009f;
+        while(near+1<points){
+          const auto& a=frame.ref[near];const auto& b=frame.ref[near+1];
+          if((pose.x-.5f*(a.x+b.x))*(b.x-a.x)+(pose.y-.5f*(a.y+b.y))*(b.y-a.y)<=0)break;
+          ++near;
+        }
+        if(travel>=.84f){
+          const auto& r=frame.ref[near];
+          const float drift=hypotf(pose.x-r.x,pose.y-r.y);
+          const float lag=fabsf(wrap(pose.yaw-r.yaw));
+          if(near*frame.spacing<.38f || drift>fmaxf(.55f,fabsf(frame.offset)+.10f) ||
+             lag>.86f || !stopping_arc_clear(map,pose))break;
+          cost+=drift+.50f*lag-.15f*near*frame.spacing;
+          if(cost<best){chosen={lead,speed};best=cost;}
+          break;
+        }
+        const Control cmd{travel<.38f?lead:exit,speed};
+        for(int k=0;k<2;++k){
+          pose=advance(pose,cmd,.01f);
+          travel+=.01f*pose.v;
+        }
+      }
+    }
+  }
+  return chosen;
+}
+
+// A measured gate on the exit can appear while the car is still
+// crossing the lane at speed. A short motion path may point away
+// from the turn and exhaust the available steering before the apex.
+inline bool fast_bend_entry(const Frame& f){
+  const float lag=wrap(f.ref[0].yaw-f.car.yaw);
+  if(f.car.v<=2.8f || fabsf(lag)<.40f || !(f.spacing>0))return false;
+  const float side=copysignf(1.f,lag);
+  const int next=std::min(points-1,int(ceilf(1.f/f.spacing)));
+  return side*wrap(f.ref[next].yaw-f.car.yaw)>1.15f;
+}
+
 // After clearing an inside gate, a short local path can still aim at
 // the outside wall while the rack is unwinding. Compare steering from
 // the measured wheel, yaw rate and slip until the axle can follow the
@@ -111,7 +215,9 @@ inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double
                                const std::vector<Obstacle>& gates){
   const auto& car=frame.car;
   const float lag=wrap(frame.ref[0].yaw-car.yaw);
-  if(car.v<.55f || car.v>2.8f || limit<.8f || fabsf(lag)<.22f)return {};
+  if(car.v<.55f || limit<.8f || fabsf(lag)<.22f)return {};
+  const bool early=car.v>2.8f;
+  if(early && (gates.empty() || !fast_bend_entry(frame)))return {};
   const int look=std::min(points-1,int(ceilf(1.f/frame.spacing)));
   const float direction=copysignf(1.f,lag);
   // The inside of a turn has a shorter radius. Start tracking the
@@ -122,7 +228,8 @@ inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double
   if(direction*wrap(frame.ref[look].yaw-car.yaw)<(inside?.80f:.88f))return {};
   const float reach=inside?.62f:.80f;
   const float stop=stopping_distance(fmaxf(speed,car.v),6.f);
-  if(stop>1.65f)return {};
+  if(stop>(early?2.40f:1.65f))return {};
+  const float horizon=fmaxf(1.72f,stop+.07f);
   float best=INFINITY;
   Control chosen{};
   for(float lead:{.40f,.28f,.16f,.04f,-.10f,-.24f}){
@@ -157,7 +264,7 @@ inline Control simulate_bend_exit(const Frame& frame,const Memory& memory,double
           if(tick%20==0 && !stopping_arc_clear(memory,pose))break;
           if(footprint(memory,pose,.15f)>.5f || gym_front_blocked(memory,pose,.11f))cost+=.045f;
           cost+=.008f*(cross*cross+.8f*heading*heading);
-          if(distance>=1.72f){
+          if(distance>=horizon){
             if(near*frame.spacing<1.05f || fabsf(heading)>.58f || fabsf(cross)>.79f ||
                !stopping_arc_clear(memory,pose))break;
             cost+=.55f*cross*cross+.8f*heading*heading-.07f*near*frame.spacing;

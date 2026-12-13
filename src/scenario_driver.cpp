@@ -1516,15 +1516,9 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
         // at the speed used for the close-passage dynamics rollout.
         const float limit=bend_approach_limit(frame,nearest);
         turn_limit=fminf(turn_limit,limit);
-        const float diameter=2.f*.3302f/tanf(.38f);
-        const float brake_room=fmaxf(0.f,station-diameter-brake_delay*envelope.speed);
-        provisional_bend_cap=fminf(provisional_bend_cap,sqrtf(limit*limit+2.f*a.cfg.brake*brake_room));
-        // A straight-line clearance check cannot verify the high-curvature
-        // exit after this obstacle. Keep a speed limit through the approach.
-        const int exit=std::min(points-1,nearest+int(ceilf(1.5f/frame.spacing)));
-        const float turn=wrap(frame.ref[exit].yaw-frame.ref[nearest].yaw);
-        if(fabsf(turn)>.78f && limit<2.5f)
-          entry_limit=fminf(entry_limit,sqrtf(limit*limit+2.f*a.cfg.brake*brake_room));
+        const auto bounds=bend_caps(frame,nearest,envelope.speed,limit);
+        provisional_bend_cap=fminf(provisional_bend_cap,bounds.approach);
+        entry_limit=fminf(entry_limit,bounds.entry);
       }
     }
   }
@@ -1753,6 +1747,7 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     if(!a.departure_ready){out.race_clear=false;out.reason="scenario_wait_departure";return out;}
   }
   if(avoid_approach)out.race_clear=false;
+  const bool early_alignment=tracker_only && corner_gate && tight_pass && fast_bend_entry(frame);
   if(tracker_only && !a.boxes.empty()){
     if(a.cfg.same_side_pairs){
       const auto cross=a.chicane.follow(car,m,scan.stamp,slip,a.previous_command,observed_approach_cap);
@@ -1766,13 +1761,16 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
     // Before a correction replaces a recent bend path, retain its
     // clearance around the approaching faces still seen in the scan.
     std::vector<Obstacle> upcoming;
-    if(a.bend_created>=0 && now-a.bend_created<1.25){
+    if(early_alignment || (a.bend_created>=0 && now-a.bend_created<1.25)){
       for(const auto& box:a.boxes){
         const float ahead=(box.x-car.x)*cs+(box.y-car.y)*sn;
         if(ahead>.10f && ahead<2.4f && scan.stamp-box.stamp<=.25)
           upcoming.push_back({box.x,box.y,box.size});
       }
     }
+    // A passing path that looks clear for a short distance cannot
+    // release the turn limit before a full alignment rollout succeeds.
+    if(early_alignment && !upcoming.empty())entry_limit=fminf(entry_limit,turn_limit);
     const Control turn=align_bend_exit(frame,m,scan.stamp,slip,a.previous_command,observed_approach_cap,upcoming);
     if(turn.speed>0){
       out.command=out.base=turn;
@@ -1853,6 +1851,15 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
       }
     }
   }
+  if(tracker_only && a.departure_ready && car.v<.68f &&
+     (!active_ok || (car.v<.14f && a.previous_command.speed<.25f))){
+    const auto u=rejoin_bend(frame,m,scan.stamp,a.previous_command);
+    if(u.speed>0){
+      out.command=out.base=u;out.track_envelope=out.tracking_cap=u.speed;
+      out.valid_plan=true;out.race_clear=false;out.reason="scenario_bend_rejoin";
+      return out;
+    }
+  }
   if(!motion_path && (tight_pass || (!active_ok && approaching_obstacle))){
     LocalPass pass;
     if(rejected_handoff)
@@ -1899,8 +1906,10 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   float profile=std::min(p.p[near].speed,p.p[std::min(points-1,near+2)].speed);
   if(tracker_only && avoid_approach && fabsf(ey)<.14f && fabsf(heading)<.18f)
     approach_cap=verified_passage_cap(p,near,m,visibility,approach_cap,profile,a.cfg.brake,scan.stamp);
-  if(tracker_only && tight_pass && car.v>4.f)
-    entry_limit=fminf(entry_limit,exit_braking_cap(frame));
+  if(tracker_only && tight_pass){
+    entry_limit=fminf(entry_limit,exit_alignment_cap(frame,envelope.speed));
+    if(car.v>4.f)entry_limit=fminf(entry_limit,exit_braking_cap(frame));
+  }
   if(tracker_only && !corner_gate && motion_path && !p.tight_dynamic &&
      p.passage_reserve>=.075f && fabsf(ey)<.085f && fabsf(heading)<.15f &&
      fabsf(steer)<.19f && fabsf(car.steer)<.22f && visibility>stopping_distance(3.75f,a.cfg.brake)){
