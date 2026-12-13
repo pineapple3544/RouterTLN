@@ -1,3 +1,49 @@
+commit aa7943be0c752dd7ec08af9c9f0b8f77263c0c23
+Merge: e7169fd f158620
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:03:12 2026 +0900
+
+    Integrate the official scan input and isolate benchmark noise
+
+commit f158620330611debf4691dc562439dce59ddf333
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 19:53:43 2026 +0900
+
+    Use official LiDAR for submission and add artificial noise only in benchmarks
+
+ README.md                                  |  4 ++--
+ docker/final-demo/HOME.md                  |  2 +-
+ docker/final-demo/README.md                | 10 +++++++++-
+ docker/final-demo/demo.py                  | 18 +++++++++++-------
+ docker/final-demo/demo_evidence.py         |  2 +-
+ experiments/berlin-official/final_panel.py | 20 +++++++++++++++-----
+ scripts/official_berlin_trial.py           |  3 ++-
+ tests/final_panel_test.py                  | 25 +++++++++++++++++++++++++
+ 8 files changed, 66 insertions(+), 18 deletions(-)
+
+commit e7169fd155fff5adc094a2c99540cb12daeefe1d
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 18:04:29 2026 +0900
+
+    Ship the verified offline demo and the RViz pose tool upgrade for existing images
+
+ README.md                     |   6 +-
+ git_commit_history.txt        | 193 ++++++++++++++++++++++++++++++++++++++++++
+ offline/README.md             |  31 ++++++-
+ offline/SHA256SUMS            |  10 +--
+ offline/add_pdf.py            |   5 ++
+ offline/install_final_demo.sh | Bin 83980998 -> 84861638 bytes
+ offline/package.json          |   2 +-
+ offline/run.sh                |   1 +
+ upgrade/Dockerfile            |   4 +-
+ upgrade/README.md             |  17 ++--
+ upgrade/SHA256SUMS            |  10 +--
+ upgrade/install_final_demo.sh | Bin 83980998 -> 84861638 bytes
+ upgrade/package.json          |   2 +-
+ upgrade/run.sh                |   1 +
+ upgrade/upgrade.sh            |  10 ++-
+ 15 files changed, 265 insertions(+), 27 deletions(-)
+
 commit 14a66beb32f98b7e0f99e726c67e351f495100e1
 Merge: 0e71f30 c041c9d
 Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
