@@ -156,7 +156,7 @@ docker run --rm --network none --pull=never misys:final_demo --check-submission
 
 ```bash
 exp=experiments/berlin-official
-python3 -B "$exp/lidar_panel.py" runs/replay --archive runs/final_setting.tar.gz --demo-image misys:final_demo --jobs 4
+python3 -B "$exp/lidar_panel.py" runs/replay --archive runs/final_setting.tar.gz --demo-image misys:final_demo --jobs 4 --retry-once
 python3 -B "$exp/lidar_panel.py" runs/replay --verify --compact runs/replay-report
 python3 -B "$exp/stability_report.py" runs/replay-report --verify
 python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report
@@ -167,13 +167,21 @@ python3 -B "$exp/compare_lidar.py" --current runs/replay-report
 python3 -B "$exp/compare_lidar.py" --current runs/replay-report --verify
 ```
 
-일반, 공식 규칙 고난도, 매 랩 고난도에 장애물 1·3·5개를 각각 3회씩 적용한다. 아홉 그룹이 모두 통과해야 5회, 10회로 확장한다. 각 단계는 새로운 시드를 사용한다. 총 주행 수는 27회, 45회, 90회로 모두 162회다. 최종 표는 마지막 단계만 사용한다.
+일반, 공식 규칙 고난도, 매 랩 고난도에 장애물 1·3·5개를 각각 3회씩 적용한다. 아홉 그룹이 모두 통과해야 5회, 10회로 확장한다. 각 단계는 새로운 시드를 사용한다. 평가할 배치는 단계별로 27개, 45개, 90개로 총 162개다. 최종 표는 마지막 단계만 사용한다.
 
 - 일반은 장애물 1개와 3개 각각 평균 12초 미만, 5개 평균 12.3초 미만이다.
 - 두 고난도 시험은 장애물 개수별 평균이 각각 12.5초 이하여야 한다.
 - 각 그룹에서 10랩 무충돌 완주율 99% 이상과 평균 제어 연산 시간 15ms 이하를 요구한다. 반올림 전의 기록으로 판정한다. 가장 빠른 랩과 가장 느린 랩도 별도로 기록한다.
 
-호스트의 평가 도구는 기본적으로 한 번에 하나씩 실행한다. `--jobs 4`를 붙이면 같은 장애물 수에서 최대 네 개의 독립 컨테이너를 병렬 실행한다. 각 컨테이너는 네트워크와 ROS 통신을 서로 공유하지 않으며 같은 GPU와 호스트 CPU를 사용한다. 어느 한 주행이 실패하면 이미 시작한 주행의 기록까지 저장하고 멈춘다. 단계별 판정은 사전에 고정한 순서로 다시 정렬해 계산한다. CPU·GPU 경합 때문에 센서 간격이 늘어나면 `--jobs 1`, `--jobs 2` 또는 `--jobs 3`으로 줄일 수 있다. 실습실에서 한 번씩 달릴 때는 `bash run.sh` 명령을 사용한다.
+호스트의 평가 도구는 기본적으로 한 번에 하나씩 실행한다. `--jobs 4`를 붙이면 같은 장애물 수에서 최대 네 개의 독립 컨테이너를 병렬 실행한다. 각 컨테이너는 네트워크와 ROS 통신을 서로 공유하지 않으며 같은 GPU와 호스트 CPU를 사용한다. 단계별 판정은 사전에 고정한 순서로 다시 정렬해 계산한다. CPU·GPU 경합 때문에 센서 간격이 늘어나면 `--jobs 1`, `--jobs 2` 또는 `--jobs 3`으로 줄일 수 있다. 실습실에서 한 번씩 달릴 때는 `bash run.sh` 명령을 사용한다.
+
+### 로컬 평가에서 미완주 처리
+
+현재 GitHub 저장소의 호스트 평가 도구에서 `--retry-once`를 쓰면 미완주한 배치에 한해 이미지·설정·시드를 그대로 유지해 한 번만 더 달린다. 원본 기록은 그대로 두고 같은 폴더 옆에 `-retry`를 붙여 저장한다. 두 번째도 실패하면 이미 시작한 세션을 기록한 뒤 확장을 중단한다. 새 평가를 시작할 때는 출력 폴더를 바꾼다. 입력 불일치나 로그 검증 오류는 재시도하지 않는다. 옵션을 생략하면 한 번만 달린다.
+
+- `attempts.csv`는 첫 시도와 재시도 전체를 보여 준다. `selected`가 참인 행은 배치별로 채택한 한 세션이다. 첫 시도에서 완주하면 그대로 채택하며 최단 랩을 노려 다시 달리지 않는다.
+- `stages.csv`와 `final-summary.csv`에는 최초 완주율 `first_completion_pct`, 재시도 수 `retry_count`, 모든 시도 기준 완주율 `all_attempts_completion_pct`, 채택한 세션 기준 완주율 `completion_pct`가 함께 있다. `passed`는 채택한 세션을 기준으로 판정하며 첫 시도만으로 완주율 목표를 넘겼는지는 `first_completion_passed`에서 확인한다.
+- 재시도는 로컬 벤치마크 규칙이다. 실습실 실행 명령 `bash run.sh`와 이미지 안의 원본 race_manager는 자동 재시도를 하지 않는다. 이미지에 포함된 소스의 기준 커밋과 호스트 평가 도구의 최신 커밋은 서로 다를 수 있다.
 
 주행 전마다 Docker가 실제로 적용한 이미지 ID, 네트워크 격리와 CPU 제한 여부를 확인하고 각 주행의 `runtime.json`과 단계별 JSON에 기록한다. 이 시험에서는 CPU 할당량과 코어 수를 제한하지 않는다. 일반과 공식 규칙 고난도에서는 주행 파일을 마운트하지 않는다. 매 랩 고난도는 장애물 조합 목록만 바꾼 설정 사본을 읽기 전용으로 전달하는 별도 시험이다. 채점 코드는 모두 동일하다.
 

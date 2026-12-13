@@ -59,6 +59,8 @@ def paired_rows(before, after):
                    previous_count_sequence=' '.join(map(str, a['actual_counts'])),
                    lidar_count_sequence=' '.join(map(str, b['actual_counts'])),
                    previous_laps=len(x), lidar_laps=len(y),
+                   lidar_first_laps=len(b.get('first_attempt', b)['laps']),
+                   lidar_retried='first_attempt' in b,
                    previous_fastest_s=min(x), lidar_fastest_s=min(y),
                    previous_mean_s=statistics.mean(x), lidar_mean_s=statistics.mean(y),
                    delta_mean_s=round(statistics.mean(y) - statistics.mean(x), 6),
@@ -75,6 +77,7 @@ def groups(pairs):
             y = statistics.mean(r['lidar_mean_s'] for r in rows)
             yield dict(mode=mode, requested_obstacles=k, paired_runs=len(rows),
                        same_count_sequences=sum(r['same_counts'] for r in rows),
+                       lidar_retries=sum(r['lidar_retried'] for r in rows),
                        previous_mean_s=round(x, 6), lidar_mean_s=round(y, 6),
                        delta_mean_s=round(y - x, 6),
                        faster_runs=sum(r['delta_mean_s'] < 0 for r in rows))

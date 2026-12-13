@@ -132,7 +132,7 @@ def stage_timing(directory, n):
                 continue
             run = (directory / str(k) / f"run-{k}-{row['seed']}" if stress
                    else directory / f"s{n}-{k}-{row['seed']}")
-            drive = run / 'drive'
+            drive = panel.selected_folder(run, row) / 'drive'
             obs = json.loads((drive / 'observations.json').read_text())
             deployed = deployed_counts(obs, row, stress)
             for actual, lap in zip(deployed, row['laps'], strict=True):

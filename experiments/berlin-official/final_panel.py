@@ -146,6 +146,15 @@ class DemoImage:
             run('rm', cid, stdout=subprocess.DEVNULL)
 
 
+def retry_folder(first):
+    """A second trial never overwrites any part of the original recording."""
+    return first.with_name(first.name + '-retry')
+
+
+def selected_folder(first, result):
+    return retry_folder(first) if 'first_attempt' in result else first
+
+
 def trial(folder, exe, count, seed, demo=None, continuous=False):
     folder.mkdir()
     if demo:

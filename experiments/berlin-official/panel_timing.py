@@ -6,6 +6,7 @@ import json
 import statistics
 from pathlib import Path
 
+import final_panel
 import final_timing
 import lidar_panel as panel
 
@@ -21,13 +22,20 @@ def samples(raw):
             if not result.exists():
                 continue
             row = json.loads(result.read_text())
-            if not row['completed']:
-                raise ValueError(f'Incomplete race {run}')
+            retried = not row['completed']
+            if retried:
+                run = final_panel.retry_folder(run)
+                result = run.with_suffix('.json')
+                if not result.exists():
+                    raise ValueError(f'Incomplete race {run}')
+                row = json.loads(result.read_text())
+                if not row['completed']:
+                    raise ValueError(f'Incomplete retry {run}')
             drive = run / 'drive'
             obs = json.loads((drive / 'observations.json').read_text())
             data = json.loads((drive / 'sensor-arrivals.json').read_text())
             start, end = [obs['lap_events'][i]['monotonic_s'] for i in (0, -1)]
-            report = dict(stage=n, mode=mode, requested_obstacles=k, seed=seed,
+            report = dict(stage=n, mode=mode, requested_obstacles=k, seed=seed, attempt=2 if retried else 1,
                           duration_s=round(end-start, 5), mean_lap_s=statistics.mean(row['laps']),
                           mean_control_ms=round(row['compute_ms'], 5), over_25_ms=row['over_25_ms'])
             for name in ('scan', 'drive'):

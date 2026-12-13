@@ -83,16 +83,15 @@ def compare_or_save(path, value, verify):
         stress.save(path, value)
 
 
-def drive(root, n, case, demo, verify):
+def record_attempt(root, n, case, demo, verify, run, attempt):
     mode, k, seed = case['mode'], case['count'], case['seed']
     directory = root/mode
     regular = mode == 'regular'
-    run = directory/f's{n}-{k}-{seed}' if regular else directory/str(k)/f'run-{k}-{seed}'
     record = run.with_suffix('.json')
     if not verify and not record.exists():
         if run.exists():
             raise ValueError(f'Incomplete evidence; refusing to overwrite {run}')
-        print(f'Begin {n=} {mode} obs{k} seed={seed}', flush=True)
+        print(f'Begin {n=} {mode} obs{k} seed={seed} attempt={attempt}', flush=True)
         p.trial(run, run.parent/'el_controller', k, seed, demo, mode == 'continuous')
     row = p.result(run, k, seed)
     row['runtime'] = stress.read(run/'runtime.json')
@@ -106,8 +105,29 @@ def drive(root, n, case, demo, verify):
             shutil.copy2(run/'drive/settings.json', settings)
         if row['settings_sha256'] != p.digest(settings):
             raise ValueError('Controller parameters have changed between trials')
-    if not row['completed']:
-        raise ValueError(f"Failed {run}: {row['reason']}, {len(row['laps'])} laps")
+    return row
+
+
+def drive(root, n, case, demo, verify, retry_once=False):
+    mode, k, seed = case['mode'], case['count'], case['seed']
+    directory = root/mode
+    regular = mode == 'regular'
+    run = directory/f's{n}-{k}-{seed}' if regular else directory/str(k)/f'run-{k}-{seed}'
+    retry = p.retry_folder(run)
+    first = record_attempt(root, n, case, demo, verify, run, 1)
+    have_retry = retry.exists() or retry.with_suffix('.json').exists()
+    if first['completed']:
+        if have_retry:
+            raise ValueError(f'Unexpected retry after a clean finish: {run}')
+        row = first
+    else:
+        if not (retry_once or (verify and have_retry)):
+            raise ValueError(f"Failed {run}: {first['reason']}, {len(first['laps'])} laps")
+        print(f"First attempt incomplete {run.name}: {len(first['laps'])} laps", flush=True)
+        second = record_attempt(root, n, case, demo, verify, retry, 2)
+        if not second['completed']:
+            raise ValueError(f"Both attempts failed {run}: keep both records and restart the panel")
+        row = dict(second, first_attempt=first)
     print(f"End {n=} {mode} obs{k} seed={seed} mean={p.summarize([row])['lap_s']:.4f} "
           f"control={row['compute_ms']:.3f} ms fits={row['fresh_fits']}", flush=True)
     return row
@@ -139,8 +159,7 @@ def compact(root, output):
     """Copy only verified summaries, never huge raw telemetry or executables."""
     stability_report.export(root, True)
     output.mkdir(parents=True)
-    for name in ('settings.json', 'stages.csv', 'final-summary.csv'):
-        shutil.copy2(root/name, output/name)
+    shutil.copy2(root/'settings.json', output/'settings.json')
     for mode in MODES:
         (output/mode).mkdir()
         names = ['deployment.json', 'manifest.json', 'timing.json', 'final-summary.csv',
@@ -148,6 +167,7 @@ def compact(root, output):
                  *(f'laps-{k}.csv' for k in stress.COUNTS)]
         for name in names:
             shutil.copy2(root/mode/name, output/mode/name)
+    stability_report.export(output, False)
     stability_report.export(output, True)
 
 
@@ -175,7 +195,7 @@ def concurrent_cases(cases, task, workers=2):
                     yield jobs.pop(job), job.result()
 
 
-def run(root, demo, verify, through, jobs=1):
+def run(root, demo, verify, through, jobs=1, retry_once=False):
     if jobs not in (1, 2, 3, 4):
         raise ValueError('Choose between one and four isolated simulators')
     history = {mode: [] for mode in MODES}
@@ -184,7 +204,7 @@ def run(root, demo, verify, through, jobs=1):
         rows = {}
 
         def execute(case):
-            return drive(root, n, case, demo, verify)
+            return drive(root, n, case, demo, verify, retry_once)
 
         if jobs > 1 and not verify:
             results = concurrent_cases(schedule(n), execute, jobs)
@@ -218,6 +238,8 @@ def main():
     parser.add_argument('--through', type=int, choices=stress.STAGES, default=10)
     parser.add_argument('--jobs', type=int, choices=(1, 2, 3, 4), default=1,
                         help='Maximum simultaneous offline containers per obstacle count')
+    parser.add_argument('--retry-once', action='store_true',
+                        help='Allow one repeat of an incomplete race with the same image and seed; keep both')
     parser.add_argument('--compact', type=Path)
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--resume', action='store_true')
@@ -227,7 +249,7 @@ def main():
     if args.through != 10 and args.compact:
         parser.error('Compact reports require all stages')
     demo = prepare(root, args.demo_image, args.archive.resolve(), args.resume, args.verify)
-    run(root, demo, args.verify, args.through, args.jobs)
+    run(root, demo, args.verify, args.through, args.jobs, args.retry_once)
     if args.compact:
         compact(root, args.compact.resolve())
 

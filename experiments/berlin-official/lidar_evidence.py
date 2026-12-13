@@ -66,7 +66,7 @@ def summary(root):
             rows = stress.read(root/mode/f'stage{n}.json')['rows']
             for row in rows:
                 k, seed = row['count'], row['seed']
-                drive = run_folder(root, mode, n, k, seed)/'drive'
+                drive = p.selected_folder(run_folder(root, mode, n, k, seed), row)/'drive'
                 for key, name in [('telemetry', 'observations.json'), ('boxes', 'control.csv.boxes.csv'),
                                   ('control', 'control.csv')]:
                     if p.digest(drive/name) != row[key+'_sha256']:
