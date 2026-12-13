@@ -189,13 +189,23 @@ inline float exit_braking_cap(const Frame& frame){
 // of passing side. Reach a speed the chicane tracker can accept before a
 // tight apex. The reserve fades continuously for gentle bends.
 // steering_reserve_cap 함수는 KN_Yeon 담당
-inline float steering_reserve_cap(const Frame& frame){
+inline float steering_reserve_cap(const Frame& frame,float* setup_weight=nullptr){
+  if(setup_weight)*setup_weight=0.f;
   if(!(frame.spacing>0.f))return 0.f;
   float cap=frame.cap;
   for(int j=2;j+2<points;++j){
     const float k=fabsf(wrap(frame.ref[j+2].yaw-frame.ref[j-2].yaw))/(4.f*frame.spacing);
     const float sharp=clamp((k-.82f)/.20f,0.f,1.f);
     if(sharp<=0.f)continue;
+    // A high yaw rate from the preceding turn can carry the axle
+    // across the entry before the next passage becomes observable.
+    // Brake in two steps and ease out of high-speed yaw compensation.
+    const float ahead=j*frame.spacing;
+    const float setup=sharp*clamp((4.35f-ahead)/1.35f,0.f,1.f);
+    if(setup_weight)*setup_weight=fmaxf(*setup_weight,setup);
+    const float approach=4.54f+(1.f-sharp)*2.60f;
+    const float lead=fmaxf(0.f,ahead-2.39f-.15f*frame.car.v);
+    cap=fminf(cap,sqrtf(approach*approach+2.f*fminf(frame.brake,5.95f)*lead));
     const float pace=4.01f+(1.f-sharp)*2.45f;
     const float room=fmaxf(0.f,j*frame.spacing-1.29f-.145f*frame.car.v);
     cap=fminf(cap,sqrtf(pace*pace+2.f*fminf(frame.brake,6.1f)*room));

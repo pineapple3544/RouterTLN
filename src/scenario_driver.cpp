@@ -257,7 +257,7 @@ float settle_reference(const Frame& frame,Control previous,float slip,float stee
 // Offsets from successive short lattice solutions can otherwise reverse
 // the steering correction on an open bend.
 // reference_command 함수는 KN_Yeon 담당 (Git 이력 기준)
-bool reference_command(const Frame& frame,const Memory& map,Control previous,float slip,
+bool reference_command(const Frame& frame,const Memory& map,Control previous,float slip,float setup,
                        double stamp,Action& out){
   const State& car=frame.car;
   if(fabsf(frame.offset)>.65f || fabsf(wrap(car.yaw-frame.ref[0].yaw))>.38f)return false;
@@ -288,6 +288,10 @@ bool reference_command(const Frame& frame,const Memory& map,Control previous,flo
   const float reserve=frame.brake*.095f;
   cap=fminf(cap,sqrtf(reserve*reserve+2*frame.brake*fmaxf(0.f,visible-.18f))-reserve);
   steer=settle_reference(frame,previous,slip,steer,cap);
+  if(setup>0.f){
+    const float alignment=delayed_pursuit(line,0,car,false,previous,slip);
+    steer+=setup*(alignment-steer);
+  }
   cap=fminf(cap,race_steering_cap(steer,frame.lateral_accel));
   out.base=out.command={steer,cap};out.track_envelope=out.tracking_cap=cap;
   auto& guide=out.envelope.guide;
@@ -1710,7 +1714,8 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
       }
     }
   }
-  const float turn_reserve=tracker_only?steering_reserve_cap(frame):cap;
+  float setup=0.f;
+  const float turn_reserve=tracker_only?steering_reserve_cap(frame,&setup):cap;
   if(tracker_only){
     entry_limit=fminf(entry_limit,turn_reserve);
     out.envelope.command_cap=fminf(out.envelope.command_cap,turn_reserve);
@@ -1988,7 +1993,7 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
 
     open.lateral_accel=1.67f*reference_lateral_request(open.lateral_accel,verified,open.offset,slip);
     open.car.yaw_rate=.63f*turn_rate+.37f*car.yaw_rate;
-    if(reference_command(open,m,a.previous_command,course_slip,scan.stamp,out)){
+    if(reference_command(open,m,a.previous_command,course_slip,setup,scan.stamp,out)){
       out.reference_lateral=open.lateral_accel;
       return out;
     }

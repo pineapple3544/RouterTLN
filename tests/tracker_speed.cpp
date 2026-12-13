@@ -204,6 +204,16 @@ int main(int argc,char** argv){
           fabsf(entering-turn_cap(5,1.1f,3.05f))<1.e-4f,
           "corner braking is independent of handedness and angle wrap");
     check(turn_cap(5,.24f,0.f)==bend.cap,"release speed on a gentle exit");
+    float setup=-1.f;
+    check(steering_reserve_cap(bend,&setup)==bend.cap && setup==0.f,
+          "clear a previous steering correction when the bend recedes");
+    turn_cap(16,1.1f,0.f);
+    const float staged=steering_reserve_cap(bend,&setup);
+    check(staged<=4.6f && staged>entering && setup>.95f && setup<=1.f,
+          "settle yaw before braking for the immediate gate");
+    turn_cap(16,-1.1f,3.05f);
+    check(fabsf(steering_reserve_cap(bend,&setup)-staged)<1.e-4f && setup>.95f,
+          "approach correction is symmetric and wraps around pi");
     bend.cap=2.f;
     check(turn_cap(5,1.1f,0.f)<=bend.cap,"steering reserve never raises an existing cap");
     bend.spacing=0.f;
