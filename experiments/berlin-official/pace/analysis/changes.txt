@@ -1,0 +1,12 @@
+ include/el/pace_reference.hpp  |  77 ++++++++++++++++
+ include/el/scenario_driver.hpp |   2 +-
+ include/el/section_router.hpp  | 121 +++++++++++++++++++++----
+ include/el/tracker_speed.hpp   | 101 +++++++++++++++++++++
+ src/node.cpp                   |  10 ++-
+ src/scenario_driver.cpp        | 200 +++++++++++++++++++++++++++++++++++++----
+ tests/tracker_speed.cpp        | 108 ++++++++++++++++++++++
+ 7 files changed, 581 insertions(+), 38 deletions(-)
+834ec60 KN_Yeon Settle yaw before narrow bends with a two-step speed profile
+5f2a625 KN_Yeon Budget corner approach speed along the observed path and stabilize braking
+a27b0c4 KN_Yeon Retain braking distance across new LiDAR tracks and steer the final stop
+393fe57 KN_Yeon Optimize the cyclic tracking line and reaccelerate on verified LiDAR exits

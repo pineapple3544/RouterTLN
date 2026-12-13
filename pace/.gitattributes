@@ -1,0 +1,8 @@
+*.sh text eol=lf
+*.py text eol=lf
+Dockerfile text eol=lf
+SHA256SUMS text eol=lf
+payload/*.xz binary
+payload/*.gz binary
+payload/*.json text eol=lf
+payload/*.md text eol=lf

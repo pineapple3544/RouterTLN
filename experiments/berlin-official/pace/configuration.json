@@ -1,0 +1,8 @@
+{
+  "controller": "2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e",
+  "commit": "834ec60bd4c068c9d05610473e848d55ec7b547e",
+  "reference": "9e2c7e2a7df3c416ccc8b791993a9976f1807a8a",
+  "tested_tag": "geopilot:pace-u",
+  "offline_tag": "geopilot:pace-834ec60bd",
+  "tested_docker_id": "sha256:c7b13c71e4c3a4ee9bca783f44ef7c5241865c805463ccfc0465adb3cb1c7d81"
+}

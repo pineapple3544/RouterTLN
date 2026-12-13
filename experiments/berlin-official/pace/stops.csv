@@ -1,0 +1,7 @@
+stage,mode,requested_count,seed,first_completed_laps,first_end,collisions,longest_speed_le_0_5_s,resumed_after_slow_period,slow_period_progress_m,slow_period_main_control_reason,tail_speed_le_0_5_s,final_median_speed_mps,final_control_reason,preceding_0_5s_speed_peak_mps,last_estimated_station_m,last_estimated_offset_m,last_heading_error_rad,comparison_progress_m,first_speed_mps,retry_speed_mps,first_heading_error_rad,retry_heading_error_rad,retry_completed_laps,retry_mean_s
+3,regular,5,228855975,4,duration,0,128.13,0,240.521,scenario_wait,128.13,0.018,scenario_wait,4.1424,44.885,-0.165,-0.1404,240.1,2.9772,4.427,-0.0707,0.2976,10,10.423
+5,official,5,898227281,4,duration,1,126.98,0,242.621,scenario_wait,126.98,0.0148,scenario_wait,4.2754,46.984,0.914,0.5323,242.2,3.3646,5.2051,0.5757,-0.2745,10,10.365
+5,official,5,907042122,5,duration,0,125.619,0,262.015,scenario_wait,125.619,0.0114,scenario_wait,3.0591,17.594,-0.946,-0.156,261.6,2.4438,3.2825,-0.4966,0.3722,10,10.172
+5,continuous,5,1064039611,9,duration,0,78.799,1,172.543,scenario_wait,0.0,4.9042,scenario_reference,4.0937,17.494,-0.108,-0.3276,172.1,1.9387,1.6709,0.0165,1.047,10,10.9261
+10,official,5,948942801,5,duration,0,121.5,0,268.813,scenario_wait,121.5,0.0122,scenario_wait,1.9878,24.392,-0.784,-0.1427,268.4,1.9857,2.7465,-0.6838,0.3926,10,10.6299
+10,continuous,5,768370749,3,duration,0,140.791,0,172.243,scenario_wait,140.791,0.0161,scenario_wait,1.8491,25.391,-0.298,0.6685,171.8,1.7692,1.848,0.0675,0.0962,10,11.081

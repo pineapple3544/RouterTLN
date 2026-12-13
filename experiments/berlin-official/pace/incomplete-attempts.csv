@@ -1,0 +1,11 @@
+version,stage,mode,count,seed,first_laps,first_end,first_collisions,retry_laps,retry_mean_s
+pace,3,regular,5,228855975,4,duration,0,10,10.423
+pace,5,official,5,898227281,4,duration,1,10,10.365
+pace,5,official,5,907042122,5,duration,0,10,10.172
+pace,5,continuous,5,1064039611,9,duration,0,10,10.9261
+before,10,regular,5,1803130557,8,duration,0,10,11.784
+before,10,official,3,1608819180,6,duration,0,10,10.769
+pace,10,official,5,948942801,5,duration,0,10,10.6299
+before,10,official,5,1229523347,0,duration,0,10,12.834
+before,10,continuous,5,768370749,3,duration,0,10,12.0631
+pace,10,continuous,5,768370749,3,duration,0,10,11.081

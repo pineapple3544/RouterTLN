@@ -1,0 +1,4 @@
+requested_obstacles,fastest_lap_s,mean_lap_s,slowest_lap_s,valid_laps,completed_runs,runs,completion_pct,mean_compute_ms,fastest_seed,fastest_lap_index,fastest_actual_obstacles,slowest_seed,slowest_lap_index,slowest_actual_obstacles,exact_count_laps,exact_count_fastest_lap_s,exact_count_mean_lap_s,exact_count_slowest_lap_s,fastest_run_index,slowest_run_index
+1,7.89,8.81125,10.09,100,10,10,100.0,1.0487000989701112,37526576,4,1,799996978,3,1,100,7.89,8.81125,10.09,5,10
+3,8.54,9.65073,11.13,100,10,10,100.0,1.1417833985273813,583052759,6,3,349501705,8,3,100,8.54,9.65073,11.13,8,10
+5,9.05,10.36223,12.59,100,10,10,100.0,1.1810212253359864,2106369256,5,5,2106369256,8,5,92,9.05,10.368760869565218,12.59,2,2
