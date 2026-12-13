@@ -117,13 +117,15 @@ docker run --rm --network none --pull=never misys:final_demo --check-submission
 
 ## 같은 이미지로 단계별 평가하기
 
-위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다.
+위 추출 단계에서 `runs/final_setting.tar.gz`를 준비하고 저장소 루트에서 실행한다. 첫 명령은 전체 주행, 두 번째는 원본 로그 재검증과 요약 내보내기, 세 번째는 요약 파일만으로 통계와 판정을 다시 확인하는 절차다. 마지막 두 명령은 원본 로그를 이용해 LiDAR 측정 분포, ROS 구독 정보, 최종 단계 첫 주행의 첫 랩 그림을 생성하고 검증한다.
 
 ```bash
 exp=experiments/berlin-official
 python3 -B "$exp/lidar_panel.py" runs/replay --archive runs/final_setting.tar.gz --demo-image misys:final_demo
 python3 -B "$exp/lidar_panel.py" runs/replay --verify --compact runs/replay-report
 python3 -B "$exp/stability_report.py" runs/replay-report --verify
+python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report
+python3 -B "$exp/lidar_evidence.py" runs/replay runs/replay-report --verify
 ```
 
 일반, 공식 규칙 고난도, 매 랩 고난도에 장애물 1·3·5개를 각각 3회씩 적용한다. 아홉 그룹이 모두 통과해야 5회, 10회로 확장한다. 각 단계는 새로운 시드를 사용한다. 총 주행 수는 27회, 45회, 90회로 모두 162회다. 최종 표는 마지막 단계만 사용한다.
