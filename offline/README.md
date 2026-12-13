@@ -11,6 +11,8 @@ docker run --rm --pull=never --network none --gpus all --init misys:final_demo 3
 docker run --rm --pull=never --network none --gpus all --init misys:final_demo 5 2026
 ```
 
+각 랩이 끝나면 방금 마친 랩의 시간과 해당 랩의 장애물·벽 충돌 수를 표시한다. 주행이 끝나면 연속 무충돌 랩 수가 가장 많은 세션에서 최단 랩의 번호와 시간을 표시한다. 연속 랩 수가 같으면 최단 시간이 빠른 세션을 선택한다.
+
 RViz를 함께 띄우고 기록을 보관하려면 X11 데스크톱에서 다음을 실행한다. 이 명령은 이미지에 들어 있는 호스트 실행기를 꺼낸다. GUI 없이 기록만 남기려면 각 명령의 `--rviz`를 뺀다. 결과는 현재 폴더 아래 `results`의 주행별 폴더에 저장된다. 위의 `--rm` 예시는 터미널에 요약만 남긴다. 파란 차체와 화살표는 추정한 위치와 방향이다. 주황색 상자는 LiDAR로 인식한 장애물이다. 관측이 부족하면 상자가 나타나지 않을 수 있다. 분홍색 점은 노이즈를 적용한 LiDAR 반사점이다.
 
 ```bash
@@ -87,6 +89,6 @@ final_demo.mp4에 대응해 제공된 각 주행의 공식 채점 기록이다. 
 | obs5_best_lap_time | 10.649 s | 838512855 |
 | obs5_highest_lap_count | 10 | 838512855 |
 
-소스 커밋 `e6e56d4649ab8378fee1fd1ee6d57a36a6cdda90`
+소스 커밋 `a131254b0aa37cb79f82d59419f7540657f70c68`
 
 실행 파일 SHA-256 `d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6`
