@@ -1,19 +1,19 @@
-# Berlin 3D RViz 내장 버전으로 업데이트
+# Berlin RViz 랩별 장애물 표시 업데이트
 
-실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54`, `f158620` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
+실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54`, `f158620`, `cc76c43` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
 
 인터넷 연결이 가능할 때 아래 명령으로 업데이트 폴더만 받는다. 다운로드 후 빌드와 주행은 오프라인에서 가능하다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 --branch berlin-view https://github.com/pineapple3544/RouterTLN.git ~/berlin-view &&
-cd ~/berlin-view &&
+git -c advice.detachedHead=false clone --depth 1 --branch berlin-lap-view https://github.com/pineapple3544/RouterTLN.git ~/berlin-lap-view &&
+cd ~/berlin-lap-view &&
 bash upgrade.sh
 ```
 
 설치 후 같은 폴더에서 한 번에 한 조건씩 실행한다. `--rviz-3d`는 이미지에 내장된 강의 차량과 3D 시점, `--rviz`는 기존 화살표 화면이다. 옵션을 생략하면 화면 없이 주행한다. 별도 `berlin-3d` 다운로드는 필요 없다.
 
 ```bash
-cd ~/berlin-view
+cd ~/berlin-lap-view
 bash run.sh 5 2026 --rviz-3d
 ```
 
@@ -25,7 +25,7 @@ docker run --rm --network none --pull=never misys:final_demo --check
 
 업데이트 도구는 설치 파일과 기존 이미지의 패키지 정보 및 실행 파일을 SHA-256으로 확인한다. 구버전은 `misys:final_demo-backup-<기존 이미지 ID 앞 12자리>`로 보존한다. 별도의 빌드에서만 이전 프로그램을 교체한다. 새 이미지가 제어기, 소스와 Git 이력, 영상, 강의 원본 파일 5개 검증을 모두 통과하면 `misys:final_demo` 태그를 새 이미지로 옮긴다. 기존 컨테이너는 그대로 유지되며 다음 주행부터 새 컨테이너를 사용한다. 재실행하면 이미 설치한 버전을 확인한다.
 
-- 성공하면 `Verified cc76c435b...`와 `Ready`가 출력된다. 이미 설치했다면 `already has this verified release`가 출력된다.
+- 성공하면 `Verified efac41635...`와 `Ready`가 출력된다. 이미 설치했다면 `already has this verified release`가 출력된다.
 - `Missing submission media: final_presentation.pdf`는 나중에 넣을 발표 PDF 안내다. 주행에 필요한 파일은 설치되어 있다.
 - 직접 빌드하므로 전체 이미지 파일을 불러온 경우와 Docker 이미지 ID가 달라진다. 제어기 SHA-256은 `d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6`이다.
 - 지원하는 버전과 다르면 설치를 중단한다. 이전 전체 이미지 파일을 사용한다면 `bash load.sh`로 가져온 뒤 이 폴더에서 `bash upgrade.sh`를 실행한다. 강의 원본 이미지가 있다면 별도 배포한 `offline` 폴더에서 `bash build.sh`로 빌드할 수도 있다.
@@ -48,6 +48,8 @@ bash run.sh 5 2026 --rviz-3d
 ```bash
 docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /workspace/scripts/run_berlin_rviz.sh | bash -s -- 5 2026 --rviz-3d
 ```
+
+두 화면 모두 이번 랩에서 LiDAR로 확인한 장애물을 주황색으로 유지한다. 재감지하면 추정값을 갱신하며 감지되지 않은 장애물은 표시하지 않는다. 정적 지도와 LiDAR로 추정한 차량 위치를 이용해 결승선 통과를 판단한다. 랩이 바뀌거나 차량 재배치로 추정 위치가 크게 바뀌면 목록을 비운다. 표시 목록은 주행 제어에 사용하지 않는다.
 
 ## 랩타임 출력
 

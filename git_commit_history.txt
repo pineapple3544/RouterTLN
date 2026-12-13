@@ -1,3 +1,65 @@
+commit 92934b4152e47a528be4c655b0b0e7123a23bef6
+Merge: a732e58 efac416
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 21:01:46 2026 +0900
+
+    Integrate lap-scoped RViz obstacle memory without changing the tracker
+
+commit efac41635fa8d8154c5ff01f3f14daf069cd69c2
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 21:00:33 2026 +0900
+
+    Index the RViz display functions, lap cache and release tests in the contribution table
+
+ docs/function-owners.csv | 27 ++++++++++++++++++++++++++-
+ 1 file changed, 26 insertions(+), 1 deletion(-)
+
+commit c773bfe76a2338441f1ca0193058ecdf80fc7d82
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 21:00:17 2026 +0900
+
+    Keep LiDAR obstacle markers until the estimated finish crossing in both RViz views
+
+ README.md                                 |   2 +
+ docker/final-demo/HOME.md                 |   6 ++
+ docker/final-demo/README.md               |   4 +-
+ docker/final-demo/berlin.rviz             |   4 +-
+ docker/final-demo/demo.py                 |   2 +
+ docker/final-demo/install_view.sh         |   2 +-
+ scripts/course_rviz/README.md             |   2 +
+ scripts/course_rviz/plugin/CMakeLists.txt |   2 +
+ scripts/course_rviz/plugin/course.py      |   6 ++
+ scripts/course_rviz/plugin/display.cpp    |  93 +++++++++++++++++++-----
+ scripts/course_rviz/plugin/display.xml    |   3 +
+ scripts/course_rviz/plugin/lap_boxes.hpp  | 116 ++++++++++++++++++++++++++++++
+ tests/demo_lap_output_test.py             |   3 +-
+ tests/rviz_lap_boxes.cpp                  |  83 +++++++++++++++++++++
+ 14 files changed, 305 insertions(+), 23 deletions(-)
+
+commit a732e58546d37798e47282cf43762803106737a9
+Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>
+Date:   Sun Dec 13 20:19:01 2026 +0900
+
+    Ship the integrated Berlin RViz image installer and upgrade from f158620
+
+ README.md                     |  21 ++++--------
+ git_commit_history.txt        |  73 ++++++++++++++++++++++++++++++++++++++++++
+ offline/README.md             |  26 ++++++++++++---
+ offline/SHA256SUMS            |  10 +++---
+ offline/install_final_demo.sh | Bin 85516998 -> 84871944 bytes
+ offline/package.json          |   2 +-
+ offline/run.sh                |   8 ++---
+ offline/run_berlin_rviz.sh    |   9 +++---
+ upgrade/Dockerfile            |   4 +--
+ upgrade/README.md             |  35 +++++++++++++-------
+ upgrade/SHA256SUMS            |  14 ++++----
+ upgrade/install_final_demo.sh | Bin 85516998 -> 84871944 bytes
+ upgrade/package.json          |   2 +-
+ upgrade/run.sh                |   8 ++---
+ upgrade/run_berlin_rviz.sh    |   9 +++---
+ upgrade/upgrade.sh            |  10 +++---
+ 16 files changed, 164 insertions(+), 67 deletions(-)
+
 commit 0bcfd2122b73663755afb118b3c311f6e2541622
 Merge: 53fc12f cc76c43
 Author: KN_Yeon <72249146+pineapple3544@users.noreply.github.com>

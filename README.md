@@ -8,20 +8,20 @@ Berlin 트랙을 주행하는 F1TENTH용 ROS 2 제어기다. LiDAR와 정적 지
 
 ## 실습실의 기존 이미지 업데이트
 
-실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54`, `f158620` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
+실습실 PC에서 기존 `misys:final_demo`를 사용하는 계정으로 실행한다. 소스 버전 `74b2b264`, `e6e56d464`, `a131254b0`, `c041c9db8`, `1b9660b`, `160be54`, `f158620`, `cc76c43` 중 발표 PDF가 없는 이미지가 대상이다. 강의 원본 이미지를 다시 받을 필요가 없다.
 
 인터넷 연결이 가능할 때 아래 명령으로 업데이트 폴더만 받는다. 다운로드 후 빌드와 주행은 오프라인에서 가능하다.
 
 ```bash
-git -c advice.detachedHead=false clone --depth 1 --branch berlin-view https://github.com/pineapple3544/RouterTLN.git ~/berlin-view &&
-cd ~/berlin-view &&
+git -c advice.detachedHead=false clone --depth 1 --branch berlin-lap-view https://github.com/pineapple3544/RouterTLN.git ~/berlin-lap-view &&
+cd ~/berlin-lap-view &&
 bash upgrade.sh
 ```
 
 설치 후 같은 폴더에서 한 번에 한 조건씩 실행한다. `--rviz-3d`는 이미지에 내장된 강의 차량과 3D 시점, `--rviz`는 기존 화살표 화면이다. 옵션을 생략하면 화면 없이 주행한다. 별도 `berlin-3d` 다운로드는 필요 없다.
 
 ```bash
-cd ~/berlin-view
+cd ~/berlin-lap-view
 bash run.sh 5 2026 --rviz-3d
 ```
 

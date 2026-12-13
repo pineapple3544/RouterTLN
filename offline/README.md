@@ -41,6 +41,8 @@ docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /w
 
 설치 과정에서 강의의 `forza_rviz.rviz`와 `ego_racecar.xacro`를 읽고 표시 플러그인을 오프라인으로 빌드한다. 화면 설정, 차체, 기준선과 트랙 경계, 플러그인은 `/opt/routertln/course`에 설치된다. 주행 시 인터넷 연결과 추가 빌드가 필요 없다. 차량 위치와 주황색 장애물은 LiDAR 추정값이며 바퀴는 중립 각도로 표시한다. **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 해당 구간을 확대할 수 있다. **No tf data**가 표시될 수 있다. 시뮬레이터 TF 연결은 차단한 상태로 두고 **Ego Robot (LiDAR)**와 지도 표시를 확인한다.
 
+두 RViz 화면의 주황색 상자는 이번 랩에서 LiDAR로 감지한 장애물이다. 관측이 끊기면 마지막 추정 위치에 남고, 다시 감지하면 갱신된다. **Obstacles**로 표시를 끄고 켤 수 있다. 정적 지도와 LiDAR로 추정한 차량 위치를 이용해 결승선 통과를 판단하고, 랩이 바뀌거나 차량 재배치로 추정 위치가 크게 바뀌면 표시를 초기화한다. 직전 랩과 위치가 겹치는 상자는 새 반사점으로 다시 확인한다. 표시 기록은 RViz 안에서만 사용하며 제어기와 채점기로 전달하지 않는다.
+
 ### 충돌 후 RViz에서 다시 출발하기
 
 1. `--rviz` 또는 `--rviz-3d`로 실행한다. 충돌로 차가 멈추면 RViz 위쪽의 **2D Pose Estimate**를 누른다.
@@ -83,6 +85,8 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 
 ## [변경 사항들]
 
+- `docker/final-demo/install_view.sh`가 `scripts/course_rviz/plugin/`을 빌드해 `/opt/routertln/course`에 설치한다. `docker/final-demo/berlin.rviz`와 강의 3D 화면은 같은 랩 단위 장애물 표시 기능을 사용한다.
+
 - `/home/misys/RouterTLN`에 소스와 Git 이력, Berlin 지도, 제어기와 평가 도구를 설치했다. `/workspace`는 이 저장소를 가리킨다. `/build/el_controller`는 CUDA 경로 탐색과 기하 기반 제어를 수행한다. RaceTLN과 신경망 보정은 사용하지 않는다.
 - `/home/misys`에 이 안내서, `run_demo.sh`, `install_final_demo.sh`, `git_commit_history.txt`, `.routertln-package`와 결과 폴더를 준비했다. `/home/misys/run_demo.sh --check-submission`은 영상과 발표 PDF의 포함 여부도 확인한다.
 - 강의 자료 `final_setting.tar.gz`의 `stack_master/config/SIM/sim.yaml`, `utilities/nodes/race_manager/config/race_manager_params.yaml` 및 `utilities/nodes/race_manager/race_manager/`의 `obstacle_spawner.py`, `report.py`, `scorer.py`를 소스와 ROS 설치 경로에 원본 그대로 배치했다. `stack_master/maps/berlin`과 ROS 설치 경로의 지도는 저장소의 Berlin 폴더를 가리킨다. Gym과 채점 알고리즘에는 팀이 수정한 코드가 없다.
@@ -98,6 +102,8 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - `src/node.cpp`, `src/core.cpp`, `include/el/scan_filter.hpp`, `include/el/lidar_box.hpp`, `include/el/scan_localizer.hpp`에서 센서 입력, 점유 지도, 위치 추정과 연산 제한을 처리한다.
 - `src/scenario_driver.cpp`, `src/scenario_plan.cu`, `src/path_reuse.cpp`, `include/el/scenario_plan.hpp`, `include/el/bend_reference.hpp`, `include/el/bend_passage.hpp`, `include/el/chicane.hpp`, `include/el/tracker_clearance.hpp`, `include/el/section_router.hpp`에서 후보 경로, 연속 장애물 통과, 조향과 제동 검사를 처리한다.
 - `CMakeLists.txt`, `src/tracker_only.cpp`, `docker/final-demo/`, `scripts/official_berlin_trial.py`, `experiments/berlin-official/` 및 `tests/`에 빌드, 실행, 노이즈, 회귀 평가와 기록 검증 절차가 있다. 기존 신경망 실험 파일은 비교 이력이며 이번 주행에 사용하지 않는다.
+
+- `scripts/course_rviz/plugin/display.cpp`, `lap_boxes.hpp`, `course.py`, `include/el/lap_epoch.hpp`와 `tests/rviz_lap_boxes.cpp`에서 화면 표시와 랩 경계 판정 및 검증을 확인한다.
 
 ### Git 이력과 담당 범위
 
@@ -134,6 +140,6 @@ final_demo.mp4에 수록된 자체 노이즈 벤치마크의 공식 채점 기�
 | obs5_best_lap_time | 10.649 s | 838512855 |
 | obs5_highest_lap_count | 10 | 838512855 |
 
-소스 커밋 `cc76c435bd0d33f563610430b2285f1f243d44f5`
+소스 커밋 `efac41635fa8d8154c5ff01f3f14daf069cd69c2`
 
 실행 파일 SHA-256 `d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6`
