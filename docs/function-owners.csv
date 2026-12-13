@@ -1,0 +1,653 @@
+﻿구분,파일,함수,담당자,주석 행(4c7fe17),구현 근거 커밋(일부)
+설치 및 실행,docker/final-demo/add_pdf.py,checksum,KN_Yeon,20,ada8625
+설치 및 실행,docker/final-demo/add_pdf.py,manifest,KN_Yeon,29,ada8625
+설치 및 실행,docker/final-demo/add_pdf.py,write_kit,KN_Yeon,35,ada8625 6bebf49
+설치 및 실행,docker/final-demo/add_pdf.py,unpack,KN_Yeon,63,ada8625
+설치 및 실행,docker/final-demo/add_pdf.py,attach,KN_Yeon,91,ada8625
+설치 및 실행,docker/final-demo/course.py,paths,KN_Yeon,19,ada8625
+설치 및 실행,docker/final-demo/course.py,install,KN_Yeon,27,ada8625
+설치 및 실행,docker/final-demo/course.py,verify,KN_Yeon,40,ada8625
+설치 및 실행,docker/final-demo/course.py,git,KN_Yeon,42,ada8625
+설치 및 실행,docker/final-demo/demo.py,print_new_laps,KN_Yeon,18,a131254
+설치 및 실행,docker/final-demo/demo.py,print_final_score,KN_Yeon,29,a131254
+설치 및 실행,docker/final-demo/demo.py,run,KN_Yeon,45,ada8625 a131254 22b396d 01eec9b 4c7fe17
+설치 및 실행,docker/final-demo/demo.py,launch,KN_Yeon,60,ada8625
+설치 및 실행,docker/final-demo/demo.py,interrupt,KN_Yeon,67,ada8625
+설치 및 실행,docker/final-demo/demo_evidence.py,read,KN_Yeon,11,ada8625
+설치 및 실행,docker/final-demo/demo_evidence.py,video_score,KN_Yeon,16,ada8625
+설치 및 실행,docker/final-demo/demo_evidence.py,evidence,KN_Yeon,27,ada8625 01eec9b
+설치 및 실행,docker/final-demo/manual_reset.py,main,KN_Yeon,10,4c7fe17
+설치 및 실행,docker/final-demo/manual_reset.py,relocated,KN_Yeon,18,4c7fe17
+설치 및 실행,docker/final-demo/package.py,git,KN_Yeon,19,ada8625
+설치 및 실행,docker/final-demo/package.py,sources,KN_Yeon,24,ada8625
+설치 및 실행,docker/final-demo/package.py,verified_sources,KN_Yeon,30,4c7fe17
+설치 및 실행,docker/final-demo/package.py,compile_tracker,KN_Yeon,52,ada8625
+설치 및 실행,docker/final-demo/package.py,package,KN_Yeon,64,ada8625 4985503 4c7fe17
+설치 및 실행,docker/final-demo/run.sh,finish,KN_Yeon,21,ada8625
+평가 및 분석,experiments/berlin-official/compare_lidar.py,read,KN_Yeon,13,56877e3
+평가 및 분석,experiments/berlin-official/compare_lidar.py,index,KN_Yeon,18,56877e3
+평가 및 분석,experiments/berlin-official/compare_lidar.py,compare_inputs,KN_Yeon,33,56877e3
+평가 및 분석,experiments/berlin-official/compare_lidar.py,paired_rows,KN_Yeon,47,56877e3 f6af0b6
+평가 및 분석,experiments/berlin-official/compare_lidar.py,groups,KN_Yeon,76,56877e3 f6af0b6
+평가 및 분석,experiments/berlin-official/compare_lidar.py,emit,KN_Yeon,91,56877e3
+평가 및 분석,experiments/berlin-official/compare_lidar.py,main,KN_Yeon,105,56877e3
+평가 및 분석,experiments/berlin-official/final_panel.py,digest,KN_Yeon,37,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,unpack_settings,KN_Yeon,42,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,cases,KN_Yeon,57,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,demo_mounts,KN_Yeon,69,ada8625
+평가 및 분석,experiments/berlin-official/final_panel.py,check_runtime,KN_Yeon,84,4985503
+평가 및 분석,experiments/berlin-official/final_panel.py,__init__,KN_Yeon,94,ada8625
+평가 및 분석,experiments/berlin-official/final_panel.py,trial,KN_Yeon,127,ada8625 4985503
+평가 및 분석,experiments/berlin-official/final_panel.py,retry_folder,KN_Yeon,156,f6af0b6
+평가 및 분석,experiments/berlin-official/final_panel.py,selected_folder,KN_Yeon,162,f6af0b6
+평가 및 분석,experiments/berlin-official/final_panel.py,trial,KN_Yeon,167,7404e31 ada8625
+평가 및 분석,experiments/berlin-official/final_panel.py,session_score,KN_Yeon,216,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,validate_lidar_graph,KN_Yeon,234,01eec9b 22b396d 6e62292 4c7fe17
+평가 및 분석,experiments/berlin-official/final_panel.py,lidar_measurements,KN_Yeon,280,6e62292
+평가 및 분석,experiments/berlin-official/final_panel.py,result,KN_Yeon,301,7404e31 6e62292 22b396d
+평가 및 분석,experiments/berlin-official/final_panel.py,summarize,KN_Yeon,360,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,passed,KN_Yeon,378,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,stage_report,KN_Yeon,396,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,lap_csv,KN_Yeon,403,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,final_summary_csv,KN_Yeon,423,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,final_runs_csv,KN_Yeon,455,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,export_laps,KN_Yeon,477,7404e31 ada8625
+평가 및 분석,experiments/berlin-official/final_panel.py,as_json,KN_Yeon,489,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,run_manifest,KN_Yeon,495,7404e31 6e62292
+평가 및 분석,experiments/berlin-official/final_panel.py,verify,KN_Yeon,506,7404e31
+평가 및 분석,experiments/berlin-official/final_panel.py,main,KN_Yeon,538,7404e31 ada8625
+평가 및 분석,experiments/berlin-official/final_timing.py,distribution,KN_Yeon,14,7404e31
+평가 및 분석,experiments/berlin-official/final_timing.py,decisions,KN_Yeon,24,7404e31
+평가 및 분석,experiments/berlin-official/final_timing.py,drive_intervals,KN_Yeon,48,7404e31
+평가 및 분석,experiments/berlin-official/final_timing.py,gpu_requests,KN_Yeon,65,7404e31
+평가 및 분석,experiments/berlin-official/final_timing.py,deployed_counts,KN_Yeon,92,ada8625 22b396d
+평가 및 분석,experiments/berlin-official/final_timing.py,stage_timing,KN_Yeon,117,7404e31 ada8625 f6af0b6 6e62292
+평가 및 분석,experiments/berlin-official/final_timing.py,main,KN_Yeon,196,7404e31 ada8625
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,run_folder,KN_Yeon,19,e448645
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,data_rows,KN_Yeon,26,e448645
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,first_lap,KN_Yeon,32,e448645
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,summary,KN_Yeon,65,e448645 f6af0b6
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,chart,KN_Yeon,101,e448645
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,project,KN_Yeon,112,e448645
+평가 및 분석,experiments/berlin-official/lidar_evidence.py,render,KN_Yeon,158,e448645
+평가 및 분석,experiments/berlin-official/lidar_panel.py,tests,KN_Yeon,19,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,schedule,KN_Yeon,26,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,manifest,KN_Yeon,34,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,prepare,KN_Yeon,41,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,check_inputs,KN_Yeon,65,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,compare_or_save,KN_Yeon,83,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,record_attempt,KN_Yeon,92,6e62292 f6af0b6 4985503
+평가 및 분석,experiments/berlin-official/lidar_panel.py,drive,KN_Yeon,118,f6af0b6 6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,stage,KN_Yeon,144,6e62292
+평가 및 분석,experiments/berlin-official/lidar_panel.py,compact,KN_Yeon,167,6e62292 f6af0b6
+평가 및 분석,experiments/berlin-official/lidar_panel.py,concurrent_cases,KN_Yeon,184,56877e3 e6e56d4
+평가 및 분석,experiments/berlin-official/lidar_panel.py,run,KN_Yeon,209,6e62292 e6e56d4 56877e3
+평가 및 분석,experiments/berlin-official/lidar_panel.py,execute,KN_Yeon,218,56877e3 f6af0b6
+평가 및 분석,experiments/berlin-official/lidar_panel.py,main,KN_Yeon,246,6e62292 f6af0b6 e6e56d4
+평가 및 분석,experiments/berlin-official/noisy_scan.py,callback,KN_Yeon,15,4c041a6
+평가 및 분석,experiments/berlin-official/panel_timing.py,samples,KN_Yeon,14,56877e3 f6af0b6
+평가 및 분석,experiments/berlin-official/panel_timing.py,collect,KN_Yeon,54,e6e56d4 56877e3
+평가 및 분석,experiments/berlin-official/panel_timing.py,main,KN_Yeon,77,56877e3
+평가 및 분석,experiments/berlin-official/pristine_panel.py,docker,KN_Yeon,15,18b7a28
+평가 및 분석,experiments/berlin-official/pristine_panel.py,trial,KN_Yeon,19,18b7a28 5ca4229 3127cec 915556c
+평가 및 분석,experiments/berlin-official/run_release.py,main,KN_Yeon,14,4c041a6
+평가 및 분석,experiments/berlin-official/run_release.py,finish,KN_Yeon,38,4c041a6
+평가 및 분석,experiments/berlin-official/stability_report.py,check_input,KN_Yeon,14,ada8625 4985503
+평가 및 분석,experiments/berlin-official/stability_report.py,check_deployment,KN_Yeon,37,ada8625
+평가 및 분석,experiments/berlin-official/stability_report.py,check_sessions,KN_Yeon,51,ada8625
+평가 및 분석,experiments/berlin-official/stability_report.py,records,KN_Yeon,77,ada8625 6e62292 74b2b26
+평가 및 분석,experiments/berlin-official/stability_report.py,panel_records,KN_Yeon,116,ada8625 6e62292 4985503
+평가 및 분석,experiments/berlin-official/stability_report.py,attempts_for,KN_Yeon,162,f6af0b6
+평가 및 분석,experiments/berlin-official/stability_report.py,include_attempts,KN_Yeon,182,f6af0b6
+평가 및 분석,experiments/berlin-official/stability_report.py,export,KN_Yeon,220,ada8625 6e62292 f6af0b6 82a4a1a
+평가 및 분석,experiments/berlin-official/stress_panel.py,read,KN_Yeon,27,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,save,KN_Yeon,32,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,cases,KN_Yeon,44,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,final_stage,KN_Yeon,56,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,final_rows,KN_Yeon,61,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,adapt,KN_Yeon,69,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,inspect_layout,KN_Yeon,84,ada8625 22b396d
+평가 및 분석,experiments/berlin-official/stress_panel.py,lap_deviation,KN_Yeon,125,74b2b26
+평가 및 분석,experiments/berlin-official/stress_panel.py,summarize,KN_Yeon,133,ada8625 74b2b26
+평가 및 분석,experiments/berlin-official/stress_panel.py,report,KN_Yeon,142,ada8625 6e62292
+평가 및 분석,experiments/berlin-official/stress_panel.py,manifest,KN_Yeon,165,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,prepare,KN_Yeon,180,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,drive,KN_Yeon,196,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,process,KN_Yeon,215,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,run,KN_Yeon,225,ada8625
+평가 및 분석,experiments/berlin-official/stress_panel.py,main,KN_Yeon,265,ada8625
+평가 및 분석,experiments/berlin-official/strict_panel.py,main,KN_Yeon,9,5ca4229 915556c d7e553f 18b7a28
+평가 및 분석,experiments/berlin-official/summarize_pristine_panel.py,measure,KN_Yeon,10,18b7a28
+공통 헤더,include/el/avoid_corridor.hpp,gym_front_blocked,KN_Yeon,13,ffb314e
+공통 헤더,include/el/avoid_corridor.hpp,plan,KN_Yeon,47,ffb314e 475d777
+공통 헤더,include/el/avoid_corridor.hpp,at,KN_Yeon,91,475d777
+공통 헤더,include/el/avoid_corridor.hpp,reversing_bend,KN_Yeon,97,475d777
+공통 헤더,include/el/avoid_corridor.hpp,obstacle_at_bend_entry,KN_Yeon,109,475d777
+공통 헤더,include/el/avoid_corridor.hpp,preview_passage,KN_Yeon,131,ffb314e
+공통 헤더,include/el/avoid_corridor.hpp,at,KN_Yeon,135,ffb314e
+공통 헤더,include/el/avoid_corridor.hpp,plan_curved_entry,KN_Yeon,188,ffb314e
+공통 헤더,include/el/avoid_corridor.hpp,plan_lattice,KN_Yeon,244,ffb314e 72301d9 475d777
+공통 헤더,include/el/avoid_corridor.hpp,follow_reference,KN_Yeon,395,72301d9
+공통 헤더,include/el/avoid_corridor.hpp,speed_limit,KN_Yeon,403,72301d9
+공통 헤더,include/el/avoid_corridor.hpp,paired_bend,KN_Yeon,419,475d777
+공통 헤더,include/el/avoid_corridor.hpp,measured_pursuit,KN_Yeon,454,475d777
+공통 헤더,include/el/avoid_corridor.hpp,follow_scout_bend,KN_Yeon,479,475d777
+공통 헤더,include/el/avoid_corridor.hpp,at,KN_Yeon,493,475d777
+공통 헤더,include/el/avoid_corridor.hpp,preview_steer,KN_Yeon,549,ffb314e 14dd464
+공통 헤더,include/el/avoid_corridor.hpp,smooth_exit,KN_Yeon,689,14dd464
+공통 헤더,include/el/avoid_corridor.hpp,choose_cluster_entry,KN_Yeon,706,14dd464
+공통 헤더,include/el/avoid_corridor.hpp,set_guide,KN_Yeon,795,14dd464
+공통 헤더,include/el/avoid_corridor.hpp,pose_clearance,KN_Yeon,803,14dd464
+공통 헤더,include/el/avoid_corridor.hpp,guide_clearance,KN_Yeon,809,14dd464
+공통 헤더,include/el/avoid_corridor.hpp,side_at,KN_Yeon,823,72301d9
+공통 헤더,include/el/avoid_corridor.hpp,pursuit_angle,KN_Yeon,830,72301d9 14dd464
+공통 헤더,include/el/avoid_corridor.hpp,condition,KN_Yeon,857,72301d9 14dd464
+공통 헤더,include/el/bend_passage.hpp,locate_bend_gates,KN_Yeon,12,7404e31
+공통 헤더,include/el/bend_passage.hpp,bend_entry_room,KN_Yeon,27,7404e31 5b33f9f
+공통 헤더,include/el/bend_passage.hpp,bend_passage_limit,KN_Yeon,37,7404e31
+공통 헤더,include/el/bend_passage.hpp,bend_approach_limit,KN_Yeon,48,7404e31
+공통 헤더,include/el/bend_passage.hpp,guide_short_pair,KN_Yeon,61,7404e31
+공통 헤더,include/el/bend_passage.hpp,guide_turn_exit,KN_Yeon,98,7404e31
+공통 헤더,include/el/bend_passage.hpp,outside_entry,KN_Yeon,155,7404e31
+공통 헤더,include/el/bend_passage.hpp,plan_outside_entry,KN_Yeon,181,7404e31
+공통 헤더,include/el/bend_passage.hpp,bend_exit,KN_Yeon,203,7404e31
+공통 헤더,include/el/bend_passage.hpp,reachable_entry,KN_Yeon,220,7404e31
+공통 헤더,include/el/bend_passage.hpp,first_pass_station,KN_Yeon,259,7404e31
+공통 헤더,include/el/bend_passage.hpp,sharp_obstacle_turn,KN_Yeon,274,7404e31
+공통 헤더,include/el/bend_passage.hpp,select_bend_passage,KN_Yeon,286,7404e31
+공통 헤더,include/el/bend_reference.hpp,track_widths,KN_Yeon,6,7404e31
+공통 헤더,include/el/bend_reference.hpp,setup_bias,KN_Yeon,20,7404e31
+공통 헤더,include/el/bend_reference.hpp,bend_reference,KN_Yeon,30,7404e31
+공통 헤더,include/el/chicane.hpp,wheel,KN_Yeon,15,ada8625
+공통 헤더,include/el/chicane.hpp,along,KN_Yeon,33,ada8625
+공통 헤더,include/el/chicane.hpp,lateral,KN_Yeon,35,ada8625
+공통 헤더,include/el/chicane.hpp,relative_heading,KN_Yeon,39,ada8625
+공통 헤더,include/el/chicane.hpp,pace,KN_Yeon,46,ada8625
+공통 헤더,include/el/chicane.hpp,gap,KN_Yeon,54,ada8625
+공통 헤더,include/el/chicane.hpp,simulate,KN_Yeon,73,ada8625 2a6fb3f
+공통 헤더,include/el/chicane.hpp,remember,KN_Yeon,150,ada8625
+공통 헤더,include/el/chicane.hpp,track,KN_Yeon,165,ada8625
+공통 헤더,include/el/chicane.hpp,inside_turn,KN_Yeon,212,ada8625
+공통 헤더,include/el/chicane.hpp,before_bend,KN_Yeon,267,ada8625
+공통 헤더,include/el/chicane.hpp,offer_outside,KN_Yeon,301,ada8625
+공통 헤더,include/el/chicane.hpp,outside_turn,KN_Yeon,320,ada8625
+공통 헤더,include/el/chicane.hpp,awaiting_exit,KN_Yeon,367,2a6fb3f
+공통 헤더,include/el/chicane.hpp,observe,KN_Yeon,373,ada8625 2a6fb3f
+공통 헤더,include/el/chicane.hpp,follow,KN_Yeon,524,ada8625 2a6fb3f 77282df e6e56d4
+공통 헤더,include/el/control_timing.hpp,mark,KN_Yeon,16,72301d9
+공통 헤더,include/el/control_timing.hpp,restart_interval,KN_Yeon,23,14dd464
+공통 헤더,include/el/control_timing.hpp,wall_ms,KN_Yeon,25,14dd464
+공통 헤더,include/el/control_timing.hpp,cpu_ms,KN_Yeon,27,14dd464
+공통 헤더,include/el/control_timing.hpp,header,KN_Yeon,29,72301d9
+공통 헤더,include/el/control_timing.hpp,write,KN_Yeon,33,72301d9
+공통 헤더,include/el/control_timing.hpp,sample,KN_Yeon,39,72301d9
+공통 헤더,include/el/core.hpp,clamp,KN_Yeon,18,72301d9
+공통 헤더,include/el/core.hpp,wrap,KN_Yeon,20,72301d9
+공통 헤더,include/el/core.hpp,at,KN_Yeon,28,72301d9
+공통 헤더,include/el/core.hpp,advance_with_acceleration,KN_Yeon,36,72301d9
+공통 헤더,include/el/core.hpp,advance,KN_Yeon,47,72301d9
+공통 헤더,include/el/core.hpp,footprint,KN_Yeon,53,72301d9 14dd464
+공통 헤더,include/el/core.hpp,nearest,KN_Yeon,64,72301d9
+공통 헤더,include/el/core.hpp,at,KN_Yeon,97,14dd464
+공통 헤더,include/el/core.hpp,associated_wall_returns,KN_Yeon,103,72301d9
+공통 헤더,include/el/core.hpp,index,KN_Yeon,124,14dd464
+공통 헤더,include/el/core.hpp,mode,KN_Yeon,139,72301d9
+공통 헤더,include/el/core.hpp,reset,KN_Yeon,143,72301d9
+공통 헤더,include/el/dynamics.hpp,derivative,KN_Yeon,8,72301d9
+공통 헤더,include/el/dynamics.hpp,drive_acceleration,KN_Yeon,25,72301d9 4c041a6
+공통 헤더,include/el/dynamics.hpp,predict_command_tick,KN_Yeon,31,ffb314e
+공통 헤더,include/el/dynamics.hpp,physics_step,KN_Yeon,38,72301d9
+공통 헤더,include/el/dynamics.hpp,basic,KN_Yeon,49,72301d9
+공통 헤더,include/el/lap_epoch.hpp,update,KN_Yeon,12,94287db
+공통 헤더,include/el/lap_epoch.hpp,reset,KN_Yeon,39,94287db
+공통 헤더,include/el/lap_plan.hpp,plan_cyclic_speeds,KN_Yeon,13,ffb314e
+공통 헤더,include/el/lap_plan.hpp,available,KN_Yeon,44,14dd464
+공통 헤더,include/el/lap_plan.hpp,status,KN_Yeon,46,14dd464
+공통 헤더,include/el/lap_plan.hpp,line,KN_Yeon,52,14dd464
+공통 헤더,include/el/lap_plan.hpp,speed,KN_Yeon,54,14dd464
+공통 헤더,include/el/lap_plan.hpp,observe,KN_Yeon,57,14dd464
+공통 헤더,include/el/lap_plan.hpp,finish,KN_Yeon,86,14dd464
+공통 헤더,include/el/lap_plan.hpp,observe,KN_Yeon,224,72301d9
+공통 헤더,include/el/lap_plan.hpp,observe_route,KN_Yeon,231,14dd464
+공통 헤더,include/el/lap_plan.hpp,finish_route,KN_Yeon,235,14dd464
+공통 헤더,include/el/lap_plan.hpp,has_route,KN_Yeon,239,14dd464
+공통 헤더,include/el/lap_plan.hpp,route_status,KN_Yeon,241,14dd464
+공통 헤더,include/el/lap_plan.hpp,route_speed,KN_Yeon,243,14dd464
+공통 헤더,include/el/lap_plan.hpp,scout_line,KN_Yeon,245,475d777
+공통 헤더,include/el/lap_plan.hpp,avoidance_line,KN_Yeon,247,14dd464
+공통 헤더,include/el/lap_plan.hpp,invalidate_scout,KN_Yeon,252,72301d9
+공통 헤더,include/el/lap_plan.hpp,ready,KN_Yeon,254,72301d9
+공통 헤더,include/el/lap_plan.hpp,sections,KN_Yeon,256,72301d9
+공통 헤더,include/el/lap_plan.hpp,entries,KN_Yeon,258,72301d9
+공통 헤더,include/el/lap_plan.hpp,brake_steps,KN_Yeon,260,72301d9
+공통 헤더,include/el/lap_plan.hpp,legacy_avoid_cap,KN_Yeon,262,ffb314e
+공통 헤더,include/el/lap_plan.hpp,cap,KN_Yeon,264,72301d9
+공통 헤더,include/el/lap_plan.hpp,update,KN_Yeon,267,72301d9 ffb314e
+공통 헤더,include/el/lap_plan.hpp,race_speed,KN_Yeon,316,ffb314e
+공통 헤더,include/el/lap_plan.hpp,enter,KN_Yeon,380,72301d9
+공통 헤더,include/el/lap_plan.hpp,returned,KN_Yeon,388,72301d9
+공통 헤더,include/el/lidar_box.hpp,valid,KN_Yeon,14,5b33f9f
+공통 헤더,include/el/lidar_box.hpp,operator bool,KN_Yeon,24,5b33f9f
+공통 헤더,include/el/lidar_box.hpp,fit_silhouette,KN_Yeon,34,5b33f9f 6ad469d
+공통 헤더,include/el/lidar_box.hpp,fits_free_space,KN_Yeon,92,5b33f9f 6ad469d
+공통 헤더,include/el/lidar_box.hpp,measure_box,KN_Yeon,111,5b33f9f
+공통 헤더,include/el/map_paths.hpp,parse_entry_candidates,KN_Yeon,11,14dd464
+공통 헤더,include/el/map_paths.hpp,validate_sim_band,KN_Yeon,44,ffb314e 14dd464 72301d9
+공통 헤더,include/el/map_paths.hpp,map_router_settings,KN_Yeon,75,72301d9
+공통 헤더,include/el/map_paths.hpp,map_stem,KN_Yeon,92,72301d9
+공통 헤더,include/el/pair_passage.hpp,crossing,KN_Yeon,9,915556c
+공통 헤더,include/el/pair_passage.hpp,box_gap,KN_Yeon,24,915556c
+공통 헤더,include/el/pair_passage.hpp,measure,KN_Yeon,30,915556c
+공통 헤더,include/el/pair_passage.hpp,verified,KN_Yeon,58,915556c 7404e31
+공통 헤더,include/el/pair_passage.hpp,smooth,KN_Yeon,86,915556c
+공통 헤더,include/el/pair_passage.hpp,select_pair_passage,KN_Yeon,90,915556c
+공통 헤더,include/el/passage_dynamics.hpp,PassageDynamics,KN_Yeon,10,4c041a6
+공통 헤더,include/el/passage_dynamics.hpp,step,KN_Yeon,25,4c041a6
+공통 헤더,include/el/passage_field.hpp,index,KN_Yeon,14,18b7a28
+공통 헤더,include/el/passage_field.hpp,PassageField,KN_Yeon,20,18b7a28
+공통 헤더,include/el/passage_field.hpp,distance,KN_Yeon,72,18b7a28
+공통 헤더,include/el/passage_field.hpp,side_cost,KN_Yeon,77,18b7a28
+공통 헤더,include/el/passage_field.hpp,line_distance,KN_Yeon,81,18b7a28
+공통 헤더,include/el/passage_field.hpp,clearance,KN_Yeon,85,18b7a28
+공통 헤더,include/el/passage_search.hpp,allows,KN_Yeon,12,7404e31
+공통 헤더,include/el/passage_search.hpp,search_clearance_class,KN_Yeon,18,18b7a28 4c041a6 7404e31
+공통 헤더,include/el/passage_search.hpp,search_passage,KN_Yeon,143,18b7a28 4c041a6
+공통 헤더,include/el/path_residual.hpp,enabled,KN_Yeon,11,18b7a28
+공통 헤더,include/el/path_reuse_capture.hpp,pack,KN_Yeon,12,18b7a28
+공통 헤더,include/el/path_reuse_capture.hpp,unpack,KN_Yeon,18,18b7a28
+공통 헤더,include/el/path_reuse_capture.hpp,save,KN_Yeon,25,18b7a28
+공통 헤더,include/el/race_speed.hpp,race_sight_speed_limit,KN_Yeon,8,ffb314e
+공통 헤더,include/el/race_speed.hpp,straight_boost_speed_limit,KN_Yeon,35,14dd464
+공통 헤더,include/el/scan_filter.hpp,box_center_gain,KN_Yeon,11,7404e31
+공통 헤더,include/el/scan_filter.hpp,surface_range,KN_Yeon,22,7404e31
+공통 헤더,include/el/scan_localizer.hpp,reset,KN_Yeon,17,7404e31
+공통 헤더,include/el/scan_localizer.hpp,advance,KN_Yeon,19,7404e31
+공통 헤더,include/el/scan_localizer.hpp,reject,KN_Yeon,60,94287db
+공통 헤더,include/el/scan_localizer.hpp,distance,KN_Yeon,63,ffb314e
+공통 헤더,include/el/scan_localizer.hpp,loss,KN_Yeon,74,ffb314e
+공통 헤더,include/el/scan_localizer.hpp,refine,KN_Yeon,85,ffb314e
+공통 헤더,include/el/scan_localizer.hpp,scan_agrees,KN_Yeon,124,18b7a28 7404e31
+공통 헤더,include/el/scan_localizer.hpp,measured_forward,KN_Yeon,168,7404e31
+공통 헤더,include/el/scan_localizer.hpp,remember_scan,KN_Yeon,197,18b7a28
+공통 헤더,include/el/scan_localizer.hpp,initialize,KN_Yeon,204,ffb314e
+공통 헤더,include/el/scan_localizer.hpp,ScanLocalizer,KN_Yeon,236,ffb314e 18b7a28
+공통 헤더,include/el/scan_localizer.hpp,locked,KN_Yeon,259,ffb314e
+공통 헤더,include/el/scan_localizer.hpp,reset,KN_Yeon,261,7404e31
+공통 헤더,include/el/scan_localizer.hpp,rejection,KN_Yeon,263,94287db
+공통 헤더,include/el/scan_localizer.hpp,register_after_gap,KN_Yeon,269,6ad469d
+공통 헤더,include/el/scan_localizer.hpp,update,KN_Yeon,275,18b7a28 6ad469d
+공통 헤더,include/el/scan_localizer.hpp,match,KN_Yeon,280,18b7a28 6ad469d ffb314e 7404e31
+공통 헤더,include/el/scenario_compute.hpp,compute_name,KN_Yeon,8,3127cec
+공통 헤더,include/el/scenario_compute.hpp,level,KN_Yeon,22,3127cec
+공통 헤더,include/el/scenario_compute.hpp,enable,KN_Yeon,24,3127cec
+공통 헤더,include/el/scenario_compute.hpp,observe,KN_Yeon,31,3127cec
+공통 헤더,include/el/scenario_compute.hpp,allow_smoothing,KN_Yeon,44,3127cec
+공통 헤더,include/el/scenario_compute.hpp,speculation_limits,KN_Yeon,60,3127cec
+공통 헤더,include/el/scenario_driver.hpp,enabled,KN_Yeon,15,685a045
+공통 헤더,include/el/scenario_driver.hpp,set_tracking_command,KN_Yeon,51,5ca4229
+공통 헤더,include/el/scenario_guide.hpp,build_observed_guide,KN_Yeon,9,94287db
+공통 헤더,include/el/scenario_motion_search.hpp,search_motion,KN_Yeon,12,94287db 18b7a28
+공통 헤더,include/el/scenario_plan.hpp,cell,KN_Yeon,13,3334bd1
+공통 헤더,include/el/scenario_plan.hpp,at,KN_Yeon,18,3334bd1
+공통 헤더,include/el/scenario_plan.hpp,ray_clear,KN_Yeon,41,ef35a65
+공통 헤더,include/el/scenario_plan.hpp,predicted_visible,KN_Yeon,64,ef35a65
+공통 헤더,include/el/scenario_plan.hpp,response_distance,KN_Yeon,87,ef35a65
+공통 헤더,include/el/scenario_plan.hpp,knot_offset,KN_Yeon,101,94287db 3334bd1
+공통 헤더,include/el/scenario_plan.hpp,collision,KN_Yeon,113,3334bd1
+공통 헤더,include/el/scenario_plan.hpp,reject_candidate,KN_Yeon,135,94287db
+공통 헤더,include/el/scenario_plan.hpp,rollout,KN_Yeon,143,94287db 915556c
+공통 헤더,include/el/scenario_plan.hpp,evaluate,KN_Yeon,176,94287db 18b7a28 3334bd1 ef35a65 915556c
+공통 헤더,include/el/scenario_plan.hpp,view,KN_Yeon,302,3334bd1
+공통 헤더,include/el/scenario_transition.hpp,update,KN_Yeon,19,d7e553f aeb86ab
+공통 헤더,include/el/scenario_transition.hpp,transition_room,KN_Yeon,41,d7e553f
+공통 헤더,include/el/scenario_transition.hpp,transition_join_clear,KN_Yeon,54,d7e553f
+공통 헤더,include/el/scenario_visibility.hpp,forward_distance,KN_Yeon,21,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,cyclic_station,KN_Yeon,26,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,interpolate_row,KN_Yeon,28,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,lane_offset,KN_Yeon,39,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,possible_center,KN_Yeon,46,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,first_visible_lead,KN_Yeon,56,ef35a65
+공통 헤더,include/el/scenario_visibility.hpp,build,KN_Yeon,79,ef35a65 22c5113 592280f 5b33f9f
+공통 헤더,include/el/scenario_visibility.hpp,rank,KN_Yeon,109,ef35a65 982f4f4 5b33f9f
+공통 헤더,include/el/scenario_visibility.hpp,refine_visibility,KN_Yeon,143,ef35a65 982f4f4
+공통 헤더,include/el/scenario_visibility.hpp,set_visibility_watches,KN_Yeon,161,ef35a65
+공통 헤더,include/el/scenarios.hpp,orient_track,KN_Yeon,7,72301d9
+공통 헤더,include/el/scenarios.hpp,obstacle_shape,KN_Yeon,14,72301d9
+공통 헤더,include/el/scenarios.hpp,route_curvature,KN_Yeon,24,72301d9
+공통 헤더,include/el/scenarios.hpp,road_region,KN_Yeon,29,72301d9
+공통 헤더,include/el/section_router.hpp,lap_plan,KN_Yeon,34,72301d9
+공통 헤더,include/el/section_router.hpp,avoiding,KN_Yeon,36,72301d9
+공통 헤더,include/el/section_router.hpp,distance_past_section,KN_Yeon,38,14dd464
+공통 헤더,include/el/section_router.hpp,side,KN_Yeon,40,72301d9
+공통 헤더,include/el/section_router.hpp,reset_transition,KN_Yeon,42,d7e553f
+공통 헤더,include/el/section_router.hpp,record_withheld_command,KN_Yeon,44,18b7a28 d7e553f
+공통 헤더,include/el/section_router.hpp,reset,KN_Yeon,49,72301d9
+공통 헤더,include/el/section_router.hpp,stop,KN_Yeon,51,d7e553f
+공통 헤더,include/el/section_router.hpp,guard_external,KN_Yeon,55,7404e31 d7e553f 34fe63f 4c041a6 4df217f 94287db
+공통 헤더,include/el/section_router.hpp,step,KN_Yeon,240,ffb314e 14dd464 475d777
+공통 헤더,include/el/section_router.hpp,merge_blocked,KN_Yeon,562,72301d9
+공통 헤더,include/el/section_router.hpp,route_observation,KN_Yeon,566,72301d9 14dd464 ffb314e d7e553f
+공통 헤더,include/el/section_router.hpp,at,KN_Yeon,588,72301d9
+공통 헤더,include/el/section_router.hpp,delayed_state,KN_Yeon,693,14dd464
+공통 헤더,include/el/section_router.hpp,predicted_merge_stays_ready,KN_Yeon,703,14dd464
+공통 헤더,include/el/section_router.hpp,narrow_bend_speed_cap,KN_Yeon,730,ffb314e
+공통 헤더,include/el/section_router.hpp,clear_for_boost,KN_Yeon,757,ffb314e
+공통 헤더,include/el/section_router.hpp,curve_speed_cap,KN_Yeon,770,ffb314e
+공통 헤더,include/el/section_router.hpp,scout_stopping_clearance,KN_Yeon,791,ffb314e
+공통 헤더,include/el/section_router.hpp,command_refusal,KN_Yeon,810,22c5113 aeb86ab 7404e31 ffb314e 14dd464
+공통 헤더,include/el/startup_scans.hpp,due_on_scan,KN_Yeon,9,7404e31
+공통 헤더,include/el/startup_scans.hpp,reset,KN_Yeon,26,7404e31
+공통 헤더,include/el/startup_scans.hpp,ready,KN_Yeon,29,7404e31
+공통 헤더,include/el/tracker_clearance.hpp,recently_free,KN_Yeon,7,982f4f4
+공통 헤더,include/el/tracker_clearance.hpp,observed_front,KN_Yeon,17,982f4f4
+공통 헤더,include/el/tracker_clearance.hpp,verified_passage_cap,KN_Yeon,26,4c041a6
+공통 헤더,include/el/tracker_clearance.hpp,stopping_arc_clear,KN_Yeon,51,aeb86ab 982f4f4
+공통 헤더,include/el/tracker_clearance.hpp,passage_preview,KN_Yeon,71,ada8625
+공통 헤더,include/el/tracker_clearance.hpp,exit_alignment_cap,KN_Yeon,113,77282df
+공통 헤더,include/el/tracker_clearance.hpp,bend_caps,KN_Yeon,133,77282df
+공통 헤더,include/el/tracker_clearance.hpp,rejoin_bend,KN_Yeon,162,77282df
+공통 헤더,include/el/tracker_clearance.hpp,fast_bend_entry,KN_Yeon,209,77282df
+공통 헤더,include/el/tracker_clearance.hpp,simulate_bend_exit,KN_Yeon,222,7404e31 ada8625 77282df
+공통 헤더,include/el/tracker_clearance.hpp,align_bend_exit,KN_Yeon,305,ada8625 6ad469d
+공통 헤더,include/el/tracker_clearance.hpp,inspect_race_line,KN_Yeon,327,982f4f4 aeb86ab 22c5113
+공통 헤더,include/el/tracker_speed.hpp,stopping_distance,KN_Yeon,9,982f4f4
+공통 헤더,include/el/tracker_speed.hpp,braking_cap,KN_Yeon,13,982f4f4
+공통 헤더,include/el/tracker_speed.hpp,reference_lateral_request,KN_Yeon,22,020c3f4
+공통 헤더,include/el/tracker_speed.hpp,reachable_tracking_command,KN_Yeon,32,7404e31
+공통 헤더,include/el/tracker_speed.hpp,race_steering_cap,KN_Yeon,39,982f4f4
+공통 헤더,include/el/tracker_speed.hpp,cruise_spacing,KN_Yeon,45,22c5113 aeb86ab
+공통 헤더,include/el/tracker_speed.hpp,approach_distance,KN_Yeon,50,982f4f4
+공통 헤더,include/el/tracker_speed.hpp,approach_speed,KN_Yeon,54,982f4f4
+공통 헤더,include/el/tracker_speed.hpp,tracker_envelope,KN_Yeon,66,aeb86ab 22c5113 7404e31 4c041a6
+공통 헤더,include/el/tracker_speed.hpp,clearance_pace,KN_Yeon,92,7404e31
+공통 헤더,include/el/tracker_speed.hpp,exit_braking_cap,KN_Yeon,103,7404e31
+공통 헤더,include/el/tracker_speed.hpp,tracker_lookahead,KN_Yeon,115,aeb86ab 22c5113
+실행 및 기록,scripts/official_berlin_trial.py,main,KN_Yeon,22,94287db 18b7a28 22b396d 5ca4229 7404e31 d7e553f
+실행 및 기록,scripts/official_berlin_trial.py,launch,KN_Yeon,105,94287db
+실행 및 기록,scripts/official_berlin_trial.py,drive,KN_Yeon,118,22b396d 18b7a28 94287db
+실행 및 기록,scripts/official_berlin_trial.py,graph_snapshot,KN_Yeon,128,22b396d 01eec9b 6e62292 4c7fe17
+실행 및 기록,scripts/official_berlin_trial.py,collision,KN_Yeon,154,94287db
+실행 및 기록,scripts/official_berlin_trial.py,scan,KN_Yeon,159,22b396d 94287db
+실행 및 기록,scripts/official_berlin_trial.py,spin,KN_Yeon,172,94287db
+실행 및 기록,scripts/score_drive.py,read_csv,KN_Yeon,12,ffb314e
+실행 및 기록,scripts/score_drive.py,route_progress,KN_Yeon,18,ffb314e
+실행 및 기록,scripts/score_drive.py,score,KN_Yeon,41,ffb314e 14dd464
+빌드 소스,src/core.cpp,Track::Track,KN_Yeon,10,72301d9 94287db
+빌드 소스,src/core.cpp,Track::closest,KN_Yeon,20,72301d9
+빌드 소스,src/core.cpp,Track::problem,KN_Yeon,27,72301d9
+빌드 소스,src/core.cpp,Track::pursuit,KN_Yeon,37,72301d9
+빌드 소스,src/core.cpp,Memory::Memory,KN_Yeon,48,72301d9 94287db
+빌드 소스,src/core.cpp,Memory::occupancy,KN_Yeon,69,72301d9
+빌드 소스,src/core.cpp,Memory::base_hit_range,KN_Yeon,75,72301d9
+빌드 소스,src/core.cpp,Memory::obstacle_cells,KN_Yeon,92,ffb314e
+빌드 소스,src/core.cpp,Memory::obstacle_at,KN_Yeon,102,72301d9 ffb314e
+빌드 소스,src/core.cpp,Memory::replace_current_hits,KN_Yeon,108,ffb314e
+빌드 소스,src/core.cpp,Memory::update,KN_Yeon,114,7404e31 72301d9 94287db ffb314e
+빌드 소스,src/core.cpp,Memory::local,KN_Yeon,207,72301d9
+빌드 소스,src/core.cpp,Memory::features,KN_Yeon,219,72301d9
+빌드 소스,src/core.cpp,Memory::reset,KN_Yeon,230,ffb314e
+빌드 소스,src/core.cpp,Memory::occupied,KN_Yeon,232,72301d9
+빌드 소스,src/core.cpp,Memory::copy_occupancy,KN_Yeon,234,72301d9
+빌드 소스,src/core.cpp,Memory::static_blocked,KN_Yeon,239,685a045
+빌드 소스,src/core.cpp,Memory::copy_static_map,KN_Yeon,243,ef35a65
+빌드 소스,src/core.cpp,Memory::scenario_cell,KN_Yeon,248,685a045
+빌드 소스,src/core.cpp,Memory::scenario_snapshot,KN_Yeon,256,685a045 22c5113
+빌드 소스,src/core.cpp,Memory::base_free_disc,KN_Yeon,272,72301d9
+빌드 소스,src/core.cpp,Memory::wall_hides_disc,KN_Yeon,277,72301d9
+빌드 소스,src/core.cpp,observe,KN_Yeon,285,72301d9
+빌드 소스,src/core.cpp,safe_stop,KN_Yeon,312,72301d9
+빌드 소스,src/core.cpp,valid_plan,KN_Yeon,322,72301d9
+빌드 소스,src/core.cpp,Router::wants_avoid,KN_Yeon,329,72301d9
+빌드 소스,src/core.cpp,Router::update,KN_Yeon,335,72301d9
+빌드 소스,src/core.cpp,Router::allow_candidate,KN_Yeon,340,72301d9
+빌드 소스,src/dataset.cpp,put,KN_Yeon,7,72301d9
+빌드 소스,src/dataset.cpp,get,KN_Yeon,9,72301d9
+빌드 소스,src/dataset.cpp,endian,KN_Yeon,11,72301d9
+빌드 소스,src/dataset.cpp,put_array,KN_Yeon,13,72301d9
+빌드 소스,src/dataset.cpp,get_array,KN_Yeon,15,72301d9
+빌드 소스,src/dataset.cpp,DatasetWriter::DatasetWriter,KN_Yeon,18,72301d9
+빌드 소스,src/dataset.cpp,DatasetWriter::append,KN_Yeon,27,72301d9
+빌드 소스,src/dataset.cpp,DatasetWriter::flush,KN_Yeon,34,72301d9
+빌드 소스,src/dataset.cpp,read_dataset,KN_Yeon,36,72301d9
+빌드 소스,src/node.cpp,steady,KN_Yeon,28,72301d9
+빌드 소스,src/node.cpp,Controller,KN_Yeon,32,72301d9 ffb314e 18b7a28 7404e31 34fe63f ada8625
+빌드 소스,src/node.cpp,~Controller,KN_Yeon,221,7404e31
+빌드 소스,src/node.cpp,stop,KN_Yeon,223,72301d9
+빌드 소스,src/node.cpp,publish,KN_Yeon,226,72301d9
+빌드 소스,src/node.cpp,source_now,KN_Yeon,230,72301d9
+빌드 소스,src/node.cpp,refuse,KN_Yeon,232,ffb314e
+빌드 소스,src/node.cpp,scan_hold,KN_Yeon,243,6ad469d
+빌드 소스,src/node.cpp,decode_scan,KN_Yeon,254,18b7a28 22c5113 7404e31
+빌드 소스,src/node.cpp,show_scan,KN_Yeon,273,5b33f9f
+빌드 소스,src/node.cpp,tick,KN_Yeon,306,18b7a28 72301d9 6ad469d 7404e31 3127cec 34fe63f
+빌드 소스,src/node.cpp,request_stop,KN_Yeon,589,72301d9
+빌드 소스,src/node.cpp,main,KN_Yeon,591,72301d9
+빌드 소스,src/path_residual_geometry.cpp,station,KN_Yeon,5,18b7a28
+빌드 소스,src/path_residual_geometry.cpp,lateral,KN_Yeon,14,18b7a28
+빌드 소스,src/path_residual_geometry.cpp,associate_path,KN_Yeon,19,18b7a28
+빌드 소스,src/path_residual_geometry.cpp,finish_path_features,KN_Yeon,50,18b7a28
+빌드 소스,src/path_residual_geometry.cpp,path_inputs,KN_Yeon,60,18b7a28
+빌드 소스,src/path_residual_geometry.cpp,validate_correction,KN_Yeon,67,18b7a28
+빌드 소스,src/path_reuse.cpp,geometric_offsets,KN_Yeon,16,18b7a28
+빌드 소스,src/path_reuse.cpp,original_first,KN_Yeon,34,18b7a28
+빌드 소스,src/scenario_driver.cpp,seconds,KN_Yeon,27,685a045
+빌드 소스,src/scenario_driver.cpp,load_values,KN_Yeon,29,685a045
+빌드 소스,src/scenario_driver.cpp,layer,KN_Yeon,31,685a045
+빌드 소스,src/scenario_driver.cpp,passage_room,KN_Yeon,36,4df217f
+빌드 소스,src/scenario_driver.cpp,frame_for,KN_Yeon,54,685a045 592280f 94287db
+빌드 소스,src/scenario_driver.cpp,atlas_for,KN_Yeon,80,592280f 22c5113 5b33f9f
+빌드 소스,src/scenario_driver.cpp,append_pairs,KN_Yeon,97,592280f
+빌드 소스,src/scenario_driver.cpp,generate,KN_Yeon,118,685a045 5b33f9f
+빌드 소스,src/scenario_driver.cpp,nearest_path,KN_Yeon,157,685a045
+빌드 소스,src/scenario_driver.cpp,path_valid,KN_Yeon,165,685a045 94287db
+빌드 소스,src/scenario_driver.cpp,pursuit_steer,KN_Yeon,175,18b7a28 aeb86ab
+빌드 소스,src/scenario_driver.cpp,delayed_pursuit,KN_Yeon,186,4df217f aeb86ab
+빌드 소스,src/scenario_driver.cpp,reference_command,KN_Yeon,214,7404e31
+빌드 소스,src/scenario_driver.cpp,passage_steer,KN_Yeon,250,4c041a6
+빌드 소스,src/scenario_driver.cpp,track_with_clearance,KN_Yeon,268,18b7a28 4df217f 4c041a6 7404e31 aeb86ab
+빌드 소스,src/scenario_driver.cpp,clear_join_steps,KN_Yeon,334,18b7a28
+빌드 소스,src/scenario_driver.cpp,visible_distance,KN_Yeon,357,22c5113 685a045 aeb86ab
+빌드 소스,src/scenario_driver.cpp,update_boxes,KN_Yeon,384,5b33f9f 18b7a28 2a6fb3f
+빌드 소스,src/scenario_driver.cpp,local_pass,KN_Yeon,450,18b7a28 5b33f9f
+빌드 소스,src/scenario_driver.cpp,bend_stop_clear,KN_Yeon,529,7404e31
+빌드 소스,src/scenario_driver.cpp,set_bend_braking_profile,KN_Yeon,544,7404e31
+빌드 소스,src/scenario_driver.cpp,bend_tracker_reaches,KN_Yeon,570,7404e31 5b33f9f
+빌드 소스,src/scenario_driver.cpp,tune_bend_entry,KN_Yeon,610,7404e31 5b33f9f 6ad469d
+빌드 소스,src/scenario_driver.cpp,reusable_bend_speed,KN_Yeon,675,7404e31 5b33f9f
+빌드 소스,src/scenario_driver.cpp,cached_bend_speed,KN_Yeon,703,7404e31 5b33f9f
+빌드 소스,src/scenario_driver.cpp,verified_motion_group,KN_Yeon,723,7404e31 5b33f9f
+빌드 소스,src/scenario_driver.cpp,joined_pass,KN_Yeon,763,7404e31 18b7a28 5b33f9f
+빌드 소스,src/scenario_driver.cpp,hits,KN_Yeon,967,685a045
+빌드 소스,src/scenario_driver.cpp,isolated_side_return,KN_Yeon,979,18b7a28
+빌드 소스,src/scenario_driver.cpp,complete_returns,KN_Yeon,1015,94287db 5b33f9f
+빌드 소스,src/scenario_driver.cpp,features,KN_Yeon,1045,685a045
+빌드 소스,src/scenario_driver.cpp,Residual::Residual,KN_Yeon,1085,685a045 94287db
+빌드 소스,src/scenario_driver.cpp,Residual::infer,KN_Yeon,1094,94287db 685a045
+빌드 소스,src/scenario_driver.cpp,Impl,KN_Yeon,1129,685a045 7404e31 18b7a28 5b33f9f
+빌드 소스,src/scenario_driver.cpp,~Impl,KN_Yeon,1140,685a045
+빌드 소스,src/scenario_driver.cpp,run,KN_Yeon,1142,18b7a28 94287db 4c041a6 592280f 7404e31 9e9237d
+빌드 소스,src/scenario_driver.cpp,Driver::Driver,KN_Yeon,1443,685a045
+빌드 소스,src/scenario_driver.cpp,Driver::set_compute_level,KN_Yeon,1446,3127cec
+빌드 소스,src/scenario_driver.cpp,Driver::invalidate,KN_Yeon,1450,685a045 ada8625
+빌드 소스,src/scenario_driver.cpp,Driver::lidar_tracks,KN_Yeon,1457,5b33f9f
+빌드 소스,src/scenario_driver.cpp,Driver::step,KN_Yeon,1461,7404e31 ada8625 685a045 18b7a28 5b33f9f 77282df
+빌드 소스,src/scenario_driver.cpp,Driver::correct_selected_avoid,KN_Yeon,2068,5ca4229
+빌드 소스,src/scenario_driver.cpp,Driver::applied,KN_Yeon,2076,18b7a28
+빌드 소스,src/scenario_driver.cpp,Driver::tracker_race_speed,KN_Yeon,2078,4df217f aeb86ab
+빌드 소스,src/scenario_driver.cpp,Driver::exit_race_speed,KN_Yeon,2092,18b7a28 aeb86ab
+빌드 소스,src/scenario_driver.cpp,Driver::record,KN_Yeon,2105,685a045 34fe63f
+빌드 소스,src/scenario_plan.cu,check,KN_Yeon,7,3334bd1
+빌드 소스,src/scenario_plan.cu,score,KN_Yeon,10,3334bd1
+빌드 소스,src/scenario_plan.cu,materialize,KN_Yeon,15,3334bd1
+빌드 소스,src/scenario_plan.cu,release,KN_Yeon,27,94287db
+빌드 소스,src/scenario_plan.cu,Impl,KN_Yeon,29,3334bd1
+빌드 소스,src/scenario_plan.cu,~Impl,KN_Yeon,33,3334bd1
+빌드 소스,src/scenario_plan.cu,Optimizer::Optimizer,KN_Yeon,36,3334bd1
+빌드 소스,src/scenario_plan.cu,Optimizer::upload,KN_Yeon,38,3334bd1
+빌드 소스,src/scenario_plan.cu,Optimizer::solve,KN_Yeon,46,94287db 3334bd1
+빌드 소스,src/tracker_only.cpp,Policy::Policy,KN_Yeon,11,ada8625
+빌드 소스,src/tracker_only.cpp,Policy::uses_corridor,KN_Yeon,16,ada8625
+빌드 소스,src/tracker_only.cpp,Policy::is_unified,KN_Yeon,18,ada8625
+빌드 소스,src/tracker_only.cpp,Policy::infer,KN_Yeon,20,ada8625
+빌드 소스,src/tracker_only.cpp,PathResidual::PathResidual,KN_Yeon,27,ada8625
+빌드 소스,src/tracker_only.cpp,PathResidual::predict,KN_Yeon,33,ada8625
+검증,tests/berlin_graph_fixture.py,scan_observations,KN_Yeon,3,01eec9b
+검증,tests/berlin_graph_fixture.py,display_observations,KN_Yeon,14,01eec9b
+검증,tests/berlin_parallel_test.py,test_per_count_barrier_and_unique_draws,KN_Yeon,13,56877e3 e6e56d4
+검증,tests/berlin_parallel_test.py,run,KN_Yeon,21,56877e3
+검증,tests/berlin_parallel_test.py,test_three_and_four_worker_batches,KN_Yeon,41,e6e56d4
+검증,tests/berlin_parallel_test.py,one,KN_Yeon,46,e6e56d4
+검증,tests/berlin_parallel_test.py,test_failure_preserves_running_peer_and_stops_submission,KN_Yeon,56,56877e3 e6e56d4
+검증,tests/berlin_parallel_test.py,wait_for_completion,KN_Yeon,64,56877e3
+검증,tests/berlin_parallel_test.py,run,KN_Yeon,70,56877e3
+검증,tests/berlin_parallel_test.py,test_parallel_stage_does_not_continue_after_failed_mean,KN_Yeon,86,56877e3 e6e56d4
+검증,tests/berlin_parallel_test.py,test_verify_is_serial_even_when_parallel_was_used,KN_Yeon,97,56877e3 e6e56d4
+검증,tests/berlin_retry_test.py,setUp,KN_Yeon,14,f6af0b6
+검증,tests/berlin_retry_test.py,test_only_one_retry_and_separate_evidence,KN_Yeon,29,f6af0b6
+검증,tests/berlin_retry_test.py,test_stop_after_second_failure_or_when_disabled,KN_Yeon,44,f6af0b6
+검증,tests/berlin_retry_test.py,test_clean_trial_cannot_be_replaced,KN_Yeon,52,f6af0b6
+검증,tests/berlin_retry_test.py,test_bad_evidence_is_not_a_driving_failure,KN_Yeon,60,f6af0b6
+검증,tests/berlin_retry_test.py,test_audit_rejects_changed_inputs_or_a_hidden_third_attempt,KN_Yeon,67,f6af0b6
+검증,tests/berlin_retry_test.py,test_export_uses_the_attempt_columns_and_round_trips,KN_Yeon,76,82a4a1a
+검증,tests/berlin_retry_test.py,test_first_rate_and_selection,KN_Yeon,97,f6af0b6
+검증,tests/checkpoint_tests.cpp,require,KN_Yeon,5,72301d9
+검증,tests/checkpoint_tests.cpp,main,KN_Yeon,7,72301d9
+검증,tests/chicane.cpp,check,KN_Yeon,7,ada8625
+검증,tests/chicane.cpp,patch,KN_Yeon,14,ada8625 2a6fb3f
+검증,tests/chicane.cpp,rejoin,KN_Yeon,30,77282df
+검증,tests/chicane.cpp,exercise,KN_Yeon,53,ada8625
+검증,tests/chicane.cpp,off_center,KN_Yeon,127,ada8625
+검증,tests/chicane.cpp,blind_entry,KN_Yeon,180,ada8625
+검증,tests/chicane.cpp,inside_turn,KN_Yeon,228,ada8625
+검증,tests/chicane.cpp,exit_pair,KN_Yeon,270,ada8625
+검증,tests/chicane.cpp,delayed_edge,KN_Yeon,307,ada8625
+검증,tests/chicane.cpp,narrow_entry,KN_Yeon,383,ada8625
+검증,tests/chicane.cpp,retain_approach,KN_Yeon,442,ada8625
+검증,tests/chicane.cpp,shallow_entry,KN_Yeon,498,ada8625
+검증,tests/chicane.cpp,open_chord,KN_Yeon,550,ada8625
+검증,tests/chicane.cpp,direct_inside,KN_Yeon,571,ada8625
+검증,tests/chicane.cpp,before_bend,KN_Yeon,608,ada8625
+검증,tests/chicane.cpp,outer_lane,KN_Yeon,655,ada8625
+검증,tests/chicane.cpp,uncertain_apex,KN_Yeon,705,ada8625
+검증,tests/chicane.cpp,oblique_approach,KN_Yeon,758,ada8625
+검증,tests/chicane.cpp,crest_pair,KN_Yeon,818,ada8625
+검증,tests/chicane.cpp,braking_pair,KN_Yeon,907,ada8625
+검증,tests/chicane.cpp,occluded_gap,KN_Yeon,977,2a6fb3f
+검증,tests/chicane.cpp,late_reversal,KN_Yeon,1033,77282df
+검증,tests/chicane.cpp,loaded_wheel,KN_Yeon,1060,e6e56d4
+검증,tests/chicane.cpp,main,KN_Yeon,1083,ada8625 2a6fb3f 77282df e6e56d4
+검증,tests/demo_lap_output_test.py,lap,KN_Yeon,12,a131254
+검증,tests/demo_lap_output_test.py,test_snapshot_repeats_skipped_polls_and_shutdown,KN_Yeon,19,a131254
+검증,tests/demo_lap_output_test.py,test_best_belongs_to_selected_session,KN_Yeon,32,a131254
+검증,tests/demo_lap_output_test.py,test_no_eligible_lap,KN_Yeon,48,a131254
+검증,tests/demo_package_test.py,test_same_session_even_if_shorter_attempt_is_faster,KN_Yeon,14,ada8625
+검증,tests/demo_package_test.py,test_no_video_does_not_claim_video_scores,KN_Yeon,26,ada8625
+검증,tests/demo_package_test.py,test_unrelated_results_do_not_describe_new_binary,KN_Yeon,34,ada8625
+검증,tests/demo_package_test.py,test_display_uses_estimates_in_map_frame,KN_Yeon,42,ada8625 6bebf49 4c7fe17
+검증,tests/demo_package_test.py,test_media_needs_matching_noisy_runs,KN_Yeon,58,ada8625 01eec9b
+검증,tests/demo_package_test.py,test_attach_pdf_to_an_offline_kit_without_changing_scores,KN_Yeon,83,ada8625
+검증,tests/final_panel_test.py,passing_rows,KN_Yeon,19,7404e31
+검증,tests/final_panel_test.py,test_disjoint_balanced_panels,KN_Yeon,28,7404e31
+검증,tests/final_panel_test.py,test_decision_timing_includes_stops_and_checks_the_logs,KN_Yeon,39,7404e31
+검증,tests/final_panel_test.py,parse,KN_Yeon,46,7404e31
+검증,tests/final_panel_test.py,test_async_gpu_work_includes_refinements_and_optional_batches,KN_Yeon,67,7404e31
+검증,tests/final_panel_test.py,parse,KN_Yeon,69,7404e31
+검증,tests/final_panel_test.py,test_external_intervals_are_bounded_by_the_lap_events,KN_Yeon,81,7404e31
+검증,tests/final_panel_test.py,test_summary_is_lap_weighted_and_retains_extremes_and_layouts,KN_Yeon,94,7404e31
+검증,tests/final_panel_test.py,test_export_distinguishes_missing_laps_from_zero,KN_Yeon,126,7404e31
+검증,tests/final_panel_test.py,test_run_csv_separates_extremes_from_the_official_session,KN_Yeon,144,7404e31
+검증,tests/final_panel_test.py,test_recorded_noise_panels,KN_Yeon,159,7404e31 4985503
+검증,tests/final_panel_test.py,test_promote_only_full_panel,KN_Yeon,214,7404e31
+검증,tests/final_panel_test.py,test_score_matches_longest_session_and_breaks_ties_by_time,KN_Yeon,224,7404e31
+검증,tests/final_panel_test.py,test_reject_changed_settings,KN_Yeon,239,7404e31
+검증,tests/final_panel_test.py,test_runner_gates_and_rechecks_raw_data,KN_Yeon,245,7404e31
+검증,tests/final_panel_test.py,setup,KN_Yeon,247,7404e31
+검증,tests/final_panel_test.py,test_raw_thresholds,KN_Yeon,319,7404e31
+검증,tests/final_panel_test.py,test_only_five_obstacles_get_the_extra_time,KN_Yeon,339,7404e31
+검증,tests/final_panel_test.py,test_slow_group_stops_expansion_even_if_combined_values_pass,KN_Yeon,352,7404e31
+검증,tests/final_panel_test.py,test_include_failed_run_laps_and_weight_by_cycles,KN_Yeon,360,7404e31
+검증,tests/final_panel_test.py,test_sensor_graph_must_not_leak_truth,KN_Yeon,370,22b396d 01eec9b 6e62292 4c7fe17
+검증,tests/final_panel_test.py,test_no_stitching_and_no_partial_laps,KN_Yeon,406,7404e31 6e62292 22b396d
+검증,tests/hybrid_control.cpp,require,KN_Yeon,8,5ca4229
+검증,tests/hybrid_control.cpp,main,KN_Yeon,13,5ca4229 4df217f
+검증,tests/installed_panel_test.py,setUp,KN_Yeon,13,ada8625
+검증,tests/installed_panel_test.py,test_frozen_offline_runtime,KN_Yeon,24,4985503
+검증,tests/installed_panel_test.py,test_stock_uses_installed_files,KN_Yeon,36,ada8625
+검증,tests/installed_panel_test.py,test_continuous_can_mount_only_locked_recipe,KN_Yeon,40,ada8625
+검증,tests/installed_panel_test.py,test_reject_changed_race_manager,KN_Yeon,55,ada8625
+검증,tests/lap_epoch.cpp,main,KN_Yeon,3,94287db
+검증,tests/lidar_box.cpp,expect,KN_Yeon,7,5b33f9f
+검증,tests/lidar_box.cpp,main,KN_Yeon,10,5b33f9f 6ad469d
+검증,tests/lidar_box.cpp,static_blocked,KN_Yeon,56,5b33f9f
+검증,tests/lidar_box.cpp,base_free_disc,KN_Yeon,58,5b33f9f
+검증,tests/lidar_report_test.py,panels,KN_Yeon,14,56877e3
+검증,tests/lidar_report_test.py,compare,KN_Yeon,29,56877e3
+검증,tests/lidar_report_test.py,test_compare_all_overlapping_draws_with_actual_counts,KN_Yeon,35,56877e3
+검증,tests/lidar_report_test.py,test_missing_and_incomplete_pairs_raise,KN_Yeon,48,56877e3
+검증,tests/lidar_report_test.py,test_overlap_across_successive_neighbors,KN_Yeon,59,56877e3
+검증,tests/lidar_report_test.py,test_four_simulators_count_shared_seconds_once,KN_Yeon,65,e6e56d4 56877e3
+검증,tests/memory_replay.cpp,LegacyFeatures,KN_Yeon,10,72301d9
+검증,tests/memory_replay.cpp,index,KN_Yeon,12,72301d9
+검증,tests/memory_replay.cpp,update,KN_Yeon,14,72301d9
+검증,tests/memory_replay.cpp,features,KN_Yeon,21,72301d9
+검증,tests/memory_replay.cpp,main,KN_Yeon,28,72301d9
+검증,tests/path_residual_model.cpp,main,KN_Yeon,6,18b7a28
+검증,tests/scan_localizer_test.cpp,require,KN_Yeon,9,ffb314e
+검증,tests/scan_localizer_test.cpp,steering_delay,KN_Yeon,14,7404e31
+검증,tests/scan_localizer_test.cpp,synthesize,KN_Yeon,39,ffb314e
+검증,tests/scan_localizer_test.cpp,synthetic,KN_Yeon,56,6ad469d ffb314e 18b7a28
+검증,tests/scan_localizer_test.cpp,replay,KN_Yeon,94,ffb314e
+검증,tests/scan_localizer_test.cpp,main,KN_Yeon,132,ffb314e 18b7a28 7404e31
+검증,tests/scenario_compute.cpp,check,KN_Yeon,6,3127cec
+검증,tests/scenario_compute.cpp,main,KN_Yeon,9,3127cec
+검증,tests/scenario_cuda.cpp,main,KN_Yeon,7,34fe63f
+검증,tests/scenario_geometry.cpp,require,KN_Yeon,10,3334bd1
+검증,tests/scenario_geometry.cpp,main,KN_Yeon,12,18b7a28 94287db 5b33f9f 3334bd1
+검증,tests/scenario_pair_passage.cpp,check,KN_Yeon,9,915556c
+검증,tests/scenario_pair_passage.cpp,check_passage_dynamics,KN_Yeon,14,4c041a6
+검증,tests/scenario_pair_passage.cpp,replay,KN_Yeon,30,915556c 7404e31
+검증,tests/scenario_pair_passage.cpp,main,KN_Yeon,79,7404e31 915556c 5b33f9f 4c041a6
+검증,tests/scenario_residual_gate.cpp,main,KN_Yeon,10,94287db
+검증,tests/scenario_transition.cpp,check,KN_Yeon,6,d7e553f
+검증,tests/scenario_transition.cpp,main,KN_Yeon,11,d7e553f
+검증,tests/scenario_visibility.cpp,require,KN_Yeon,5,ef35a65
+검증,tests/scenario_visibility.cpp,main,KN_Yeon,7,ef35a65 34d9587 5b33f9f
+검증,tests/stress_panel_test.py,passing,KN_Yeon,19,ada8625 6e62292
+검증,tests/stress_panel_test.py,test_population_deviation_matches_stored_precision,KN_Yeon,29,74b2b26
+검증,tests/stress_panel_test.py,test_fixed_blind_expansions,KN_Yeon,35,ada8625
+검증,tests/stress_panel_test.py,test_last_hard_panel_keeps_one_obstacle_at_five,KN_Yeon,61,ada8625
+검증,tests/stress_panel_test.py,test_resume_rechecks_completed_races_and_preserves_failed_results,KN_Yeon,86,ada8625
+검증,tests/stress_panel_test.py,replay,KN_Yeon,94,ada8625
+검증,tests/stress_panel_test.py,test_hard_five_only,KN_Yeon,111,ada8625
+검증,tests/stress_panel_test.py,test_lidar_schedule_preserves_independent_draws,KN_Yeon,124,6e62292
+검증,tests/stress_panel_test.py,test_lidar_does_not_promote_past_failed_mode,KN_Yeon,137,6e62292
+검증,tests/stress_panel_test.py,test_full_lidar_pool_inclusive_gate_per_count,KN_Yeon,148,6e62292
+검증,tests/stress_panel_test.py,test_promote_only_verified_runs,KN_Yeon,164,ada8625
+검증,tests/stress_panel_test.py,test_repeated_pose_then_changed_location,KN_Yeon,181,ada8625
+검증,tests/stress_panel_test.py,pose,KN_Yeon,184,ada8625
+검증,tests/stress_panel_test.py,test_changed_pose_array_may_omit_consecutive_repeats,KN_Yeon,204,ada8625
+검증,tests/stress_panel_test.py,test_full_verification_rejects_trailing_lap_rows,KN_Yeon,217,ada8625
+검증,tests/stress_panel_test.py,test_stability_table_preserves_group_tails,KN_Yeon,236,ada8625
+검증,tests/stress_panel_test.py,test_compact_report_checks_telemetry_and_official_session,KN_Yeon,266,ada8625
+검증,tests/stress_panel_test.py,test_compact_report_matches_fixed_seeds_and_inputs,KN_Yeon,284,ada8625 4985503
+검증,tests/stress_panel_test.py,test_deployment_matches_track_noise_and_evaluated_files,KN_Yeon,311,ada8625
+검증,tests/stress_panel_test.py,test_recipes_only,KN_Yeon,326,ada8625
+검증,tests/teacher_tests.cpp,require,KN_Yeon,5,72301d9
+검증,tests/teacher_tests.cpp,main,KN_Yeon,7,72301d9
+검증,tests/test_score_drive.py,write_csv,KN_Yeon,12,ffb314e
+검증,tests/test_score_drive.py,setUp,KN_Yeon,21,ffb314e
+검증,tests/test_score_drive.py,run_case,KN_Yeon,33,ffb314e
+검증,tests/test_score_drive.py,test_timed_window_counts_all_laps_and_ignores_later_contact,KN_Yeon,40,ffb314e
+검증,tests/test_score_drive.py,test_judge_endpoint_respects_control_clock_precision,KN_Yeon,56,14dd464
+검증,tests/test_score_drive.py,test_fault_is_scoped_to_the_timed_window,KN_Yeon,69,ffb314e
+검증,tests/test_score_drive.py,test_stop_after_third_lap_fails_timed_run,KN_Yeon,80,ffb314e
+검증,tests/test_score_drive.py,test_requires_physical_crossings,KN_Yeon,89,ffb314e
+검증,tests/test_score_drive.py,test_contact_between_command_frames,KN_Yeon,98,ffb314e
+검증,tests/test_score_drive.py,test_stop_before_crossing_and_missing_judge_coverage,KN_Yeon,106,ffb314e
+검증,tests/tests.cpp,require,KN_Yeon,18,72301d9
+검증,tests/tests.cpp,write_map,KN_Yeon,20,72301d9
+검증,tests/tests.cpp,straight,KN_Yeon,27,72301d9
+검증,tests/tests.cpp,main,KN_Yeon,29,72301d9 14dd464 ffb314e 7404e31 ada8625
+검증,tests/tracker_only.cpp,main,KN_Yeon,6,ada8625
+검증,tests/tracker_speed.cpp,check,KN_Yeon,13,982f4f4
+검증,tests/tracker_speed.cpp,main,KN_Yeon,16,7404e31 982f4f4 ada8625 77282df 4c041a6 020c3f4
