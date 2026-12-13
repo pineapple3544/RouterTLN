@@ -70,9 +70,9 @@ def check_sessions(rows, timing):
         raise ValueError('Timing and session reports disagree')
 
 
-def records(mode, n, rows, timing):
+def records(mode, n, rows, timing, *, full_pool=False):
     """Preserve the seed and lap of each extreme in the original CSV."""
-    counts = p.LAP_LIMIT_S.keys() if mode == 'regular' else stress.SCHEDULE[n]
+    counts = stress.COUNTS if mode == 'regular' or full_pool else stress.SCHEDULE[n]
     if set(timing['by_count']) != {str(k) for k in counts}:
         raise ValueError('Unexpected timing groups')
     for row in csv.DictReader(io.StringIO(p.final_summary_csv(rows))):
@@ -89,7 +89,13 @@ def records(mode, n, rows, timing):
                 or not math.isclose(float(row['mean_compute_ms']), t['compute_ms']['mean'])):
             raise ValueError(f'Inconsistent {mode} timing for stage {n}, {count} obstacles')
         limits = p.LAP_LIMIT_S if mode == 'regular' else stress.LAP_LIMIT_S
-        yield dict(mode=mode, stage=n, **row, mean_lap_limit_exclusive_s=limits[int(count)],
+        gate = dict(mean_lap_limit_exclusive_s=limits[int(count)])
+        if full_pool:
+            regular = mode == 'regular'
+            gate = dict(mean_lap_limit_s=limits[int(count)] if regular else 12.5,
+                        mean_lap_inclusive=not regular, passed=True,
+                        fresh_lidar_fits=sum(r['fresh_fits'] for r in group))
+        yield dict(mode=mode, stage=n, **row, **gate,
                    stdev_lap_s=stress.lap_deviation(laps),
                    p95_lap_s=dist['p95'], p99_lap_s=dist['p99'],
                    p99_compute_ms=t['compute_ms']['p99'],
@@ -104,6 +110,7 @@ def records(mode, n, rows, timing):
 
 def panel_records(mode, root, base, settings):
     """Validate compact artifacts without requiring Docker or the original logs."""
+    full_pool = base.get('obstacle_size_source') == 'noisy_lidar_silhouette'
     meta = stress.read(root/'manifest.json')
     if mode == 'regular':
         check_input(meta, base, mode)
@@ -118,19 +125,25 @@ def panel_records(mode, root, base, settings):
         stage = stress.read(root/f'stage{n}.json')
         rows = stage['rows']
         expected = (p.as_json(p.stage_report(rows, n)) if mode == 'regular'
-                    else stress.report(mode, n, rows))
+                    else stress.report(mode, n, rows, full_pool=full_pool))
         if not expected['passed'] or expected != stage:
             raise ValueError(f'Invalid {mode} stage {n}')
+        if full_pool and any(r['graph_samples'] != 3 or r['fresh_fits'] <= 0
+                             or not 0 < r['median_side_m'] < math.inf
+                             or not 0 <= r['median_fit_rms_m'] < math.inf
+                             or len(r['boxes_sha256']) != 64 or len(r['telemetry_sha256']) != 64
+                             for r in rows):
+            raise ValueError('Missing scan graph or measurement evidence')
         check_sessions(rows, t)
         if (t['n'] != n or t['controller'] != base['controller'] or t['settings'] != settings
                 or t['tln_invocations'] or any(r['settings_sha256'] != settings for r in rows)):
             raise ValueError(f'Mixed settings or unexpected telemetry in {mode} stage {n}')
         stages.append((n, rows))
-        yield from records(mode, n, rows, t)
+        yield from records(mode, n, rows, t, full_pool=full_pool)
     for k in stress.COUNTS:
         if (root/f'laps-{k}.csv').read_text() != p.lap_csv(stages, k):
             raise ValueError(f'Changed lap export for {mode} with {k} obstacles')
-    final = stages[-1][1] if mode == 'regular' else stress.final_rows(stages)
+    final = stages[-1][1] if mode == 'regular' or full_pool else stress.final_rows(stages)
     if ((root/'final-runs.csv').read_text() != p.final_runs_csv(final)
             or (root/'final-summary.csv').read_text() != p.final_summary_csv(final)):
         raise ValueError(f'Changed final CSV for {mode}')
@@ -139,6 +152,9 @@ def panel_records(mode, root, base, settings):
 def export(root, verify):
     base = stress.read(root/'regular/manifest.json')
     deployments = [root/mode/'deployment.json' for mode in ('regular', *stress.MODES)]
+    full_pool = base.get('obstacle_size_source') == 'noisy_lidar_silhouette'
+    if full_pool and (base['controller_model'] is not None or not all(f.exists() for f in deployments)):
+        raise ValueError('Missing frozen LiDAR deployment')
     if any(path.exists() for path in deployments):
         installed = stress.read(deployments[0])
         if any(stress.read(path) != installed for path in deployments[1:]):
@@ -147,7 +163,7 @@ def export(root, verify):
     settings = p.digest(root/'settings.json')
     rows = [r for mode in ('regular', *stress.MODES)
             for r in panel_records(mode, root/mode, base, settings)]
-    final = [r for r in rows if r['stage'] == (10 if r['mode'] == 'regular'
+    final = [r for r in rows if r['stage'] == (10 if r['mode'] == 'regular' or full_pool
              else stress.final_stage(int(r['requested_obstacles'])))]
     for name, data in [('stages', rows), ('final-summary', final)]:
         stream = io.StringIO(newline='')

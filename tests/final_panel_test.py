@@ -18,7 +18,7 @@ import final_timing
 def scan_observations():
     return dict(poses=[[1., 6.082, -10.535]], start_heading=-1.7291,
                 noisy_scan_frames=20, reason='ten_laps', pose_source='scan_matching',
-                ros_graph=[dict(drive_publishers=['el_native_controller'],
+                ros_graph=[dict(drive_publishers=['el_native_controller'],scan_publishers=['eval_lidar_noise'],
                     external_trial_observer=dict(subscribed=['/drive','/sim/lap_count','/scan','/evaluation/scan_noise']),
                     eval_lidar_noise=dict(subscribed=['/scan']),
                     el_native_controller=dict(subscribed=['/evaluation/scan_noise','/parameter_events']))
@@ -365,6 +365,13 @@ class FinalPanel(unittest.TestCase):
                 changed['ros_graph'][1][name]['subscribed'].append(topic)
                 with self.assertRaises(ValueError):
                     panel.validate_lidar_graph(changed)
+        for display in obs['ros_graph']:
+            display['rviz2'] = dict(subscribed=['/el/lidar_view', '/map', '/el/display_tf'])
+        panel.validate_lidar_graph(obs)
+        obs['ros_graph'][0]['rviz2']['subscribed'].append('/tf')
+        with self.assertRaises(ValueError):
+            panel.validate_lidar_graph(obs)
+        obs = scan_observations()
         obs['ros_graph'][2]['drive_publishers'].append('foreign')
         with self.assertRaises(ValueError):
             panel.validate_lidar_graph(obs)
@@ -381,12 +388,14 @@ class FinalPanel(unittest.TestCase):
             (drive/'observations.json').write_text(json.dumps(obs))
             (drive/'artifacts.json').write_text(json.dumps(
                 dict(seed=1, obstacle_count=5, files={'/build/el_controller':panel.digest(exe)})))
-            settings = dict(max_speed=panel.SPEED, mode='scenario', residual_checkpoint='',
+            settings = dict(max_speed=panel.SPEED, mode='scenario', residual_checkpoint='',scenario_race_tln=False,
                             scenario_adaptive_compute=True, scenario_same_side_pairs=True,
                             scenario_smooth_entry=True, scenario_smooth_exit=True,
                             scenario_hybrid_control=True, scenario_verify_track_join=True)
             (drive/'settings.json').write_text(json.dumps(settings))
             (drive/'control.csv').write_text('compute_ms\n4\n6\n')
+            (drive/'control.csv.boxes.csv').write_text(
+                'age_s,side_m,fit_rms_m,fit_samples\n0,.20,.01,10\n.1,.51,.02,8\n')
             (folder/'race-manager.log').write_text('picking 5 per lap\n' +
                 '\n'.join(f'lap {i} [test]: 4 obstacles' for i in range(10)))
             laps = [dict(lap=i+1, session=1+i//5, partial=False, total=0, time=11.) for i in range(10)]
@@ -402,6 +411,8 @@ class FinalPanel(unittest.TestCase):
             self.assertEqual(row['laps'], [11.] * 10)
             self.assertEqual(row['actual_counts'][0], 4)
             self.assertEqual(row['compute_ms'], 5.)
+            self.assertEqual(row['fresh_fits'], 1)
+            self.assertEqual(row['median_side_m'], .20)
             obs['noisy_scan_frames'] = 0
             (drive/'observations.json').write_text(json.dumps(obs))
             with self.assertRaises(ValueError):

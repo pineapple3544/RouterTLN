@@ -144,6 +144,7 @@ def stage_timing(directory, n):
             mode = 'CPU RaceTLN disabled, deterministic Avoid tracker, control residual disabled, path residual disabled'
             controller = (drive / 'controller.log').read_text()
             holds += controller.count('holding for fresh scan after')
+            holds += controller.count('braking for fresh scan:')
             arrivals = json.loads((drive / 'sensor-arrivals.json').read_text())
             gaps = list(drive_intervals(obs, arrivals['drive']))
             if not gaps:

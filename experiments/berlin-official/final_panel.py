@@ -208,9 +208,37 @@ def validate_lidar_graph(obs):
     for graph in obs['ros_graph']:
         if graph['drive_publishers'] != ['el_native_controller']:
             raise ValueError('Unexpected drive publisher')
+        if graph['scan_publishers'] != ['eval_lidar_noise']:
+            raise ValueError('Unexpected noisy scan publisher')
+        if 'rviz2' in graph:
+            display = set(graph['rviz2']['subscribed'])
+            if ('/el/lidar_view' not in display or '/map' not in display
+                    or display & {'/tf', '/tf_static', '/sim/obstacles/markers',
+                                  '/sim/obstacles', '/car_state/odom_GT', '/car_state/pose_GT'}):
+                raise ValueError('Unexpected RViz inputs')
         for node, inputs in expected.items():
             if set(graph[node]['subscribed']) - {'/parameter_events'} != inputs:
                 raise ValueError(f'Unexpected inputs on {node}')
+
+
+def lidar_measurements(path, completed):
+    """Summarize only observations supported by this scan, not held tracks."""
+    sizes, residuals = [], []
+    with path.open() as stream:
+        for row in csv.DictReader(stream):
+            if float(row['age_s']) != 0:
+                continue
+            side, error = float(row['side_m']), float(row['fit_rms_m'])
+            if (not math.isfinite(side) or side <= 0 or not math.isfinite(error)
+                    or error < 0 or int(row['fit_samples']) < 2):
+                raise ValueError('Invalid LiDAR fit')
+            sizes.append(side)
+            residuals.append(error)
+    if completed and not sizes:
+        raise ValueError('Missing LiDAR silhouette measurements')
+    return dict(boxes_sha256=digest(path), fresh_fits=len(sizes),
+                median_side_m=statistics.median(sizes) if sizes else None,
+                median_fit_rms_m=statistics.median(residuals) if sizes else None)
 
 
 def result(folder, count, seed):
@@ -226,6 +254,7 @@ def result(folder, count, seed):
             or race['session_max_laps'] != 10 or race['session_restart_back_m'] != 3
             or f'picking {count} per lap' not in log or settings['max_speed'] != SPEED
             or settings['mode'] != 'scenario' or settings['residual_checkpoint']
+            or settings.get('scenario_race_tln') is not False or 'race_checkpoint' in settings
             or not all(settings[k] for k in ('scenario_adaptive_compute', 'scenario_same_side_pairs',
                                              'scenario_smooth_entry', 'scenario_smooth_exit',
                                              'scenario_hybrid_control', 'scenario_verify_track_join'))
@@ -235,8 +264,10 @@ def result(folder, count, seed):
     # Check the first *estimate* independently, allowing for scan noise.
     if obs['reason'] == 'ten_laps':
         validate_lidar_graph(obs)
-    if (obs['noisy_scan_frames'] <= 0 or not obs['poses']
-            or not math.dist(obs['poses'][0][1:], (6.082, -10.535)) <= .10
+    if (obs['noisy_scan_frames'] <= 0 or (obs['reason'] == 'ten_laps' and not obs['poses'])):
+        raise ValueError(f'Missing noisy LiDAR or pose estimates in {folder}')
+    if obs['poses'] and (
+            not math.dist(obs['poses'][0][1:], (6.082, -10.535)) <= .10
             or not abs(obs['start_heading'] + 1.7291) <= .06):
         raise ValueError(f'Missing noisy LiDAR or incorrect initial scan match in {folder}')
     with (drive/'control.csv').open() as f:
@@ -245,7 +276,7 @@ def result(folder, count, seed):
         raise ValueError(f'Invalid timing data in {folder}')
     clean, selected = session_score(race)
     laps = [lap['time'] for lap in clean]
-    completed = (len(race['sessions']) == 1 and selected['lap_count'] == 10
+    completed = (len(race['sessions']) == 1 and selected is not None and selected['lap_count'] == 10
                  and selected['ended_by'] == '10 laps' and len(race['laps']) == 10
                  and not race['collisions']['total'] and not race['teleports']
                  and obs['reason'] == 'ten_laps' and bool(durations))
@@ -254,6 +285,7 @@ def result(folder, count, seed):
     if any(n is None or not 0 <= n <= count for n in actual):
         raise ValueError(f'Incomplete obstacle log in {folder}')
     return dict(count=count, seed=seed, completed=completed, laps=laps,
+                **lidar_measurements(drive/'control.csv.boxes.csv', completed),
                 graph_samples=len(obs.get('ros_graph', ())),
                 telemetry_sha256=digest(drive/'observations.json'),
                 session=selected['id'] if selected else None,
@@ -399,7 +431,7 @@ def run_manifest(exe, settings):
                 archive=ARCHIVE_SHA, simulator=panel.image, max_speed_mps=SPEED,
                 stages={n: cases(n) for n in (3, 5, 10)}, lidar_noise=True,
                 noise_script=digest(HERE/'noisy_scan.py'),
-                controller_model=digest(ROOT/'models/v1.5/race.pt'),
+                controller_model=None, obstacle_size_source='noisy_lidar_silhouette',
                 invocation=digest(ROOT/'scripts/official_berlin_trial.py'),
                 waypoints=digest(ROOT/'maps/berlin/global_waypoints.json'))
 

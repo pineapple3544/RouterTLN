@@ -13,14 +13,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'experiments/berlin-o
 import final_panel as p
 import final_timing
 import stress_panel as stress
+import lidar_panel
 
 
-def passing(mode, n):
+def passing(mode, n, *, full_pool=False):
     return [dict(count=t['count'], seed=t['seed'], completed=True, laps=[11.90]*10,
                  actual_counts=[t['count']]*10, session=1, highest_lap_count=10,
                  best_lap_s=11.90, settings_sha256='same', cycles=100, compute_ms=15.,
                  compute_sum_ms=1500., over_25_ms=0, collisions=0, teleports=0,
-                 verified_layouts=10, noisy_frames=5) for t in stress.cases(mode, n)]
+                 verified_layouts=10, noisy_frames=5) for t in stress.cases(mode, n, full_pool=full_pool)]
 
 
 class StressPanel(unittest.TestCase):
@@ -112,6 +113,43 @@ class StressPanel(unittest.TestCase):
                         row.update(laps=[value]*10, best_lap_s=value)
                 self.assertEqual(stress.report(mode, 3, rows)['passed'], ok)
         self.assertEqual(p.LAP_LIMIT_S, {1: 12., 3: 12., 5: 12.3})
+
+    def test_lidar_schedule_preserves_independent_draws(self):
+        all_seeds = set()
+        for n in stress.STAGES:
+            ordered = list(lidar_panel.schedule(n))
+            expected = [(k, mode) for k in stress.COUNTS for mode in lidar_panel.MODES
+                        for _ in range(n)]
+            self.assertEqual([(c['count'], c['mode']) for c in ordered], expected)
+            for c in ordered:
+                self.assertNotIn(c['seed'], all_seeds)
+                all_seeds.add(c['seed'])
+        self.assertEqual(len(all_seeds), 162)
+
+    def test_lidar_does_not_promote_past_failed_mode(self):
+        with patch.object(lidar_panel, 'check_inputs'), \
+             patch.object(lidar_panel, 'drive', return_value={}) as drive, \
+             patch.object(lidar_panel, 'stage', side_effect=[True, False, True]) as stage, \
+             contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, 'Stage 3 did not pass'):
+                lidar_panel.run(None, None, False, 10)
+            self.assertEqual(drive.call_count, 27)
+            self.assertEqual(stage.call_count, 3)
+
+    def test_full_lidar_pool_inclusive_gate_per_count(self):
+        for mode in stress.MODES:
+            for n in stress.STAGES:
+                rows = passing(mode, n, full_pool=True)
+                self.assertEqual(len(rows), n * 3)
+                for k in stress.COUNTS:
+                    for row in rows:
+                        value = 12.5 if row['count'] == k else 10.
+                        row.update(laps=[value]*10, best_lap_s=value)
+                    self.assertTrue(stress.report(mode, n, rows, full_pool=True)['passed'])
+                    next(row for row in rows if row['count'] == k)['laps'][-1] += .001
+                    self.assertFalse(stress.report(mode, n, rows, full_pool=True)['passed'])
+            with self.assertRaises(ValueError):
+                stress.report(mode, 10, passing(mode, 10), full_pool=True)
 
     def test_promote_only_verified_runs(self):
         for mode in ('official', 'continuous'):

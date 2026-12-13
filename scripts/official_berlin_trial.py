@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--gate-capture", action="store_true", help="record sensor features for offline calibration")
     parser.add_argument("--path-residual-checkpoint", type=Path, help="same-side lateral path model")
     parser.add_argument("--hybrid-control", choices=["residual", "tracker"],
-                        help="RaceTLN on clear track, geometric Avoid with or without a guarded control residual")
+                        help="tracker uses one geometric controller on all sections, residual selects the legacy hybrid")
     parser.add_argument("--adaptive-compute", choices=["on", "off"], help="adapt optional scenario work to control latency")
     parser.add_argument("--same-side-pairs", choices=["on", "off"],
                         help="compare paired obstacle paths in the v3 tracker")
@@ -128,12 +128,16 @@ def main():
         if args.lidar_noise:
             nodes.append("eval_lidar_noise")
         snapshot = {}
+        # Optional display uses a private, empty TF namespace and pre-projected markers.
+        nodes += [name for name,ns in node.get_node_names_and_namespaces()
+                  if ns == "/" and name == "rviz2"]
         for name in nodes:
             subs = node.get_subscriber_names_and_types_by_node(name, "/")
             pubs = node.get_publisher_names_and_types_by_node(name, "/")
             snapshot[name] = dict(subscribed=sorted(t for t,_ in subs),
                                   published=sorted(t for t,_ in pubs))
         snapshot["drive_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/drive"))
+        snapshot["scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/evaluation/scan_noise"))
         graphs.append(snapshot)
 
     def collision(msg):
@@ -204,7 +208,11 @@ def main():
                 requested=target, sent_wall_s=sent), indent=2))
         params = dict(mode="scenario" if args.mode=="v3" else "moe",inference_device="cpu",
                       max_speed=args.max_speed,deadline_ms=25.0,map_dir="/workspace/maps/berlin",
-                      race_checkpoint="/workspace/models/v1.5/race.pt",metrics=str(out/"control.csv"))
+                      metrics=str(out/"control.csv"))
+        if args.hybrid_control == "tracker":
+            params["scenario_race_tln"] = False
+        else:
+            params["race_checkpoint"] = "/workspace/models/v1.5/race.pt"
         if args.mode=="v3":
             if args.adaptive_compute is not None:
                 params["scenario_adaptive_compute"] = args.adaptive_compute == "on"

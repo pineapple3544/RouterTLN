@@ -1,0 +1,193 @@
+"""Run the frozen noisy LiDAR image serially: 3, 5, 10 trials per group."""
+import argparse
+import shutil
+import tempfile
+from pathlib import Path
+
+import final_panel as p
+import final_timing
+import stability_report
+import stress_panel as stress
+
+MODES = ('regular', *stress.MODES)
+
+
+def tests(mode, n):
+    if mode == 'regular':
+        return [dict(mode=mode, count=k, seed=seed) for k, seed in p.cases(n)]
+    return stress.cases(mode, n, full_pool=True)
+
+
+def schedule(n):
+    """Run one count at a time; preserve the published order within each group."""
+    for count in stress.COUNTS:
+        for mode in MODES:
+            yield from (case for case in tests(mode, n) if case['count'] == count)
+
+
+def manifest(path, mode):
+    if mode == 'regular':
+        return p.as_json(p.run_manifest(path/'el_controller', path/'settings'))
+    return stress.manifest(path, mode)
+
+
+def prepare(root, tag, archive, resume, verify):
+    if verify:
+        return None
+    if resume:
+        with tempfile.TemporaryDirectory() as tmp:
+            demo = p.DemoImage(tag, archive, Path(tmp))
+            if stress.read(Path(tmp)/'deployment.json') != stress.read(root/'regular/deployment.json'):
+                raise ValueError('A changed Docker image requires a new evaluation directory')
+            return demo
+    regular = root/'regular'
+    root.mkdir(parents=True)
+    regular.mkdir()
+    demo = p.DemoImage(tag, archive, regular)
+    p.unpack_settings(archive, regular/'settings')
+    stress.save(regular/'manifest.json', manifest(regular, 'regular'))
+    for mode in stress.MODES:
+        directory = root/mode
+        directory.mkdir()
+        shutil.copy2(regular/'deployment.json', directory)
+        stress.prepare(directory, mode, demo.binary, archive, demo)
+    return demo
+
+
+def check_inputs(root):
+    base = stress.read(root/'regular/manifest.json')
+    installed = stress.read(root/'regular/deployment.json')
+    stability_report.check_deployment(installed['files'], base)
+    for mode in MODES:
+        path = root/mode
+        value = manifest(path, mode)
+        if (stress.read(path/'deployment.json') != installed
+                or stress.read(path/'manifest.json') != value):
+            raise ValueError(f'Changed {mode} image, binary or inputs')
+        if mode == 'regular':
+            stability_report.check_input(value, base, mode)
+        else:
+            for k in stress.COUNTS:
+                stability_report.check_input(value['inputs'][str(k)], base, mode, k)
+
+
+def compare_or_save(path, value, verify):
+    if verify or path.exists():
+        if stress.read(path) != value:
+            raise ValueError(f'Raw evidence differs from {path}')
+    else:
+        stress.save(path, value)
+
+
+def drive(root, n, case, demo, verify):
+    mode, k, seed = case['mode'], case['count'], case['seed']
+    directory = root/mode
+    regular = mode == 'regular'
+    run = directory/f's{n}-{k}-{seed}' if regular else directory/str(k)/f'run-{k}-{seed}'
+    record = run.with_suffix('.json')
+    if not verify and not record.exists():
+        if run.exists():
+            raise ValueError(f'Incomplete evidence; refusing to overwrite {run}')
+        print(f'Begin {n=} {mode} obs{k} seed={seed}', flush=True)
+        p.trial(run, run.parent/'el_controller', k, seed, demo, mode == 'continuous')
+    row = p.result(run, k, seed)
+    if not regular:
+        row.update(verified_layouts=stress.inspect_layout(run, case), aim=case['aim'])
+    compare_or_save(record, row, verify)
+    settings = root/'settings.json'
+    if not verify and not settings.exists():
+        shutil.copy2(run/'drive/settings.json', settings)
+    if row['settings_sha256'] != p.digest(settings):
+        raise ValueError('Controller parameters have changed between trials')
+    if not row['completed']:
+        raise ValueError(f"Failed {run}: {row['reason']}, {len(row['laps'])} laps")
+    print(f"End {n=} {mode} obs{k} seed={seed} mean={p.summarize([row])['lap_s']:.4f} "
+          f"control={row['compute_ms']:.3f} ms fits={row['fresh_fits']}", flush=True)
+    return row
+
+
+def stage(root, n, mode, rows, history, verify):
+    ordered = [rows[mode, case['count'], case['seed']] for case in tests(mode, n)]
+    report = (p.as_json(p.stage_report(ordered, n)) if mode == 'regular'
+              else stress.report(mode, n, ordered, full_pool=True))
+    directory = root/mode
+    compare_or_save(directory/f'stage{n}.json', report, verify)
+    history.append((n, ordered))
+    if not verify:
+        p.export_laps(directory, history)
+    for k, group in report['by_count'].items():
+        print(f"{n=} {mode} obs{k} {group['completed']}/{n} "
+              f"mean={group['lap_s']:.5f} control={group['compute_ms']:.4f} ms", flush=True)
+    if not report['passed']:
+        return False
+    timing = p.as_json(final_timing.stage_timing(directory, n))
+    stability_report.check_sessions(ordered, timing)
+    if timing['tln_invocations']:
+        raise ValueError('Unexpected neural controller activity')
+    compare_or_save(directory/f'timing{n}.json', timing, verify)
+    return True
+
+
+def compact(root, output):
+    """Copy only verified summaries, never huge raw telemetry or executables."""
+    stability_report.export(root, True)
+    output.mkdir(parents=True)
+    for name in ('settings.json', 'stages.csv', 'final-summary.csv'):
+        shutil.copy2(root/name, output/name)
+    for mode in MODES:
+        (output/mode).mkdir()
+        names = ['deployment.json', 'manifest.json', 'timing.json', 'final-summary.csv',
+                 'final-runs.csv', *(f'stage{n}.json' for n in stress.STAGES),
+                 *(f'laps-{k}.csv' for k in stress.COUNTS)]
+        for name in names:
+            shutil.copy2(root/mode/name, output/mode/name)
+    stability_report.export(output, True)
+
+
+def run(root, demo, verify, through):
+    history = {mode: [] for mode in MODES}
+    for n in stress.STAGES:
+        check_inputs(root)
+        rows = {}
+        for case in schedule(n):
+            key = case['mode'], case['count'], case['seed']
+            rows[key] = drive(root, n, case, demo, verify)
+        check_inputs(root)
+        passed = [stage(root, n, mode, rows, history[mode], verify) for mode in MODES]
+        if not all(passed):
+            raise ValueError(f'Stage {n} did not pass. Do not advance or drop failed trials.')
+        print(f'Passed {n} runs per group across all nine groups', flush=True)
+        if n == through:
+            break
+    if through == 10:
+        for mode in MODES:
+            directory = root/mode
+            data = [stress.read(directory/f'timing{n}.json') for n in stress.STAGES]
+            compare_or_save(directory/'timing.json', data, verify)
+        if not verify and not (root/'stages.csv').exists():
+            stability_report.export(root, False)
+        stability_report.export(root, True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--archive', type=Path, default=p.ROOT.parent/'final_setting.tar.gz')
+    parser.add_argument('--demo-image', default='misys:final_demo')
+    parser.add_argument('--through', type=int, choices=stress.STAGES, default=10)
+    parser.add_argument('--compact', type=Path)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--resume', action='store_true')
+    action.add_argument('--verify', action='store_true')
+    args = parser.parse_args()
+    root = args.output.resolve()
+    if args.through != 10 and args.compact:
+        parser.error('Compact reports require all stages')
+    demo = prepare(root, args.demo_image, args.archive.resolve(), args.resume, args.verify)
+    run(root, demo, args.verify, args.through)
+    if args.compact:
+        compact(root, args.compact.resolve())
+
+
+if __name__ == '__main__':
+    main()

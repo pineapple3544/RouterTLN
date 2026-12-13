@@ -130,8 +130,11 @@ def summarize(rows):
                 stdev_s=lap_deviation(laps) if laps else None)
 
 
-def report(mode, n, rows):
-    if [(t['count'], t['seed']) for t in cases(mode, n)] != [(r['count'], r['seed']) for r in rows]:
+def report(mode, n, rows, *, full_pool=False):
+    """Keep the previous published protocol reproducible. The LiDAR panel
+    runs all three counts at every stage and uses inclusive 12.5 s gates."""
+    counts = COUNTS if full_pool else SCHEDULE[n]
+    if [(t['count'], t['seed']) for t in cases(mode, n, full_pool=full_pool)] != [(r['count'], r['seed']) for r in rows]:
         raise ValueError('Wrong order, missing case or unplanned seed')
     ok = len({r['settings_sha256'] for r in rows}) == 1
     for r in rows:
@@ -139,10 +142,11 @@ def report(mode, n, rows):
                    and not r['collisions'] and not r['teleports'] and len(r['laps']) == 10
                    and r['actual_counts'] == [r['count']]*10
                    and all(0 < value <= 180 for value in r['laps']))
-    groups = {k: summarize([r for r in rows if r['count'] == k]) for k in SCHEDULE[n]}
+    groups = {k: summarize([r for r in rows if r['count'] == k]) for k in counts}
     for k, s in groups.items():
         ok &= (s['runs'] == n and 100*s['completed'] >= 99*n
-               and s['lap_s'] is not None and s['lap_s'] < LAP_LIMIT_S[k]
+               and s['lap_s'] is not None
+               and (s['lap_s'] <= 12.5 if full_pool else s['lap_s'] < LAP_LIMIT_S[k])
                and s['compute_ms'] is not None and s['compute_ms'] <= 15.)
     return p.as_json(dict(mode=mode, stage=n, summary=summarize(rows),
                           by_count=groups, passed=ok, rows=rows))
