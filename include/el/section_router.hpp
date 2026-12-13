@@ -83,17 +83,25 @@ class SectionRouter {
       }
     }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
-    DynamicState dyn=physics_step(delayed_state(car),committed,Vehicle{});
+    auto initial=delayed_state(car);
+    if(envelope && allow_low_speed_preview && car.v>1.f)initial.z[6]=envelope->guide.slip;
+    DynamicState dyn=physics_step(initial,committed,Vehicle{});
     const int ticks=std::max(1,int(std::ceil(dt/.01f-1e-5f)));
-    // Check a short held-command preview before the immediate braking reserve
-    // is exhausted. Steering alternatives must pass both original envelopes.
+    // A continuously observed corridor can use a 90 ms command hold
+    // (actuator delay plus a planner period), then a complete stop. Above
+    // the stable tracking range require a stop with a fixed wheel instead.
     const int preview_ticks=envelope?int(std::ceil(envelope->preview/.01f)):18;
+    const bool verified=envelope && allow_low_speed_preview && plan_valid &&
+        envelope->guide.count>=3 && envelope->guide.count<=scenario::points;
+    const auto* guide=verified && car.v<=7.5f ? &envelope->guide : nullptr;
+    const int hold_ticks=verified?9:preview_ticks;
+    const float response_brake=verified?fminf(8.2f,envelope->brake):6.f;
     auto preview_safe=[&](Control u){
       if(u.speed>0 && fabsf(u.steer)>steer_limit)return false;
       if(envelope && (u.speed>setpoint_cap || u.speed>scenario::race_steering_cap(u.steer,smoothing.lateral_accel)))return false;
-      return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr) &&
-             !command_refusal(memory,car,committed,u,dyn,.01f*preview_ticks,preview_ticks,nullptr,.025f,
-                              envelope && u.speed>0?stamp:-1,envelope?envelope->brake:6.f);
+      return !command_refusal(memory,car,committed,u,dyn,dt,ticks,nullptr,0.f,-1,response_brake,guide) &&
+             !command_refusal(memory,car,committed,u,dyn,.01f*hold_ticks,hold_ticks,nullptr,.025f,
+                              envelope && u.speed>0?stamp:-1,envelope?envelope->brake:6.f,guide);
     };
     bool tested=false,smoothed=false;
     if(plan_valid && command.speed>0 && stamp>=0 && (smoothing.entry || smoothing.exit)){
@@ -116,6 +124,10 @@ class SectionRouter {
         }else transition_.until=-1;
       }
     }else reset_transition();
+    if(envelope && allow_low_speed_preview && command.speed<=0 && car.v>2.4f){
+      int nearest=0;
+      command.steer=brake_steer(dyn,guide?guide->steering(car,nearest):0.f);
+    }
     if(plan_valid && command.speed>0 && !smoothed && !preview_safe(command)){
       // Check the unmodified tracker against both braking envelopes before
       // searching steering offsets around an unsafe learned proposal.
@@ -205,18 +217,22 @@ class SectionRouter {
         }
       }
       if(!found){
+        if(guide){
+          int cursor=0;
+          command.steer=brake_steer(dyn,guide->steering(car,cursor));
+        }
         command.speed=0;
         if(allow_low_speed_preview)reason="scenario_guard_hold";
       }
     }
-    const char* refusal=command_refusal(memory,car,committed,command,dyn,dt,ticks,nullptr);
+    const char* refusal=command_refusal(memory,car,committed,command,dyn,dt,ticks,nullptr,0.f,-1,response_brake,guide);
     if(refusal){
       bool found=false;
       // Bounded alternatives only; never use a faster command than the planner.
       for(float speed:{.6f*std::min(command.speed,car.v),0.f}){
         for(float steer:{command.steer,car.steer,last_command_.steer}){
           Control trial{clamp(steer,-.4f,.4f),speed};
-          if(!command_refusal(memory,car,committed,trial,dyn,dt,ticks,nullptr) &&
+          if(!command_refusal(memory,car,committed,trial,dyn,dt,ticks,nullptr,0.f,-1,response_brake,guide) &&
              (!envelope || trial.speed==0 || preview_safe(trial))){
             command=trial;reason="scenario_guard_brake";found=true;break;
           }
@@ -227,7 +243,12 @@ class SectionRouter {
         // This observation permits braking only. Keep the physical brake in
         // the actuator history and require both envelopes on the next scan.
         record_withheld_command(car);
-        return SectionDecision{Mode::Emergency,{car.steer,0},refusal,true};
+        if(envelope && allow_low_speed_preview && car.v>2.4f){
+          int target=0;
+          const float steer=guide?guide->steering(car,target):0.f;
+          last_command_.steer=brake_steer(dyn,steer);
+        }
+        return SectionDecision{Mode::Emergency,last_command_,refusal,true};
       }
     }
     last_pose_=car;last_command_=command;have_pose_=true;
@@ -807,9 +828,27 @@ class SectionRouter {
     }
     return clearance;
   }
+  // Predict the steering correction needed during load transfer. Under
+  // braking a held wheel can turn a mild bend into a spin. Invert the yaw
+  // equation for the wheel angle tracking the geometric target rate.
+  // brake_steer 함수는 KN_Yeon 담당
+  static float brake_steer(const DynamicState& state,float demand){
+    const auto* z=state.z;
+    if(z[3]<1.6f)return demand;
+    const Vehicle v{};
+    const float l=v.lf+v.lr,front=9.81f*v.lr+9.51f*v.h,rear=9.81f*v.lf-9.51f*v.h;
+    const float gain=v.mu*v.m/(v.inertia*l);
+    const float damping=gain*(v.lf*v.lf*v.cf*front+v.lr*v.lr*v.cr*rear)/z[3];
+    const float coupled=gain*(v.lr*v.cr*rear-v.lf*v.cf*front);
+    const float wheel=gain*v.lf*v.cf*front;
+    const float desired=z[3]*tanf(demand)/l;
+    const float accel=14.f*(desired-z[5]);
+    return clamp((accel+damping*z[5]-coupled*z[6])/wheel,-.4f,.4f);
+  }
   // command_refusal 함수는 KN_Yeon 담당 (Git 이력 기준)
   static const char* command_refusal(const Memory& memory,const State& car,const Control& committed,
-                                     Control cmd,DynamicState dyn,float dt,int ticks,CorridorTrace* trace,float extra_margin=0.f,double observation_stamp=-1,float planned_brake=6.f){
+                                     Control cmd,DynamicState dyn,float dt,int ticks,CorridorTrace* trace,float extra_margin=0.f,double observation_stamp=-1,float planned_brake=6.f,
+                                     const scenario::BrakeGuide* guide=nullptr){
     // Predict the command interval with the measured drive response. Keep the
     // slower braking envelope as an independent geometric clearance check.
     auto observed=[&](const State& p){
@@ -841,16 +880,15 @@ class SectionRouter {
       if(footprint(memory,prediction,.04f+extra_margin)>.5f || gym_front_blocked(memory,prediction,extra_margin)) return "command_footprint";
     }
     Control brake{prediction.steer,0};
-    // The short-horizon independent check retains the 6 m/s^2 brake.
-    // For the observed preview cap the model below the 9.51 m/s^2
-    // simulator limit and retain the proportional tail near zero.
-    const float decel=fminf(observation_stamp<0 ? 6.f : 7.8f,planned_brake);
+    // Bound planned deceleration below the 9.51 m/s^2 actuator limit.
+    // Unguided immediate checks keep the default 6 m/s^2 reserve.
+    const float decel=fminf(guide || observation_stamp<0 ? 8.2f : 7.8f,planned_brake);
     // The low-speed proportional brake has a settling tail. Bound the work
     // even for a misconfigured brake and reject a rollout that cannot finish.
     const int stop_ticks=std::clamp(int(ceilf(fminf(6.f,prediction.v/decel+.65f)*100)),300,600);
+    int cursor=0;
     for(int i=0;prediction.v>=.045f && i<stop_ticks;++i){
-      // The immediate check uses the original kinematic brake. During the
-      // observed preview also require the longer, configured planning brake.
+      if(guide && i%3==0)brake.steer=guide->steering(prediction,cursor);
       const State prev=prediction;
       prediction=advance_with_acceleration(prediction,brake,.01f,fmaxf(-decel,-prediction.v/.15f));
       if(!swept(prev,prediction))return "kinematic_sweep";
@@ -872,7 +910,9 @@ class SectionRouter {
          footprint(memory,basic(dyn),.04f+extra_margin)>.5f || gym_front_blocked(memory,basic(dyn),extra_margin)) return "dynamic_command_footprint";
     }
     brake={dyn.z[2],0};
+    cursor=0;
     for(int i=0;dyn.z[3]>=.045f && i<300;++i){
+      if(guide && i%2==0)brake.steer=brake_steer(dyn,guide->steering(basic(dyn),cursor));
       const State prev=basic(dyn);
       dyn=physics_step(dyn,brake,Vehicle{});
       if(!swept(prev,basic(dyn)))return "dynamic_sweep";

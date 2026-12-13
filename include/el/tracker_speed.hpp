@@ -57,9 +57,32 @@ inline float approach_speed(float distance,float speed,float brake){
   return sqrtf(passage_entry_speed*passage_entry_speed+2.f*brake*remaining);
 }
 
+// Continue steering down the currently observed path when rolling out
+// a stop. No waypoint beyond the verified prefix may be used as a target.
+struct BrakeGuide {
+  std::array<std::array<float,2>,points> xy{};
+  int count=0;
+  float slip=0;
+
+  // steering 함수는 KN_Yeon 담당
+  float steering(const State& car,int& cursor) const {
+    if(count<2 || count>points || cursor<0 || cursor>=count)return car.steer;
+    const float look=.47f+.135f*fmaxf(0,car.v);
+    const float sn=sinf(car.yaw),cs=cosf(car.yaw);
+    float dx=0,dy=0;
+    for(;cursor<count;++cursor){
+      dx=xy[cursor][0]-car.x;dy=xy[cursor][1]-car.y;
+      if((dx*dx+dy*dy>=look*look && cs*dx+sn*dy>.05f) || cursor+1==count)break;
+    }
+    if(cs*dx+sn*dy<.25f)return car.steer;
+    return clamp(atan2f(.6604f*(cs*dy-sn*dx),fmaxf(.02f,dx*dx+dy*dy)),-.4f,.4f);
+  }
+};
+
 // Distances follow the faster of the measured speed and the speed reachable
 // before the next plan. Lowering the requested ceiling cannot shorten a stop.
 struct TrackerEnvelope {
+  BrakeGuide guide{};
   float speed=0,command_cap=0,accel=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
   float plan_age=0,preview=0,race_dwell=0,transition_window=0;
 };
@@ -110,6 +133,24 @@ inline float exit_braking_cap(const Frame& frame){
     limit=fminf(limit,sqrtf(frame.lateral_accel/k+2*frame.brake*free));
   }
   return limit;
+}
+
+// A late observation behind an inside wall can need an immediate change
+// of passing side. Reach a speed the chicane tracker can accept before a
+// tight apex. The reserve fades continuously for gentle bends.
+// steering_reserve_cap 함수는 KN_Yeon 담당
+inline float steering_reserve_cap(const Frame& frame){
+  if(!(frame.spacing>0.f))return 0.f;
+  float cap=frame.cap;
+  for(int j=2;j+2<points;++j){
+    const float k=fabsf(wrap(frame.ref[j+2].yaw-frame.ref[j-2].yaw))/(4.f*frame.spacing);
+    const float sharp=clamp((k-.82f)/.20f,0.f,1.f);
+    if(sharp<=0.f)continue;
+    const float pace=4.19f+(1.f-sharp)*2.45f;
+    const float room=fmaxf(0.f,j*frame.spacing-1.13f-.123f*frame.car.v);
+    cap=fminf(cap,sqrtf(pace*pace+2.f*fminf(frame.brake,6.25f)*room));
+  }
+  return cap;
 }
 
 // tracker_lookahead 함수는 KN_Yeon 담당 (Git 이력 기준)

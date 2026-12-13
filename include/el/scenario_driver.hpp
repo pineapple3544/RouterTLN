@@ -41,7 +41,7 @@ struct Action {
   bool valid_plan=false,race_clear=false;int hypotheses=0,chosen=-1;
   bool obstacle_exit=false,join_changed=false;
   float race_speed_cap=0,track_envelope=0,tracking_cap=0;
-  float reference_lateral=0;  // valid only for a verified open reference
+  float reference_lateral=0;  // for the current verified reference or passage only
   float planner_ms=0,age_ms=-1,visible_m=0;
   uint64_t generation=0;
   int visibility_candidates=0,visibility_completed=0;

@@ -2,6 +2,7 @@
 #include "el/scan_filter.hpp"
 #include "el/startup_scans.hpp"
 #include "el/bend_reference.hpp"
+#include "el/pace_reference.hpp"
 #include "el/scenarios.hpp"
 #include <filesystem>
 #include "el/section_router.hpp"
@@ -159,6 +160,67 @@ int main(int argc,char** argv){
   {
     Track original((std::filesystem::path(argv[1]).parent_path()/"global_waypoints.json").string());
     orient_track(original,false);
+    const Track optimized=pace_reference(original,map);
+    const auto& line=optimized.points;
+    const size_t n=original.points.size();
+    check(line.size()==n,"optimized line preserves all unique samples");
+    auto length=[](const Track& t){
+      const auto& a=t.points.front();const auto& b=t.points.back();
+      return b.s+hypotf(b.x-a.x,b.y-a.y);
+    };
+    check(length(optimized)<length(original),"shorten the path without editing the map");
+    // Changing which sample is first must not change where the controller
+    // turns or reserves room for passing. Compare at equal physical samples.
+    Track shifted=original;
+    const size_t shift=n/3;
+    std::rotate(shifted.points.begin(),shifted.points.begin()+shift,shifted.points.end());
+    orient_track(shifted,false);
+    const auto rotated=pace_reference(shifted,map);
+    for(size_t j=0;j<n;++j){
+      const auto& a=line[j];const auto& b=line[(j+1)%n];
+      const auto& c=rotated.points[(j+n-shift)%n];
+      const float ds=hypotf(b.x-a.x,b.y-a.y);
+      check(ds>0 && fabsf(wrap(b.yaw-a.yaw))/ds<tanf(.4f)/.3302f,
+            "optimized line respects wheel lock including the wraparound");
+      check(map.base_free_disc(a.x,a.y,.34f),"optimized line clears static walls");
+      check(hypotf(c.x-a.x,c.y-a.y)<.002f,"optimization is invariant to a cyclic shift");
+      check(a.map_s==original.points[j].map_s && (!j || a.s>line[j-1].s),
+            "optimization preserves map coordinates and remeasures monotonically");
+    }
+    Frame bend{};
+    bend.car.v=6.f;bend.cap=8.1f;bend.brake=8.35f;bend.spacing=.15f;
+    check(steering_reserve_cap(bend)==bend.cap,"a straight keeps the configured speed ceiling");
+    auto turn_cap=[&](int first,float rate,float zero){
+      for(int i=0;i<points;++i)
+        bend.ref[i].yaw=wrap(zero+rate*bend.spacing*std::clamp(i-first,0,6));
+      return steering_reserve_cap(bend);
+    };
+    const float approaching=turn_cap(20,1.1f,0.f);
+    const float entering=turn_cap(5,1.1f,0.f);
+    check(entering<approaching && approaching<bend.cap && entering<=4.45f,
+          "reserve steering authority approaching a blind bend");
+    check(fabsf(entering-turn_cap(5,-1.1f,0.f))<1.e-4f &&
+          fabsf(entering-turn_cap(5,1.1f,3.05f))<1.e-4f,
+          "corner braking is independent of handedness and angle wrap");
+    check(turn_cap(5,.24f,0.f)==bend.cap,"release speed on a gentle exit");
+    bend.cap=2.f;
+    check(turn_cap(5,1.1f,0.f)<=bend.cap,"steering reserve never raises an existing cap");
+    bend.spacing=0.f;
+    check(steering_reserve_cap(bend)==0.f,"reject invalid spacing");
+    BrakeGuide steering;
+    State test{0.f,0.f,0.f,4.f,.11f};
+    int j=0;
+    check(steering.steering(test,j)==test.steer,"empty prefix retains steering");
+    steering.count=12;
+    for(int sign:{-1,1}){
+      j=0;
+      for(int i=0;i<points;++i)steering.xy[i]={.125f*i,(i<steering.count?.025f:-.25f)*sign*i};
+      const float wheel=steering.steering(test,j);
+      check(j<steering.count && sign*wheel>0.f && fabsf(wheel)<=.4f,
+            "brake steering follows only the verified prefix");
+    }
+    j=steering.count;
+    check(steering.steering(test,j)==test.steer,"end of guide retains the current wheel");
     const Track guide=bend_reference(original,map);
     check(guide.points.size()==original.points.size(),"bend reference preserves waypoint correspondence");
     const auto room=track_widths(guide,map);
