@@ -1588,6 +1588,8 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   if(tracker_only)cap=envelope.command_cap;
   const float range_limit=tracker_only?fminf(scan.range_max,envelope.spacing*(points-1)):4.8f;
   const bool acquired_box=update_boxes(a.boxes,m,scan,raw,range_limit);
+  if(tracker_only)
+    out.envelope.command_cap=forward_clearance_cap(car,a.boxes,cap,a.cfg.brake,scan.stamp);
   // The outside approach is a setup line. Once an obstacle is measured in
   // a sharp turn, evaluate the bypass and exit in the original course frame:
   // the setup shift cannot redefine the obstacle station or the exit tangent.

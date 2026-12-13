@@ -57,6 +57,39 @@ inline float approach_speed(float distance,float speed,float brake){
   return sqrtf(passage_entry_speed*passage_entry_speed+2.f*brake*remaining);
 }
 
+// A newly visible face may invalidate an otherwise smooth path before
+// its next refresh. Apply the stopping budget directly to the actuator.
+// A close pair needs room to change passing side. Fade the limit as the
+// measured face clears the front corner, even while its track is retained.
+// forward_clearance_cap 함수는 KN_Yeon 담당
+template<class Boxes>
+inline float forward_clearance_cap(const State& car,const Boxes& boxes,
+                                   float cap,float brake,double stamp){
+  const float cs=cosf(car.yaw),sn=sinf(car.yaw);
+  const float ceiling=cap;
+  for(const auto& b:boxes){
+    const float dx=b.x-car.x,dy=b.y-car.y;
+    const float ahead=cs*dx+sn*dy,side=fabsf(cs*dy-sn*dx);
+    if(ahead<=.32f || ahead>6.2f || stamp-b.stamp>.42)continue;
+    const float edge=side-.707107f*b.size;
+    if(edge>.75f)continue;
+    bool pair=false;
+    for(const auto& other:boxes){
+      if(&other==&b || stamp-other.stamp>.42)continue;
+      const float x=other.x-b.x,y=other.y-b.y;
+      if(x*x+y*y<1.65f*1.65f && ahead+cs*x+sn*y>.05f){pair=true;break;}
+    }
+    const float lateral=clamp((edge-.20f)/.55f,0.f,1.f);
+    const float entry=pair?3.35f:3.85f;
+    const float space=fmaxf(0.f,ahead-(pair?1.08f:.86f)-.16f*car.v);
+    const float approach=sqrtf(entry*entry+2.f*fminf(brake,7.25f)*space);
+    const float release=clamp((1.20f-ahead)/.88f,0.f,1.f);
+    const float fade=fmaxf(lateral,release);
+    cap=fminf(cap,approach+fade*(ceiling-approach));
+  }
+  return cap;
+}
+
 // Continue steering down the currently observed path when rolling out
 // a stop. No waypoint beyond the verified prefix may be used as a target.
 struct BrakeGuide {

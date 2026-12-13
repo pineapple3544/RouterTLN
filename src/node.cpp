@@ -219,9 +219,14 @@ class Controller:public rclcpp::Node {
     if(!scenario_mode_)RCLCPP_INFO(get_logger(),"section router: Race/Avoid TLN and latched STOP");
   }
   // ~Controller 함수는 KN_Yeon 담당 (Git 이력 기준)
-  ~Controller(){alive_=false;if(scan_receiver_.joinable())scan_receiver_.join();if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish({0,0});metrics_.flush();}
+  ~Controller(){alive_=false;if(scan_receiver_.joinable())scan_receiver_.join();if(watchdog_.joinable())watchdog_.join();if(rclcpp::ok())publish(stopping_);metrics_.flush();}
   // stop 함수는 KN_Yeon 담당 (Git 이력 기준)
-  void stop(){finished_=true;publish({0,0});}
+  void stop(){
+    finished_=true;
+    if(scenario_tracker_only_ && steady()-last_publish_.load()<.08)
+      stopping_=router_.shutdown_brake(*memory_);
+    publish(stopping_);
+  }
  private:
   // publish 함수는 KN_Yeon 담당 (Git 이력 기준)
   void publish(Control u){ackermann_msgs::msg::AckermannDriveStamped msg;msg.header.stamp=now();msg.drive.steering_angle=u.steer;msg.drive.speed=u.speed;drive_->publish(msg);last_publish_=steady();}
@@ -579,6 +584,7 @@ class Controller:public rclcpp::Node {
   rclcpp::CallbackGroup::SharedPtr scan_group_;
   rclcpp::executors::SingleThreadedExecutor scan_executor_;
   std::thread scan_receiver_;
+  Control stopping_{};
   int stop_laps_=0;bool finished_=false,reported_fault_=false;uint64_t step_=0;float progress_=0,last_progress_=-1;
   std::ofstream metrics_,corridor_log_,scan_log_,registration_log_;std::atomic<bool> alive_{true};std::atomic<double> last_publish_{0};std::thread watchdog_;
   rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr drive_;rclcpp::Publisher<std_msgs::msg::String>::SharedPtr debug_;

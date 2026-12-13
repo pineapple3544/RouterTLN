@@ -31,6 +31,43 @@ struct SectionDecision {
 class SectionRouter {
   friend struct OfflineSnapshot;
  public:
+  // On shutdown the next scan cannot close the steering loop. Choose a
+  // single wheel angle for the entire brake, including possible execution
+  // delays, and publish only a zero speed request. No finish-line signal
+  // or race clock is required.
+  // final_brake 함수는 KN_Yeon 담당
+  static Control final_brake(const Memory& memory,const State& car,float slip,Control pending){
+    if(!(car.v>1.f && car.v<=10.f) || !std::isfinite(slip))return {};
+    float best=-INFINITY;
+    Control chosen{};
+    for(int i=-12;i<=12;++i){
+      const float steer=.016f*i;
+      float worst=INFINITY;
+      for(int lead:{0,1,3}){
+        DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},
+                         {pending.steer,pending.steer}};
+        for(int k=0;k<lead;++k)dyn=physics_step(dyn,pending,Vehicle{});
+        float margin=.30f,drift=0;
+        for(int t=0;t<150 && dyn.z[3]>.04f;++t){
+          dyn=physics_step(dyn,{steer,0},Vehicle{});
+          const auto p=basic(dyn);
+          if(!std::isfinite(p.x+p.y+p.yaw)){margin=-2.f;break;}
+          drift=fmaxf(drift,fabsf(dyn.z[6]));
+          while(margin>=0 && (footprint(memory,p,margin)>.5f ||
+                              gym_front_blocked(memory,p,margin)))margin-=.025f;
+          if(margin<0){margin-=.002f*(150-t);break;}
+        }
+        worst=fminf(worst,margin-.04f*drift-.18f*fabsf(steer));
+        if(worst<=best)break;
+      }
+      if(worst>best){best=worst;chosen.steer=steer;}
+    }
+    return chosen;
+  }
+  // shutdown_brake 함수는 KN_Yeon 담당
+  Control shutdown_brake(const Memory& memory) const {
+    return have_pose_?final_brake(memory,last_pose_,stop_slip_,last_command_):Control{};
+  }
   // lap_plan 함수는 KN_Yeon 담당 (Git 이력 기준)
   const LapPlan& lap_plan()const{return lap_plan_;}
   // avoiding 함수는 KN_Yeon 담당 (Git 이력 기준)
@@ -84,6 +121,7 @@ class SectionRouter {
     }
     const Control committed=have_pose_?last_command_:Control{car.steer,car.v};
     auto initial=delayed_state(car);
+    stop_slip_=envelope?envelope->guide.slip:initial.z[6];
     if(envelope && allow_low_speed_preview && car.v>1.f)initial.z[6]=envelope->guide.slip;
     DynamicState dyn=physics_step(initial,committed,Vehicle{});
     const int ticks=std::max(1,int(std::ceil(dt/.01f-1e-5f)));
@@ -924,6 +962,7 @@ class SectionRouter {
     return nullptr;
   }
   scenario::TransitionWindow transition_{};
+  float stop_slip_=0;
   State last_pose_{};
   Control last_command_{};
   bool have_pose_=false;

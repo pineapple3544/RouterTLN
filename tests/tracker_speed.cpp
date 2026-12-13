@@ -3,6 +3,7 @@
 #include "el/startup_scans.hpp"
 #include "el/bend_reference.hpp"
 #include "el/pace_reference.hpp"
+#include "el/lidar_box.hpp"
 #include "el/scenarios.hpp"
 #include <filesystem>
 #include "el/section_router.hpp"
@@ -207,6 +208,32 @@ int main(int argc,char** argv){
     check(turn_cap(5,1.1f,0.f)<=bend.cap,"steering reserve never raises an existing cap");
     bend.spacing=0.f;
     check(steering_reserve_cap(bend)==0.f,"reject invalid spacing");
+    const State approach{0,0,0,7.1f};
+    auto test_passage=[&](std::vector<BoxFit> boxes){
+      return forward_clearance_cap(approach,boxes,8.1f,8.35f,1.);
+    };
+    BoxFit first{},second{};
+    first.x=3.8f;first.y=.12f;first.size=.24f;first.stamp=1.;
+    second=first;second.x+=1.f;second.y=-.34f;
+    const float single=test_passage({first});
+    const float pair=test_passage({first,second});
+    check(pair<single && single<approach.v,"brake before two closely spaced faces");
+    check(test_passage({second,first})==pair,"box ordering must not change the limit");
+    first.x=.31f;first.y=.52f;
+    check(test_passage({first})==8.1f,"release the longitudinal limit once safely abeam");
+    check(test_passage({first,second})<8.1f,"keep the next obstacle limit on exit");
+    first.x=2.8f;first.y=.67f;
+    const float small=test_passage({first});
+    first.size=.52f;
+    check(test_passage({first})<small,"use the measured width when computing side clearance");
+    first.stamp=.05;
+    check(test_passage({first})==8.1f,"ignore stale faces in the approach cap");
+    const auto stopped=SectionRouter::final_brake(map,{},0.f,{});
+    check(stopped.speed==0.f && stopped.steer==0.f,"a stationary shutdown stays at rest");
+    State moving=f.car;moving.v=7.35f;moving.yaw_rate=1.5f;moving.steer=.12f;
+    const auto brake=SectionRouter::final_brake(map,moving,-.08f,{.13f,7.25f});
+    check(brake.speed==0.f && std::isfinite(brake.steer) && fabsf(brake.steer)<=.4f,
+          "terminal steering optimization never adds throttle");
     BrakeGuide steering;
     State test{0.f,0.f,0.f,4.f,.11f};
     int j=0;
