@@ -1,4 +1,4 @@
-﻿구분,파일,함수,담당자,주석 행(4c7fe17),구현 근거 커밋(일부)
+﻿구분,파일,함수,담당자,"주석 행(기존 4c7fe17, 추가 c773bfe)",구현 근거 커밋(일부)
 설치 및 실행,docker/final-demo/add_pdf.py,checksum,KN_Yeon,20,ada8625
 설치 및 실행,docker/final-demo/add_pdf.py,manifest,KN_Yeon,29,ada8625
 설치 및 실행,docker/final-demo/add_pdf.py,write_kit,KN_Yeon,35,ada8625 6bebf49
@@ -651,3 +651,28 @@
 검증,tests/tracker_only.cpp,main,KN_Yeon,6,ada8625
 검증,tests/tracker_speed.cpp,check,KN_Yeon,13,982f4f4
 검증,tests/tracker_speed.cpp,main,KN_Yeon,16,7404e31 982f4f4 ada8625 77282df 4c041a6 020c3f4
+설치 및 실행,docker/final-demo/demo.py,rviz_command,KN_Yeon,19,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/course.py,configuration,KN_Yeon,12,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/course.py,assets,KN_Yeon,63,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,visit,KN_Yeon,36,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,getLinkTransforms,KN_Yeon,48,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,staticLayer,KN_Yeon,76,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,showLayer,KN_Yeon,95,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,drawBoxes,KN_Yeon,103,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,EstimatedCar,KN_Yeon,126,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,onInitialize,KN_Yeon,129,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,reset,KN_Yeon,150,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,processMessage,KN_Yeon,163,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,update,KN_Yeon,183,cc76c43
+설치 및 실행,scripts/course_rviz/plugin/display.cpp,FlatCar,KN_Yeon,218,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,nearest,KN_Yeon,21,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,supported,KN_Yeon,38,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,load,KN_Yeon,54,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,reset,KN_Yeon,69,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,beginFrame,KN_Yeon,79,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,observe,KN_Yeon,96,c773bfe
+설치 및 실행,scripts/course_rviz/plugin/lap_boxes.hpp,entries,KN_Yeon,113,c773bfe
+검증,tests/demo_lap_output_test.py,test_both_views_isolate_tf,KN_Yeon,20,cc76c43
+검증,tests/final_panel_test.py,test_submission_uses_official_scan,KN_Yeon,370,f158620
+검증,tests/rviz_lap_boxes.cpp,cube,KN_Yeon,15,c773bfe
+검증,tests/rviz_lap_boxes.cpp,main,KN_Yeon,23,c773bfe

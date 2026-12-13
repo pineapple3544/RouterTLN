@@ -16,8 +16,8 @@ Visualization Manager:
         Value: /map
         Durability Policy: Transient Local
         Reliability Policy: Reliable
-    - Class: rviz_default_plugins/MarkerArray
-      Name: LiDAR estimates (car, returns and tracked boxes)
+    - Class: berlin_course_view/FlatCar
+      Name: LiDAR estimates and lap obstacles
       Enabled: true
       Topic:
         Value: /el/lidar_view

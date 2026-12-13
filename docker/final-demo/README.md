@@ -16,6 +16,8 @@ docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /w
 
 설치 과정에서 강의의 `forza_rviz.rviz`와 `ego_racecar.xacro`를 읽고 표시 플러그인을 오프라인으로 빌드한다. 화면 설정, 차체, 기준선과 트랙 경계, 플러그인은 `/opt/routertln/course`에 설치된다. 주행 시 인터넷 연결과 추가 빌드가 필요 없다. 차량 위치와 주황색 장애물은 LiDAR 추정값이며 바퀴는 중립 각도로 표시한다. **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 해당 구간을 확대할 수 있다. **No tf data**가 표시될 수 있다. 시뮬레이터 TF 연결은 차단한 상태로 두고 **Ego Robot (LiDAR)**와 지도 표시를 확인한다.
 
+두 RViz 화면의 주황색 상자는 이번 랩에서 LiDAR로 감지한 장애물이다. 관측이 끊기면 마지막 추정 위치에 남고, 다시 감지하면 갱신된다. **Obstacles**로 표시를 끄고 켤 수 있다. 정적 지도와 LiDAR로 추정한 차량 위치를 이용해 결승선 통과를 판단하고, 랩이 바뀌거나 차량 재배치로 추정 위치가 크게 바뀌면 표시를 초기화한다. 직전 랩과 위치가 겹치는 상자는 새 반사점으로 다시 확인한다. 표시 기록은 RViz 안에서만 사용하며 제어기와 채점기로 전달하지 않는다.
+
 ### 충돌 후 RViz에서 다시 출발하기
 
 1. `--rviz` 또는 `--rviz-3d`로 실행한다. 충돌로 차가 멈추면 RViz 위쪽의 **2D Pose Estimate**를 누른다.
@@ -87,7 +89,7 @@ docker run --rm --network none --pull=never --gpus all --init -e ROUTERTLN_PANEL
 
 일반 실행 시 시작 로그에 `official /scan`, 벤치마크에서는 `benchmark /evaluation/scan_noise`가 표시된다. `drive/observations.json`의 `lidar_noise`와 `noisy_scan_frames`는 팀이 추가한 노이즈만 집계한다.
 
-X11 또는 WSLg에 연결된 호스트에서 `bash run.sh 5 2026 --rviz`를 실행한다. 파란 차체와 화살표는 추정한 위치와 방향, 주황색 상자는 LiDAR에서 추정한 장애물, 분홍색 점은 LiDAR 반사점이다. 정적 지도와 `/el/lidar_view`를 표시하며 시뮬레이터의 GT나 TF를 사용하지 않는다. 시야가 가려지면 장애물 표식이 잠시 사라질 수 있다.
+X11 또는 WSLg에 연결된 호스트에서 `bash run.sh 5 2026 --rviz`를 실행한다. 파란 차체와 화살표는 추정한 위치와 방향, 주황색 상자는 LiDAR에서 추정한 장애물, 분홍색 점은 LiDAR 반사점이다. 정적 지도와 `/el/lidar_view`를 표시하며 시뮬레이터의 GT나 TF를 사용하지 않는다.
 
 ### 실습실의 Rootless Docker
 

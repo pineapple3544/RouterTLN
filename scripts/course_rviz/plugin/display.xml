@@ -2,4 +2,7 @@
   <class name="berlin_course_view/EstimatedCar" type="berlin::EstimatedCar" base_class_type="rviz_common::Display">
     <description>Course F1TENTH model and observations in the map frame, driven by LiDAR estimates only.</description>
   </class>
+  <class name="berlin_course_view/FlatCar" type="berlin::FlatCar" base_class_type="rviz_common::Display">
+    <description>Planar LiDAR estimates with lap-scoped obstacle markers.</description>
+  </class>
 </library>
