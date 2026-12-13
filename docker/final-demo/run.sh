@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Host side. No bind mount for source code, settings, or results.
 set -euo pipefail
-if (( $# < 2 || $# > 3 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ || ${3:---rviz} != --rviz ]]; then
-    echo "Usage: $0 {1|3|5} SEED [--rviz]" >&2
+if (( $# < 2 || $# > 3 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ || ( $# == 3 && ! ${3:-} =~ ^--rviz(-3d)?$ ) ]]; then
+    echo "Usage: $0 {1|3|5} SEED [--rviz|--rviz-3d]" >&2
     exit 2
 fi
 image=${DEMO_IMAGE:-misys:final_demo}
 args=(--pull=never --network none --gpus all --init)
-if [[ ${3:-} == --rviz ]]; then
+if (( $# == 3 )); then
     here=$(dirname "$(realpath "$0")")
     runner="$here/run_berlin_rviz.sh"
     if [[ ! -f $runner ]]; then runner="$here/../../scripts/run_berlin_rviz.sh"; fi
     [[ -f $runner ]] || { echo 'Missing run_berlin_rviz.sh next to run.sh' >&2; exit 1; }
-    exec bash "$runner" "$1" "$2"
+    exec bash "$runner" "$@"
 fi
 root=${RESULTS_DIR:-$PWD/results}
 mkdir -p "$root"

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Run an installed Berlin image on a local X11 / XWayland display.
 set -euo pipefail
-if (( $# != 2 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ ]]; then
-    echo "Usage: bash $0 {1|3|5} SEED" >&2
+view=${3:---rviz}
+if (( $# < 2 || $# > 3 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ || ! $view =~ ^--rviz(-3d)?$ ]]; then
+    echo "Usage: bash $0 {1|3|5} SEED [--rviz|--rviz-3d]" >&2
     exit 2
 fi
 : "${DISPLAY:?Start this from a terminal in the Ubuntu desktop session.}"
@@ -42,7 +43,7 @@ docker run --rm -i --pull=never --network none --gpus all --init \
         cat > "$auth"
         if [[ -s $auth ]]; then export XAUTHORITY=$auth; fi
         rc=0
-        /home/misys/run_demo.sh "$1" "$2" --rviz >&2 || rc=$?
+        /home/misys/run_demo.sh "$1" "$2" "$3" >&2 || rc=$?
         rm -f "$auth"
         cd /home/misys/results
         if (( rc != 0 )); then
@@ -52,4 +53,4 @@ docker run --rm -i --pull=never --network none --gpus all --init \
         fi
         tar -cf - .
         exit "$rc"
-    ' berlin "$1" "$2" < "$cookie" | tar --no-same-owner -xf - -C "$out"
+    ' berlin "$1" "$2" "$view" < "$cookie" | tar --no-same-owner -xf - -C "$out"
