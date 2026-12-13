@@ -7,11 +7,11 @@ RUN set -eu; \
     cd /home/misys; \
     case "$(sha256sum .routertln-package | cut -d' ' -f1)" in \
         1d4febee237be3c4da1ad717df251018ed01416b41c8b27b5eca02abda0f589f) controller=ebc67d0326ccea4e0fb426e93f1d36c83a1177a6adaeb1b6585632fcbe26323f ;; \
-        74ee570a4b3a37ff386cec38523242cea61b00f72c1cde804b4d1f7a65ef884c) controller=d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6 ;; \
+        74ee570a4b3a37ff386cec38523242cea61b00f72c1cde804b4d1f7a65ef884c|044438a50e7e01759833c157e90e87fac043e565d890090fe99cd987de7f22cb) controller=d57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6 ;; \
         *) exit 1 ;; \
     esac; \
     echo "$controller  /build/el_controller" | sha256sum -c -; \
-    echo "bf0d7ada2be4dba457ef2327d2278911d0deea7a9c5fd86f0edf7441e0f5479a  /home/misys/install_final_demo.sh" | sha256sum -c -; \
+    echo "80cbee7a54a0cf29329484e372287e4e96d60a9053e90c4525b9ce3b5376674e  /home/misys/install_final_demo.sh" | sha256sum -c -; \
     test "$(readlink /workspace)" = /home/misys/RouterTLN; \
     test "$(readlink /home/misys/run_demo.sh)" = /home/misys/RouterTLN/docker/final-demo/run_demo.sh; \
     test -d /home/misys/RouterTLN/.git; \
