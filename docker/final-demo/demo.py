@@ -15,6 +15,31 @@ HOME = Path('/home/misys')
 VIEW = Path(__file__).with_name('berlin.rviz')
 
 
+def print_new_laps(race, printed):
+    """The scorer appends one record per crossing and writes snapshots atomically."""
+    laps = race['laps']
+    for lap in laps[printed:]:
+        note = ' · partial' if lap['partial'] else ''
+        print(f"Lap {lap['lap']} · {lap['time']:.3f} s · collisions {lap['total']} "
+              f"(obstacle {lap['obstacle']}, wall {lap['wall']}){note}", flush=True)
+    return max(printed, len(laps))
+
+
+def print_final_score(count, race):
+    clean, session = panel.session_score(race)
+    if session and session['lap_count']:
+        _, n, best = video_score(race)
+        winner = next(lap for lap in clean
+                      if lap['session'] == session['id'] and lap['time'] == best)
+        result = f'{best:.3f}'
+        summary = f"Lap {winner['lap']} · {result} s"
+    else:
+        n, result, summary = 0, 'N/A', 'N/A'
+    # Preserve the machine-readable line for existing evaluation tools.
+    print(f'obs{count}_highest_lap_count={n}  obs{count}_best_lap_time={result}')
+    print(f'Best lap · {summary}', flush=True)
+
+
 def run(count, seed, rviz):
     if rviz and not os.environ.get('DISPLAY'):
         raise SystemExit('RViz needs X11. Start the host launcher with --rviz.')
@@ -62,7 +87,7 @@ def run(count, seed, rviz):
                        '--verify-track-join', '--transition-smoothing', 'both', '--same-side-pairs',
                        'on', '--adaptive-compute', 'on', '--max-speed', str(panel.SPEED),
                        '--lidar-noise', '--final-session')
-        laps = 0
+        printed = 0
         while trial.poll() is None:
             for name, proc in processes[:-1]:
                 if proc.poll() is not None:
@@ -72,10 +97,9 @@ def run(count, seed, rviz):
                 try:
                     race = json.loads(result.read_text())
                 except json.JSONDecodeError:
-                    continue
-                if race['laps_completed'] > laps:
-                    laps = race['laps_completed']
-                    print(f"Lap {laps} · best {race['best_lap']} s · collisions {race['collisions']['total']}")
+                    pass
+                else:
+                    printed = print_new_laps(race, printed)
             time.sleep(.4)
         if trial.returncode:
             raise RuntimeError(f'Trial failed. See {out}/trial.log and {out}/drive/controller.log')
@@ -100,18 +124,15 @@ def run(count, seed, rviz):
                 break
     path, = out.glob('race_result*.json')
     race = json.loads(path.read_text())
+    # The trial can exit before the next poll sees the last crossing.
+    print_new_laps(race, printed)
     observed = json.loads((out/'drive/observations.json').read_text())
     if not observed['noisy_scan_frames'] or race['seed'] != seed:
         raise RuntimeError('Missing perturbed LiDAR or unexpected seed')
     if observed['reason'] == 'ten_laps':
         panel.validate_lidar_graph(observed, require_display=rviz)
-    _, session = panel.session_score(race)
     print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
-    if session and session['lap_count']:
-        _, n, best = video_score(race)
-        print(f'obs{count}_highest_lap_count={n}  obs{count}_best_lap_time={best:.3f}')
-    else:
-        print(f'obs{count}_highest_lap_count=0  obs{count}_best_lap_time=N/A')
+    print_final_score(count, race)
 
 
 if __name__ == '__main__':
