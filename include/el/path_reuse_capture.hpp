@@ -9,17 +9,20 @@
 
 namespace el::scenario::capture {
 // Captures are local to the evaluation build. The structs contain no pointers.
+// pack 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class T> nlohmann::json pack(const T& value){
   static_assert(std::is_trivially_copyable_v<T>);
   const auto* p=reinterpret_cast<const std::uint8_t*>(&value);
   return nlohmann::json::binary(std::vector<std::uint8_t>(p,p+sizeof(T)));
 }
+// unpack 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class T> T unpack(const nlohmann::json& blob){
   static_assert(std::is_trivially_copyable_v<T>);
   const auto& data=blob.get_binary();
   if(data.size()!=sizeof(T))throw std::runtime_error("incompatible path capture ABI");
   T value{};std::memcpy(&value,data.data(),sizeof(T));return value;
 }
+// save 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void save(const std::string& prefix,const Request& req,const std::vector<Path>& cache,
                  const std::deque<std::pair<uint64_t,Frame>>& sources,int selected,
                  bool applied,const std::array<double,48>& checked,double decision,float max_age){

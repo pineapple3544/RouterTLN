@@ -5,6 +5,7 @@
 namespace el::scenario {
 enum class ComputeLevel { fixed, full, reduced, primary_only };
 
+// compute_name 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline const char* compute_name(ComputeLevel level){
   switch(level){
     case ComputeLevel::fixed: return "off";
@@ -18,13 +19,16 @@ inline const char* compute_name(ComputeLevel level){
 // Owned by the control thread. Require sustained headroom to restore each tier.
 class ComputeGovernor {
  public:
+  // level 함수는 KN_Yeon 담당 (Git 이력 기준)
   ComputeLevel level() const { return level_; }
+  // enable 함수는 KN_Yeon 담당 (Git 이력 기준)
   void enable(bool enabled){
     if(!enabled || level_==ComputeLevel::fixed){
       level_=enabled?ComputeLevel::full:ComputeLevel::fixed;
       healthy_=0;
     }
   }
+  // observe 함수는 KN_Yeon 담당 (Git 이력 기준)
   void observe(double elapsed_ms,double deadline_ms){
     if(level_==ComputeLevel::fixed)return;
     if(elapsed_ms>=deadline_ms){
@@ -37,6 +41,7 @@ class ComputeGovernor {
     }
     healthy_=0;
   }
+  // allow_smoothing 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool allow_smoothing(double elapsed_ms,double deadline_ms) const {
     return level_==ComputeLevel::fixed ||
            (level_!=ComputeLevel::primary_only && elapsed_ms<.8*deadline_ms);
@@ -52,6 +57,7 @@ struct SpeculationLimits {
   double until;
   int refinements,batch,hypothesis_cap;
 };
+// speculation_limits 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline SpeculationLimits speculation_limits(ComputeLevel level,double started,double submitted,
                                             double period,double budget_ms,int full_batch){
   const bool reduced=level==ComputeLevel::reduced;

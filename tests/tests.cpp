@@ -15,14 +15,18 @@
 #include <cstdlib>
 #include <stdexcept>
 using namespace el;
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 void require(bool condition,const char* msg){if(!condition)throw std::runtime_error(msg);}
+// write_map 함수는 KN_Yeon 담당 (Git 이력 기준)
 void write_map(const std::string& dir){
   std::filesystem::create_directories(dir);std::vector<unsigned char> pixels(200*200,255);
   png_image img{};img.version=PNG_IMAGE_VERSION;img.width=img.height=200;img.format=PNG_FORMAT_GRAY;
   require(png_image_write_to_file(&img,(dir+"/map.png").c_str(),0,pixels.data(),0,nullptr),"write fixture PNG");
   std::ofstream f(dir+"/map.yaml");f<<"image: map.png\nresolution: 0.05\norigin: [-5,-5,0]\nnegate: 0\nfree_thresh: 0.25\n";
 }
+// straight 함수는 KN_Yeon 담당 (Git 이력 기준)
 Problem straight(){Problem p;for(int i=0;i<ref_n;++i)p.ref[i]={i*.15f,0,0,2.f,i*.15f};p.max_speed=2;return p;}
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){try{
   {
     // A slow entry just after the lap seam must constrain the previous lap.

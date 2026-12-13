@@ -1,5 +1,6 @@
 #include "el/lap_epoch.hpp"
 #include <cstdlib>
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){
   el::LapEpoch lap{0,0,0,1,1,10};
   auto step=[&](double x,double y,double s,bool expected=false){

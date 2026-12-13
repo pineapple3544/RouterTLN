@@ -2,7 +2,9 @@
 #include <iostream>
 #include <unistd.h>
 using namespace el;
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 void require(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){try{
   torch::set_num_threads(2);auto path="/tmp/el-best-checkpoint-"+std::to_string(getpid())+".pt";
   Tln model;BestCheckpoint best(path);

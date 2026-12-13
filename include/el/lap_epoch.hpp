@@ -9,6 +9,7 @@ struct LapEpoch {
   bool initialized=false, armed=false;
   double last_x=0, last_y=0, last_s=0, progress=0;
 
+  // update 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool update(double px,double py,double station){
     bool credited=false;
     if(initialized){
@@ -35,6 +36,7 @@ struct LapEpoch {
     last_x=px;last_y=py;last_s=station;
     return credited;
   }
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset(){initialized=armed=false;progress=0;}
 };
 }

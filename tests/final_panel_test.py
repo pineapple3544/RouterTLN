@@ -16,6 +16,7 @@ import final_timing
 from berlin_graph_fixture import scan_observations, display_observations
 
 
+# passing_rows 함수는 KN_Yeon 담당 (Git 이력 기준)
 def passing_rows(n):
     return [dict(count=k, seed=seed, completed=True, laps=[11.9] * 10, actual_counts=[k] * 10,
                  session=1, highest_lap_count=10, best_lap_s=11.9, settings_sha256='same',
@@ -24,6 +25,7 @@ def passing_rows(n):
 
 
 class FinalPanel(unittest.TestCase):
+    # test_disjoint_balanced_panels 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_disjoint_balanced_panels(self):
         seeds = set()
         for n in (3, 5, 10):
@@ -34,12 +36,14 @@ class FinalPanel(unittest.TestCase):
                 self.assertNotIn(seed, seeds)
                 seeds.add(seed)
 
+    # test_decision_timing_includes_stops_and_checks_the_logs 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_decision_timing_includes_stops_and_checks_the_logs(self):
         header = "step,stamp,compute_ms,scan_source_age_ms,valid,target_speed,reason\n"
         log = header + "0,10.00,1,4,1,5.0,track\n1,10.01,3,6,0,0,brake\n"
         states = ("step,stamp,residual_evaluated,race_learned_speed\n"
                   "0,10.00,0,-1\n1,10.01,0,-1\n")
 
+        # parse 함수는 KN_Yeon 담당 (Git 이력 기준)
         def parse(a, b):
             return list(final_timing.decisions(StringIO(a), StringIO(b)))
 
@@ -60,7 +64,9 @@ class FinalPanel(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'residual'):
             parse(log, states.replace('0,-1', '1,-1'))
 
+    # test_async_gpu_work_includes_refinements_and_optional_batches 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_async_gpu_work_includes_refinements_and_optional_batches(self):
+        # parse 함수는 KN_Yeon 담당 (Git 이력 기준)
         def parse(lines):
             src = StringIO("generation,optional,candidates,kernel_ms\n" + lines)
             return list(final_timing.gpu_requests(src))
@@ -72,6 +78,7 @@ class FinalPanel(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "GPU"):
                 parse(invalid)
 
+    # test_external_intervals_are_bounded_by_the_lap_events 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_external_intervals_are_bounded_by_the_lap_events(self):
         observations = dict(lap_events=[dict(lap=i, monotonic_s=10+i) for i in range(11)])
         arrivals = [(ns, 0, speed) for ns, speed in [
@@ -84,6 +91,7 @@ class FinalPanel(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'finish line'):
             list(final_timing.drive_intervals(observations, arrivals))
 
+    # test_summary_is_lap_weighted_and_retains_extremes_and_layouts 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_summary_is_lap_weighted_and_retains_extremes_and_layouts(self):
         rows = passing_rows(10)
         group = [row for row in rows if row['count'] == 5]
@@ -115,6 +123,7 @@ class FinalPanel(unittest.TestCase):
         self.assertEqual(float(items[2]['run_slowest_lap_s']), 14.1)
         self.assertEqual(float(items[3]['run_slowest_lap_s']), 14.2)
 
+    # test_export_distinguishes_missing_laps_from_zero 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_export_distinguishes_missing_laps_from_zero(self):
         rows = passing_rows(10)
         for row in rows:
@@ -132,6 +141,7 @@ class FinalPanel(unittest.TestCase):
                         'fastest_run_index', 'slowest_run_index'):
                 self.assertEqual(summary[1][key], '')
 
+    # test_run_csv_separates_extremes_from_the_official_session 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_run_csv_separates_extremes_from_the_official_session(self):
         rows = passing_rows(10)
         rows[0].update(laps=[9., 12., 15., 12.], actual_counts=[1]*4, session=2,
@@ -146,6 +156,7 @@ class FinalPanel(unittest.TestCase):
         self.assertEqual([first[k] for k in ('selected_session', 'consecutive_laps', 'session_best_lap_s')],
                          ['2', '3', '12.0'])
 
+    # test_recorded_noise_panels 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_recorded_noise_panels(self):
         """Recompute the committed summaries and CSVs offline, without simulation logs."""
         folder = panel.HERE/'final-noise'
@@ -200,6 +211,7 @@ class FinalPanel(unittest.TestCase):
         for k in (1, 3, 5):
             self.assertEqual((folder/f'laps-{k}.csv').read_text(), panel.lap_csv(stages, k))
 
+    # test_promote_only_full_panel 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_promote_only_full_panel(self):
         for n in (3, 5, 10):
             rows = passing_rows(n)
@@ -209,6 +221,7 @@ class FinalPanel(unittest.TestCase):
             rows[0]['completed'] = False
             self.assertFalse(panel.passed(rows, n))
 
+    # test_score_matches_longest_session_and_breaks_ties_by_time 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_score_matches_longest_session_and_breaks_ties_by_time(self):
         race = dict(laps=[], sessions=[])
         for i, times in enumerate(([9.1], [12.2, 11.9], [11.8, 11.6]), 1):
@@ -223,12 +236,15 @@ class FinalPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.session_score(race)
 
+    # test_reject_changed_settings 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_reject_changed_settings(self):
         rows = passing_rows(3)
         rows[-1]['settings_sha256'] = 'different'
         self.assertFalse(panel.passed(rows, 3))
 
+    # test_runner_gates_and_rechecks_raw_data 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_runner_gates_and_rechecks_raw_data(self):
+        # setup 함수는 KN_Yeon 담당 (Git 이력 기준)
         def setup(archive, folder):
             for name in panel.MOUNTS:
                 target = folder/name
@@ -300,6 +316,7 @@ class FinalPanel(unittest.TestCase):
             self.assertEqual(trial.call_count, 9)
             self.assertFalse((Path(command[1])/'stage5.json').exists())
 
+    # test_raw_thresholds 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_raw_thresholds(self):
         expected_limits = {1: 12.0, 3: 12.0, 5: 12.3}
         self.assertEqual(panel.LAP_LIMIT_S, expected_limits)
@@ -319,6 +336,7 @@ class FinalPanel(unittest.TestCase):
         rows[-1]['compute_sum_ms'] += .001
         self.assertFalse(panel.passed(rows, 3))
 
+    # test_only_five_obstacles_get_the_extra_time 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_only_five_obstacles_get_the_extra_time(self):
         for n in (3, 5, 10):
             for k in (1, 3, 5):
@@ -331,6 +349,7 @@ class FinalPanel(unittest.TestCase):
                     rows[-1]['completed'] = False
                     self.assertFalse(panel.passed(rows, n))
 
+    # test_slow_group_stops_expansion_even_if_combined_values_pass 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_slow_group_stops_expansion_even_if_combined_values_pass(self):
         rows = passing_rows(3)
         for r in rows:
@@ -338,6 +357,7 @@ class FinalPanel(unittest.TestCase):
         self.assertLess(panel.summarize(rows)['compute_ms'], 15.)
         self.assertFalse(panel.passed(rows, 3))
 
+    # test_include_failed_run_laps_and_weight_by_cycles 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_include_failed_run_laps_and_weight_by_cycles(self):
         a, b = passing_rows(3)[:2]
         a.update(completed=False, laps=[16.], cycles=50, compute_sum_ms=300.)
@@ -347,6 +367,7 @@ class FinalPanel(unittest.TestCase):
         self.assertAlmostEqual(s['lap_s'], 135./11)
         self.assertEqual(s['compute_ms'], 12.)
 
+    # test_sensor_graph_must_not_leak_truth 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_sensor_graph_must_not_leak_truth(self):
         obs = scan_observations()
         panel.validate_lidar_graph(obs)
@@ -366,6 +387,14 @@ class FinalPanel(unittest.TestCase):
                 changed['ros_graph'][0][node]['subscribed'].append('/tf')
                 with self.assertRaises(ValueError):
                     panel.validate_lidar_graph(changed)
+            helper = dict(subscribed=['/initialpose'], published=['/rosout', '/parameter_events'])
+            obs['ros_graph'][0]['manual_relocalization'] = helper
+            panel.validate_lidar_graph(obs, require_display=True)
+            for key, bad in [('subscribed', '/car_state/pose_GT'), ('published', '/drive')]:
+                helper[key].append(bad)
+                with self.assertRaises(ValueError):
+                    panel.validate_lidar_graph(obs, require_display=True)
+                helper[key].pop()
             obs['ros_graph'][0]['display_publishers']['/el/display_tf'].append('bridge')
             with self.assertRaises(ValueError):
                 panel.validate_lidar_graph(obs)
@@ -374,6 +403,7 @@ class FinalPanel(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.validate_lidar_graph(obs)
 
+    # test_no_stitching_and_no_partial_laps 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_no_stitching_and_no_partial_laps(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

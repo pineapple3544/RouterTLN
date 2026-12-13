@@ -9,6 +9,7 @@ constexpr int bend_candidate=candidates+3;
 struct BendGate {float x,y,yaw,station=0,size=0;};
 using BendGates=std::vector<BendGate>;
 
+// locate_bend_gates 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool locate_bend_gates(const Path& route,BendGates& gates){
   if(gates.empty())return false;
   float previous=-1;
@@ -23,6 +24,7 @@ inline bool locate_bend_gates(const Path& route,BendGates& gates){
   const auto& end=route.p[points-1];const auto& gate=gates.back();
   return (end.x-gate.x)*cosf(gate.yaw)+(end.y-gate.y)*sinf(gate.yaw)>.50f;
 }
+// bend_entry_room 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool bend_entry_room(const BendGates& gates,float station){
   if(gates.empty() || station>=gates.back().station)return false;
   for(const auto& g:gates)if(fabsf(station-g.station)<.5f*g.size+.30f)return false;
@@ -32,6 +34,7 @@ inline bool bend_entry_room(const BendGates& gates,float station){
 // Raise speed beside a measured gate only when both steering and
 // footprint clearance leave room for tracking error. The delayed vehicle
 // and the stopping arc are tested again for the proposed speed profile.
+// bend_passage_limit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float bend_passage_limit(float curvature,float gap){
   const float reserve=clamp((gap-.11f)/.10f,0.f,1.f);
   const float steer=fabsf(atanf(.3302f*curvature));
@@ -42,6 +45,7 @@ inline float bend_passage_limit(float curvature,float gap){
 // A turn with wide exits does not require the same approach as a
 // chicane. Use the narrowest measured cross-section around the gate,
 // including the space the rear axle will occupy on the way out.
+// bend_approach_limit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float bend_approach_limit(const Frame& f,int center){
   const int before=int(ceilf(.55f/f.spacing)),after=int(ceilf(1.05f/f.spacing));
   float width=INFINITY;
@@ -54,6 +58,7 @@ inline float bend_approach_limit(const Frame& f,int center){
 // both crossings. Compare the narrowest sections along the two sides.
 // The result is a search preference only. The normal collision, steering
 // and braking checks are still required for the resulting path.
+// guide_short_pair 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void guide_short_pair(const Frame& frame,const std::vector<MeasuredBlock>& blocks,
                              std::vector<PassPreference>& preferences){
   const MeasuredBlock* first=nullptr;
@@ -90,6 +95,7 @@ inline void guide_short_pair(const Frame& frame,const std::vector<MeasuredBlock>
 // A gate just beyond a sharp turn can be passable only on the
 // outside. Leave room to unwind the wheel after crossing it, even
 // when a second gate is still hidden at the apex.
+// guide_turn_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void guide_turn_exit(const Frame& frame,const std::vector<MeasuredBlock>& blocks,
                             std::vector<PassPreference>& preferences){
   const MeasuredBlock* first=nullptr;
@@ -146,6 +152,7 @@ inline void guide_turn_exit(const Frame& frame,const std::vector<MeasuredBlock>&
 // A second gate on entry to a blind turn needs a reachable exit. When
 // the measured widths favour opposite sides, consider the outside of that
 // turn before passing the first gate. A stale or in-between box breaks the pair.
+// outside_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline const MeasuredBlock* outside_entry(const Frame& frame,const std::vector<MeasuredBlock>& blocks,
                                           const std::vector<PassPreference>& preferences){
   const MeasuredBlock* first=nullptr;
@@ -171,6 +178,7 @@ inline const MeasuredBlock* outside_entry(const Frame& frame,const std::vector<M
   return second;
 }
 
+// plan_outside_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path plan_outside_entry(const Frame& frame,MapView map,const PassageField& field,
                                const MeasuredBlock& block){
   const int exit=std::min(points-1,int(ceilf((block.ahead+1.5f)/frame.spacing)));
@@ -192,6 +200,7 @@ inline Path plan_outside_entry(const Frame& frame,MapView map,const PassageField
 }
 
 // Return the first comparable exit section after the reference turns both ways.
+// bend_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline int bend_exit(const Frame& frame,float ahead){
   float heading=0,low=0,high=0;
   int first_turn=0;
@@ -208,6 +217,7 @@ inline int bend_exit(const Frame& frame,float ahead){
 
 // Compare two speeds on the same entry, with the production vehicle model,
 // steering delay and lookahead. Both must make progress to the same station.
+// reachable_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool reachable_entry(const Frame& frame,MapView map,const PassageField& field,
                             const Path& path,float finish,float limit){
   const auto& car=frame.car;
@@ -246,6 +256,7 @@ inline bool reachable_entry(const Frame& frame,MapView map,const PassageField& f
 
 // A close pair can share one committed turn, but passing the first obstacle
 // changes the downstream view. Evaluate the next turn from the measured axle.
+// first_pass_station 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float first_pass_station(const Path& path,const std::vector<MeasuredBlock>& blocks){
   float next=1.e6f;
   for(const auto& b:blocks){
@@ -260,6 +271,7 @@ inline float first_pass_station(const Path& path,const std::vector<MeasuredBlock
 
 // Reserve room to establish the turn before squeezing alongside an obstacle.
 // Average over several map samples so a single noisy tangent cannot trigger it.
+// sharp_obstacle_turn 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool sharp_obstacle_turn(const Frame& f,float station){
   const int center=std::max(0,int(station/f.spacing));
   const int span=std::max(2,int(ceilf(.55f/f.spacing)));
@@ -271,6 +283,7 @@ inline bool sharp_obstacle_turn(const Frame& f,float station){
   return turn>.95f;
 }
 
+// select_bend_passage 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Path select_bend_passage(const Frame& frame,MapView map,const PassageField& field,
                                 const std::vector<MeasuredBlock>& blocks,const Path& nominal,bool close_pair=false,const Path* prior=nullptr){
   using namespace pair_passage;

@@ -7,7 +7,9 @@
 #include <vector>
 #include <stdexcept>
 using namespace el::scenario;
+// require 함수는 KN_Yeon 담당 (Git 이력 기준)
 static void require(bool b,const char* msg){if(!b)throw std::runtime_error(msg);}
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){
   std::vector<uint8_t> cells(300*100,Free);
   MapView map{cells.data(),300,100,.04f,-2,-2};

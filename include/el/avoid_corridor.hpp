@@ -10,6 +10,7 @@ namespace el {
 // Gym casts from a LiDAR 0.27 m ahead of the reference point. Its forward
 // TTC envelope adds half the wheelbase and five milliseconds of beam closure.
 // The normal vehicle footprint still covers the rear half and both sides.
+// gym_front_blocked 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool gym_front_blocked(const Memory& memory,const State& pose,float margin=0){
   const float c=cosf(pose.yaw),s=sinf(pose.yaw);
   const float front=.27f+.3302f*.5f+.005f*std::max(0.f,pose.v)+margin;
@@ -43,6 +44,7 @@ class AvoidCorridor {
   friend struct OfflineSnapshot;
  public:
   static constexpr int count=32, width=25, middle=width/2;
+  // plan 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool plan(const Track& track,int start,const State& car,const Memory& memory,const std::vector<float>* replay_line=nullptr, CorridorTrace* trace=nullptr,bool prefer_reserve=false) {
     // Prefer a full corridor with reserve for steering and occupancy uncertainty.
     // Ramp the extra margin ahead of the car so a narrow entry can open onto
@@ -86,11 +88,13 @@ class AvoidCorridor {
   // A wide opening that closes a few rows later is a poor steering target.
   struct ObservedObstacles {
     const Memory& memory;
+    // at 함수는 KN_Yeon 담당 (Git 이력 기준)
     float at(float x,float y) const {return memory.obstacle_at(x,y);}
   };
   // In a reversing bend the racing line moves from one wall to the other.
   // Fit the observed opening in world space, using its local centre on
   // each cross section rather than holding one racing-line offset.
+  // reversing_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
   static bool reversing_bend(const Track& track,int start){
     const auto& wp=track.points;
     float left=0,right=0;
@@ -102,6 +106,7 @@ class AvoidCorridor {
     }
     return left>.23f && right<-.23f;
   }
+  // obstacle_at_bend_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
   static bool obstacle_at_bend_entry(const Track& track,int start,const Memory& memory){
     const auto& wp=track.points;
     const int n=static_cast<int>(wp.size());
@@ -123,9 +128,11 @@ class AvoidCorridor {
     return false;
   }
   struct Passage {float offset=0,entry=0,exit=0;bool valid=false;};
+  // preview_passage 함수는 KN_Yeon 담당 (Git 이력 기준)
   Passage preview_passage(const Track& track,int start,const State& car,const Memory& memory)const{
     struct ObstacleLayer {
       const Memory& map;
+      // at 함수는 KN_Yeon 담당 (Git 이력 기준)
       float at(float x,float y)const{return map.obstacle_at(x,y);}
     } obstacles{memory};
     const auto& wp=track.points;
@@ -178,6 +185,7 @@ class AvoidCorridor {
   // Connect the measured entry pose to the previous downstream guide. The
   // lattice uses a reference-aligned body at each row. In a tight bend its
   // body corners can strike a wall that clears a car tangent to the curve.
+  // plan_curved_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool plan_curved_entry(const Track& track,int start,const State& car,const Memory& memory,CorridorTrace* trace){
     if(!valid_ || previous_.size()!=track.points.size())return false;
     constexpr int samples=2*count-1;
@@ -233,6 +241,7 @@ class AvoidCorridor {
     if(trace){*trace=CorridorTrace{};trace->waypoint=start;trace->subdivisions=0;trace->planned_offsets=offsets_;}
     return true;
   }
+  // plan_lattice 함수는 KN_Yeon 담당 (Git 이력 기준)
   template<int subdivisions,int reach=1>
   bool plan_lattice(const Track& track,int start,const State& car,const Memory& memory,
                     const std::vector<float>* replay_line,CorridorTrace* trace,bool wide,const Passage& passage,bool center_lane=false){
@@ -383,6 +392,7 @@ class AvoidCorridor {
     valid_=true;return true;
   }
  public:
+  // follow_reference 함수는 KN_Yeon 담당 (Git 이력 기준)
   void follow_reference(const Track& track,int start){
     for(int i=0;i<count;++i){
       const auto& w=track.points[(start+2*i)%track.points.size()];
@@ -390,6 +400,7 @@ class AvoidCorridor {
     }
     valid_=false;
   }
+  // speed_limit 함수는 KN_Yeon 담당 (Git 이력 기준)
   float speed_limit(float requested,float speed)const{
     // Preview curvature over a metre to smooth lateral lattice quantization.
     float limit=requested;
@@ -405,6 +416,7 @@ class AvoidCorridor {
   }
   // Look for separated occupied bands with a consistent measured passing side.
   // A single physical box can produce separated bands around a bend.
+  // paired_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
   static bool paired_bend(const Track& track,int start,const Memory& memory,const std::vector<float>& scout){
     const auto& wp=track.points;
     if(scout.size()!=wp.size())return false;
@@ -439,6 +451,7 @@ class AvoidCorridor {
     return false;
   }
   // The larger window starts steering before a fast car reaches the reversal.
+  // measured_pursuit 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float measured_pursuit(const Track& track,int start,const State& car,
                                 const std::vector<float>& line,const Memory& memory,float look){
     const auto& wp=track.points;
@@ -463,6 +476,7 @@ class AvoidCorridor {
     }
     return NAN;
   }
+  // follow_scout_bend 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool follow_scout_bend(const Track& track,int start,const State& car,
                          const Memory& memory,const std::vector<float>& scout,const std::vector<float>& planned){
     const auto& wp=track.points;
@@ -476,6 +490,7 @@ class AvoidCorridor {
     if(peak<.64f)return false;
     struct ObjectLayer{
       const Memory& cells;
+      // at 함수는 KN_Yeon 담당 (Git 이력 기준)
       float at(float x,float y)const{return cells.obstacle_at(x,y);}
     } objects{memory};
     const int n=int(wp.size());
@@ -531,6 +546,7 @@ class AvoidCorridor {
   // Project candidate steering onto the observed corridor using the same delayed
   // vehicle dynamics as the command guard. Near a bend the scout line can be
   // traversable yet a faster vehicle can cut across its inner boundary.
+  // preview_steer 함수는 KN_Yeon 담당 (Git 이력 기준)
   float preview_steer(const DynamicState& initial,Control policy,const Memory& memory,float dt,int ticks,
                       float neural=NAN,bool* verified=nullptr,bool rank_clearance=false) const {
     if(verified)*verified=false;
@@ -670,6 +686,7 @@ class AvoidCorridor {
   }
   // Keep the endpoints in the original lattice and validate the swept body
   // between stations. The normal command and full-stop checks still follow.
+  // smooth_exit 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool smooth_exit(const Track& track,int start,const Memory& memory,float speed,float cap){
     const auto original=path_;
     const auto offsets=offsets_;
@@ -686,6 +703,7 @@ class AvoidCorridor {
     return false;
   }
 
+  // choose_cluster_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool choose_cluster_entry(const Track& track,int start,const Memory& memory,
                             const std::vector<float>& scout,const DynamicState& initial,
                             float speed,float next_distance,EntryCandidates candidates=EntryCandidates::both,
@@ -774,6 +792,7 @@ class AvoidCorridor {
   }
 
  private:
+  // set_guide 함수는 KN_Yeon 담당 (Git 이력 기준)
   void set_guide(const Track& track,int start,const std::array<float,count>& offsets){
     offsets_=offsets;
     for(int i=0;i<count;++i){
@@ -781,11 +800,13 @@ class AvoidCorridor {
       path_[i]={w.x-std::sin(w.yaw)*offsets[i],w.y+std::cos(w.yaw)*offsets[i],w.yaw};
     }
   }
+  // pose_clearance 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float pose_clearance(const State& car,const Memory& memory){
     for(float margin:{.16f,.10f,.065f})
       if(footprint(memory,car,margin)<=.5f && !gym_front_blocked(memory,car,margin))return margin;
     return 0.f;
   }
+  // guide_clearance 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float guide_clearance(const std::array<State,count>& path,const Memory& memory){
     float margin=.16f;
     for(int i=1;i<count;++i){
@@ -799,12 +820,14 @@ class AvoidCorridor {
     return margin;
   }
  public:
+  // side_at 함수는 KN_Yeon 담당 (Git 이력 기준)
   int side_at(float ahead)const{
     int i=std::clamp(int(std::lround(ahead/.20f)),1,count-1);
     return offsets_[i]>.05f?1:offsets_[i]<-.05f?-1:0;
   }
   // context[4] stores the corridor pursuit angle normalized by the steering limit.
   static constexpr float steering_scale_rad=.4f;
+  // pursuit_angle 함수는 KN_Yeon 담당 (Git 이력 기준)
   float pursuit_angle(const State& car,float lookahead_scale,bool returning)const{
     float x=0,y=0,look=lookahead_scale*(.65f+.12f*std::max(0.f,car.v));
     const float extra=std::max(0.f,car.v-1.8f);
@@ -831,6 +854,7 @@ class AvoidCorridor {
     float lat=-sinf(car.yaw)*x+cosf(car.yaw)*y;
     return clamp(atan2f(2*.3302f*lat,x*x+y*y)/steering_scale_rad,-1,1);
   }
+  // condition 함수는 KN_Yeon 담당 (Git 이력 기준)
   void condition(Observation& o,const State& car,float lookahead_scale=1.f,bool returning=false,
                  const State* aim=nullptr)const{
     o.context[4]=pursuit_angle(aim?*aim:car,lookahead_scale,returning);

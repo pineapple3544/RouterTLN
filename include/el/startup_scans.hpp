@@ -6,6 +6,7 @@ namespace el {
 // Keep the watchdog tick even if the bridge stops advancing. A burst
 // can contribute intermediate scans for registration but no commands
 // on duplicated or nearly simultaneous sensor stamps.
+// due_on_scan 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool due_on_scan(double elapsed,double stamp,double previous,double held){
   if(elapsed>=.025)return true;
   return elapsed>=.006 && stamp-previous>=.006 && stamp>held;
@@ -22,8 +23,10 @@ class StartupScans {
   double received_=-1, stamp_=-1;
 
  public:
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset(){*this=StartupScans{};}
 
+  // ready 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool ready(double received,double stamp,double age){
     if(!std::isfinite(received) || !std::isfinite(stamp) || !(age>=0 && age<=.15)){
       reset();

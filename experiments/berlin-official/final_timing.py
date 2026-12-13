@@ -11,6 +11,7 @@ from pathlib import Path
 import final_panel as panel
 
 
+# distribution 함수는 KN_Yeon 담당 (Git 이력 기준)
 def distribution(values):
     """Percentiles use the nearest rank without interpolation."""
     ordered = sorted(values)
@@ -20,6 +21,7 @@ def distribution(values):
                 **{f'p{x}': ordered[(x * len(ordered) + 99) // 100 - 1] for x in (50, 95, 99)})
 
 
+# decisions 함수는 KN_Yeon 담당 (Git 이력 기준)
 def decisions(control, scenario):
     """Pair each decision with its planner diagnostics by sequence and scan stamp."""
     previous = None
@@ -43,6 +45,7 @@ def decisions(control, scenario):
         previous = t
 
 
+# drive_intervals 함수는 KN_Yeon 담당 (Git 이력 기준)
 def drive_intervals(observations, messages):
     """External receiver intervals during the scored laps, including zero commands."""
     events = observations['lap_events']
@@ -59,6 +62,7 @@ def drive_intervals(observations, messages):
             previous = arrival_ns
 
 
+# gpu_requests 함수는 KN_Yeon 담당 (Git 이력 기준)
 def gpu_requests(profile):
     """Sum CUDA event timings per planner request, including retries and optional work."""
     generation = None
@@ -85,6 +89,7 @@ def gpu_requests(profile):
     yield math.fsum(times), len(times), optional_batches
 
 
+# deployed_counts 함수는 KN_Yeon 담당 (Git 이력 기준)
 def deployed_counts(observations, row, stress):
     """A verified stress draw may repeat the preceding pose array exactly."""
     if observations.get('pose_source') == 'scan_matching':
@@ -109,6 +114,7 @@ def deployed_counts(observations, row, stress):
     return deployed
 
 
+# stage_timing 함수는 KN_Yeon 담당 (Git 이력 기준)
 def stage_timing(directory, n):
     """Call after final_panel.verify has validated the panel and all file hashes."""
     report = json.loads((directory / f'stage{n}.json').read_text())
@@ -187,6 +193,7 @@ def stage_timing(directory, n):
                 settings=report['rows'][0]['settings_sha256'], tln_invocations=tln_invocations)
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)

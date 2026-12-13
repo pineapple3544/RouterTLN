@@ -6,9 +6,11 @@ namespace el::scenario {
 constexpr float tracker_cruise_cap=9.f;
 constexpr float brake_delay=.20f, stop_margin=.12f, passage_entry_speed=3.25f;
 
+// stopping_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float stopping_distance(float v,float brake){
   return stop_margin+brake_delay*v+v*v/(2.f*brake);
 }
+// braking_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float braking_cap(float distance,float brake){
   const float delay_speed=brake*brake_delay;
   return fmaxf(0.f,sqrtf(delay_speed*delay_speed+2*brake*fmaxf(0.f,distance-stop_margin))-delay_speed);
@@ -17,6 +19,7 @@ inline float braking_cap(float distance,float brake){
 // Raise it only when both shoulders of the reference are observed, the
 // axle is on course and the measured motion follows the body heading.
 // The two independent stopping rollouts still use the original vehicle.
+// reference_lateral_request 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float reference_lateral_request(float nominal,float verified,float offset,float slip){
   if(!std::isfinite(verified) || !std::isfinite(offset) || !std::isfinite(slip))return nominal;
   const float room=clamp((verified-1.2f)/1.4f,0.f,1.f);
@@ -26,24 +29,29 @@ inline float reference_lateral_request(float nominal,float verified,float offset
 }
 // A lower speed setpoint takes time to reach. Preserve its braking demand
 // while admitting only the wheel angle supported by the present axle speed.
+// reachable_tracking_command 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Control reachable_tracking_command(Control requested,float speed,float lateral_accel){
   const float limit=atan2f(.3302f*lateral_accel,speed*speed);
   requested.steer=clamp(requested.steer,-limit,limit);
   return requested;
 }
 // Bicycle-model cornering limit for the steering actually requested by RaceTLN.
+// race_steering_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float race_steering_cap(float steer,float lateral_accel){
   return sqrtf(lateral_accel*.3302f/fmaxf(.01f,fabsf(tanf(steer))));
 }
 // Leave room for a planner update and a control tick after the verified stop.
 // Bound work by the usable sensor range and reserve space for the nose.
+// cruise_spacing 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float cruise_spacing(float speed,float brake,float period,float sensor_range=18.f){
   const float length=stopping_distance(speed,brake)+speed*(period+.025f)+station_step;
   return clamp(length/(points-1),station_step,fmaxf(station_step,(fminf(18.f,sensor_range)-.75f)/(points-1)));
 }
+// approach_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float approach_distance(float speed,float brake){
   return 1.f+brake_delay*speed+fmaxf(0.f,speed*speed-passage_entry_speed*passage_entry_speed)/(2.f*brake);
 }
+// approach_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float approach_speed(float distance,float speed,float brake){
   const float remaining=fmaxf(0.f,distance-1.f-brake_delay*speed);
   return sqrtf(passage_entry_speed*passage_entry_speed+2.f*brake*remaining);
@@ -55,6 +63,7 @@ struct TrackerEnvelope {
   float speed=0,command_cap=0,accel=0,brake=0,period=0,stop=0,approach=0,spacing=station_step;
   float plan_age=0,preview=0,race_dwell=0,transition_window=0;
 };
+// tracker_envelope 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,float brake,
                                         float period,float max_age,float sensor_range=18.f){
   TrackerEnvelope e;
@@ -80,6 +89,7 @@ inline TrackerEnvelope tracker_envelope(float measured,float cap,float accel,flo
 // A rollout that can stop under both previews need not use the same
 // speed for a shallow pass and a near-lock chicane. Keep the original
 // narrow-passage cap whenever the extra buffer is absent.
+// clearance_pace 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float clearance_pace(float margin,float steer,bool stopped_clear,bool narrow){
   const float crawl=1.6f+5.f*fmaxf(0.f,margin-.055f);
   if(narrow || !stopped_clear)return crawl;
@@ -90,6 +100,7 @@ inline float clearance_pace(float margin,float steer,bool stopped_clear,bool nar
 
 // Plan to slow before a sharp bend also when the visible bypass itself
 // is straight. A box may temporarily hide the high curvature exit.
+// exit_braking_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float exit_braking_cap(const Frame& frame){
   float limit=frame.cap;
   for(int i=2;i+2<points && i*frame.spacing<=3.f;++i){
@@ -101,6 +112,7 @@ inline float exit_braking_cap(const Frame& frame){
   return limit;
 }
 
+// tracker_lookahead 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float tracker_lookahead(float speed,bool tight){
   return tight?clamp(.38f+.09f*speed,.38f,.90f):.45f+.16f*clamp(speed,0.f,tracker_cruise_cap);
 }

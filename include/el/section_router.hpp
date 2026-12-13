@@ -31,19 +31,28 @@ struct SectionDecision {
 class SectionRouter {
   friend struct OfflineSnapshot;
  public:
+  // lap_plan 함수는 KN_Yeon 담당 (Git 이력 기준)
   const LapPlan& lap_plan()const{return lap_plan_;}
+  // avoiding 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool avoiding() const {return avoiding_;}
+  // distance_past_section 함수는 KN_Yeon 담당 (Git 이력 기준)
   float distance_past_section()const{return position_-end_;}
+  // side 함수는 KN_Yeon 담당 (Git 이력 기준)
   int side() const {return side_;}
+  // reset_transition 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset_transition(){transition_={};}
+  // record_withheld_command 함수는 KN_Yeon 담당 (Git 이력 기준)
   void record_withheld_command(const State& car){
     reset_transition();
     last_pose_=car;last_command_={car.steer,0};have_pose_=true;
   }
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset() { *this = SectionRouter{}; }
+  // stop 함수는 KN_Yeon 담당 (Git 이력 기준)
   void stop(const char* reason) { reset_transition(); if(!stop_reason_)stop_reason_=reason; }
   // Independent safety wrapper for the experimental planner. No TLN or lap plan
   // is evaluated here; keep the same measured actuator and braking envelopes.
+  // guard_external 함수는 KN_Yeon 담당 (Git 이력 기준)
   SectionDecision guard_external(const Memory& memory,const State& car,Control command,
                                  float cap,float dt,bool plan_valid,const char* reason,Mode mode=Mode::Avoid,
                                  const Control* tracker_fallback=nullptr,bool allow_low_speed_preview=false,
@@ -228,6 +237,7 @@ class SectionRouter {
     d.speed_limits.before_guard=command.speed;return d;
   }
 
+  // step 함수는 KN_Yeon 담당 (Git 이력 기준)
   template<class RacePolicy>
   SectionDecision step(const Track& track, const Memory& memory, const State& car,
                        const std::deque<Scan>& scans, RacePolicy& race, Policy& avoid,
@@ -549,9 +559,11 @@ class SectionRouter {
     decision.command=cmd;
     return decision;
   }
+  // merge_blocked 함수는 KN_Yeon 담당 (Git 이력 기준)
   bool merge_blocked()const{return merge_blocked_;}
   // Shared sensor-only routing and policy features for online inference and
   // offline expert labels at learner-visited states. Does not publish commands.
+  // route_observation 함수는 KN_Yeon 담당 (Git 이력 기준)
   SectionDecision route_observation(const Track& track,const Memory& memory,const State& car,
                                     const std::deque<Scan>& scans,bool guided,double now,Observation& input,
                                     const RouterSettings& settings={}, float cruise=3.f, ControlTiming* timing=nullptr, CorridorTrace* trace=nullptr,int* route_index=nullptr){
@@ -573,6 +585,7 @@ class SectionRouter {
     float first = INFINITY, end = -INFINITY;
     struct ObstacleLayer{
       const Memory& mem;
+      // at 함수는 KN_Yeon 담당 (Git 이력 기준)
       float at(float x,float y)const{return mem.obstacle_at(x,y);}
     } obstacles{memory};
     const bool compare_guides=(settings.cluster_entry || settings.smooth_isolated_exit) && lap_plan_.has_route();
@@ -677,6 +690,7 @@ class SectionRouter {
     return decision;
   }
  private:
+  // delayed_state 함수는 KN_Yeon 담당 (Git 이력 기준)
   DynamicState delayed_state(const State& car)const{
     float slip=0;
     if(have_pose_ && hypotf(car.x-last_pose_.x,car.y-last_pose_.y)>.015f){
@@ -686,6 +700,7 @@ class SectionRouter {
     const float pending=have_pose_?last_command_.steer:car.steer;
     return {{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},{pending,pending}};
   }
+  // predicted_merge_stays_ready 함수는 KN_Yeon 담당 (Git 이력 기준)
   static bool predicted_merge_stays_ready(const Track& track,const Memory& memory,State car,Control committed,
                                           bool following_avoid_exit=false){
     // After several clear scans, require the pending command to stay inside
@@ -712,6 +727,7 @@ class SectionRouter {
     }
     return true;
   }
+  // narrow_bend_speed_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float narrow_bend_speed_cap(const Track& track,int index,const Memory& memory,const State& car,float cruise){
     constexpr float lateral_probe_m=.60f;
     constexpr float bend_speed_mps=3.9f;
@@ -738,6 +754,7 @@ class SectionRouter {
     }
     return allowed;
   }
+  // clear_for_boost 함수는 KN_Yeon 담당 (Git 이력 기준)
   static bool clear_for_boost(const Scan& scan,float speed){
     const float distance=.35f+.25f*speed+speed*speed/(2.f*1.8f);
     int rays=0;
@@ -750,6 +767,7 @@ class SectionRouter {
     }
     return rays>=3;
   }
+  // curve_speed_cap 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float curve_speed_cap(const Track& track,size_t start,float speed,float cruise,float lateral_acceleration,float braking){
     // Read geometry ahead over the stopping distance, independent of map station.
     const auto& points=track.points;
@@ -770,6 +788,7 @@ class SectionRouter {
 
   // Clearance over one short steering manoeuvre plus a full stop. Starting
   // from the delayed dynamic state includes steering slew in the comparison.
+  // scout_stopping_clearance 함수는 KN_Yeon 담당 (Git 이력 기준)
   static float scout_stopping_clearance(const Memory& memory,DynamicState dyn,Control cmd){
     float clearance=.16f;
     auto measure=[&](const State& pose){
@@ -788,6 +807,7 @@ class SectionRouter {
     }
     return clearance;
   }
+  // command_refusal 함수는 KN_Yeon 담당 (Git 이력 기준)
   static const char* command_refusal(const Memory& memory,const State& car,const Control& committed,
                                      Control cmd,DynamicState dyn,float dt,int ticks,CorridorTrace* trace,float extra_margin=0.f,double observation_stamp=-1,float planned_brake=6.f){
     // Predict the command interval with the measured drive response. Keep the

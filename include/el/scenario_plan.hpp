@@ -10,10 +10,12 @@ constexpr float station_step=.125f, invalid_cost=1.e20f;
 enum Cell:uint8_t { Unknown=0, Free=1, Occupied=2 };
 struct MapView {
   const uint8_t* data=nullptr; int width=0,height=0; float resolution=.04f,x0=0,y0=0;
+  // cell 함수는 KN_Yeon 담당 (Git 이력 기준)
   EL_HD uint8_t cell(float x,float y)const{
     const int ix=(int)floorf((x-x0)/resolution),iy=(int)floorf((y-y0)/resolution);
     return ix<0||iy<0||ix>=width||iy>=height?uint8_t(Occupied):data[iy*width+ix];
   }
+  // at 함수는 KN_Yeon 담당 (Git 이력 기준)
   EL_HD float at(float x,float y)const{return cell(x,y)==Occupied?1.f:0.f;}
 };
 struct Row {float x=0,y=0,yaw=0,lo=0,hi=0,wall_lo=0,wall_hi=0;};
@@ -36,6 +38,7 @@ struct Frame {
 // Grid DDA: an occupied cell before the target surface blocks the beam.
 // Unknown is transparent ONLY for a hypothetical visibility prediction,
 // never evidence of observed free space.
+// ray_clear 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline bool ray_clear(MapView map,float x,float y,float dx,float dy,float end){
   if(!map.data||!(map.resolution>0)||!(end>0))return false;
   int ix=int(floorf((x-map.x0)/map.resolution)),iy=int(floorf((y-map.y0)/map.resolution));
@@ -58,6 +61,7 @@ EL_HD inline bool ray_clear(MapView map,float x,float y,float dx,float dy,float 
 }
 // Predict detection using the inscribed disc (not the larger collision disc),
 // actual discrete beam directions, sensor FOV/range and static/dynamic occlusion.
+// predicted_visible 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline bool predicted_visible(MapView map,float x,float y,float yaw,const Obstacle& o,const SensorGeometry& g){
   if(g.rays<2||g.rays>4096||g.min_hits<1||g.min_hits>g.rays||
      !(g.angle_max>g.angle_min)||!(g.range>0)||!(o.size>0))return false;
@@ -80,6 +84,7 @@ EL_HD inline bool predicted_visible(MapView map,float x,float y,float yaw,const 
   }
   return false;
 }
+// response_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float response_distance(float speed,float brake,float size){
   return .45f+.707107f*size+.20f*speed+speed*speed/(2*fmaxf(.1f,brake));
 }
@@ -93,6 +98,7 @@ struct Path {
   float refresh_station=1.e6f;
   double created=0;uint64_t generation=0;
 };
+// knot_offset 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float knot_offset(const Row& r,int choice,float radius){
   const float zero=clamp(0,r.lo,r.hi);
   if(choice==0)return zero;
@@ -104,6 +110,7 @@ EL_HD inline float knot_offset(const Row& r,int choice,float radius){
 }
 // Conservative grid-cell overlap test against an expanded oriented rectangle.
 // Unknown cells are not asserted free: visibility is separately speed-limited at runtime.
+// collision 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline bool collision(MapView map,const Hypothesis& h,const PathPoint& p,float margin){
   const float c=cosf(p.yaw),q=sinf(p.yaw),hx=.29f+margin,hy=.1016f+margin;
   const float cell_pad=.707107f*map.resolution;
@@ -125,6 +132,7 @@ EL_HD inline bool collision(MapView map,const Hypothesis& h,const PathPoint& p,f
   return false;
 }
 struct Rejection {const char* reason="valid";int row=-1;};
+// reject_candidate 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float reject_candidate(Rejection* trace,const char* reason,int row){
   if(trace){trace->reason=reason;trace->row=row;}
   return invalid_cost;
@@ -132,6 +140,7 @@ EL_HD inline float reject_candidate(Rejection* trace,const char* reason,int row)
 // Forward-integrate a rate-limited bicycle toward the lateral guides. This
 // family covers bends where a Cartesian spline through four knots violates
 // curvature even though a driveable trajectory passes between those knots.
+// rollout 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided,int hold_steps=0){
   float x=f.car.x,y=f.car.y,yaw=f.car.yaw,steer=f.car.steer;
   int station=0;
@@ -164,6 +173,7 @@ EL_HD inline bool rollout(const Frame& f,const float* d,Path& path,bool guided,i
   }
   return station>=points-12 && fabsf(wrap(yaw-f.ref[station].yaw))<.85f;
 }
+// evaluate 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float evaluate(const Frame& f,MapView map,const Hypothesis& h,int id,Path& out,Rejection* trace=nullptr,const float* knot_delta=nullptr,int hold_steps=0){
   out.candidate=-1;out.cost=invalid_cost;out.hypothesis=h;
   out.recovery_sweep=f.recovery_sweep;
@@ -289,6 +299,7 @@ struct Request {
   std::vector<std::array<float,2>> returns;
   uint64_t generation=0,epoch=0;double timestamp=0;
   float optional_budget_ms=60,request_period=.10f;
+  // view 함수는 KN_Yeon 담당 (Git 이력 기준)
   MapView view()const{auto v=map;v.data=cells.data();return v;}
 };
 struct Result {uint64_t generation=0,epoch=0,revision=0;double timestamp=0;std::vector<Path> paths;float compute_ms=0;

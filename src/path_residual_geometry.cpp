@@ -2,6 +2,7 @@
 #include <algorithm>
 namespace el::scenario {
 namespace {
+// station 함수는 KN_Yeon 담당 (Git 이력 기준)
 int station(const Frame& f,float x,float y){
   int nearest=0;float best=INFINITY;
   for(int i=0;i<points;++i){
@@ -10,10 +11,12 @@ int station(const Frame& f,float x,float y){
   }
   return nearest;
 }
+// lateral 함수는 KN_Yeon 담당 (Git 이력 기준)
 float lateral(const Row& r,float x,float y){
   return -(x-r.x)*sinf(r.yaw)+(y-r.y)*cosf(r.yaw);
 }
 }
+// associate_path 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool associate_path(const Frame& f,const Request& req,const Path& prior,PathFeatures& x,
                  Hypothesis& obs,std::array<int,2>& sides){
   const auto& h=prior.hypothesis;const auto& car=req.frame.car;
@@ -44,6 +47,7 @@ bool associate_path(const Frame& f,const Request& req,const Path& prior,PathFeat
   }
   return true;
 }
+// finish_path_features 함수는 KN_Yeon 담당 (Git 이력 기준)
 void finish_path_features(const Frame& f,const Request& req,const Path& prior,
                           const Hypothesis& obs,PathFeatures& x){
   int k=14;
@@ -53,12 +57,14 @@ void finish_path_features(const Frame& f,const Request& req,const Path& prior,
   }
   for(auto& p:prior.p){x[k++]=collision(req.view(),obs,p,.085f);x[k++]=collision(req.view(),obs,p,.14f);}
 }
+// path_inputs 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool path_inputs(const Frame& f,const Request& req,const Path& prior,PathFeatures& x,
                  Hypothesis& obs,std::array<int,2>& sides){
   if(!associate_path(f,req,prior,x,obs,sides))return false;
   finish_path_features(f,req,prior,obs,x);
   return true;
 }
+// validate_correction 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool validate_correction(const Frame& f,const Request& req,const Path& prior,
                          const Hypothesis& obs,const std::array<int,2>& sides,
                          const std::array<float,4>& knots,Path& out){

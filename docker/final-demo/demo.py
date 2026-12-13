@@ -15,6 +15,7 @@ HOME = Path('/home/misys')
 VIEW = Path(__file__).with_name('berlin.rviz')
 
 
+# print_new_laps 함수는 KN_Yeon 담당 (Git 이력 기준)
 def print_new_laps(race, printed):
     """The scorer appends one record per crossing and writes snapshots atomically."""
     laps = race['laps']
@@ -25,6 +26,7 @@ def print_new_laps(race, printed):
     return max(printed, len(laps))
 
 
+# print_final_score 함수는 KN_Yeon 담당 (Git 이력 기준)
 def print_final_score(count, race):
     clean, session = panel.session_score(race)
     if session and session['lap_count']:
@@ -40,6 +42,7 @@ def print_final_score(count, race):
     print(f'Best lap · {summary}', flush=True)
 
 
+# run 함수는 KN_Yeon 담당 (Git 이력 기준)
 def run(count, seed, rviz):
     if rviz and not os.environ.get('DISPLAY'):
         raise SystemExit('RViz needs X11. Start the host launcher with --rviz.')
@@ -54,12 +57,14 @@ def run(count, seed, rviz):
     print(f'Berlin · {count} obstacles · seed {seed} · {out}', flush=True)
     processes = []
 
+    # launch 함수는 KN_Yeon 담당 (Git 이력 기준)
     def launch(name, *cmd):
         with (out/f'{name}.log').open('wb') as log:
             p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         processes.append((name, p))
         return p
 
+    # interrupt 함수는 KN_Yeon 담당 (Git 이력 기준)
     def interrupt(*_):
         raise KeyboardInterrupt
 
@@ -79,6 +84,7 @@ def run(count, seed, rviz):
             launch('lifecycle', 'ros2', 'run', 'nav2_lifecycle_manager', 'lifecycle_manager',
                    '--ros-args', '-r', '__node:=lifecycle_manager_demo', '-p', 'autostart:=true',
                    '-p', 'node_names:=[map_server]')
+            launch('manual-reset', sys.executable, '-u', str(VIEW.with_name('manual_reset.py')))
             launch('rviz', 'rviz2', '-d', str(VIEW), '--ros-args',
                    '-r', '/tf:=/el/display_tf', '-r', '/tf_static:=/el/display_tf_static')
         trial = launch('trial', sys.executable, '-u', 'scripts/official_berlin_trial.py',

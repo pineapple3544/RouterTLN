@@ -12,9 +12,11 @@ maps = base + "/stack_master/maps/berlin"
 setup = f"source /opt/ros/humble/setup.bash && source {base}/install/setup.bash && "
 w = json.loads((repo/"maps/berlin/global_waypoints.json").read_text())["global_traj_wpnts_iqp"]["wpnts"][0]
 
+# docker 함수는 KN_Yeon 담당 (Git 이력 기준)
 def docker(*args, **kwargs):
     return subprocess.run(["docker",*args], check=True, **kwargs)
 
+# trial 함수는 KN_Yeon 담당 (Git 이력 기준)
 def trial(rep, seed, count, trace_registration=False,max_speed=None,control_profile="v17",transition_smoothing=None,same_side_pairs=None,adaptive_compute=None):
     if max_speed is None:
         max_speed=9.0 if control_profile=="tracker" else 3.5

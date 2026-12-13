@@ -19,6 +19,7 @@ from ackermann_msgs.msg import AckermannDriveStamped
 from rclpy.qos import qos_profile_sensor_data
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["v15", "v3"])
@@ -101,6 +102,7 @@ def main():
     wp = "/workspace/maps/berlin/global_waypoints.json"
     cfg = None if args.external_race_stack else str(Path(get_package_share_directory("race_manager")) / "config/race_manager_params.yaml")
     processes = []
+    # launch 함수는 KN_Yeon 담당 (Git 이력 기준)
     def launch(name, cmd):
         with (out / (name+".log")).open("w") as log:
             proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -113,6 +115,7 @@ def main():
     scan_seen = False
     timing = {"scan": [], "drive": []}
 
+    # drive 함수는 KN_Yeon 담당 (Git 이력 기준)
     def drive(msg):
         nonlocal first_drive, last_motion
         if args.external_race_stack:
@@ -122,6 +125,7 @@ def main():
             if first_drive is None:
                 first_drive = last_motion
 
+    # graph_snapshot 함수는 KN_Yeon 담당 (Git 이력 기준)
     def graph_snapshot():
         # Record topic names only, after the controller is already moving.
         nodes = ["el_native_controller", "external_trial_observer"]
@@ -130,7 +134,7 @@ def main():
         snapshot = {}
         # Optional display uses a private, empty TF namespace and pre-projected markers.
         display_nodes = [name for name, ns in node.get_node_names_and_namespaces()
-                         if ns == "/" and (name in ("rviz", "rviz2")
+                         if ns == "/" and (name in ("rviz", "rviz2", "manual_relocalization")
                                            or name.startswith("transform_listener_impl_"))]
         if display_nodes:
             nodes += display_nodes
@@ -147,10 +151,12 @@ def main():
         snapshot["scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/evaluation/scan_noise"))
         graphs.append(snapshot)
 
+    # collision 함수는 KN_Yeon 담당 (Git 이력 기준)
     def collision(msg):
         nonlocal hit
         if msg.data in ("obstacle","wall"):
             hit=msg.data
+    # scan 함수는 KN_Yeon 담당 (Git 이력 기준)
     def scan(msg):
         nonlocal scan_seen
         if args.external_race_stack:
@@ -163,6 +169,7 @@ def main():
         node.create_subscription(String,"/sim/collision",collision,10)
     node.create_subscription(AckermannDriveStamped,"/drive",drive,10)
     node.create_subscription(LaserScan,"/scan",scan,qos_profile_sensor_data)
+    # spin 함수는 KN_Yeon 담당 (Git 이력 기준)
     def spin():
         rclpy.spin_once(node,timeout_sec=.05)
         for name,proc in processes:

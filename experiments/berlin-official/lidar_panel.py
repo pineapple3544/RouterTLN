@@ -16,12 +16,14 @@ MODES = ('regular', *stress.MODES)
 _settings_lock = Lock()
 
 
+# tests 함수는 KN_Yeon 담당 (Git 이력 기준)
 def tests(mode, n):
     if mode == 'regular':
         return [dict(mode=mode, count=k, seed=seed) for k, seed in p.cases(n)]
     return stress.cases(mode, n, full_pool=True)
 
 
+# schedule 함수는 KN_Yeon 담당 (Git 이력 기준)
 def schedule(n):
     """Run one count at a time; preserve the published order within each group."""
     for count in stress.COUNTS:
@@ -29,12 +31,14 @@ def schedule(n):
             yield from (case for case in tests(mode, n) if case['count'] == count)
 
 
+# manifest 함수는 KN_Yeon 담당 (Git 이력 기준)
 def manifest(path, mode):
     if mode == 'regular':
         return p.as_json(p.run_manifest(path/'el_controller', path/'settings'))
     return stress.manifest(path, mode)
 
 
+# prepare 함수는 KN_Yeon 담당 (Git 이력 기준)
 def prepare(root, tag, archive, resume, verify):
     if verify:
         return None
@@ -58,6 +62,7 @@ def prepare(root, tag, archive, resume, verify):
     return demo
 
 
+# check_inputs 함수는 KN_Yeon 담당 (Git 이력 기준)
 def check_inputs(root):
     base = stress.read(root/'regular/manifest.json')
     installed = stress.read(root/'regular/deployment.json')
@@ -75,6 +80,7 @@ def check_inputs(root):
                 stability_report.check_input(value['inputs'][str(k)], base, mode, k)
 
 
+# compare_or_save 함수는 KN_Yeon 담당 (Git 이력 기준)
 def compare_or_save(path, value, verify):
     if verify or path.exists():
         if stress.read(path) != value:
@@ -83,6 +89,7 @@ def compare_or_save(path, value, verify):
         stress.save(path, value)
 
 
+# record_attempt 함수는 KN_Yeon 담당 (Git 이력 기준)
 def record_attempt(root, n, case, demo, verify, run, attempt):
     mode, k, seed = case['mode'], case['count'], case['seed']
     directory = root/mode
@@ -108,6 +115,7 @@ def record_attempt(root, n, case, demo, verify, run, attempt):
     return row
 
 
+# drive 함수는 KN_Yeon 담당 (Git 이력 기준)
 def drive(root, n, case, demo, verify, retry_once=False):
     mode, k, seed = case['mode'], case['count'], case['seed']
     directory = root/mode
@@ -133,6 +141,7 @@ def drive(root, n, case, demo, verify, retry_once=False):
     return row
 
 
+# stage 함수는 KN_Yeon 담당 (Git 이력 기준)
 def stage(root, n, mode, rows, history, verify):
     ordered = [rows[mode, case['count'], case['seed']] for case in tests(mode, n)]
     report = (p.as_json(p.stage_report(ordered, n)) if mode == 'regular'
@@ -155,6 +164,7 @@ def stage(root, n, mode, rows, history, verify):
     return True
 
 
+# compact 함수는 KN_Yeon 담당 (Git 이력 기준)
 def compact(root, output):
     """Copy only verified summaries, never huge raw telemetry or executables."""
     stability_report.export(root, True)
@@ -171,6 +181,7 @@ def compact(root, output):
     stability_report.export(output, True)
 
 
+# concurrent_cases 함수는 KN_Yeon 담당 (Git 이력 기준)
 def concurrent_cases(cases, task, workers=2):
     """Finish the current obstacle count before starting another.
 
@@ -195,6 +206,7 @@ def concurrent_cases(cases, task, workers=2):
                     yield jobs.pop(job), job.result()
 
 
+# run 함수는 KN_Yeon 담당 (Git 이력 기준)
 def run(root, demo, verify, through, jobs=1, retry_once=False):
     if jobs not in (1, 2, 3, 4):
         raise ValueError('Choose between one and four isolated simulators')
@@ -203,6 +215,7 @@ def run(root, demo, verify, through, jobs=1, retry_once=False):
         check_inputs(root)
         rows = {}
 
+        # execute 함수는 KN_Yeon 담당 (Git 이력 기준)
         def execute(case):
             return drive(root, n, case, demo, verify, retry_once)
 
@@ -230,6 +243,7 @@ def run(root, demo, verify, through, jobs=1, retry_once=False):
         stability_report.export(root, True)
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)

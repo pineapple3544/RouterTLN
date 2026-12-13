@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <iostream>
 using namespace el::scenario;
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(){
   std::vector<uint8_t> cells(300*100,Free);MapView map{cells.data(),300,100,.04f,-2,-2};
   Frame f;f.car.v=1.f;

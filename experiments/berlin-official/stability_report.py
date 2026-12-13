@@ -11,6 +11,7 @@ import final_timing
 import stress_panel as stress
 
 
+# check_input 함수는 KN_Yeon 담당 (Git 이력 기준)
 def check_input(item, base, mode, count=None):
     """Only the selected draws and the sustained-stress recipe may differ."""
     speed = p.SPEED if base.get('obstacle_size_source') == 'noisy_lidar_silhouette' else p.ARCHIVED_SPEED
@@ -33,6 +34,7 @@ def check_input(item, base, mode, count=None):
         raise ValueError(f'Inconsistent {mode} evaluation inputs')
 
 
+# check_deployment 함수는 KN_Yeon 담당 (Git 이력 기준)
 def check_deployment(files, base):
     """Check the stock image inputs before any sustained-stress mount."""
     expected = {dest: base['settings'][source] for source, dest in p.MOUNTS.items()}
@@ -46,6 +48,7 @@ def check_deployment(files, base):
         raise ValueError('Installed files differ from the benchmark inputs')
 
 
+# check_sessions 함수는 KN_Yeon 담당 (Git 이력 기준)
 def check_sessions(rows, timing):
     """Reconcile the staged export with the published timing and score fields."""
     counts = Counter()
@@ -71,6 +74,7 @@ def check_sessions(rows, timing):
         raise ValueError('Timing and session reports disagree')
 
 
+# records 함수는 KN_Yeon 담당 (Git 이력 기준)
 def records(mode, n, rows, timing, *, full_pool=False):
     """Preserve the seed and lap of each extreme in the original CSV."""
     counts = stress.COUNTS if mode == 'regular' or full_pool else stress.SCHEDULE[n]
@@ -109,6 +113,7 @@ def records(mode, n, rows, timing, *, full_pool=False):
                    teleports=sum(r['teleports'] for r in group))
 
 
+# panel_records 함수는 KN_Yeon 담당 (Git 이력 기준)
 def panel_records(mode, root, base, settings):
     """Validate compact artifacts without requiring Docker or the original logs."""
     full_pool = base.get('obstacle_size_source') == 'noisy_lidar_silhouette'
@@ -154,6 +159,7 @@ def panel_records(mode, root, base, settings):
         raise ValueError(f'Changed final CSV for {mode}')
 
 
+# attempts_for 함수는 KN_Yeon 담당 (Git 이력 기준)
 def attempts_for(row):
     """Check and expose the initial attempt as well as the selected session."""
     if 'first_attempt' in row:
@@ -173,6 +179,7 @@ def attempts_for(row):
     yield row
 
 
+# include_attempts 함수는 KN_Yeon 담당 (Git 이력 기준)
 def include_attempts(root, rows):
     """Attach first-attempt statistics without mixing laps from two attempts."""
     attempts = []
@@ -210,6 +217,7 @@ def include_attempts(root, rows):
     return attempts
 
 
+# export 함수는 KN_Yeon 담당 (Git 이력 기준)
 def export(root, verify):
     base = stress.read(root/'regular/manifest.json')
     deployments = [root/mode/'deployment.json' for mode in ('regular', *stress.MODES)]

@@ -5,6 +5,7 @@
 
 namespace el {
 // Maximum speed whose latency travel plus braking distance fits the forward scan.
+// race_sight_speed_limit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float race_sight_speed_limit(const Scan& scan, float deceleration) {
   constexpr float latency_s = .20f;
   constexpr float nose_reserve_m = .35f;
@@ -31,6 +32,7 @@ inline float race_sight_speed_limit(const Scan& scan, float deceleration) {
 }
 
 // Invert the straight-boost gate: 0.35 m + 0.25 s * v + v² / (2 * 1.8 m/s²).
+// straight_boost_speed_limit 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float straight_boost_speed_limit(const Scan& scan){
   float nearest=INFINITY;
   int rays=0;

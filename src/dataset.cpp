@@ -4,12 +4,18 @@
 #include <cstring>
 namespace el {
 namespace {
+// put 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class T>void put(std::ostream& o,const T& x){o.write(reinterpret_cast<const char*>(&x),sizeof(x));}
+// get 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class T>void get(std::istream& i,T& x){i.read(reinterpret_cast<char*>(&x),sizeof(x));if(!i)throw std::runtime_error("truncated dataset");}
+// endian 함수는 KN_Yeon 담당 (Git 이력 기준)
 void endian(){uint32_t v=1;if(*reinterpret_cast<char*>(&v)!=1)throw std::runtime_error("ELDS requires little endian");}
+// put_array 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class A>void put_array(std::ostream& o,const A& x){o.write(reinterpret_cast<const char*>(x.data()),x.size()*sizeof(float));}
+// get_array 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class A>void get_array(std::istream& i,A& x){i.read(reinterpret_cast<char*>(x.data()),x.size()*sizeof(float));if(!i)throw std::runtime_error("truncated observation");}
 }
+// DatasetWriter::DatasetWriter 함수는 KN_Yeon 담당 (Git 이력 기준)
 DatasetWriter::DatasetWriter(const std::string& path,const std::string& metadata){
   endian();if(std::filesystem::exists(path))throw std::runtime_error("refuse to overwrite episode: "+path);
   std::filesystem::create_directories(std::filesystem::path(path).parent_path());file_.open(path,std::ios::binary);
@@ -18,13 +24,16 @@ DatasetWriter::DatasetWriter(const std::string& path,const std::string& metadata
   for(uint32_t v:{(uint32_t)beams,(uint32_t)history,(uint32_t)crop,(uint32_t)context_size})put(file_,v);
   std::ofstream m(path+".json");m<<metadata;if(!m)throw std::runtime_error("cannot write episode metadata");
 }
+// DatasetWriter::append 함수는 KN_Yeon 담당 (Git 이력 기준)
 void DatasetWriter::append(const Record& r){
   put(file_,r.step);put(file_,r.stamp);put(file_,r.mode);put(file_,r.valid);put(file_,r.collision);
   put_array(file_,r.observation.scans);put_array(file_,r.observation.map);put_array(file_,r.observation.context);
   put(file_,r.label.steer);put(file_,r.label.speed);put(file_,r.executed.steer);put(file_,r.executed.speed);
   if(!file_)throw std::runtime_error("dataset write failed");
 }
+// DatasetWriter::flush 함수는 KN_Yeon 담당 (Git 이력 기준)
 void DatasetWriter::flush(){file_.flush();}
+// read_dataset 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<Record> read_dataset(const std::string& path){
   endian();std::ifstream f(path,std::ios::binary);char magic[4];f.read(magic,4);
   if(!f||memcmp(magic,"ELDS",4))throw std::runtime_error("invalid dataset magic");

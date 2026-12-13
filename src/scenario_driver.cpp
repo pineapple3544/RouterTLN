@@ -24,12 +24,16 @@
 namespace el::scenario {
 namespace {
 using Clock=std::chrono::steady_clock;
+// seconds 함수는 KN_Yeon 담당 (Git 이력 기준)
 double seconds(){return std::chrono::duration<double>(Clock::now().time_since_epoch()).count();}
+// load_values 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<size_t N> void load_values(std::istream& f,std::array<float,N>& a){for(auto& v:a)if(!(f>>v)||!std::isfinite(v))throw std::runtime_error("invalid RCN weights");}
+// layer 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<size_t O,size_t I> std::array<float,O> layer(const std::array<float,I>& x,const std::array<float,O*I>& w,const std::array<float,O>& b,bool relu){
   std::array<float,O> out{};for(size_t i=0;i<O;++i){float y=b[i];for(size_t j=0;j<I;++j)y+=w[i*I+j]*x[j];out[i]=relu?fmaxf(0.f,y):tanhf(y);}return out;
 }
 // The track normal can pass beside a wall tip at the entry to a bend.
+// passage_room 함수는 KN_Yeon 담당 (Git 이력 기준)
 Width passage_room(const Memory& memory,const MapView& grid,float x,float y,
                    float tx,float ty,float radius,float left,float right){
   const float cell=grid.resolution;
@@ -47,6 +51,7 @@ Width passage_room(const Memory& memory,const MapView& grid,float x,float y,
   }
   return {-right,left};
 }
+// frame_for 함수는 KN_Yeon 담당 (Git 이력 기준)
 Frame frame_for(const Track& t,const std::vector<Width>& widths,const State& car,float cap,const Settings& cfg,float spacing=station_step){
   Frame f;f.spacing=spacing;f.car=car;f.cap=cap;f.lateral_accel=cfg.lateral_accel;f.accel=cfg.accel;f.brake=cfg.brake;
   int n=int(t.points.size()),near=t.closest(car),idx=near;float fraction=0,best=INFINITY;
@@ -72,6 +77,7 @@ Frame frame_for(const Track& t,const std::vector<Width>& widths,const State& car
   f.slope=clamp(tanf(clamp(wrap(car.yaw-r.yaw),-.8f,.8f)),-1.f,1.f);
   return f;
 }
+// atlas_for 함수는 KN_Yeon 담당 (Git 이력 기준)
 VisibilityAtlas atlas_for(const Track& t,const Memory& m,const std::vector<Width>& widths,const Settings& cfg){
   VisibilityAtlas a;if(!cfg.visibility_enabled||cfg.optional_budget_ms<=0)return a;
   std::vector<uint8_t> cells;MapView map;
@@ -88,6 +94,7 @@ VisibilityAtlas atlas_for(const Track& t,const Memory& m,const std::vector<Width
   a.build(rows,length,map,vehicle_probe,cfg.position_step,sensor,cfg.assume_passable,lookback);
   return a;
 }
+// append_pairs 함수는 KN_Yeon 담당 (Git 이력 기준)
 void append_pairs(std::vector<VisibilityRank>& jobs){
   const size_t singles=jobs.size();int pairs=0;
   for(size_t i=0;i<std::min<size_t>(singles,18)&&pairs<12;++i){
@@ -108,6 +115,7 @@ void append_pairs(std::vector<VisibilityRank>& jobs){
     }
   }
 }
+// generate 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<Hypothesis> generate(const Frame& f,MapView map,const Settings& cfg){
   std::vector<Hypothesis> out(1); // Actual observations always receive the first batch.
   auto add=[&](float size,int stride,bool refine){
@@ -146,6 +154,7 @@ std::vector<Hypothesis> generate(const Frame& f,MapView map,const Settings& cfg)
   }
   return out;
 }
+// nearest_path 함수는 KN_Yeon 담당 (Git 이력 기준)
 int nearest_path(const Path& p,const State& car){
   int best=-1;float dist=INFINITY;
   for(int i=0;i<points;++i){
@@ -153,6 +162,7 @@ int nearest_path(const Path& p,const State& car){
     if(d<dist&&fabsf(wrap(car.yaw-p.p[i].yaw))<.65f){dist=d;best=i;}
   }return dist<=.32f?best:-1;
 }
+// path_valid 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool path_valid(const Path& p,int n,const Memory& m,const State& car){
   if(p.candidate<0||n<0||n>=points-5||p.p[points-1].s-p.p[n].s<.7f)return false;
   if(footprint(m,car,.04f)>.5f)return false;
@@ -162,6 +172,7 @@ bool path_valid(const Path& p,int n,const Memory& m,const State& car){
     if(footprint(m,s,margin)>.5f||gym_front_blocked(m,s,.02f))return false;
   }return true;
 }
+// pursuit_steer 함수는 KN_Yeon 담당 (Git 이력 기준)
 float pursuit_steer(const Path& path,int near,const State& car,bool tight=false,bool tracker=false){
   int aim=near;
   const float look=tracker?tracker_lookahead(car.v,tight):tight?clamp(.38f+.09f*car.v,.38f,.68f):clamp(.45f+.16f*car.v,.45f,1.f);
@@ -172,6 +183,7 @@ float pursuit_steer(const Path& path,int near,const State& car,bool tight=false,
 }
 
 // Project the delayed axle position onto the path before measuring lookahead.
+// delayed_pursuit 함수는 KN_Yeon 담당 (Git 이력 기준)
 float delayed_pursuit(const Path& path,int near,const State& car,bool tight,Control previous,float slip){
   DynamicState dyn{{car.x,car.y,car.steer,car.v,car.yaw,car.yaw_rate,slip},
                    {previous.steer,previous.steer}};
@@ -199,6 +211,7 @@ float delayed_pursuit(const Path& path,int near,const State& car,bool tight,Cont
 // Follow a continuous reference on a clear, observed part of the track.
 // Offsets from successive short lattice solutions can otherwise reverse
 // the steering correction on an open bend.
+// reference_command 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool reference_command(const Frame& frame,const Memory& map,Control previous,float slip,
                        double stamp,Action& out){
   const State& car=frame.car;
@@ -234,6 +247,7 @@ bool reference_command(const Frame& frame,const Memory& map,Control previous,flo
 
 // Follow the curvature sequence admitted by the passage search. Interpolate
 // around the axle projection before applying heading and cross-track feedback.
+// passage_steer 함수는 KN_Yeon 담당 (Git 이력 기준)
 float passage_steer(const Path& path,int near,const State& car){
   int j=std::clamp(near,0,points-2);
   const auto& a=path.p[j];const auto& b=path.p[j+1];
@@ -251,6 +265,7 @@ float passage_steer(const Path& path,int near,const State& car){
 // Score the approach with the steering delay and lateral dynamics used by
 // the independent guard. Select the command before a wheel or rear corner
 // consumes the braking reserve on the next bend.
+// track_with_clearance 함수는 KN_Yeon 담당 (Git 이력 기준)
 Control track_with_clearance(const Memory& memory,const State& car,const Path& path,int near,
                              Control nominal,float slip,Control committed,bool preview_stop){
   if(car.v<.55f || nominal.speed<.4f)return nominal;
@@ -316,6 +331,7 @@ Control track_with_clearance(const Memory& memory,const State& car,const Path& p
 
 // Compare the connection from the measured pose, including actuator slew.
 // This ranks already valid paths. The independent braking guard is still final.
+// clear_join_steps 함수는 KN_Yeon 담당 (Git 이력 기준)
 int clear_join_steps(const Path& path,int near,const State& car,const Memory& memory){
   constexpr int steps=16;
   const float speed=fmaxf(.8f,car.v);
@@ -338,6 +354,7 @@ int clear_join_steps(const Path& path,int near,const State& car,const Memory& me
   }
   return steps;
 }
+// visible_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
 float visible_distance(const Path& p,int n,const Memory& m,double stamp,bool tracker){
   float distance=0;
   for(int i=n+(tracker?1:2);i<points;++i){
@@ -364,6 +381,7 @@ using SeenBoxes=std::vector<SeenBox>;
 // Seed a fit only from foreground returns in the live occupancy map. Work
 // in the LiDAR frame until the silhouette and size have been measured.
 // Missing or occluded faces keep raw occupancy and cannot shrink a track.
+// update_boxes 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool update_boxes(SeenBoxes& boxes,const Memory& map,const Scan& scan,BeamView raw,float range_limit){
   const auto& car=scan.pose;
   boxes.erase(std::remove_if(boxes.begin(),boxes.end(),[&](const SeenBox& b){
@@ -429,6 +447,7 @@ struct LocalPass {
   float cost=INFINITY;
   float offset=0;
 };
+// local_pass 함수는 KN_Yeon 담당 (Git 이력 기준)
 LocalPass local_pass(const Frame& frame,const Memory& memory,double stamp,float previous_offset,const SeenBoxes& boxes){
   constexpr int steps=24, split=12;
   constexpr float ds=.11f;
@@ -507,6 +526,7 @@ LocalPass local_pass(const Frame& frame,const Memory& memory,double stamp,float 
 
 // Evaluate a held-wheel stop at each future cross section. The controller
 // independently verifies the current command against the newest observation.
+// bend_stop_clear 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool bend_stop_clear(const Memory& memory,const PathPoint& start,float speed,float brake){
   const float curve=start.kappa;
   const float length=.25f*speed+speed*speed/(2.f*brake)+.10f;
@@ -521,6 +541,7 @@ bool bend_stop_clear(const Memory& memory,const PathPoint& start,float speed,flo
   return true;
 }
 
+// set_bend_braking_profile 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool set_bend_braking_profile(const Memory& memory,const Frame& frame,
                               std::array<PathPoint,97>& route,int done,float& min_speed){
   min_speed=1.65f;
@@ -546,6 +567,7 @@ bool set_bend_braking_profile(const Memory& memory,const Frame& frame,
 
 // Replay the steering law and speed profile that will actually drive this
 // path. A nominal centerline can miss the box while the delayed axle cuts it.
+// bend_tracker_reaches 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool bend_tracker_reaches(const Path& path,int near,const State& car,float slip,Control previous,
                           const Memory& map,const SeenBoxes& boxes,float finish=INFINITY,bool require_steering_reserve=false,const BendGate* exit_gate=nullptr){
   if(near<0)return false;
@@ -585,6 +607,7 @@ bool bend_tracker_reaches(const Path& path,int near,const State& car,float slip,
 // Optimize speed on an already executable path. A broad gate can use
 // some of the entry speed. Retain the terminal speed and each known
 // braking restriction. Check the complete tracking maneuver again.
+// tune_bend_entry 함수는 KN_Yeon 담당 (Git 이력 기준)
 void tune_bend_entry(Path& path,const Frame& frame,const Memory& memory,
                      double stamp,const BendGates& gates,const SeenBoxes& boxes,float slip,Control previous,int near=0,const SeenBox* single=nullptr){
   const float demand=passage_steer(path,near,frame.car);
@@ -649,6 +672,7 @@ void tune_bend_entry(Path& path,const Frame& frame,const Memory& memory,
 
 // Rebuild the speed profile from the conservative passage speeds on each
 // scan. A new foreground gate in the planning horizon requires a new route.
+// reusable_bend_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
 float reusable_bend_speed(const Path& path,int near,const BendGates& saved,const Frame& frame,
                           const Memory& map,double stamp,const SeenBoxes& boxes,
                           float slip,Control previous){
@@ -676,6 +700,7 @@ float reusable_bend_speed(const Path& path,int near,const BendGates& saved,const
 
 // Retain the incumbent low-speed maneuver when a single-gate cache cannot
 // be refreshed. Every increase above the passage speed needs a new certificate.
+// cached_bend_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
 float cached_bend_speed(const Path& path,int near,const BendGates& gates,const Frame& frame,const Memory& map,
                         double stamp,const SeenBoxes& boxes,float slip,Control previous){
   if(near<0 || !path_valid(path,near,map,frame.car))return -1;
@@ -695,6 +720,7 @@ float cached_bend_speed(const Path& path,int near,const BendGates& gates,const F
 
 // Preserve the motion planner's side choice. Only switch the speed and
 // steering together after its measured multi-gate segment clears every test.
+// verified_motion_group 함수는 KN_Yeon 담당 (Git 이력 기준)
 float verified_motion_group(const Path& active,int near,const Frame& frame,const Memory& map,double stamp,
                             const SeenBoxes& boxes,float slip,Control previous,Control nominal,
                             Path& segment,BendGates& gates){
@@ -734,6 +760,7 @@ float verified_motion_group(const Path& active,int near,const Frame& frame,const
 // Plan a smooth bypass around the measured centres in track coordinates.
 // Keeping a side choice through the next boxes avoids steering back onto
 // the racing line in the middle of a chicane.
+// joined_pass 함수는 KN_Yeon 담당 (Git 이력 기준)
 LocalPass joined_pass(const Frame& frame,const Memory& memory,double stamp,
                       const SeenBoxes& boxes,float previous_offset,bool verify_bend=false,float slip=0,Path* verified_path=nullptr,Control previous_command={},BendGates* saved_gates=nullptr){
   struct Block {float along,lateral;const SeenBox* box;};
@@ -937,6 +964,7 @@ LocalPass joined_pass(const Frame& frame,const Memory& memory,double stamp,
 }
 
 struct Evidence {float x=0,y=0,width=0,length=0;bool valid=false;};
+// hits 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<std::array<float,2>> hits(const Memory& m,const Scan& scan){
   std::vector<std::array<float,2>> out;const auto& car=scan.pose;
   for(int b=0;b<beams;++b){
@@ -948,6 +976,7 @@ std::vector<std::array<float,2>> hits(const Memory& m,const Scan& scan){
 }
 // Observe a compact foreground surface with a deeper beam on each side.
 // Use a map clearance check to discard wall edges shifted by localization error.
+// isolated_side_return 함수는 KN_Yeon 담당 (Git 이력 기준)
 bool isolated_side_return(const Memory& memory,const Scan& scan,std::array<float,2>& center){
   const auto& car=scan.pose;
   const float cs=cosf(car.yaw),sn=sinf(car.yaw);
@@ -983,6 +1012,7 @@ bool isolated_side_return(const Memory& memory,const Scan& scan,std::array<float
 }
 // A square is first observed on its front face. Complete only the unknown
 // cells directly behind adjacent non-wall returns, for the planning snapshot.
+// complete_returns 함수는 KN_Yeon 담당 (Git 이력 기준)
 void complete_returns(Request& req,const std::vector<std::array<float,2>>& hits,
                       const State& car,const SeenBoxes& boxes){
   const auto& m=req.map;
@@ -1012,6 +1042,7 @@ void complete_returns(Request& req,const std::vector<std::array<float,2>>& hits,
     }
   }
 }
+// features 함수는 KN_Yeon 담당 (Git 이력 기준)
 Features features(const Scan& scan,const Memory& m,const Path& p,int n,Control base,
                   const std::vector<std::array<float,2>>& observed){
   Features x{};const auto& car=scan.pose;
@@ -1051,6 +1082,7 @@ Features features(const Scan& scan,const Memory& m,const Path& p,int n,Control b
   return x;
 }
 }
+// Residual::Residual 함수는 KN_Yeon 담당 (Git 이력 기준)
 Residual::Residual(const std::string& path){
   if(path.empty())return;
   std::ifstream f(path);std::string magic,extra;if(!(f>>magic)||(magic!="RCN1"&&magic!="RCN2"))throw std::runtime_error("RCN1 or RCN2 checkpoint required");
@@ -1059,6 +1091,7 @@ Residual::Residual(const std::string& path){
   if(f>>extra)throw std::runtime_error("unexpected RCN checkpoint data");
   enabled_=true;
 }
+// Residual::infer 함수는 KN_Yeon 담당 (Git 이력 기준)
 Control Residual::infer(const Features& x,bool* defer)const{
   if(defer)*defer=false;
   if(!enabled_)return {};
@@ -1093,6 +1126,7 @@ struct Driver::Impl {
   bool defer_speculation=false;
   double feature_time=-1;
   Features last_features{};int last_near=-1;std::ofstream log;int log_tick=0;
+  // Impl 함수는 KN_Yeon 담당 (Git 이력 기준)
   Impl(const Track& t,const Memory& m,Settings c):track(c.hybrid_control && c.residual_checkpoint.empty()?bend_reference(t,m):t),original_widths(track_widths(t,m)),cfg(std::move(c)),widths(track_widths(track,m)),net(cfg.residual_checkpoint),path_net(cfg.path_checkpoint){
     if(net.enabled()&&path_net.enabled())throw std::invalid_argument("choose a control residual or a path residual");
     if(!(cfg.request_period>=.05f&&cfg.request_period<=.5f&&cfg.optional_budget_ms>=0&&cfg.optional_budget_ms<=250&&
@@ -1103,7 +1137,9 @@ struct Driver::Impl {
     atlas=atlas_for(track,m,widths,cfg); // startup only; never scan or GT dependent
     worker=std::thread([this]{run();});
   }
+  // ~Impl 함수는 KN_Yeon 담당 (Git 이력 기준)
   ~Impl(){stopping=true;cv.notify_all();if(worker.joinable())worker.join();}
+  // run 함수는 KN_Yeon 담당 (Git 이력 기준)
   void run(){
     try{
       Optimizer opt;bool previous_measured=false;
@@ -1404,20 +1440,25 @@ struct Driver::Impl {
     }catch(const std::exception&){failed=true;}
   }
 };
+// Driver::Driver 함수는 KN_Yeon 담당 (Git 이력 기준)
 Driver::Driver(const Track& t,const Memory& m,Settings c):impl_(new Impl(t,m,std::move(c))){}
 Driver::~Driver()=default;
+// Driver::set_compute_level 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Driver::set_compute_level(ComputeLevel level){
   impl_->compute_level.store(level,std::memory_order_relaxed);
 }
+// Driver::invalidate 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Driver::invalidate(){
   auto& a=*impl_;a.epoch.fetch_add(1);
   {std::lock_guard<std::mutex> lock(a.mutex);a.pending.reset();}
   std::atomic_store(&a.published,std::shared_ptr<const Result>{});
   a.chicane=Chicane{};a.recent_poses.clear();a.previous_command={};a.bend_path=Path{};a.bend_created=-1;a.departure_ready=false;a.boxes.clear();a.pass_offset=0;a.side_candidate_stamp=-1;a.side_hit_stamp=-1;a.active=Path{};a.active_stamp=0;a.last_request=-1;a.used_revision=0;a.last_near=-1;a.feature_time=-1;
 }
+// Driver::lidar_tracks 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::vector<BoxFit> Driver::lidar_tracks()const{
   return {impl_->boxes.begin(),impl_->boxes.end()};
 }
+// Driver::step 함수는 KN_Yeon 담당 (Git 이력 기준)
 Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float cap,BeamView raw){
   auto& a=*impl_;const auto& car=scan.pose;Action out;out.command=out.base={car.steer,0};const bool followed_path=a.last_near>=0;
   a.last_near=-1;
@@ -2024,6 +2065,7 @@ Action Driver::step(const Track& original,const Memory& m,const Scan& scan,float
   out.valid_plan=true;out.chosen=p.candidate;out.visible_m=visibility;out.age_ms=float((now-a.active_stamp)*1000);
   out.generation=a.active_generation;out.reason=p.candidate==bend_candidate?"scenario_bend_track":p.candidate==pair_candidate?"scenario_pair_track":motion_path?"scenario_motion_track":p.path_corrected?"scenario_path_residual":p.recovery_sweep?"scenario_swept_track":p.short_horizon?"scenario_short_track":(p.refined_lattice?"scenario_refined_track":"scenario_track");return out;
 }
+// Driver::correct_selected_avoid 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Driver::correct_selected_avoid(Action& action){
   auto& a=*impl_;
   // Local passes and planner waits have no matching path features.
@@ -2031,7 +2073,9 @@ void Driver::correct_selected_avoid(Action& action){
   action.set_tracking_command(a.net.infer(a.last_features,&a.defer_speculation),a.cfg.lateral_accel);
   action.residual_evaluated=true;
 }
+// Driver::applied 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Driver::applied(Control command){impl_->previous_command=command;}
+// Driver::tracker_race_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
 float Driver::tracker_race_speed(const Action& action,Control race,float measured_speed)const{
   if(!action.valid_plan || action.visible_m<action.envelope.stop)return race.speed;
   // The proposed tracker speed already includes the vehicle speed ceiling.
@@ -2045,6 +2089,7 @@ float Driver::tracker_race_speed(const Action& action,Control race,float measure
   const float next_speed=std::max(race.speed,measured_speed)+cfg.accel*action.envelope.period;
   return fminf(race.speed+increase,next_speed);
 }
+// Driver::exit_race_speed 함수는 KN_Yeon 담당 (Git 이력 기준)
 float Driver::exit_race_speed(const Action& path,Control race,float measured_speed) const{
   if(!path.valid_plan || !path.race_clear || !path.obstacle_exit ||
      fabsf(path.command.steer-race.steer)>.10f)return race.speed;
@@ -2057,6 +2102,7 @@ float Driver::exit_race_speed(const Action& path,Control race,float measured_spe
   return std::max(race.speed,supported);
 }
 
+// Driver::record 함수는 KN_Yeon 담당 (Git 이력 기준)
 void Driver::record(const Memory& memory,const Scan& scan,const Action& action,const std::string& run){
   auto& a=*impl_;if(!a.log.is_open()||!action.valid_plan||a.last_near<0||a.log_tick++%8)return;
   const auto& car=scan.pose;const auto& p=a.active;const int n=a.last_near;

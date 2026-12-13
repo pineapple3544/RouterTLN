@@ -15,7 +15,9 @@ namespace el {
 constexpr int beams=181, history=4, crop=32, channels=3, context_size=16;
 constexpr int grid_n=96, ref_n=80;
 constexpr float pi=3.14159265358979323846f;
+// clamp 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float clamp(float a,float lo,float hi){return fminf(hi,fmaxf(lo,a));}
+// wrap 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline float wrap(float a){return atan2f(sinf(a),cosf(a));}
 struct State {float x=0,y=0,yaw=0,v=0,steer=0,yaw_rate=0;};
 struct Control {float steer=0,speed=0;};
@@ -23,6 +25,7 @@ struct Ref {float x=0,y=0,yaw=0,speed=0,s=0;};
 struct Grid {
   float resolution=.15f,x0=-3.6f,y0=-7.2f;
   std::array<float,grid_n*grid_n> cost{};
+  // at 함수는 KN_Yeon 담당 (Git 이력 기준)
   EL_HD float at(float x,float y) const {
     int ix=(int)floorf((x-x0)/resolution),iy=(int)floorf((y-y0)/resolution);
     return ix<0||iy<0||ix>=grid_n||iy>=grid_n?1.f:cost[iy*grid_n+ix];
@@ -30,6 +33,7 @@ struct Grid {
 };
 struct Problem {State state;Grid grid;std::array<Ref,ref_n> ref;float max_speed=3.f;};
 // Low-speed kinematic predictor; simulator retains its independent dynamic model.
+// advance_with_acceleration 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline State advance_with_acceleration(State s,Control u,float dt,float a){
   u.steer=clamp(u.steer,-.40f,.40f);u.speed=clamp(u.speed,0.f,10.f);
   s.steer+=clamp(u.steer-s.steer,-3.2f*dt,3.2f*dt);
@@ -40,11 +44,13 @@ EL_HD inline State advance_with_acceleration(State s,Control u,float dt,float a)
   s.yaw=wrap(s.yaw+rate*dt);s.yaw_rate=rate;s.v=fmaxf(0.f,s.v+a*dt);
   return s;
 }
+// advance 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline State advance(State s,Control u,float dt){
   return advance_with_acceleration(s,u,dt,clamp((clamp(u.speed,0.f,10.f)-s.v)/.15f,-6.f,4.f));
 }
 // Dense footprint samples with a conservative boundary margin (meters).
 class Memory;
+// footprint 함수는 KN_Yeon 담당 (Git 이력 기준)
 template<class GridType> EL_HD inline float footprint(const GridType& g,const State& s,float margin=.04f){
   float c=cosf(s.yaw),q=sinf(s.yaw),value=0;
   for(int i=0;i<7;++i)for(int j=0;j<5;++j){
@@ -55,6 +61,7 @@ template<class GridType> EL_HD inline float footprint(const GridType& g,const St
     if constexpr(std::is_same_v<GridType,Memory>){if(value==1.f)return value;}
   }return value;
 }
+// nearest 함수는 KN_Yeon 담당 (Git 이력 기준)
 EL_HD inline int nearest(const Problem& p,const State& s){
   int best=0;float d=1e20f;
   for(int i=0;i<ref_n;++i){float dx=s.x-p.ref[i].x,dy=s.y-p.ref[i].y,ds=dx*dx+dy*dy;
@@ -87,11 +94,13 @@ class Memory {
   void reset();
   size_t occupied()const;
   std::vector<int> obstacle_cells()const;
+  // at 함수는 KN_Yeon 담당 (Git 이력 기준)
   float at(float x,float y)const{
     int k=index(x,y);
     return k<0 || base_[k]>.5f || odds_[k]>.5f || current_hit_mask_[k];
   }
   float obstacle_at(float x,float y)const;
+  // associated_wall_returns 함수는 KN_Yeon 담당 (Git 이력 기준)
   size_t associated_wall_returns()const{return associated_wall_returns_;}
   bool base_free_disc(float x,float y,float radius)const;
   // Scenario planner: distinguish observed free, occupied and unknown (0/1/2).
@@ -112,6 +121,7 @@ class Memory {
   std::vector<int> free_scratch_;
   void replace_current_hits(std::vector<int> hits);
   size_t associated_wall_returns_=0;
+  // index 함수는 KN_Yeon 담당 (Git 이력 기준)
   int index(float x,float y)const{
     int c=(int)floor((x-x0_)/resolution_),r=(int)floor((y-y0_)/resolution_);
     return c<0||r<0||c>=width_||r>=height_?-1:r*width_+c;
@@ -126,9 +136,11 @@ enum class Mode:int {Race=0,Avoid=1,Mppi=2,Emergency=3};
 class Router {
  public:
   Mode update(bool hazard,bool candidate_safe,bool mppi_valid,double now);
+  // mode 함수는 KN_Yeon 담당 (Git 이력 기준)
   Mode mode()const{return mode_;}
   bool wants_avoid(bool hazard,double now);
   bool allow_candidate(bool safe,double now);
+  // reset 함수는 KN_Yeon 담당 (Git 이력 기준)
   void reset(){mode_=Mode::Race;avoid_=false;clear_since_=-1;safe_since_=-1;}
  private:Mode mode_=Mode::Race;bool avoid_=false;double clear_since_=-1,safe_since_=-1;
 };

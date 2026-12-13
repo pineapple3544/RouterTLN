@@ -11,6 +11,7 @@ import final_timing
 import lidar_panel as panel
 
 
+# samples 함수는 KN_Yeon 담당 (Git 이력 기준)
 def samples(raw):
     for n in panel.stress.STAGES:
         for test in panel.schedule(n):
@@ -50,6 +51,7 @@ def samples(raw):
             yield report, start, end
 
 
+# collect 함수는 KN_Yeon 담당 (Git 이력 기준)
 def collect(raw):
     all_runs = list(samples(raw))
     if not all_runs:
@@ -72,6 +74,7 @@ def collect(raw):
         yield info
 
 
+# main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('raw', type=Path)

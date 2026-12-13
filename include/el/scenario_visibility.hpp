@@ -18,11 +18,14 @@ struct VisibilityRank {
   float ahead=0,lead=0,slack=0,eta=0,priority=0;
   bool nominal=false;
 };
+// forward_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float forward_distance(float from,float to,float length){
   if(!(length>0))return 0;
   float d=fmodf(to-from,length);return d<0?d+length:d;
 }
+// cyclic_station 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float cyclic_station(float s,float length){return forward_distance(0,s,length);}
+// interpolate_row 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline VisibilityRow interpolate_row(const std::vector<VisibilityRow>& rows,float length,float station){
   station=cyclic_station(station,length);
   auto next=std::upper_bound(rows.begin(),rows.end(),station,[](float s,const VisibilityRow& p){return s<p.station;});
@@ -33,12 +36,14 @@ inline VisibilityRow interpolate_row(const std::vector<VisibilityRow>& rows,floa
   return {{mix(p.row.x,q.row.x),mix(p.row.y,q.row.y),wrap(p.row.yaw+fraction*wrap(q.row.yaw-p.row.yaw)),
     mix(p.row.lo,q.row.lo),mix(p.row.hi,q.row.hi),mix(p.row.wall_lo,q.row.wall_lo),mix(p.row.wall_hi,q.row.wall_hi)},station};
 }
+// lane_offset 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float lane_offset(const Row& r,int lane){
   const float center=clamp(0,r.lo,r.hi);
   if(lane==1)return .5f*(center+r.lo);
   if(lane==2)return .5f*(center+r.hi);
   return center;
 }
+// possible_center 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool possible_center(MapView map,const Obstacle& o){
   // Check the inscribed circle against cell centers. Keep uncertain wall-edge
   // orientations rather than claiming to know the original spawner's rules.
@@ -48,6 +53,7 @@ inline bool possible_center(MapView map,const Obstacle& o){
     if(x*x+y*y<=r*r&&map.cell(o.x+x,o.y+y)==Occupied)return false;
   return true;
 }
+// first_visible_lead 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float first_visible_lead(const std::vector<VisibilityRow>& rows,float length,MapView map,
                                  const Obstacle& o,float station,int lane,const SensorGeometry& sensor,
                                  float lookback=8.f,float sample=.25f){
@@ -70,6 +76,7 @@ constexpr float vehicle_probe=2*(.1016f+.04f);
 struct VisibilityAtlas {
   float length=0,probe_width=vehicle_probe;
   std::vector<VisibilityEntry> entries;
+  // build 함수는 KN_Yeon 담당 (Git 이력 기준)
   void build(const std::vector<VisibilityRow>& rows,float loop_length,MapView map,float nominal,float lateral_step,
              const SensorGeometry& sensor,bool assume_passable,float lookback=8.f){
     if(rows.size()<3||!(loop_length>0)||!(lateral_step>0)||!map.data||!(map.resolution>0))
@@ -99,6 +106,7 @@ struct VisibilityAtlas {
       }
     }
   }
+  // rank 함수는 KN_Yeon 담당 (Git 이력 기준)
   std::vector<VisibilityRank> rank(const Frame& f,MapView map)const{
     std::vector<VisibilityRank> out;
     if(!(length>0))return out;
@@ -132,6 +140,7 @@ struct VisibilityAtlas {
 // Refine static predictions with the immutable observed occupancy snapshot.
 // Unknown remains transparent only in this forecast. Rank more urgently if
 // another actual obstacle hides the hypothetical target.
+// refine_visibility 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void refine_visibility(const Frame& f,MapView map,VisibilityRank& r){
   const auto o=r.hypothesis.boxes[0];
   int consecutive=0;float lead=0;
@@ -149,6 +158,7 @@ inline void refine_visibility(const Frame& f,MapView map,VisibilityRank& r){
     r.slack-=loss;r.eta+=loss;r.priority-=.65f*loss;r.lead=lead;
   }
 }
+// set_visibility_watches 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline void set_visibility_watches(Frame& f,const std::vector<VisibilityRank>& ranked,float weight){
   f.watch_count=0;if(!(weight>0))return;
   for(const auto& r:ranked){

@@ -13,6 +13,7 @@ struct Matched {
 
 // Move the nearest knots with the observed lateral displacement of the box.
 // Keep one proposal per candidate and the same deadline as neural repair.
+// geometric_offsets 함수는 KN_Yeon 담당 (Git 이력 기준)
 std::array<float,4> geometric_offsets(const Matched& match){
   std::array<float,4> offsets{};
   for(int k=0;k<4;++k){
@@ -30,6 +31,7 @@ std::array<float,4> geometric_offsets(const Matched& match){
 }
 }
 
+// original_first 함수는 KN_Yeon 담당 (Git 이력 기준)
 ReuseDecision original_first(const Request& req,const std::vector<ReuseCandidate>& candidates,
                             const PathResidual& model,Repair repair,double deadline,double (*now)()){
   ReuseDecision result;

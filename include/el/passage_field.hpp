@@ -11,11 +11,13 @@ class PassageField {
   float res_,x0_,y0_;
   int w_,h_;
   std::vector<float> clearance_,cost_,line_,side_cost_;
+  // index 함수는 KN_Yeon 담당 (Git 이력 기준)
   int index(float x,float y)const{
     int u=int(floorf((x-x0_)/res_)),v=int(floorf((y-y0_)/res_));
     return u>=0&&v>=0&&u<w_&&v<h_?v*w_+u:-1;
   }
  public:
+  // PassageField 함수는 KN_Yeon 담당 (Git 이력 기준)
   PassageField(MapView map,const Frame& frame,const std::vector<PassPreference>& sides={}):res_(2*map.resolution),x0_(map.x0),y0_(map.y0),
       w_(map.width/2),h_(map.height/2),clearance_(w_*h_,100.f),cost_(w_*h_,INFINITY),line_(w_*h_,12.f),side_cost_(w_*h_,0){
     for(const auto& ref:frame.ref){
@@ -67,16 +69,20 @@ class PassageField {
       }
     }
   }
+  // distance 함수는 KN_Yeon 담당 (Git 이력 기준)
   float distance(float x,float y)const{
     const int k=index(x,y);
     return k>=0?std::min(25.f,cost_[k]):25.f;
   }
+  // side_cost 함수는 KN_Yeon 담당 (Git 이력 기준)
   float side_cost(float x,float y)const{
     const int k=index(x,y);return k>=0?side_cost_[k]:0.f;
   }
+  // line_distance 함수는 KN_Yeon 담당 (Git 이력 기준)
   float line_distance(float x,float y)const{
     const int k=index(x,y);return k>=0?line_[k]:12.f;
   }
+  // clearance 함수는 KN_Yeon 담당 (Git 이력 기준)
   float clearance(float x,float y)const{
     const int k=index(x,y);return k>=0?clearance_[k]:0.f;
   }

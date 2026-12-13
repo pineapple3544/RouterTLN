@@ -6,10 +6,12 @@
 #include <stdexcept>
 
 using namespace el::scenario;
+// check 함수는 KN_Yeon 담당 (Git 이력 기준)
 void check(bool condition,const char* msg){if(!condition)throw std::runtime_error(msg);}
 
 // A spatial planning step must predict the heading and velocity direction of
 // the simulated centre of mass, including the initial yaw rate and sideslip.
+// check_passage_dynamics 함수는 KN_Yeon 담당 (Git 이력 기준)
 void check_passage_dynamics(){
   for(float steer:{-.35f,0.f,.35f}){
     el::DynamicState car{};
@@ -25,6 +27,7 @@ void check_passage_dynamics(){
 
 // A scan-derived occupancy snapshot, measured boxes and a freshly replanned
 // Hybrid A* path at a fixed bag timestamp. Simulator box poses are not inputs.
+// replay 함수는 KN_Yeon 담당 (Git 이력 기준)
 void replay(const char* file,bool expect_pair){
   nlohmann::json data;std::ifstream input(file);input>>data;
   Frame f;const auto& car=data.at("car");f.car={car[0],car[1],car[2],car[3],car[4],car[5]};
@@ -73,6 +76,7 @@ void replay(const char* file,bool expect_pair){
     }
   }
 }
+// main 함수는 KN_Yeon 담당 (Git 이력 기준)
 int main(int argc,char** argv){
   {
     Frame f;

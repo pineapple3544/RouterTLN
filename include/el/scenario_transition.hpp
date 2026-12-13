@@ -16,6 +16,7 @@ struct TransitionWindow {
   double previous_stamp=-1,until=-1;
   bool previous_exit=false;
   // Return the time since the last driving scan only during a handoff.
+  // update 함수는 KN_Yeon 담당 (Git 이력 기준)
   float update(Mode mode,double stamp,bool passing_exit,const TransitionOptions& options,float window=.25f){
     const double elapsed=stamp-previous_stamp;
     if(previous==Mode::Emergency || elapsed<=0 || elapsed>.10)until=-1;
@@ -37,6 +38,7 @@ struct TransitionWindow {
 
 // Use fresh free-space evidence at the front of the swept corridor. The
 // independent braking guard checks the entire body against occupied cells.
+// transition_room 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool transition_room(const Memory& memory,const State& pose,double stamp){
   if(!std::isfinite(pose.x)||!std::isfinite(pose.y)||!std::isfinite(pose.yaw))return false;
   if(footprint(memory,pose,.12f)>.5f || gym_front_blocked(memory,pose,.08f))return false;
@@ -49,6 +51,7 @@ inline bool transition_room(const Memory& memory,const State& pose,double stamp)
 
 // Predict actuator delay while approaching the current target steering.
 // Then require room to brake at the end of this potential join.
+// transition_join_clear 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline bool transition_join_clear(const Memory& memory,DynamicState delayed,Control first,
                                   Control target,double stamp,float remaining){
   DynamicState nominal=delayed;

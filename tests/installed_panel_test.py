@@ -10,6 +10,7 @@ import stress_panel as stress
 
 
 class InstalledImage(unittest.TestCase):
+    # setUp 함수는 KN_Yeon 담당 (Git 이력 기준)
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -20,6 +21,7 @@ class InstalledImage(unittest.TestCase):
             path.write_bytes(b'    recipes:\n      - original\nscorer:\n  time_limit: 180\n')
         self.expected = {f: (self.settings/f).read_bytes() for f in panel.MOUNTS}
 
+    # test_frozen_offline_runtime 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_frozen_offline_runtime(self):
         image = 'sha256:'+'1'*64
         runtime = dict(image=image, network='none', cpuset='', cpu_quota=0, nano_cpus=0)
@@ -31,9 +33,11 @@ class InstalledImage(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.check_runtime(None, image)
 
+    # test_stock_uses_installed_files 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_stock_uses_installed_files(self):
         self.assertEqual(panel.demo_mounts(self.settings, self.expected, 5, False), [])
 
+    # test_continuous_can_mount_only_locked_recipe 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_continuous_can_mount_only_locked_recipe(self):
         name = stress.CFG
         path = self.settings/name
@@ -48,6 +52,7 @@ class InstalledImage(unittest.TestCase):
         with self.assertRaises(ValueError):
             panel.demo_mounts(self.settings, self.expected, 5, True)
 
+    # test_reject_changed_race_manager 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_reject_changed_race_manager(self):
         name = next(k for k in panel.MOUNTS if k.endswith('scorer.py'))
         (self.settings/name).write_bytes(b'changed')

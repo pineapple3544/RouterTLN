@@ -3,6 +3,7 @@
 
 namespace el::scenario {
 struct Width {float lo=0,hi=0;};
+// track_widths 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline std::vector<Width> track_widths(const Track& t,const Memory& m){
   std::vector<Width> out;out.reserve(t.points.size());
   for(const auto& p:t.points){
@@ -16,6 +17,7 @@ inline std::vector<Width> track_widths(const Track& t,const Memory& m){
 // Passing on the inside just before a tight corner can leave less
 // than a turning radius to clear the next gate. Prefer the outside only
 // when that side has space for the vehicle and its tracking reserve.
+// setup_bias 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline float setup_bias(float turn,float left,float right,float needed){
   const float outside=turn>0?right:left;
   const float room=clamp((outside-needed)/.18f,0.f,1.f);
@@ -25,6 +27,7 @@ inline float setup_bias(float turn,float left,float right,float needed){
 
 // Reserve tracking room on the approach to a tight inside wall. Derive
 // offsets from static cross-sections and signed curvature of the whole track.
+// bend_reference 함수는 KN_Yeon 담당 (Git 이력 기준)
 inline Track bend_reference(const Track& source,const Memory& map){
   Track target=source;const auto width=track_widths(source,map);
   const auto& w=source.points;const int n=int(w.size());

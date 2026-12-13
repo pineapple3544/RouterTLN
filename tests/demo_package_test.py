@@ -11,6 +11,7 @@ from berlin_graph_fixture import display_observations
 
 
 class DemoEvidenceTest(unittest.TestCase):
+    # test_same_session_even_if_shorter_attempt_is_faster 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_same_session_even_if_shorter_attempt_is_faster(self):
         race = {'map': 'berlin', 'seed': 719, 'time_limit_s': 180, 'session_max_laps': 10,
                 'sessions': [{'id': 1, 'lap_count': 1, 'best_lap': 9.7},
@@ -22,6 +23,7 @@ class DemoEvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             demo.video_score(race)
 
+    # test_no_video_does_not_claim_video_scores 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_no_video_does_not_claim_video_scores(self):
         with tempfile.TemporaryDirectory() as tmp:
             text = demo.evidence(Path(tmp), None, 'candidate')
@@ -29,6 +31,7 @@ class DemoEvidenceTest(unittest.TestCase):
             self.assertIn('미첨부', text)
             self.assertNotIn('0.000', text)
 
+    # test_unrelated_results_do_not_describe_new_binary 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_unrelated_results_do_not_describe_new_binary(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
@@ -36,6 +39,7 @@ class DemoEvidenceTest(unittest.TestCase):
             (d/'stage10.json').write_text(json.dumps({'passed': True, 'rows': []}))
             self.assertIn('미측정', demo.evidence(d, None, 'candidate'))
 
+    # test_display_uses_estimates_in_map_frame 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_display_uses_estimates_in_map_frame(self):
         import demo as runner
         text = runner.VIEW.read_text()
@@ -44,9 +48,14 @@ class DemoEvidenceTest(unittest.TestCase):
         for forbidden in ('/evaluation/scan_noise', '/tf', '/car_state/', '/sim/obstacles'):
             self.assertNotIn(forbidden, text)
         self.assertNotIn('Value: /scan\n', text)
-        self.assertNotIn('Value: /initialpose\n', text)
+        displays, _, tools = text.partition('  Tools:\n')
+        self.assertNotIn('/initialpose', displays)
+        self.assertIn('    - Class: rviz_default_plugins/SetInitialPose\n      Topic: /initialpose\n', tools)
+        self.assertEqual(text.count('/initialpose'), 1)
+        self.assertNotIn('rviz_default_plugins/SetGoal', tools)
         self.assertNotIn('Value: /goal_pose\n', text)
 
+    # test_media_needs_matching_noisy_runs 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_media_needs_matching_noisy_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
@@ -71,6 +80,7 @@ class DemoEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Mismatched'):
                 demo.evidence(d, d, 'other-controller')
 
+    # test_attach_pdf_to_an_offline_kit_without_changing_scores 함수는 KN_Yeon 담당 (Git 이력 기준)
     def test_attach_pdf_to_an_offline_kit_without_changing_scores(self):
         import add_pdf
         import hashlib
