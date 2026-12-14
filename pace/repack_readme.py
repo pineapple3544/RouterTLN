@@ -58,6 +58,8 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
                 entry.size = len(readme)
                 out.addfile(entry, io.BytesIO(readme))
                 seen += 1
+            elif entry.name == 'final_demo.mp4' and sys.argv[1:] == ['--session']:
+                raise ValueError('Unexpected video in the old installer')
             elif entry.name in updates:
                 source = updates.pop(entry.name)
                 entry.size = source.stat().st_size
@@ -65,6 +67,8 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
                     out.addfile(entry, stream)
             else:
                 out.addfile(entry, inp.extractfile(entry) if entry.isfile() else None)
+        if sys.argv[1:] == ['--session']:
+            out.add(home / 'final_demo.mp4', arcname='final_demo.mp4', recursive=False)
     if updates:
         raise ValueError('Missing source bundle or manifest in installer')
     if seen != 1:

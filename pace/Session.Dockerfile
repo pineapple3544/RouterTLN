@@ -12,6 +12,7 @@ RUN --network=none --mount=type=bind,target=/tmp/update set -eu; \
 USER root
 RUN --network=none --mount=type=bind,target=/tmp/update /bin/bash -euo pipefail -c '\
     install -m644 /tmp/session-history.txt git_commit_history.txt; \
+    install -m644 /tmp/update/payload/final_demo.mp4 final_demo.mp4; \
     install -m644 /tmp/update/payload/package.json .routertln-package; \
     python3 -B /tmp/update/repack_readme.py --session < /tmp/update/payload/README.md | tar -xf -; \
     rm -f /tmp/session-source.bundle /tmp/session-history.txt'

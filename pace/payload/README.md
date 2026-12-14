@@ -171,7 +171,7 @@ bash run_demo.sh --check-submission
 
 ## [자체 평가 결과]
 
-GeoPilot Pace 데모 영상의 채점 기록입니다. 각 조건의 한 세션에서 10랩을 연속 무충돌 완주했습니다. 녹화에는 자체 노이즈를 적용했으며 평가 주행은 공식 /scan을 사용합니다. 영상과 발표 PDF의 실제 포함 여부는 `bash /home/misys/run_demo.sh --check-submission`으로 확인합니다.
+GeoPilot Pace 데모 영상의 채점 기록입니다. 각 조건의 한 세션에서 10랩을 연속 무충돌 완주했습니다. 녹화에는 자체 노이즈를 적용했으며 평가 주행은 공식 /scan을 사용합니다. 영상은 `/home/misys/final_demo.mp4`에 있습니다. 영상과 발표 PDF의 실제 포함 여부는 `bash /home/misys/run_demo.sh --check-submission`으로 확인합니다.
 
 | 항목 | 값 | 시드 |
 |---|---:|---:|

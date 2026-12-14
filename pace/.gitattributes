@@ -9,3 +9,5 @@ payload/*.md text eol=lf
 image.sha256 text eol=lf
 payload/*.bundle binary
 Session.Dockerfile text eol=lf
+payload/*.mp4 binary
+video-sessions.csv text eol=lf

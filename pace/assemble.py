@@ -41,6 +41,8 @@ def assemble(folder):
     git(ROOT, 'merge-base', '--is-ancestor', commit, 'HEAD')
     if digest(PAYLOAD / 'final_setting.tar.gz') != release['archive']:
         raise SystemExit('Course settings do not match package.json.')
+    if digest(PAYLOAD / 'final_demo.mp4') != release['media']['final_demo.mp4']:
+        raise SystemExit('Demonstration video checksum mismatch.')
     folder.mkdir(exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='pace-assembly-', dir=folder) as scratch:
         work = Path(scratch)
@@ -60,7 +62,7 @@ def assemble(folder):
             raise SystemExit('Unknown installation script.')
         tar_path = work / 'package.tar'
         with tarfile.open(tar_path, 'x') as data:
-            for name in ('README.md', 'el_controller', 'final_setting.tar.gz', 'package.json', 'source.bundle'):
+            for name in ('README.md', 'el_controller', 'final_setting.tar.gz', 'package.json', 'source.bundle', 'final_demo.mp4'):
                 source = work if name in ('el_controller', 'source.bundle') else PAYLOAD
                 data.add(source / name, arcname=name, recursive=False)
         installer = folder / 'install_final_demo.sh'

@@ -9,5 +9,7 @@
     "utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
     "utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4"
   },
-  "media": {}
+  "media": {
+    "final_demo.mp4": "6bdac9b67d8a26234de32b4d37fd6dc1f09fafec0550938db244ac7eb8ddaaf9"
+  }
 }

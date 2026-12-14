@@ -4,6 +4,27 @@ Berlin에서 LiDAR로 주행하는 F1TENTH 제어기다. 현재 main은 GeoPilot
 
 최종 일반 주행은 30회 모두 첫 시도에 10랩을 마쳤다. 고난도까지 포함한 세 단계의 첫 시도 완주율은 **96.30%로 99%에 미달**했다. 미완주 6회는 모두 장애물 5개 조건에서 나왔고, 같은 시드로 한 번씩 다시 달렸을 때는 모두 완주했다.
 
+## 데모 영상과 실습실 PC 업데이트
+
+[최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv) · [영상과 설치 도구 묶음](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz)
+
+영상은 Berlin에서 자체 LiDAR 노이즈를 켜고 녹화한 5분 7초 분량이다. 장애물 1·3·5개를 요청한 세 주행 모두 한 세션에서 10랩씩 무충돌 완주했다. 최단 랩은 각각 7.931초, 9.019초, 9.159초다. 평가 주행은 자체 노이즈 없이 공식 스캔을 사용한다.
+
+기존 Pace 이미지가 있다면 아래 명령으로 영상과 연속 10랩 종료 조건을 함께 적용한다. 파일을 새 폴더에 풀어 기존 폴더와 주행 로그를 보존한다. `bash install.sh`는 Pace 이미지가 없을 때만 약 9.4 GiB를 추가로 내려받는다. Docker BuildKit과 NVIDIA GPU 연동이 필요하다.
+
+```bash
+mkdir -p ~/GeoPilot-demo
+cd ~/GeoPilot-demo
+curl -fL --retry 3 https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz -o pace-session-demo.tar.gz
+tar -xzf pace-session-demo.tar.gz
+cd pace
+sha256sum -c SHA256SUMS
+bash install.sh
+bash run.sh 5 2026 --rviz-3d
+```
+
+같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 PDF는 별도 추가 대상이다.
+
 ## Docker 이미지로 처음 설치하기
 
 [GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 별도 ROS 설치 없이 시작할 수 있다. 기존 이미지에 실행기 변경분을 적용할 때는 Docker BuildKit을 사용한다. 기존 `misys:final_demo` 태그는 유지된다.
@@ -94,7 +115,7 @@ bash install.sh --offline
 bash run.sh 5 2026 --rviz-3d
 ```
 
-이 Release는 주행용이다. 제출 영상과 발표 PDF를 포함하지 않아 `Missing submission media`가 표시된다. 공식 제출 이미지에는 두 파일을 별도로 반영해야 한다. 이전 버전의 `offline/`, `upgrade/` 스크립트는 기존 제출용 제어기를 사용한다.
+설치를 마친 뒤 `Missing submission media: final_presentation.pdf`는 발표 PDF만 남았다는 뜻이다. 이 버전은 데모 영상까지 포함한다. 이전 버전의 `offline/`, `upgrade/` 스크립트는 기존 제출용 제어기를 사용한다.
 
 강의 이미지에서 직접 빌드하는 방법은 [pace 빌드 설명](pace/README.md)을 참고한다. 이미지 설치와 달리 전체 Git 이력이 필요하다.
 
