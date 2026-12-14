@@ -19,3 +19,5 @@ runs/
 /docker/berlin-tracker/el_controller
 /docker/berlin-tracker/el_controller.portable
 /.routertln-images/
+
+/pace/image-parts/

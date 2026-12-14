@@ -1,37 +1,75 @@
 # GeoPilot Pace
 
-Berlin에서 LiDAR로 주행하는 F1TENTH 제어기의 **실험 브랜치**다. 제출본은 [main](https://github.com/pineapple3544/RouterTLN/tree/main)에 유지한다. 일반 주행 300랩의 평균은 기존 10.758초에서 9.608초로 **1.150초** 빨라졌다.
+Berlin에서 LiDAR로 주행하는 F1TENTH 제어기다. 현재 main은 GeoPilot Pace이며, 기존 제출본은 [9e2c7e2](https://github.com/pineapple3544/RouterTLN/tree/9e2c7e2a7df3c416ccc8b791993a9976f1807a8a)에 남아 있다. 일반 주행 300랩의 평균은 기존 10.758초에서 9.608초로 **1.150초** 빨라졌다.
 
 최종 일반 주행은 30회 모두 첫 시도에 10랩을 마쳤다. 고난도까지 포함한 세 단계의 첫 시도 완주율은 **96.30%로 99%에 미달**했다. 미완주 6회는 모두 장애물 5개 조건에서 나왔고, 같은 시드로 한 번씩 다시 달렸을 때는 모두 완주했다.
 
-## 실습실 설치와 실행
+## Docker 이미지로 처음 설치하기
 
-Ubuntu x86-64와 NVIDIA GPU 연동이 가능한 Docker 환경에서 실행한다. 원본 `misys:forza_full` 또는 호환되는 기존 LiDAR 버전 `misys:final_demo` 중 하나가 필요하다. Git 이력을 컨테이너에도 설치하므로 전체 이력을 받는다. 복제 이후에는 인터넷 연결이 필요 없다.
+[GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 ROS 설치, Docker 빌드 없이 시작할 수 있다. 기존 `misys:final_demo` 태그는 유지된다.
 
-```bash
-git clone --single-branch --no-tags -b codex/geopilot-pace https://github.com/pineapple3544/RouterTLN.git ~/GeoPilot-Pace
-cd ~/GeoPilot-Pace
-bash pace/build.sh
-bash pace/run.sh 5 2026 --rviz-3d
-```
-
-실행 전에 새 이미지의 태그 `geopilot:pace-834ec60bd`와 제어기 해시를 확인한다. 이 브랜치에서는 `pace/`의 명령을 사용한다. 설치기는 기존 제출 이미지의 태그를 바꾸지 않는다. 과거 제출본 설치 폴더인 `offline/`과 `upgrade/`는 이전 제어기에 연결되어 있다.
-
-- 강의 3D RViz는 X11 또는 XWayland 데스크톱에서 실행한다. 2D 화면은 `--rviz`를 사용한다.
-- 장애물 수는 1, 3, 5 중 하나다. 두 번째 숫자는 시드다. 화면 없이 달리려면 아래 명령 중 하나를 실행한다.
+- Docker Engine과 NVIDIA 드라이버, Docker에서 `--gpus all`을 사용할 수 있는 NVIDIA Container Toolkit을 먼저 준비한다. 설치 명령에는 Bash, Git, curl, sha256sum이 필요하다.
+- 강의 3D RViz와 2D RViz는 X11 또는 XWayland가 연결된 Ubuntu 데스크톱 터미널에서 실행한다. 호스트에 `xauth`가 필요하다.
+- 이미지 파일 10개는 합계 약 9.4 GiB이고, 설치 후 이미지의 표시 크기는 약 32 GB다. Docker 임시 공간을 포함해 여유 공간 50 GB 이상을 권장한다.
+- 다음 명령은 `~/GeoPilot`이 새 폴더인 경우다. 같은 버전의 저장소가 있으면 첫 줄을 건너뛴다.
 
 ```bash
-cd ~/GeoPilot-Pace
-bash pace/run.sh 1 2026
-bash pace/run.sh 3 2026
-bash pace/run.sh 5 2026
+git clone --depth 1 https://github.com/pineapple3544/RouterTLN.git ~/GeoPilot
+cd ~/GeoPilot/pace
+bash install.sh
+bash run.sh 5 2026 --rviz-3d
 ```
 
-실행기는 시뮬레이터 한 개와 공식 채점기, 제어기를 함께 시작한다. 매 랩 타임과 마지막에 최고 기록이 출력된다. 로그는 실행 위치 아래 `results/`에 남는다. 노이즈는 벤치마크에서만 추가하고 단독 실행에서는 시뮬레이터의 LiDAR 신호를 그대로 쓴다. 완전한 Docker 이미지 파일을 별도로 받은 경우, 함께 받은 Ubuntu 폴더에서 `bash install.sh`와 `bash run.sh 5 2026 --rviz-3d`를 실행하면 된다.
+`install.sh`가 Release에서 `image-parts/`로 10개 조각을 받고, 각 파일의 SHA-256을 대조한 뒤 순서대로 Docker에 전달한다. 별도 합본을 저장하지 않는다. 중간에 끊기면 같은 명령을 다시 실행한다. 제어기와 강의 설정, GPU를 확인한 뒤 `Ready geopilot:pace-834ec60bd`가 나오면 준비가 끝난다. 네트워크는 다운로드 때만 필요하다.
 
-컨테이너 안의 강의용 README와 기존 `offline/`, `upgrade/`는 제출 이미지 이름을 쓴다. 실험본은 `pace/run.sh`가 `geopilot:pace-834ec60bd`를 지정한다.
+## 이미 Pace 이미지가 설치된 경우
 
-이 개발 이미지에는 이전 제어기의 영상이나 발표 PDF를 넣지 않았다. `--check`에서 `Missing submission media`가 표시된다. 공식 제출용으로 사용할 때에는 실제 영상과 발표 자료를 맞춰야 한다.
+`docker image inspect geopilot:pace-834ec60bd`가 성공하면 바로 실행한다. `misys:final_demo`나 `gpu_docker:latest`만 보인다면 위 설치 절차를 따른다. 설치 스크립트는 해당 Pace 태그가 이미 있으면 다운로드 없이 검사한다. 제어기 해시가 다르면 실행을 중단한다.
+
+```bash
+cd ~/GeoPilot/pace
+docker image inspect geopilot:pace-834ec60bd
+bash run.sh 5 2026 --rviz-3d
+```
+
+기존 이전용 Ubuntu 폴더를 쓰는 경우 `run.sh`와 `run_berlin_rviz.sh`가 함께 있는 폴더에서 실행한다. 이미지가 있는데 스크립트만 없다면 [pace-tools.tar.gz](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-tools.tar.gz)를 받아 아래처럼 실행할 수 있다.
+
+```bash
+mkdir -p ~/GeoPilot-tools
+cd ~/GeoPilot-tools
+curl -fL --retry 3 https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-tools.tar.gz -o pace-tools.tar.gz
+tar -xzf pace-tools.tar.gz
+cd pace
+bash run.sh 5 2026 --rviz-3d
+```
+
+| 화면 | 실행 예시 |
+|---|---|
+| 강의 기본 3D RViz | `bash run.sh 5 2026 --rviz-3d` |
+| 2D RViz | `bash run.sh 3 2026 --rviz` |
+| 화면 없이 주행 | `bash run.sh 1 2026` |
+
+첫 번째 숫자는 장애물 수(1, 3, 5), 두 번째는 시드다. 한 번에 하나의 명령만 실행한다. 실행기는 한 시뮬레이터에서 공식 채점기와 제어기를 함께 시작한다. ROS 환경을 직접 설정할 필요가 없다. 매 랩의 시간과 종료 후 최단 기록은 터미널에, 로그는 실행한 폴더의 `results/`에 남는다. 공식 스캔을 그대로 쓰며 자체 노이즈는 벤치마크 및 녹화에만 추가한다.
+
+## 네트워크가 차단된 평가 PC로 옮기기
+
+인터넷이 되는 PC에서 위 저장소나 실행 도구를 받은 뒤 `pace` 폴더 안에서 다음 명령을 실행한다. 다운로드 전용 모드는 Docker나 GPU가 없어도 된다.
+
+```bash
+bash install.sh --download-only
+```
+
+`image-parts/`를 포함한 **pace 폴더 전체**를 평가 PC의 `~/GeoPilot/pace`로 복사한다. 파일을 직접 받았다면 Release의 `geopilot-pace-834ec60bd.tar.part01`부터 `part10`까지 모두 `pace/image-parts/`에 넣는다. 아래 명령은 네트워크에 접속하지 않는다.
+
+```bash
+cd ~/GeoPilot/pace
+bash install.sh --offline
+bash run.sh 5 2026 --rviz-3d
+```
+
+이 Release는 주행용이다. 제출 영상과 발표 PDF를 포함하지 않아 `Missing submission media`가 표시된다. 공식 제출 이미지에는 두 파일을 별도로 반영해야 한다. 이전 버전의 `offline/`, `upgrade/` 스크립트는 기존 제출용 제어기를 사용한다.
+
+강의 이미지에서 직접 빌드하는 방법은 [pace 빌드 설명](pace/README.md)을 참고한다. 이미지 설치와 달리 전체 Git 이력이 필요하다.
 
 ## 설치 검증
 
