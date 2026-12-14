@@ -47,6 +47,31 @@ docker run --rm --pull=never --network none --entrypoint bash misys:final_demo -
 
 `Presentation: submission`과 `Ready misys:final_demo`를 확인한다. `--check-submission`은 영상과 PDF 무결성을 검사하므로 공개본도 통과한다. PPTX까지 확인하려면 마지막 명령을 쓴다. 재설치 스크립트에도 같은 두 파일이 들어간다. 업데이트는 네트워크가 없어도 가능하며 기존 컨테이너에는 적용되지 않는다. 새 컨테이너는 `bash shell.sh`로 연다. 최초 설치 시에는 `PACE_SUBMISSION_ZIP="$HOME/Downloads/GeoPilot-submission.zip" bash install.sh`로 한 번에 적용할 수 있다. 실명본이 설치된 후에는 일반 설치를 다시 실행해도 실명본을 유지한다.
 
+## 기존 final_demo 컨테이너에서 RViz 실행
+
+이미 `misys:final_demo`가 설치돼 있으면 **Ubuntu 데스크톱 호스트**에서 실행한다. 프롬프트가 `misys@...`이면 먼저 `exit`로 나간다. 저장소 폴더가 `GeoPilot`이면 아래 경로에서 `GeoPilot-Pace`만 바꾼다.
+
+```bash
+cd ~/GeoPilot-Pace/pace
+bash run_demo.sh 5 2026 --rviz-3d
+```
+
+호스트 실행기는 현재 화면의 X11 인증을 매번 전달하고 화면 연결을 검사한 뒤 내부 `/home/misys/run_demo.sh`를 호출한다. 첫 숫자는 장애물 수(1, 3, 5), 두 번째는 채점 시드다. 2D 화면을 쓰려면 마지막 옵션을 `--rviz`로 바꾼다. 같은 컨테이너에서 한 번에 한 주행만 실행한다.
+
+컨테이너 안에서 여러 번 실행하려면 호스트에서 `bash run_demo.sh --shell`로 들어가 아래 명령을 사용한다.
+
+```bash
+cd /home/misys
+bash run_demo.sh --check-submission
+bash run_demo.sh 5 2026 --rviz-3d
+```
+
+`exit`로 나오면 임시 인증 파일을 지운다. 일반 `docker exec`로 새로 연 셸에는 인증이 전달되지 않으므로 데스크톱에 다시 로그인하거나 컨테이너를 재시작해도 호스트 실행기로 접속한다. 로그는 컨테이너의 `/home/misys/results`에 유지된다.
+
+- `final_demo`가 없으면 GPU와 X11 소켓을 연결하고 네트워크를 끈 상태로 생성한다. 중지된 Bash 또는 sleep 컨테이너는 다시 시작한다. 실행 후에도 컨테이너는 남는다.
+- 기존 컨테이너의 이미지가 오래됐거나 X11 소켓, GPU 또는 네트워크 설정이 다르면 기존 컨테이너를 보존한다. 새 이름으로 실행하려면 `GEOPILOT_CONTAINER=final_demo_rviz bash run_demo.sh 5 2026 --rviz-3d`를 사용한다.
+- `Authorization required` 또는 `could not connect to display`가 나오면 현재 화면의 Ubuntu 터미널에서 `echo "$DISPLAY"`와 `command -v xauth`를 확인한다. 인증 쿠키를 출력하거나 X11 접근 제한을 해제할 필요가 없다.
+
 ## GPU와 X11을 연결해 컨테이너 안에서 실행하기
 
 Ubuntu 데스크톱 호스트에서 다음 명령을 실행한다. `shell.sh`는 GPU, 현재 화면의 X11 소켓과 인증 쿠키만 전달하고 네트워크를 끈다. 호스트에서 직접 `bash run.sh`로 주행 중이라면 종료한 뒤 진행한다.
