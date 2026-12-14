@@ -7,3 +7,5 @@ payload/*.gz binary
 payload/*.json text eol=lf
 payload/*.md text eol=lf
 image.sha256 text eol=lf
+payload/*.bundle binary
+Session.Dockerfile text eol=lf

@@ -116,7 +116,7 @@ docker cp "$demo:/home/misys/results" ./reinstalled-results
 docker stop "$demo"
 ```
 
-이미 컨테이너 셸에 접속했다면 `/home/misys/run_demo.sh 5 2026`처럼 실행한다. X11 소켓과 DISPLAY가 전달된 컨테이너에서는 뒤에 `--rviz` 또는 `--rviz-3d`를 붙인다. 주행별로 `race_result*.json`, `race-manager.log`, `drive/control.csv`, `drive/gpu.csv`, `drive/observations.json`을 확인할 수 있다. 10랩 또는 공식 180초 평가 창에서 먼저 도달한 조건으로 끝나며 자동 후진과 재배치는 사용하지 않는다.
+이미 컨테이너 셸에 접속했다면 `/home/misys/run_demo.sh 5 2026`처럼 실행한다. X11 소켓과 DISPLAY가 전달된 컨테이너에서는 뒤에 `--rviz` 또는 `--rviz-3d`를 붙인다. 주행별로 `race_result*.json`, `race-manager.log`, `drive/control.csv`, `drive/gpu.csv`, `drive/observations.json`을 확인할 수 있다. 공식 채점기가 한 세션에서 연속 10랩을 인정하거나 첫 결승선 통과 후 180초가 지나면 주행과 RViz가 함께 종료된다. 충돌 전후의 랩 수를 더하지 않으며, 재출발해도 제한 시간은 초기화되지 않는다. 자동 후진과 자동 재배치는 사용하지 않는다.
 
 ### 제출 전 확인
 
@@ -182,6 +182,8 @@ GeoPilot Pace 데모 영상의 채점 기록입니다. 각 조건의 한 세션�
 | obs5_best_lap_time | 9.159 s | 838512855 |
 | obs5_highest_lap_count | 10 | 838512855 |
 
-소스 커밋 `834ec60bd4c068c9d05610473e848d55ec7b547e`
+세션 종료 조건을 반영한 실행기 커밋 `17db270e72d63d4aa73905f700fd1626897e98af`
+
+제어기 소스 커밋 `834ec60bd4c068c9d05610473e848d55ec7b547e`
 
 실행 파일 SHA-256 `2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e`

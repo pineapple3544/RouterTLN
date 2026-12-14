@@ -1,4 +1,4 @@
-"""Send a README and its re-packed course installer to docker cp, without other filesystem changes."""
+"""Pack the guide and optionally the updated Git bundle into the course installer."""
 from pathlib import Path
 import hashlib
 import io
@@ -33,6 +33,11 @@ def member(name, size, mode):
     obj.size, obj.mode = size, mode
     return obj
 
+updates = {}
+if sys.argv[1:] == ['--session']:
+    updates = {'source.bundle': Path('/tmp/session-source.bundle'),
+               'package.json': home / '.routertln-package'}
+
 with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
     header = b''
     for line in src:
@@ -53,8 +58,15 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
                 entry.size = len(readme)
                 out.addfile(entry, io.BytesIO(readme))
                 seen += 1
+            elif entry.name in updates:
+                source = updates.pop(entry.name)
+                entry.size = source.stat().st_size
+                with source.open('rb') as stream:
+                    out.addfile(entry, stream)
             else:
                 out.addfile(entry, inp.extractfile(entry) if entry.isfile() else None)
+    if updates:
+        raise ValueError('Missing source bundle or manifest in installer')
     if seen != 1:
         raise ValueError('Installer does not have a unique README')
     size = archive.tell()

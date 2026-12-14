@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the complete Linux/amd64 image without a base image or a build.
+# Install the complete Linux/amd64 image and apply the offline runner delta.
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 mode=${1:---install}
@@ -18,6 +18,7 @@ check_runtime() {
     local result
     result=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
     [[ ${result%% *} == "$controller" ]] || { echo "Unexpected controller in $image" >&2; return 1; }
+    bash "$here/update_session.sh"
     bash "$here/update_readme.sh" "$image"
     docker run --rm --network none --pull=never "$image" --check
     docker run --rm --network none --pull=never --gpus all --entrypoint nvidia-smi "$image" -L

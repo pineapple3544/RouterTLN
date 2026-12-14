@@ -23,6 +23,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
     python3 -B assemble.py "$work/context"
     docker build --network=none --pull=false --build-arg "BASE=$base" -t "$image" "$work/context"
 fi
+bash ./update_session.sh
 bash ./update_readme.sh "$image"
 docker run --rm --network none --pull=never "$image" --check
 actual=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
