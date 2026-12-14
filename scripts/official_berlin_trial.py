@@ -10,17 +10,67 @@ import signal
 import subprocess
 import time
 
-import rclpy
-from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseWithCovarianceStamped
-from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Int32, String
-from ackermann_msgs.msg import AckermannDriveStamped
-from rclpy.qos import qos_profile_sensor_data
+# final_session_result 함수는 KN_Yeon 담당
+def final_session_result(result):
+    """Use only the official scorer's session counts and clock, never cumulative laps."""
+    try:
+        race = json.loads(result.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        # The scorer publishes the lap event before replacing its JSON file.
+        return None, False
+    if any(session["lap_count"] >= 10 for session in race["sessions"]):
+        return "ten_laps", True
+    if race["finished_at"] is not None and race["finished_at"] >= 180:
+        return "duration", True
+    return None, race["timing_started_epoch"] is not None
+
+
+# FinalSessionWindow 클래스는 KN_Yeon 담당
+class FinalSessionWindow:
+    """Observe one fresh demo/benchmark run. A reset never restarts its timer."""
+
+    # __init__ 함수는 KN_Yeon 담당
+    def __init__(self, folder, started):
+        self.folder = folder
+        self.started = started
+        self.crossing = None
+        self.result = None
+        self.next_read = started
+
+    # poll 함수는 KN_Yeon 담당
+    def poll(self, now, laps):
+        if laps and laps[0]["lap"] == 0:
+            self.crossing = laps[0]["monotonic_s"]
+        # Re-read at the deadline even if a poll just saw nine laps.
+        expired = self.crossing is not None and now - self.crossing >= 180
+        if now >= self.next_read or expired:
+            self.next_read = now + 0.05
+            if self.result is None:
+                self.result = next(self.folder.glob("race_result*.json"), None)
+            if self.result is not None:
+                reason, timed = final_session_result(self.result)
+                if reason:
+                    return reason
+                if timed and self.crossing is None:
+                    # Missed lap zero. The scorer still reports expiry at 180 s.
+                    self.crossing = now
+        if expired:
+            return "duration"
+        if self.crossing is None and now - self.started >= 180:
+            return "no_start"
+        return None
 
 
 # main 함수는 KN_Yeon 담당 (Git 이력 기준)
 def main():
+    import rclpy
+    from ament_index_python.packages import get_package_share_directory
+    from geometry_msgs.msg import PoseWithCovarianceStamped
+    from sensor_msgs.msg import LaserScan
+    from std_msgs.msg import Int32, String
+    from ackermann_msgs.msg import AckermannDriveStamped
+    from rclpy.qos import qos_profile_sensor_data
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["v15", "v3"])
     parser.add_argument("count", type=int, choices=[1, 3, 5])
@@ -53,7 +103,7 @@ def main():
     parser.add_argument("--start-file", type=Path, help="preselected off-path poses; requires an active rosbag recorder")
     parser.add_argument("--lidar-noise", action="store_true", help="feed the evaluation-only perturbed lidar to the controller")
     parser.add_argument("--final-session", action="store_true",
-                        help="use the final scorer clock starting at the first line crossing")
+                        help="stop at ten laps in one official session or 180 s from the first crossing")
     args = parser.parse_args()
     if args.final_session and (not args.competition_window or not args.external_race_stack or
                                args.full_duration or args.start_file or args.latency_window):
@@ -287,25 +337,29 @@ def main():
             cmd.extend(["-r","/scan:=/evaluation/scan_noise"])
         launch("controller",cmd)
         started=time.monotonic()
+        # demo.py and final_panel.py both write race_result*.json beside drive/.
+        window = FinalSessionWindow(out.parent, started) if args.final_session else None
         while True:
             spin()
             now=time.monotonic()
             if hit and not args.competition_window:
                 reason=hit
                 break
+            if window is not None:
+                if first_drive is not None and len(graphs)<3 and now-first_drive >= (5, 40, 80)[len(graphs)]:
+                    graph_snapshot()
+                reason = window.poll(now, laps)
+                if reason:
+                    break
+                continue
             if not args.full_duration and laps and laps[-1]["lap"]>=10:
                 reason="ten_laps"
                 break
             if first_drive is not None:
-                if args.final_session and len(graphs)<3 and now-first_drive >= (5, 40, 80)[len(graphs)]:
-                    graph_snapshot()
                 if args.latency_window is not None and now-first_drive >= args.latency_window:
                     reason="latency_window"
                     break
-                clock_start = first_drive
-                if args.final_session and laps and laps[0]["lap"] == 0:
-                    clock_start = laps[0]["monotonic_s"]
-                if now-clock_start>=180:
+                if now-first_drive>=180:
                     reason="duration"
                     break
                 if not args.competition_window and now-max(last_motion or first_drive,first_drive)>6:
