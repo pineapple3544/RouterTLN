@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import io
+import json
 import sys
 import tarfile
 import tempfile
@@ -34,6 +35,16 @@ def member(name, size, mode):
     return obj
 
 updates = {}
+docs = ()
+if sys.argv[1:] == ['--presentation']:
+    manifest = home / '.routertln-package'
+    package = json.loads(manifest.read_text())
+    docs = ('final_presentation.pdf', 'final_presentation.pptx', 'presentation.sha256')
+    for name in docs[:2]:
+        with (home / name).open('rb') as stream:
+            package['media'][name] = digest(stream).decode()
+    manifest.write_text(json.dumps(package, indent=2) + chr(10))
+    updates['package.json'] = manifest
 if sys.argv[1:] == ['--session']:
     updates = {'source.bundle': Path('/tmp/session-source.bundle'),
                'package.json': home / '.routertln-package'}
@@ -50,10 +61,18 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
     old_hash = digest(src)
     if header.count(old_hash) != 1:
         raise ValueError('Bad embedded installer checksum')
+    if docs:
+        old = b'for file in final_demo.mp4 final_presentation.pdf; do'
+        new = b'for file in final_demo.mp4 final_presentation.pdf final_presentation.pptx presentation.sha256; do'
+        header = header.replace(old, new)
+        if header.count(new) != 1:
+            raise ValueError('Unknown media installation loop')
     src.seek(pos)
     seen = 0
     with tarfile.open(fileobj=src, mode='r|', bufsize=2**20) as inp, tarfile.open(fileobj=archive, mode='w') as out:
         for entry in inp:
+            if entry.name in docs:
+                continue
             if entry.name == 'README.md':
                 entry.size = len(readme)
                 out.addfile(entry, io.BytesIO(readme))
@@ -67,6 +86,8 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
                     out.addfile(entry, stream)
             else:
                 out.addfile(entry, inp.extractfile(entry) if entry.isfile() else None)
+        for name in docs:
+            out.add(home / name, arcname=name, recursive=False)
         if sys.argv[1:] == ['--session']:
             out.add(home / 'final_demo.mp4', arcname='final_demo.mp4', recursive=False)
     if updates:

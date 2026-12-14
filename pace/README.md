@@ -11,7 +11,7 @@ bash run.sh 5 2026 --rviz-3d
 
 기존 Pace 이미지를 `bash install.sh --offline`으로 한 번 갱신한 뒤에는 `bash run.sh 5 2026 --rviz-3d`만 실행해도 된다. 2D는 `--rviz`, 화면 없이 실행할 때는 옵션을 생략한다. 첫 번째 숫자는 장애물 수(1, 3, 5), 두 번째는 시드다. X11 또는 XWayland 터미널에서 xauth를 사용할 수 있어야 RViz가 표시된다.
 
-Release 파일 10개(약 9.4 GiB)는 `install.sh`가 내려받아 `image.sha256`과 대조하고 Docker에 직접 로드한다. 네트워크 연결 없이 설치하려면 온라인 PC에서 `bash install.sh --download-only`를 실행한 다음 `image-parts/`를 포함한 폴더 전체를 옮겨 `bash install.sh --offline`을 실행한다. 설치 후 영상이 포함되며 발표 PDF는 별도 추가한다.
+Release 파일 10개(약 9.4 GiB)는 `install.sh`가 내려받아 `image.sha256`과 대조하고 Docker에 직접 로드한다. 네트워크 연결 없이 설치하려면 온라인 PC에서 `bash install.sh --download-only`를 실행한 다음 `image-parts/`를 포함한 폴더 전체를 옮겨 `bash install.sh --offline`을 실행한다. 설치 시 데모 영상과 공개용 발표 자료를 함께 넣는다.
 
 ## 데모 영상과 실습실 PC 업데이트
 
@@ -33,7 +33,19 @@ bash run.sh 5 2026 --rviz-3d
 
 **업데이트 시 보존 범위** · 검증을 통과한 이미지에만 `misys:final_demo`를 붙이고 전환에 사용한 예전 Pace 태그를 해제한다. 백업 태그를 새로 만들지 않는다. 기존 백업, 다른 프로젝트의 이미지, 실행 중인 컨테이너, 주행 로그는 자동으로 삭제하지 않는다. 기존 컨테이너는 예전 이미지를 계속 사용하므로 주행을 마친 뒤 `bash shell.sh`로 새로 접속한다.
 
-같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 PDF는 별도 추가 대상이다.
+같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 자료는 [강의노트 PDF](presentation/final_presentation.pdf)와 [발표자 노트를 포함한 PPTX](presentation/final_presentation.pptx)로 제공한다.
+
+### 공식 PC의 발표 자료 갱신
+
+기본 설치는 발표자를 팀원 1~4로 표시한 공개본을 사용한다. 채점용 실명본은 GitHub에 올리지 않는다. 기존 Pace 이미지가 있는 PC에는 별도로 전달받은 `GeoPilot-submission.zip`을 다운로드 폴더에 저장하고 최신 main의 `pace` 폴더에서 실행한다.
+
+```bash
+bash update_presentation.sh "$HOME/Downloads/GeoPilot-submission.zip"
+docker run --rm --pull=never --network none misys:final_demo --check-submission
+docker run --rm --pull=never --network none --entrypoint bash misys:final_demo -ec 'cd /home/misys && sha256sum -c presentation.sha256'
+```
+
+`Presentation: submission`과 `Ready misys:final_demo`를 확인한다. `--check-submission`은 영상과 PDF 무결성을 검사하므로 공개본도 통과한다. PPTX까지 확인하려면 마지막 명령을 쓴다. 재설치 스크립트에도 같은 두 파일이 들어간다. 업데이트는 네트워크가 없어도 가능하며 기존 컨테이너에는 적용되지 않는다. 새 컨테이너는 `bash shell.sh`로 연다. 최초 설치 시에는 `PACE_SUBMISSION_ZIP="$HOME/Downloads/GeoPilot-submission.zip" bash install.sh`로 한 번에 적용할 수 있다. 실명본이 설치된 후에는 일반 설치를 다시 실행해도 실명본을 유지한다.
 
 ## GPU와 X11을 연결해 컨테이너 안에서 실행하기
 

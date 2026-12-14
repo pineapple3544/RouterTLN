@@ -1,4 +1,5 @@
 # Shared by install.sh, build.sh and the guide updater. Run from the pace folder.
+source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/presentation.sh"
 image=misys:final_demo
 legacy=geopilot:pace-834ec60bd  # Name stored in the original ten-part Release.
 controller=2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e
@@ -39,7 +40,7 @@ prepare_pace() {
     [[ -n $candidate && $(image_hash "$candidate" /build/el_controller) == "$controller" ]] ||
         { echo "Unexpected controller in $base" >&2; return 1; }
     manifest=$(image_hash "$candidate" /home/misys/.routertln-package)
-    if [[ $manifest == "$(sha256sum payload/package.json | cut -d' ' -f1)" ]]; then
+    if [[ $manifest == "$(sha256sum payload/package.json | cut -d' ' -f1)" ]] || matches_package "$candidate"; then
         if [[ $(image_hash "$candidate" /home/misys/README.md) == "$(sha256sum payload/README.md | cut -d' ' -f1)" ]]; then
             return 0
         fi
@@ -76,6 +77,11 @@ retire_image() {
 
 publish_image() {
     local old_alias
+    if [[ $1 != guide ]]; then
+        matches_package "$candidate"
+        candidate=$(with_presentation)
+        check_presentation
+    fi
     docker run --rm --network none --pull=never "$candidate" --check
     docker run --rm --network none --pull=never --entrypoint bash "$candidate" -ec '
         cd /home/misys
@@ -86,7 +92,7 @@ publish_image() {
     '
     if [[ $1 != guide ]]; then
         [[ $(image_hash "$candidate" /build/el_controller) == "$controller" ]]
-        [[ $(image_hash "$candidate" /home/misys/.routertln-package) == "$(sha256sum payload/package.json | cut -d' ' -f1)" ]]
+        matches_package "$candidate"
         [[ $(image_hash "$candidate" /home/misys/README.md) == "$(sha256sum payload/README.md | cut -d' ' -f1)" ]]
     fi
     if [[ $1 == install ]]; then

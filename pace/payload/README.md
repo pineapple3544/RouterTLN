@@ -120,6 +120,15 @@ docker stop "$demo"
 
 ### 제출 전 확인
 
+`/home/misys/final_presentation.pdf`는 30쪽 강의노트, `final_presentation.pptx`는 발표자 노트가 포함된 원본입니다. 두 파일과 데모 영상은 이 이미지의 `install_final_demo.sh`에도 포함됩니다. 아래 명령으로 두 파일의 손상 여부를 확인하세요.
+
+```bash
+cd /home/misys
+sha256sum -c presentation.sha256
+```
+
+GitHub 공개본은 발표자를 팀원 번호로 표기합니다. 채점용 PC에는 호스트의 pace 폴더에서 `bash update_presentation.sh "$HOME/Downloads/GeoPilot-submission.zip"`을 실행하고 `Presentation: submission` 문구를 확인하세요. 공개본도 파일 검사를 통과하므로 이 구분이 필요합니다.
+
 실제 제출 태그는 `misys:final_demo`입니다. 컨테이너 안에서 아래 검사를 실행하세요. 영상과 발표자·대본이 들어 있는 강의노트 PDF가 모두 필요합니다.
 
 ```bash

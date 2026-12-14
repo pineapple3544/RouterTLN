@@ -24,7 +24,19 @@ bash run.sh 5 2026 --rviz-3d
 
 **업데이트 시 보존 범위** · 검증을 통과한 이미지에만 `misys:final_demo`를 붙이고 전환에 사용한 예전 Pace 태그를 해제한다. 백업 태그를 새로 만들지 않는다. 기존 백업, 다른 프로젝트의 이미지, 실행 중인 컨테이너, 주행 로그는 자동으로 삭제하지 않는다. 기존 컨테이너는 예전 이미지를 계속 사용하므로 주행을 마친 뒤 `bash shell.sh`로 새로 접속한다.
 
-같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 PDF는 별도 추가 대상이다.
+같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 자료는 [강의노트 PDF](pace/presentation/final_presentation.pdf)와 [발표자 노트를 포함한 PPTX](pace/presentation/final_presentation.pptx)로 제공한다.
+
+### 공식 PC의 발표 자료 갱신
+
+기본 설치는 발표자를 팀원 1~4로 표시한 공개본을 사용한다. 채점용 실명본은 GitHub에 올리지 않는다. 기존 Pace 이미지가 있는 PC에는 별도로 전달받은 `GeoPilot-submission.zip`을 다운로드 폴더에 저장하고 최신 main의 `pace` 폴더에서 실행한다.
+
+```bash
+bash update_presentation.sh "$HOME/Downloads/GeoPilot-submission.zip"
+docker run --rm --pull=never --network none misys:final_demo --check-submission
+docker run --rm --pull=never --network none --entrypoint bash misys:final_demo -ec 'cd /home/misys && sha256sum -c presentation.sha256'
+```
+
+`Presentation: submission`과 `Ready misys:final_demo`를 확인한다. `--check-submission`은 영상과 PDF 무결성을 검사하므로 공개본도 통과한다. PPTX까지 확인하려면 마지막 명령을 쓴다. 재설치 스크립트에도 같은 두 파일이 들어간다. 업데이트는 네트워크가 없어도 가능하며 기존 컨테이너에는 적용되지 않는다. 새 컨테이너는 `bash shell.sh`로 연다. 최초 설치 시에는 `PACE_SUBMISSION_ZIP="$HOME/Downloads/GeoPilot-submission.zip" bash install.sh`로 한 번에 적용할 수 있다. 실명본이 설치된 후에는 일반 설치를 다시 실행해도 실명본을 유지한다.
 
 ## Docker 이미지로 처음 설치하기
 
@@ -107,7 +119,7 @@ bash install.sh --offline
 bash run.sh 5 2026 --rviz-3d
 ```
 
-설치를 마친 뒤 `Missing submission media: final_presentation.pdf`는 발표 PDF만 남았다는 뜻이다. 이 버전은 데모 영상까지 포함한다. 이전 버전의 `offline/`, `upgrade/` 스크립트는 기존 제출용 제어기를 사용한다.
+이전 이미지에서 `Missing submission media: final_presentation.pdf`가 표시되면 위의 발표 자료 갱신을 실행한다. 이전 버전의 `offline/`, `upgrade/` 스크립트는 기존 제출용 제어기를 사용한다.
 
 강의 이미지에서 직접 빌드하는 방법은 [pace 빌드 설명](pace/README.md)을 참고한다. 이미지 설치와 달리 전체 Git 이력이 필요하다.
 
