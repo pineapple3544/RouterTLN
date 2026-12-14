@@ -1,0 +1,152 @@
+GeoPilot Pace 팀원 기여도 증빙
+제출 코드 기준 커밋  17db270e72d63d4aa73905f700fd1626897e98af
+최종 주행 코드의 git log --stat 원본은 같은 폴더의 git_commit_history.txt에 있다.
+이 부록은 별도 브랜치의 미병합 커밋만 git log --stat로 추출했다.
+각 브랜치의 링크에 기록된 커밋을 기준으로 하며 주행에 사용한 파일은 변경하지 않았다.
+
+[다른 브랜치의 팀원 기여 | Zoe Kim · GitHub @Zoenya]
+https://github.com/Zoenya
+아래 11건은 제출 코드와 main에 병합되지 않은 별도 실험 및 평가 준비 기록이다.
+여기서 설명하는 기능과 시험 결과는 최종 Pace 버전의 구현이나 주행 성적으로 집계하지 않았다.
+Git 작성자명은 원문을 유지하고 팀원의 개인 이메일은 생략했다.
+
+  Juhwan_Kim-eval-prep (4건)
+  CPU 전용 빌드와 설치, 장시간 주행 시험과 스캔 노이즈 주입, 제어기 안정성 옵션, 평가 준비 문서
+
+  submission/final-demo (5건)
+  v3 CUDA 설치 및 데모 실행, 제출 안내, GT 사용과 하드코딩 점검, 9.0 m/s 설정과 선택형 LiDAR 노이즈
+
+  test/3080ti-results (2건)
+  RTX 3080 Ti 설치와 WSL 시간 문제 대응, 장애물 1·3·5개 및 LiDAR 노이즈 유무에 따른 시험 결과
+
+[Juhwan_Kim-eval-prep | Zoe Kim | 4건]
+https://github.com/pineapple3544/RouterTLN/tree/b80a7752abef27cfc1ebcd7bb2a3b6be946a9c2f
+
+commit b80a7752abef27cfc1ebcd7bb2a3b6be946a9c2f
+Author: Zoe Kim
+Date:   Thu Nov 26 10:14:20 2026 +0900
+
+    Evaluation prep docs
+
+ README.md                          |   2 +-
+ docs/demo-wall-contact-analysis.md |  22 +++++
+ docs/eval-obstacle-behavior.md     |  88 ++++++++++++++++++++
+ docs/eval-prep-status.md           | 100 ++++++++++++++++++++++
+ docs/hardcoding-audit.md           | 166 +++++++++++++++++++++++++++++++++++++
+ docs/localization-lost-analysis.md |  46 ++++++++++
+ 6 files changed, 423 insertions(+), 1 deletion(-)
+
+commit 54bd9c5b01368d2dc17bb4fa337857ae0b5c7173
+Author: Zoe Kim
+Date:   Thu Nov 26 10:14:20 2026 +0900
+
+    Controller robustness options (default off)
+
+ include/el/map_paths.hpp      |  8 +++++++
+ include/el/scan_localizer.hpp | 48 ++++++++++++++++++++++++++++++-----------
+ include/el/section_router.hpp | 30 ++++++++++++++++++++++----
+ src/node.cpp                  | 50 ++++++++++++++++++++++++++++++++++---------
+ 4 files changed, 110 insertions(+), 26 deletions(-)
+
+commit b8a9ea8efc231f22a63eeddb0454ea007b983752
+Author: Zoe Kim
+Date:   Thu Nov 26 10:14:20 2026 +0900
+
+    Long-run test matrix and scan noise injection
+
+ config/longrun_layouts.json  | 936 +++++++++++++++++++++++++++++++++++++++++++
+ runs/longrun/build_locfix.sh |  12 +
+ runs/longrun/overnight.sh    |  60 +++
+ runs/longrun/run.py          | 131 ++++++
+ runs/longrun/summarize.py    | 227 +++++++++++
+ scripts/local_gym_bridge.py  |  17 +-
+ scripts/smoke.sh             |  10 +
+ tools/longrun_layouts.py     | 320 +++++++++++++++
+ tools/make_bundle.sh         | 100 +++++
+ 9 files changed, 1812 insertions(+), 1 deletion(-)
+
+commit 58bd233df73ac80a75f8982f17ec9fca35fd503d
+Author: Zoe Kim
+Date:   Thu Nov 26 10:14:19 2026 +0900
+
+    CPU-only build, final demo installer and run script
+
+ CMakeLists.txt        |  81 ++++++------
+ SUBMISSION_README.md  | 114 +++++++++++++++++
+ config/final_demo.env |  18 +++
+ docs/install-test.log | 332 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ install_final_demo.sh | 176 ++++++++++++++++++++++++++
+ run_demo.sh           | 113 +++++++++++++++++
+ 6 files changed, 800 insertions(+), 34 deletions(-)
+
+[submission/final-demo | Zoe Kim | 5건]
+https://github.com/pineapple3544/RouterTLN/tree/51289d09833d59c5579283e4ddf358fc2dc1652d
+
+commit 51289d09833d59c5579283e4ddf358fc2dc1652d
+Author: Zoe Kim
+Date:   Fri Dec 4 00:51:25 2026 +0900
+
+    Add optional DEMO_NOISE to run the demo on the evaluation lidar noise channel
+
+ run_demo.sh | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit f87516fabdb629a649e94ef78589a4319bd24723
+Author: Zoe Kim
+Date:   Fri Dec 4 00:12:30 2026 +0900
+
+    Run the demo with the 9.0 m/s release settings from run_release.py
+
+ SUBMISSION_README.md |  4 ++--
+ run_demo.sh          | 10 +++++++---
+ 2 files changed, 9 insertions(+), 5 deletions(-)
+
+commit 9279e2d2bdc3d21f7bb1f02eab1adea0e3495de3
+Author: Zoe Kim
+Date:   Thu Dec 3 23:18:57 2026 +0900
+
+    Add v3 hardcoding/GT audit and official obstacle behavior notes
+
+ docs/eval-obstacle-behavior.md | 93 ++++++++++++++++++++++++++++++++++++++++++
+ docs/hardcoding-audit.md       | 48 ++++++++++++++++++++++
+ 2 files changed, 141 insertions(+)
+
+commit d8a2e19767ee0bc41d994d5c55512ca9355cb349
+Author: Zoe Kim
+Date:   Thu Dec 3 23:18:57 2026 +0900
+
+    Add submission README with the four required sections
+
+ SUBMISSION_README.md | 94 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 94 insertions(+)
+
+commit 5305b45577eea647dd6d5747733455bf5c5a0f2d
+Author: Zoe Kim
+Date:   Thu Dec 3 23:18:57 2026 +0900
+
+    Add CUDA installer and one-command demo for the v3 controller
+
+ install_final_demo.sh | 230 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ run_demo.sh           | 117 +++++++++++++++++++++++++
+ 2 files changed, 347 insertions(+)
+
+[test/3080ti-results | Zoe Kim | 2건]
+https://github.com/pineapple3544/RouterTLN/tree/08c2813fec60de98265d5561b19221502e9f2eac
+
+commit 08c2813fec60de98265d5561b19221502e9f2eac
+Author: Zoe Kim
+Date:   Fri Dec 4 00:51:22 2026 +0900
+
+    Add 9.0 m/s release-setting results on the RTX 3080 Ti, with and without lidar noise
+
+ docs/3080ti-test.md | 30 ++++++++++++++++++++++++------
+ 1 file changed, 24 insertions(+), 6 deletions(-)
+
+commit 61893ea6d05fbfc7e7c9f984c1b0e7c5f3f3766a
+Author: Zoe Kim
+Date:   Thu Dec 3 23:17:16 2026 +0900
+
+    Add RTX 3080 Ti install and 1/3/5-obstacle test results with WSL clock fix
+
+ docs/3080ti-test.md | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)

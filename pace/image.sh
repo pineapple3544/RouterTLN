@@ -75,12 +75,38 @@ retire_image() {
     fi
 }
 
+# Add only the supplemental log. The main log must match git log --stat exactly.
+with_branch_history() (
+    set -euo pipefail
+    local stage
+    if docker run --rm --network none --pull=never --entrypoint cmp -i "$candidate" \
+            /home/misys/git_commit_history_branches.txt - <payload/git_commit_history_branches.txt 2>/dev/null >/dev/null; then
+        echo "$candidate"
+        exit 0
+    fi
+    stage="geopilot-staging:history-$(cat /proc/sys/kernel/random/uuid)"
+    docker tag "$candidate" "$stage"
+    trap 'docker image rm --no-prune "$stage" >/dev/null || true' EXIT
+    tar -cf - History.Dockerfile repack_readme.py payload/git_commit_history_branches.txt |
+        docker build --network none --pull=false -q --build-arg "BASE=$stage" -f History.Dockerfile -
+)
+
 publish_image() {
     local old_alias
-    if [[ $1 != guide ]]; then
+    if [[ $1 != guide && $1 != history ]]; then
         matches_package "$candidate"
         candidate=$(with_presentation)
         check_presentation
+    fi
+    if [[ $1 != guide ]]; then
+        candidate=$(with_branch_history)
+        docker run --rm --network none --pull=never --entrypoint bash "$candidate" -euo pipefail -c '
+            cd /home/misys
+            line=$(LC_ALL=C awk "/^__ROUTERTLN_ARCHIVE__$/ {print NR+1; exit}" install_final_demo.sh)
+            tail -n +"$line" install_final_demo.sh | tar -xOf - git_commit_history_branches.txt | cmp git_commit_history_branches.txt -
+            cat git_commit_history_branches.txt
+        ' | cmp payload/git_commit_history_branches.txt -
+        echo "Verified git_commit_history_branches.txt in image and installer"
     fi
     docker run --rm --network none --pull=never "$candidate" --check
     docker run --rm --network none --pull=never --entrypoint bash "$candidate" -ec '
@@ -90,7 +116,7 @@ publish_image() {
         line=$(LC_ALL=C awk "/^__ROUTERTLN_ARCHIVE__$/ {print NR+1; exit}" install_final_demo.sh)
         tail -n +"$line" install_final_demo.sh | tar -xOf - README.md | cmp README.md -
     '
-    if [[ $1 != guide ]]; then
+    if [[ $1 != guide && $1 != history ]]; then
         [[ $(image_hash "$candidate" /build/el_controller) == "$controller" ]]
         matches_package "$candidate"
         [[ $(image_hash "$candidate" /home/misys/README.md) == "$(sha256sum payload/README.md | cut -d' ' -f1)" ]]

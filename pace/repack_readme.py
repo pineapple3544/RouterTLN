@@ -36,6 +36,9 @@ def member(name, size, mode):
 
 updates = {}
 docs = ()
+history = sys.argv[1:] == ['--history']
+if history:
+    docs = ('git_commit_history_branches.txt',)
 if sys.argv[1:] == ['--presentation']:
     manifest = home / '.routertln-package'
     package = json.loads(manifest.read_text())
@@ -61,7 +64,14 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
     old_hash = digest(src)
     if header.count(old_hash) != 1:
         raise ValueError('Bad embedded installer checksum')
-    if docs:
+    if history:
+        anchor = b'git -C "$repo" log --stat > "$home/git_commit_history.txt"'
+        install = b'install -m644 "$work/git_commit_history_branches.txt" "$home/git_commit_history_branches.txt"'
+        if header.count(anchor) != 1:
+            raise ValueError('Unknown Git installation step')
+        if install not in header:
+            header = header.replace(anchor, anchor + b'\n' + install)
+    elif docs:
         old = b'for file in final_demo.mp4 final_presentation.pdf; do'
         new = b'for file in final_demo.mp4 final_presentation.pdf final_presentation.pptx presentation.sha256; do'
         header = header.replace(old, new)
@@ -104,5 +114,6 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
             result.write(block)
         result.seek(0)
         with tarfile.open(fileobj=sys.stdout.buffer, mode='w|', bufsize=2**20) as output:
-            output.addfile(member('README.md', len(readme), 0o644), io.BytesIO(readme))
+            if not history:
+                output.addfile(member('README.md', len(readme), 0o644), io.BytesIO(readme))
             output.addfile(member(installer.name, len(header)+size, 0o755), result)
