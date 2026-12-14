@@ -5,7 +5,7 @@ if (( $# < 2 || $# > 3 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ || ( $# ==
     echo "Usage: $0 {1|3|5} SEED [--rviz|--rviz-3d]" >&2
     exit 2
 fi
-image=geopilot:pace-834ec60bd
+image=misys:final_demo
 found=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
 [[ ${found%% *} == "2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e" ]] || { echo "Pace controller hash mismatch" >&2; exit 1; }
 args=(--pull=never --network none --gpus all --init)

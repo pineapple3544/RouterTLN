@@ -9,27 +9,19 @@ case "$mode" in
 esac
 (( $# <= 1 )) || exit 2
 tag=geopilot-pace-834ec60bd
-image=geopilot:pace-834ec60bd
+source "$here/image.sh"
 url=https://github.com/pineapple3544/RouterTLN/releases/download/$tag
-controller=2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e
 cache=${PACE_CACHE:-"$here/image-parts"}
-
-check_runtime() {
-    local result
-    result=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
-    [[ ${result%% *} == "$controller" ]] || { echo "Unexpected controller in $image" >&2; return 1; }
-    bash "$here/update_session.sh"
-    bash "$here/update_readme.sh" "$image"
-    docker run --rm --network none --pull=never "$image" --check
-    docker run --rm --network none --pull=never --gpus all --entrypoint nvidia-smi "$image" -L
-    echo "Ready $image"
-}
 
 if [[ $mode != --download-only ]]; then
     docker info >/dev/null
-    if docker image inspect "$image" >/dev/null 2>&1; then
-        echo "Found $image, verifying without a download."
-        check_runtime
+    cd "$here"
+    sha256sum -c --quiet SHA256SUMS
+    select_pace
+    if [[ -n $base ]]; then
+        echo "Found $base, verifying without a download."
+        prepare_pace
+        publish_image install
         exit 0
     fi
 fi
@@ -59,4 +51,7 @@ done < "$here/image.sha256"
 (( ${#parts[@]} == 10 )) || { echo "Incomplete image.sha256" >&2; exit 1; }
 if [[ $mode == --download-only ]]; then echo "Copy the entire $here directory, including $cache"; exit 0; fi
 cat -- "${parts[@]}" | docker image load
-check_runtime
+cd "$here"
+base=$legacy
+prepare_pace
+publish_image install

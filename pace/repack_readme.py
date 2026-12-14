@@ -14,7 +14,7 @@ binary = hashlib.sha256(Path('/build/el_controller').read_bytes()).hexdigest()
 if binary == 'd57614d6e8d339a9b3bc852ff314ec5f96898acd359e27462a05c8f376cebeb6':
     # Keep the installed Berlin build's own code references, media and lap times.
     marker = '## [변경 사항들]'.encode()
-    guide = readme.split(marker, 1)[0].replace(b'geopilot:pace-834ec60bd', b'misys:final_demo')
+    guide = readme.split(marker, 1)[0]
     guide = guide.replace(b'GeoPilot Pace', b'GeoPilot')
     readme = guide + marker + original.split(marker, 1)[1]
 elif binary != '2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e':

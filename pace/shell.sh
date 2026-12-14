@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Open a shell in a single GPU/X11 container. Do not grant global xhost access.
 set -euo pipefail
-image=${1:-geopilot:pace-834ec60bd}
-[[ $# -le 1 ]] || { echo 'Usage: bash shell.sh [IMAGE]' >&2; exit 2; }
+image=misys:final_demo
+[[ $# -le 1 && ${1:-$image} == "$image" ]] || { echo 'Usage: bash shell.sh [misys:final_demo]' >&2; exit 2; }
 : "${DISPLAY:?Open a local Ubuntu desktop terminal.}"
 [[ $DISPLAY =~ ^(unix)?:([0-9]+)(\.[0-9]+)?$ && -S /tmp/.X11-unix/X${BASH_REMATCH[2]} ]] ||
     { echo "Local X11 socket unavailable for $DISPLAY" >&2; exit 1; }

@@ -36,7 +36,7 @@ docker run --rm -i --pull=never --network none --gpus all --init \
     -e DISPLAY -e QT_QPA_PLATFORM=xcb -e QT_X11_NO_MITSHM=1 \
     -e LIBGL_ALWAYS_SOFTWARE=1 -e LP_NUM_THREADS=2 \
     -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
-    --entrypoint /bin/bash "geopilot:pace-834ec60bd" -c '
+    --entrypoint /bin/bash "misys:final_demo" -c '
         set -eu
         umask 077
         auth=$(mktemp /dev/shm/berlin-Xauth-XXXXXXXX)

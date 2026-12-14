@@ -6,28 +6,29 @@ Berlin에서 LiDAR로 주행하는 F1TENTH 제어기다. 현재 main은 GeoPilot
 
 ## 데모 영상과 실습실 PC 업데이트
 
-[최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv) · [영상과 설치 도구 묶음](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz)
+[최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv)
 
 영상은 Berlin에서 자체 LiDAR 노이즈를 켜고 녹화한 5분 7초 분량이다. 장애물 1·3·5개를 요청한 세 주행 모두 한 세션에서 10랩씩 무충돌 완주했다. 최단 랩은 각각 7.931초, 9.019초, 9.159초다. 평가 주행은 자체 노이즈 없이 공식 스캔을 사용한다.
 
-기존 Pace 이미지가 있다면 아래 명령으로 영상과 연속 10랩 종료 조건을 함께 적용한다. 파일을 새 폴더에 풀어 기존 폴더와 주행 로그를 보존한다. `bash install.sh`는 Pace 이미지가 없을 때만 약 9.4 GiB를 추가로 내려받는다. Docker BuildKit과 NVIDIA GPU 연동이 필요하다.
+공식 PC에서 이미 `~/GeoPilot-Pace`를 사용한다면 인터넷을 차단하기 전에 아래 명령으로 main을 갱신한다. 폴더명이 `~/GeoPilot`이면 첫 줄의 경로만 바꾼다. 설치와 주행은 오프라인으로 진행할 수 있다.
 
 ```bash
-mkdir -p ~/GeoPilot-demo
-cd ~/GeoPilot-demo
-curl -fL --retry 3 https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz -o pace-session-demo.tar.gz
-tar -xzf pace-session-demo.tar.gz
+cd ~/GeoPilot-Pace
+git switch main && git pull --ff-only origin main
 cd pace
-sha256sum -c SHA256SUMS
-bash install.sh
+bash install.sh --offline
 bash run.sh 5 2026 --rviz-3d
 ```
+
+설치가 끝나면 `Ready misys:final_demo`가 표시된다. 기존 `geopilot:pace-834ec60bd` 이미지를 인식하면 다운로드 없이 전환한다. 이미 Pace가 설치된 `misys:final_demo`가 있으면 이를 우선 사용한다. 이전 Berlin 제출 이미지에 발표 PDF가 들어 있거나 제어기를 식별할 수 없으면 교체를 중단한다.
+
+**업데이트 시 보존 범위** · 검증을 통과한 이미지에만 `misys:final_demo`를 붙이고 전환에 사용한 예전 Pace 태그를 해제한다. 백업 태그를 새로 만들지 않는다. 기존 백업, 다른 프로젝트의 이미지, 실행 중인 컨테이너, 주행 로그는 자동으로 삭제하지 않는다. 기존 컨테이너는 예전 이미지를 계속 사용하므로 주행을 마친 뒤 `bash shell.sh`로 새로 접속한다.
 
 같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 PDF는 별도 추가 대상이다.
 
 ## Docker 이미지로 처음 설치하기
 
-[GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 별도 ROS 설치 없이 시작할 수 있다. 기존 이미지에 실행기 변경분을 적용할 때는 Docker BuildKit을 사용한다. 기존 `misys:final_demo` 태그는 유지된다.
+[GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 별도 ROS 설치 없이 시작할 수 있다. 기존 이미지에 실행기 변경분을 적용할 때는 Docker BuildKit을 사용한다. 최신 설치 스크립트는 main의 `pace/` 폴더를 사용한다. Release에 있는 예전 스크립트 묶음은 태그 전환을 지원하지 않는다.
 
 - Docker Engine과 NVIDIA 드라이버, Docker에서 `--gpus all`을 사용할 수 있는 NVIDIA Container Toolkit을 먼저 준비한다. 설치 명령에는 Bash, Git, curl, sha256sum이 필요하다.
 - 강의 3D RViz와 2D RViz는 X11 또는 XWayland가 연결된 Ubuntu 데스크톱 터미널에서 실행한다. 호스트에 `xauth`가 필요하다.
@@ -41,20 +42,11 @@ bash install.sh
 bash run.sh 5 2026 --rviz-3d
 ```
 
-`install.sh`가 Release에서 `image-parts/`로 10개 조각을 받고, 각 파일의 SHA-256을 대조한 뒤 순서대로 Docker에 전달한다. 별도 합본을 저장하지 않는다. 중간에 끊기면 같은 명령을 다시 실행한다. 제어기와 강의 설정, GPU를 확인한 뒤 `Ready geopilot:pace-834ec60bd`가 나오면 준비가 끝난다. 네트워크는 다운로드 때만 필요하다.
+`install.sh`가 Release에서 `image-parts/`로 10개 조각을 받고, 각 파일의 SHA-256을 대조한 뒤 순서대로 Docker에 전달한다. 별도 합본을 저장하지 않는다. 중간에 끊기면 같은 명령을 다시 실행한다. 제어기와 강의 설정, GPU를 확인한 뒤 `Ready misys:final_demo`가 나오면 준비가 끝난다. 네트워크는 다운로드 때만 필요하다.
 
-## 이미 Pace 이미지가 설치된 경우
+## 주행 명령
 
-기존 Pace 이미지에 연속 랩 종료 조건을 적용하려면 이 버전의 설치 도구로 한 번 갱신한다. `misys:final_demo`나 `gpu_docker:latest`만 보인다면 위 설치 절차를 따른다. 설치 스크립트는 해당 Pace 태그가 이미 있으면 다운로드 없이 검사한다. 제어기 해시가 다르면 실행을 중단한다.
-
-```bash
-cd ~/GeoPilot/pace
-docker image inspect geopilot:pace-834ec60bd
-bash install.sh --offline
-bash run.sh 5 2026 --rviz-3d
-```
-
-이후에는 같은 디렉터리에서 `bash run.sh 5 2026 --rviz-3d`만 실행하면 된다.
+설치한 저장소의 `pace/` 폴더에서 원하는 화면을 선택한다.
 
 | 화면 | 실행 예시 |
 |---|---|
@@ -70,10 +62,10 @@ Ubuntu 데스크톱 호스트에서 다음 명령을 실행한다. `shell.sh`는
 
 ```bash
 cd ~/GeoPilot/pace
-bash shell.sh geopilot:pace-834ec60bd
+bash shell.sh
 ```
 
-실제로 설치한 제출 이미지가 `misys:final_demo`이면 마지막 명령은 `bash shell.sh misys:final_demo`다. 새 셸 안에서는 아래 명령을 순서대로 실행한다. 두 번째 숫자 2026은 예시 시드다.
+기본 이미지와 제출 이미지 모두 `misys:final_demo`다. 새 셸 안에서는 아래 명령을 순서대로 실행한다. 두 번째 숫자 2026은 예시 시드다.
 
 ```bash
 cd /home/misys
@@ -88,7 +80,7 @@ bash run_demo.sh 5 2026 --rviz-3d
 
 ### 연속 10랩 종료 조건 적용
 
-이 버전의 `pace` 폴더 전체를 사용한다. `payload/session.bundle`에 실행기 변경분이 들어 있어 설치된 Pace 이미지를 다시 다운로드할 필요가 없다. Docker BuildKit이 네트워크 없이 실행기와 내장 `install_final_demo.sh`를 함께 갱신한다. 이전 이미지는 `-before-session-`이 붙은 태그로 보존한다. 이미 열어 둔 컨테이너는 종료하고 새로 실행한다.
+이 버전의 `pace` 폴더 전체를 사용한다. `payload/session.bundle`에 실행기 변경분이 들어 있어 설치된 Pace 이미지를 다시 다운로드할 필요가 없다. Docker BuildKit이 네트워크 없이 실행기와 내장 `install_final_demo.sh`를 함께 갱신한다.
 
 강의 원본 `race_manager`가 장애물을 배치하고 세션별 무충돌 랩을 집계한다. 실행기는 원본 채점 로그의 `sessions[].lap_count`를 읽어 한 세션에서 10랩을 달성하거나 첫 결승선 통과 후 180초가 지나면 RViz와 주행 프로세스를 종료한다. 충돌 전후의 랩은 합산하지 않는다. 예를 들어 첫 세션 1랩 후 충돌하고 재배치 직후 부분 랩을 한 번 기록했다면 누적 12번째 통과가 두 번째 세션의 10랩이다. 재배치로 평가 시간이 늘어나지 않는다.
 

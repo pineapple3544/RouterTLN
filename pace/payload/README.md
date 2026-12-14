@@ -49,13 +49,13 @@ Ubuntu x86-64의 로컬 데스크톱 터미널을 사용하세요. Docker, NVIDI
 
 ```bash
 cd ~/GeoPilot/pace
-bash shell.sh geopilot:pace-834ec60bd
+bash shell.sh
 ```
 
-**이미지만 있는 경우.** 호스트의 같은 터미널에서 아래 블록을 실행하세요. 공식 제출 태그를 사용할 때는 첫 줄을 `image=misys:final_demo`로 바꾸세요. `docker image inspect "$image"`가 실패하면 설치된 태그를 `docker image ls`로 확인하세요. `xauth`는 현재 화면의 쿠키만 전달합니다. 쿠키 값은 화면에 출력하거나 공유하지 마세요.
+**이미지만 있는 경우.** 호스트의 같은 터미널에서 아래 블록을 실행하세요. `docker image inspect "$image"`가 실패하면 설치된 태그를 `docker image ls`로 확인하세요. `xauth`는 현재 화면의 쿠키만 전달합니다. 쿠키 값은 화면에 출력하거나 공유하지 마세요.
 
 ```bash
-image=geopilot:pace-834ec60bd
+image=misys:final_demo
 docker image inspect "$image" --format '{{.Id}}'
 echo "$DISPLAY"
 ls /tmp/.X11-unix/
@@ -101,7 +101,7 @@ docker stop "$id"
 원본 컨테이너에 같은 데모를 설치하는 절차도 호스트에서 시작한다. 원본 이미지가 이미 로컬에 있어야 한다. 아래 예시는 새 컨테이너를 만들며 네트워크에 연결하지 않는다.
 
 ```bash
-image=geopilot:pace-834ec60bd
+image=misys:final_demo
 id=$(docker create --pull=never "$image")
 docker cp "$id:/home/misys/install_final_demo.sh" ./install_final_demo.sh
 docker rm "$id"

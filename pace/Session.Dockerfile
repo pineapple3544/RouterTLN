@@ -1,5 +1,12 @@
 # Reuse the benchmarked controller, simulator, scorer, RViz and optional media.
-FROM geopilot:pace-834ec60bd
+ARG BASE=misys:final_demo
+FROM ${BASE} AS guide
+USER root
+WORKDIR /home/misys
+RUN --network=none --mount=type=bind,target=/tmp/update /bin/bash -euo pipefail -c 'python3 -B /tmp/update/repack_readme.py < /tmp/update/payload/README.md | tar -xf -'
+USER misys
+
+FROM ${BASE} AS session
 USER misys
 WORKDIR /home/misys
 RUN --network=none --mount=type=bind,target=/tmp/update set -eu; \
