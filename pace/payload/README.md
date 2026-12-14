@@ -1,43 +1,89 @@
-# RouterTLN · Berlin
+# GeoPilot Pace · Berlin 주행 및 평가 안내
 
 ## [레이스 스택 사용법]
 
-호스트는 Linux x86-64, Docker, NVIDIA 드라이버와 Docker GPU 연동이 필요하다. `misys:final_demo`를 이미 불러온 PC에서는 아래 명령부터 실행한다. 설치 폴더에서 새로 빌드할 때만 원본 `misys:forza_full` 이미지와 호스트의 `bash build.sh`가 필요하다. 실습실 이미지 이름은 `misys:final_demo`다. 아래 명령은 호스트 터미널에서 한 줄씩 실행한다. 각 주행에서 시뮬레이터, 공식 race_manager와 제어기가 한 컨테이너에서 시작되고 종료된다. ROS 환경 설정은 실행기가 처리한다. 숫자 2026은 시험용 시드다. 채점자는 각 줄의 마지막 숫자를 지정된 시드로 바꾼다.
+**이미 컨테이너 안이라면 1번부터 시작하세요.** GPU나 화면이 연결되지 않았다면 2번에서 Ubuntu 호스트 터미널로 돌아가세요. `docker` 명령은 호스트에서만 입력합니다. 외부 인터넷이나 Git 저장소가 없어도 이 이미지로 주행할 수 있습니다.
+
+### 1. 컨테이너 안에서 확인하고 주행하기
+
+아래 네 줄을 순서대로 실행하세요. `nvidia-smi -L`에 GPU가 한 개 이상 나오고, 3D 화면을 쓰려면 DISPLAY 값과 X11 소켓이 있어야 합니다. 예를 들어 `:0`이면 `X0`입니다.
 
 ```bash
-docker run --rm --pull=never --network none misys:final_demo --check
-docker run --rm --pull=never --network none --gpus all --init misys:final_demo 1 2026
-docker run --rm --pull=never --network none --gpus all --init misys:final_demo 3 2026
-docker run --rm --pull=never --network none --gpus all --init misys:final_demo 5 2026
+cd /home/misys
+nvidia-smi -L
+echo "$DISPLAY" && ls /tmp/.X11-unix/
+bash run_demo.sh --check
 ```
 
-각 랩이 끝나면 방금 마친 랩의 시간과 해당 랩의 장애물·벽 충돌 수를 표시한다. 주행이 끝나면 연속 무충돌 랩 수가 가장 많은 세션에서 최단 랩의 번호와 시간을 표시한다. 연속 랩 수가 같으면 최단 시간이 빠른 세션을 선택한다.
+`--check`는 제어기, 강의 설정 5개와 3D RViz 설치를 확인합니다. `Missing submission media`는 영상 또는 발표 PDF가 빠졌다는 경고입니다. 주행은 가능하지만 공식 제출 전에 보완해야 합니다.
 
-RViz를 함께 띄우고 기록을 보관하려면 X11 데스크톱에서 다음을 실행한다. 이 명령은 이미지에 들어 있는 호스트 실행기를 꺼낸다. GUI 없이 기록만 남기려면 각 명령의 `--rviz`를 뺀다. 결과는 현재 폴더 아래 `results`의 주행별 폴더에 저장된다. 위의 `--rm` 예시는 터미널에 요약만 남긴다. 파란 차체와 화살표는 추정한 위치와 방향이다. 주황색 상자는 LiDAR로 인식한 장애물이다. 관측이 부족하면 상자가 나타나지 않을 수 있다. 분홍색 점은 LiDAR 반사점이다.
+**강의 3D RViz로 주행합니다.** 2026은 예시입니다. 각 줄의 두 번째 숫자를 해당 조건의 채점 시드로 교체하고 한 번에 한 줄만 실행하세요. 한 주행이 종료된 뒤 다음 명령을 실행합니다.
 
 ```bash
-id=$(docker create --pull=never misys:final_demo)
-docker cp "$id:/home/misys/RouterTLN/docker/final-demo/run.sh" ./run-berlin.sh
-docker cp "$id:/home/misys/RouterTLN/scripts/run_berlin_rviz.sh" ./run_berlin_rviz.sh
-docker rm "$id"
-bash ./run-berlin.sh 1 2026 --rviz
-bash ./run-berlin.sh 3 2026 --rviz
-bash ./run-berlin.sh 5 2026 --rviz
+bash run_demo.sh 1 2026 --rviz-3d
+bash run_demo.sh 3 2026 --rviz-3d
+bash run_demo.sh 5 2026 --rviz-3d
 ```
 
-### 이미지에 내장된 강의 3D RViz
-
-Ubuntu 데스크톱 터미널에서 실행한다. 설치 폴더에 있는 호스트 실행기를 사용한다. `--rviz-3d`는 강의용 차량과 3D 카메라, `--rviz`는 기본 추정 화면을 연다. 화면 옵션을 생략하면 화면 없이 주행한다. 세 모드 모두 한 대의 시뮬레이터와 같은 제어기를 사용한다.
+`run_demo.sh`는 아래 ROS 2 환경을 자동으로 불러온 다음 Berlin 시뮬레이터, 강의 원본 race_manager, LiDAR 기반 레이스 스택과 선택한 RViz를 시작합니다. 다른 터미널에서 노드를 따로 실행할 필요가 없습니다.
 
 ```bash
-bash run.sh 5 2026 --rviz-3d
+source /opt/ros/humble/setup.bash
+source /home/misys/forza_ws/race_stack/install/setup.bash
 ```
 
-Docker 이미지만 받은 경우에도 다음 한 줄로 이미지 속 호스트 실행기를 불러와 주행할 수 있다. X11 또는 XWayland, xauth와 NVIDIA GPU를 사용할 수 있는 Docker가 필요하다.
+2D 화면이나 화면 없는 주행은 아래 예시 중 하나를 사용하세요. 화면 없이도 GPU가 필요합니다.
 
 ```bash
-docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /workspace/scripts/run_berlin_rviz.sh | bash -s -- 5 2026 --rviz-3d
+bash run_demo.sh 3 2026 --rviz
+bash run_demo.sh 1 2026
 ```
+
+랩마다 시간과 충돌 수가 표시됩니다. 최대 180초 또는 한 세션 10랩에서 종료합니다. 채점기는 연속 무충돌 랩 수가 가장 많은 세션에서 최단 기록을 고르고, 랩 수가 같으면 최단 랩이 빠른 세션을 선택합니다. `obsN_highest_lap_count`와 `obsN_best_lap_time`이 최종 출력입니다. `/home/misys/results/`의 각 실행 폴더에 `race_result*.json`, `race-manager.log`, `drive/control.csv`가 저장됩니다.
+
+### 2. Ubuntu 호스트에서 GPU와 X11을 연결해 셸 열기
+
+Ubuntu x86-64의 로컬 데스크톱 터미널을 사용하세요. Docker, NVIDIA 드라이버와 NVIDIA Container Toolkit, X11 또는 XWayland, xauth가 필요합니다. 연결을 빠뜨린 기존 셸에서 `export DISPLAY`만 실행해도 GPU와 소켓이 추가되지는 않습니다. 기존 주행이 끝나면 아래 방법 중 하나를 선택하세요.
+
+**실행 스크립트가 있는 경우.** 최신 `pace` 폴더에서 아래 명령을 실행한 후, 새 셸에서 1번을 진행하세요. 모든 주행이 끝나면 `exit`로 셸을 닫습니다. 호스트의 `results/shell-*`에 기록을 복사하고 컨테이너를 종료합니다.
+
+```bash
+cd ~/GeoPilot/pace
+bash shell.sh geopilot:pace-834ec60bd
+```
+
+**이미지만 있는 경우.** 호스트의 같은 터미널에서 아래 블록을 실행하세요. 공식 제출 태그를 사용할 때는 첫 줄을 `image=misys:final_demo`로 바꾸세요. `docker image inspect "$image"`가 실패하면 설치된 태그를 `docker image ls`로 확인하세요. `xauth`는 현재 화면의 쿠키만 전달합니다. 쿠키 값은 화면에 출력하거나 공유하지 마세요.
+
+```bash
+image=geopilot:pace-834ec60bd
+docker image inspect "$image" --format '{{.Id}}'
+echo "$DISPLAY"
+ls /tmp/.X11-unix/
+cookie=$(mktemp)
+xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$cookie" nmerge -
+id=$(docker run -d --pull=never --network none --gpus all --init \
+  -e DISPLAY -e XAUTHORITY=/dev/shm/geo.auth -e QT_X11_NO_MITSHM=1 \
+  -e QT_QPA_PLATFORM=xcb -e LIBGL_ALWAYS_SOFTWARE=1 -e LP_NUM_THREADS=2 \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:ro --entrypoint sleep "$image" infinity)
+docker exec -i "$id" bash -c 'umask 077; cat > "$XAUTHORITY"' < "$cookie"
+rm -f -- "$cookie"
+docker exec -it -w /home/misys "$id" bash --noprofile --norc
+```
+
+새로 열린 셸에서 1번의 명령을 실행하세요. `could not connect to display`가 나오면 원래 Ubuntu 데스크톱에서 `DISPLAY`와 `XAUTHORITY`가 올바른지 확인하고 새로 연결하세요. 현재 화면에 대한 인증이 없는 상태에서 `xhost +`로 접근을 개방하지 마세요.
+
+**수동 연결을 마친 경우.** 컨테이너 안에서 `exit`를 입력한 뒤, 위에서 `id`를 설정한 동일한 호스트 터미널에서 기록을 저장하고 이 컨테이너만 종료합니다.
+
+```bash
+out=$(mktemp -d "$PWD/geopilot-results-XXXXXXXX")
+docker exec "$id" tar -C /home/misys/results -cf - . | tar --no-same-owner -C "$out" -xf -
+echo "$out"
+docker stop "$id"
+```
+
+**주행만 바로 시작하려면** 호스트에서 `cd ~/GeoPilot/pace` 후 `bash run.sh 5 2026 --rviz-3d`를 실행해도 됩니다. 셸 방식과 동시에 실행하지 마세요.
+
+### 강의 3D RViz와 장애물 표시
 
 설치 과정에서 강의의 `forza_rviz.rviz`와 `ego_racecar.xacro`를 읽고 표시 플러그인을 오프라인으로 빌드한다. 화면 설정, 차체, 기준선과 트랙 경계, 플러그인은 `/opt/routertln/course`에 설치된다. 주행 시 인터넷 연결과 추가 빌드가 필요 없다. 차량 위치와 주황색 장애물은 LiDAR 추정값이며 바퀴는 중립 각도로 표시한다. **Views**에서 **Current View**를 접은 뒤 **Start corner** 또는 **Hairpin**을 더블클릭하면 해당 구간을 확대할 수 있다. **No tf data**가 표시될 수 있다. 시뮬레이터 TF 연결은 차단한 상태로 두고 **Ego Robot (LiDAR)**와 지도 표시를 확인한다.
 
@@ -55,7 +101,8 @@ docker run --rm --pull=never --network none --entrypoint cat misys:final_demo /w
 원본 컨테이너에 같은 데모를 설치하는 절차도 호스트에서 시작한다. 원본 이미지가 이미 로컬에 있어야 한다. 아래 예시는 새 컨테이너를 만들며 네트워크에 연결하지 않는다.
 
 ```bash
-id=$(docker create --pull=never misys:final_demo)
+image=geopilot:pace-834ec60bd
+id=$(docker create --pull=never "$image")
 docker cp "$id:/home/misys/install_final_demo.sh" ./install_final_demo.sh
 docker rm "$id"
 demo=$(docker run -d --pull=never --network none --gpus all --init --entrypoint sleep misys:forza_full infinity)
@@ -71,17 +118,14 @@ docker stop "$demo"
 
 이미 컨테이너 셸에 접속했다면 `/home/misys/run_demo.sh 5 2026`처럼 실행한다. X11 소켓과 DISPLAY가 전달된 컨테이너에서는 뒤에 `--rviz` 또는 `--rviz-3d`를 붙인다. 주행별로 `race_result*.json`, `race-manager.log`, `drive/control.csv`, `drive/gpu.csv`, `drive/observations.json`을 확인할 수 있다. 10랩 또는 공식 180초 평가 창에서 먼저 도달한 조건으로 끝나며 자동 후진과 재배치는 사용하지 않는다.
 
-### 발표 PDF 추가와 제출 전 확인
+### 제출 전 확인
 
-팀에서 발표자와 발표 스크립트를 포함한 강의노트 PDF를 확정한 뒤, **호스트에서 설치 압축을 푼 폴더**로 이동한다. `/path/to/notes.pdf`를 실제 PDF 경로로 바꾸고, 출력 경로에는 아직 없는 폴더를 지정한다.
+실제 제출 태그는 `misys:final_demo`입니다. 컨테이너 안에서 아래 검사를 실행하세요. 영상과 발표자·대본이 들어 있는 강의노트 PDF가 모두 필요합니다.
 
 ```bash
-python3 -B add_pdf.py "/path/to/notes.pdf" ../berlin-with-pdf
-bash ../berlin-with-pdf/build.sh
-docker run --rm --pull=never --network none misys:final_demo --check-submission
+cd /home/misys
+bash run_demo.sh --check-submission
 ```
-
-이 절차는 제어 실행 파일과 녹화본을 그대로 유지하고 설치 파일과 이미지에 `/home/misys/final_presentation.pdf`를 포함한다. `--check`는 주행 설치 상태를, `--check-submission`은 영상과 발표 PDF의 포함 여부와 파일 해시까지 확인한다. PDF의 페이지 수와 내용은 제출자가 확인한다.
 
 ## [변경 사항들]
 
@@ -90,7 +134,7 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 - `/home/misys/RouterTLN`에 소스와 Git 이력, Berlin 지도, 제어기와 평가 도구를 설치했다. `/workspace`는 이 저장소를 가리킨다. `/build/el_controller`는 CUDA 경로 탐색과 기하 기반 제어를 수행한다. RaceTLN과 신경망 보정은 사용하지 않는다.
 - `/home/misys`에 이 안내서, `run_demo.sh`, `install_final_demo.sh`, `git_commit_history.txt`, `.routertln-package`와 결과 폴더를 준비했다. `/home/misys/run_demo.sh --check-submission`은 영상과 발표 PDF의 포함 여부도 확인한다.
 - 강의 자료 `final_setting.tar.gz`의 `stack_master/config/SIM/sim.yaml`, `utilities/nodes/race_manager/config/race_manager_params.yaml` 및 `utilities/nodes/race_manager/race_manager/`의 `obstacle_spawner.py`, `report.py`, `scorer.py`를 소스와 ROS 설치 경로에 원본 그대로 배치했다. `stack_master/maps/berlin`과 ROS 설치 경로의 지도는 저장소의 Berlin 폴더를 가리킨다. Gym과 채점 알고리즘에는 팀이 수정한 코드가 없다.
-- 제출 주행에서는 공식 `/scan`을 그대로 받고 정적 Berlin 지도와 함께 사용한다. 자체 노이즈는 벤치마크에서만 추가한다. 모든 조건에서 속도 상한은 8.1 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
+- 제출 주행에서는 공식 `/scan`을 그대로 받고 정적 Berlin 지도와 함께 사용한다. 자체 노이즈는 벤치마크와 영상 녹화에서만 추가한다. 모든 조건에서 속도 상한은 8.1 m/s로 고정했다. 강의 평가의 센서 노이즈 크기는 비공개다.
 - 차량 위치는 스캔과 지도 벽을 정합해 추정한다. 장애물의 위치·방향·한 변 길이는 원래 해상도의 LiDAR 반사점으로 추정한다. 정사각형 단면을 가정하며 크기는 고정하지 않는다. 가림으로 양쪽 끝이 보이지 않으면 반사점과 직전 관측을 사용한다.
 - 연속 장애물에서는 LiDAR로 다음 면이 확인될 때 통과 경로를 다시 계산한다. 급커브에서는 조향 전환 시간과 제동거리를 반영해 진입 속도를 제한하고, 경로가 끊긴 저속 구간에서는 눈앞의 회전 경로와 정지 공간을 다시 확인한다.
 - 제어기·기록기·RViz는 자차나 장애물의 GT 토픽과 시뮬레이터 TF를 구독하지 않는다. 공식 시뮬레이터와 채점기 내부의 GT 처리는 배포본 그대로다. 기록기는 채점 랩 수를 종료 판정에만 쓰고, 장애물 수와 시드를 제어기에 전달하지 않는다. 화면은 정적 지도와 제어기의 추정값을 보여 준다.
@@ -127,18 +171,16 @@ docker run --rm --pull=never --network none misys:final_demo --check-submission
 
 ## [자체 평가 결과]
 
-영상 미첨부. 현재 실행 파일과 일치하는 2차 확장 기록이 없어 미측정으로 표시했다. 발표 PDF 미첨부.
-
-한 세션의 연속 무충돌 랩 수를 우선하고 동률이면 해당 세션의 최단 랩으로 비교했다.
+GeoPilot Pace 데모 영상의 채점 기록입니다. 각 조건의 한 세션에서 10랩을 연속 무충돌 완주했습니다. 녹화에는 자체 노이즈를 적용했으며 평가 주행은 공식 /scan을 사용합니다. 영상과 발표 PDF의 실제 포함 여부는 `bash /home/misys/run_demo.sh --check-submission`으로 확인합니다.
 
 | 항목 | 값 | 시드 |
 |---|---:|---:|
-| obs1_best_lap_time | 미측정 | — |
-| obs1_highest_lap_count | 미측정 | — |
-| obs3_best_lap_time | 미측정 | — |
-| obs3_highest_lap_count | 미측정 | — |
-| obs5_best_lap_time | 미측정 | — |
-| obs5_highest_lap_count | 미측정 | — |
+| obs1_best_lap_time | 7.931 s | 1039897739 |
+| obs1_highest_lap_count | 10 | 1039897739 |
+| obs3_best_lap_time | 9.019 s | 667371378 |
+| obs3_highest_lap_count | 10 | 667371378 |
+| obs5_best_lap_time | 9.159 s | 838512855 |
+| obs5_highest_lap_count | 10 | 838512855 |
 
 소스 커밋 `834ec60bd4c068c9d05610473e848d55ec7b547e`
 

@@ -23,6 +23,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
     python3 -B assemble.py "$work/context"
     docker build --network=none --pull=false --build-arg "BASE=$base" -t "$image" "$work/context"
 fi
+bash ./update_readme.sh "$image"
 docker run --rm --network none --pull=never "$image" --check
 actual=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
 [[ ${actual%% *} == 2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e ]] || { echo 'Wrong controller image.' >&2; exit 1; }

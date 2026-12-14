@@ -18,6 +18,7 @@ check_runtime() {
     local result
     result=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
     [[ ${result%% *} == "$controller" ]] || { echo "Unexpected controller in $image" >&2; return 1; }
+    bash "$here/update_readme.sh" "$image"
     docker run --rm --network none --pull=never "$image" --check
     docker run --rm --network none --pull=never --gpus all --entrypoint nvidia-smi "$image" -L
     echo "Ready $image"
