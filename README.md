@@ -26,6 +26,31 @@ bash run.sh 5 2026
 
 `run.sh`는 주행마다 임시 컨테이너를 만들고 종료 후 현재 폴더의 `results/`에 로그와 채점 JSON을 저장한다. 관전 모드에서는 원본 보고서 PNG도 남긴다. 실행기는 임시 폴더에 관전용 파일을 복사하므로 기존 제출 이미지와 `/home/misys/run_demo.sh`는 그대로 유지된다. Git으로 옮길 때는 `pace/`와 상위 저장소의 `docker/`, `scripts/`, `experiments/`가 함께 있어야 한다.
 
+## 기존 컨테이너에 docker exec로 접속해 관전하기
+
+호스트의 `main` 저장소에서 아래 명령을 실행한다. **기존 주행을 먼저 종료**하고 GPU와 X11 소켓이 연결된 오프라인 Pace 컨테이너를 사용한다. 컨테이너가 중지된 상태라면 먼저 `docker start final_demo`를 실행한다.
+
+```bash
+cd ~/GeoPilot-Pace
+git pull --ff-only origin main
+bash pace/container.sh install final_demo
+docker exec -it final_demo bash
+```
+
+컨테이너에 들어가서 실행한다. `--check-view`는 X11 연결과 실행기 로딩만 확인한다.
+
+```bash
+cd /home/misys
+bash run_demo.sh --check-view
+bash run_demo.sh 5 2026
+```
+
+기본 화면은 강의 3D RViz와 원본 race_manager 기록 창이다. RViz에 실제 장애물 배치(GT)를 표시한다. 기존 LiDAR 전용 화면은 `bash run_demo.sh 5 2026 --lidar-only`로 연다.
+
+- 해당 컨테이너의 홈 아래 별도 폴더에 관전 파일을 두고 `/home/misys/run_demo.sh` 링크만 전환한다. 새 컨테이너는 이미지의 원래 실행 방식을 유지한다. `--check-submission`은 기존 제출 검사를 호출한다.
+- 화면 인증은 컨테이너의 메모리 파일 시스템에만 둔다. 재시작이나 데스크톱 재로그인 후 X11 오류가 나면 호스트에서 같은 설치 명령을 다시 실행한다.
+- 원래 실행기로 돌아가려면 주행을 마치고 호스트의 저장소 루트에서 `bash pace/container.sh restore final_demo`를 실행한다. 주행 로그와 이미지, 원본 소스는 그대로 유지된다.
+
 ## 데모 영상과 실습실 PC 업데이트
 
 [최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv)
