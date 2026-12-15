@@ -4,8 +4,9 @@ set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 mode=${1:---install}
 case "$mode" in
+    --container) exec bash "$here/update_session.sh" "$@" ;;
     --install|--download-only|--offline) ;;
-    *) echo "Usage: bash install.sh [--download-only|--offline]" >&2; exit 2 ;;
+    *) echo "Usage: bash install.sh [--download-only|--offline|--container [final_demo]]" >&2; exit 2 ;;
 esac
 (( $# <= 1 )) || exit 2
 tag=geopilot-pace-834ec60bd

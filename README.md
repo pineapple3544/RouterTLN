@@ -4,6 +4,38 @@ Berlin에서 LiDAR로 주행하는 F1TENTH 제어기다. 현재 main은 GeoPilot
 
 최종 일반 주행은 30회 모두 첫 시도에 10랩을 마쳤다. 고난도까지 포함한 세 단계의 첫 시도 완주율은 **96.30%로 99%에 미달**했다. 미완주 6회는 모두 장애물 5개 조건에서 나왔고, 같은 시드로 한 번씩 다시 달렸을 때는 모두 완주했다.
 
+## 기존 GeoPilot-Pace 업데이트
+
+평가 PC의 Ubuntu 호스트에서 기존 주행을 끝낸 뒤 실행한다. 이미 `main`을 사용하는 설치본은 **같은 폴더에서 갱신**한다. Git 다운로드가 끝나면 나머지 명령은 오프라인으로 동작한다.
+
+```bash
+cd ~/GeoPilot-Pace
+git pull --ff-only origin main && bash pace/update_session.sh --container
+```
+
+기존 `final_demo`의 관전 실행기와 X11 인증을 갱신한 뒤 화면 연결을 검사한다. GPU와 X11 소켓이 연결된 오프라인 컨테이너가 필요하다. 중지된 기본 대기용 컨테이너는 자동으로 시작한다. 제출 이미지, 원본 제어기와 기존 주행 로그는 유지한다. `bash pace/install.sh --container`도 같은 작업을 한다.
+
+**호스트에서 주행**할 때는 다음 명령을 실행한다.
+
+```bash
+cd ~/GeoPilot-Pace/pace
+bash run_demo.sh 5 2026
+```
+
+**컨테이너에 들어가서 주행**하려면 호스트에서 `docker exec -it final_demo bash`로 접속한 뒤 실행한다.
+
+```bash
+cd /home/misys
+bash run_demo.sh 5 2026
+```
+
+두 방식 중 하나만 실행한다. 기본은 강의 3D RViz와 원본 race_manager 기록 창이다. 관전 화면에서 실제 장애물 배치(GT)를 제외하려면 `--lidar-only`를 붙인다.
+
+- 재로그인이나 컨테이너 재시작 뒤 인증 오류가 나면 호스트의 `~/GeoPilot-Pace`에서 `bash pace/update_session.sh --container`를 다시 실행한다.
+- 원래 실행기로 돌아가려면 `bash pace/container.sh restore final_demo`를 실행한다. 링크 전환은 지정한 컨테이너에만 적용된다.
+- 기존 이미지 설치 명령 `bash pace/update_session.sh`와 `bash pace/install.sh --offline`은 이전처럼 이미지 갱신에 사용한다.
+- Git 없이 설치한 경우 [기존 업데이트 압축파일](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz)을 받아 체크섬을 확인하고 기존 설치 폴더에 푼 뒤 같은 `--container` 명령으로 적용한다. Git으로 관리하는 폴더는 위의 `git pull`을 사용한다.
+
 ## WSL과 Ubuntu에서 관전하기
 
 Pace 이미지 `misys:final_demo`가 이미 있으면 재설치할 필요가 없다. WSLg 또는 Ubuntu 데스크톱에서 최신 저장소의 `pace` 폴더로 이동한다. 예시는 WSL에 저장소를 `~/autodrive/GeoPilot-Pace`로 복제한 경우다.
@@ -26,45 +58,17 @@ bash run.sh 5 2026
 
 `run.sh`는 주행마다 임시 컨테이너를 만들고 종료 후 현재 폴더의 `results/`에 로그와 채점 JSON을 저장한다. 관전 모드에서는 원본 보고서 PNG도 남긴다. 실행기는 임시 폴더에 관전용 파일을 복사하므로 기존 제출 이미지와 `/home/misys/run_demo.sh`는 그대로 유지된다. Git으로 옮길 때는 `pace/`와 상위 저장소의 `docker/`, `scripts/`, `experiments/`가 함께 있어야 한다.
 
-## 기존 컨테이너에 docker exec로 접속해 관전하기
-
-호스트의 `main` 저장소에서 아래 명령을 실행한다. **기존 주행을 먼저 종료**하고 GPU와 X11 소켓이 연결된 오프라인 Pace 컨테이너를 사용한다. 컨테이너가 중지된 상태라면 먼저 `docker start final_demo`를 실행한다.
-
-```bash
-cd ~/GeoPilot-Pace
-git pull --ff-only origin main
-bash pace/container.sh install final_demo
-docker exec -it final_demo bash
-```
-
-컨테이너에 들어가서 실행한다. `--check-view`는 X11 연결과 실행기 로딩만 확인한다.
-
-```bash
-cd /home/misys
-bash run_demo.sh --check-view
-bash run_demo.sh 5 2026
-```
-
-기본 화면은 강의 3D RViz와 원본 race_manager 기록 창이다. RViz에 실제 장애물 배치(GT)를 표시한다. 기존 LiDAR 전용 화면은 `bash run_demo.sh 5 2026 --lidar-only`로 연다.
-
-- 해당 컨테이너의 홈 아래 별도 폴더에 관전 파일을 두고 `/home/misys/run_demo.sh` 링크만 전환한다. 새 컨테이너는 이미지의 원래 실행 방식을 유지한다. `--check-submission`은 기존 제출 검사를 호출한다.
-- 화면 인증은 컨테이너의 메모리 파일 시스템에만 둔다. 재시작이나 데스크톱 재로그인 후 X11 오류가 나면 호스트에서 같은 설치 명령을 다시 실행한다.
-- 원래 실행기로 돌아가려면 주행을 마치고 호스트의 저장소 루트에서 `bash pace/container.sh restore final_demo`를 실행한다. 주행 로그와 이미지, 원본 소스는 그대로 유지된다.
-
-## 데모 영상과 실습실 PC 업데이트
+## 데모 영상과 이미지 설치
 
 [최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv)
 
 영상은 Berlin에서 자체 LiDAR 노이즈를 켜고 녹화한 5분 7초 분량이다. 장애물 1·3·5개를 요청한 세 주행 모두 한 세션에서 10랩씩 무충돌 완주했다. 최단 랩은 각각 7.931초, 9.019초, 9.159초다. 평가 주행은 자체 노이즈 없이 공식 스캔을 사용한다.
 
-공식 PC에서 이미 `~/GeoPilot-Pace`를 사용한다면 인터넷을 차단하기 전에 아래 명령으로 main을 갱신한다. 폴더명이 `~/GeoPilot`이면 첫 줄의 경로만 바꾼다. 설치와 주행은 오프라인으로 진행할 수 있다.
+아래 명령은 구버전 이미지를 설치하거나 교체할 때 사용한다. 이미 최신 Pace 이미지가 있는 경우 위의 관전 업데이트만 실행하면 된다.
 
 ```bash
-cd ~/GeoPilot-Pace
-git switch main && git pull --ff-only origin main
-cd pace
+cd ~/GeoPilot-Pace/pace
 bash install.sh --offline
-bash run.sh 5 2026 --rviz-3d
 ```
 
 설치가 끝나면 `Ready misys:final_demo`가 표시된다. 기존 `geopilot:pace-834ec60bd` 이미지를 인식하면 다운로드 없이 전환한다. 이미 Pace가 설치된 `misys:final_demo`가 있으면 이를 우선 사용한다. 이전 Berlin 제출 이미지에 발표 PDF가 들어 있거나 제어기를 식별할 수 없으면 교체를 중단한다.
@@ -87,16 +91,16 @@ docker run --rm --pull=never --network none --entrypoint bash misys:final_demo -
 
 ## Docker 이미지로 처음 설치하기
 
-[GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 별도 ROS 설치 없이 시작할 수 있다. 기존 이미지에 실행기 변경분을 적용할 때는 Docker BuildKit을 사용한다. 최신 설치 스크립트는 main의 `pace/` 폴더를 사용한다. Release에 있는 예전 스크립트 묶음은 태그 전환을 지원하지 않는다.
+[GeoPilot Pace Release](https://github.com/pineapple3544/RouterTLN/releases/tag/geopilot-pace-834ec60bd)는 Ubuntu x86-64용 주행 이미지와 실행 스크립트를 제공한다. 강의 원본 이미지나 별도 ROS 설치 없이 시작할 수 있다. 기존 이미지에 실행기 변경분을 적용할 때는 Docker BuildKit을 사용한다. 최신 설치 스크립트는 main과 업데이트 압축파일 `pace-session-demo.tar.gz`에 포함된다.
 
 - Docker Engine과 NVIDIA 드라이버, Docker에서 `--gpus all`을 사용할 수 있는 NVIDIA Container Toolkit을 먼저 준비한다. 설치 명령에는 Bash, Git, curl, sha256sum이 필요하다.
 - 강의 3D RViz와 2D RViz는 X11 또는 XWayland가 연결된 Ubuntu 데스크톱 터미널에서 실행한다. 호스트에 `xauth`가 필요하다.
 - 이미지 파일 10개는 합계 약 9.4 GiB이고, 설치 후 이미지의 표시 크기는 약 32 GB다. Docker 임시 공간을 포함해 여유 공간 50 GB 이상을 권장한다.
-- 다음 명령은 `~/GeoPilot`이 새 폴더인 경우다. 같은 버전의 저장소가 있으면 첫 줄을 건너뛴다.
+- 처음 설치할 때만 아래 명령으로 저장소를 복제한다. 기존 설치본은 위의 업데이트 절차를 따른다.
 
 ```bash
-git clone --depth 1 https://github.com/pineapple3544/RouterTLN.git ~/GeoPilot
-cd ~/GeoPilot/pace
+git clone --depth 1 https://github.com/pineapple3544/RouterTLN.git ~/GeoPilot-Pace
+cd ~/GeoPilot-Pace/pace
 bash install.sh
 bash run.sh 5 2026 --rviz-3d
 ```
@@ -110,7 +114,7 @@ bash run.sh 5 2026 --rviz-3d
 Ubuntu 데스크톱 호스트에서 다음 명령을 실행한다. `shell.sh`는 GPU, 현재 화면의 X11 소켓과 인증 쿠키만 전달하고 네트워크를 끈다. 호스트에서 직접 `bash run.sh`로 주행 중이라면 종료한 뒤 진행한다.
 
 ```bash
-cd ~/GeoPilot/pace
+cd ~/GeoPilot-Pace/pace
 bash shell.sh
 ```
 
@@ -133,7 +137,7 @@ bash run_demo.sh 5 2026 --rviz-3d
 강의 원본 `race_manager`가 장애물을 배치하고 세션별 무충돌 랩을 집계한다. 실행기는 원본 채점 로그의 `sessions[].lap_count`를 읽어 한 세션에서 10랩을 달성하거나 첫 결승선 통과 후 180초가 지나면 RViz와 주행 프로세스를 종료한다. 충돌 전후의 랩은 합산하지 않는다. 예를 들어 첫 세션 1랩 후 충돌하고 재배치 직후 부분 랩을 한 번 기록했다면 누적 12번째 통과가 두 번째 세션의 10랩이다. 재배치로 평가 시간이 늘어나지 않는다.
 
 ```bash
-cd ~/GeoPilot/pace
+cd ~/GeoPilot-Pace/pace
 bash install.sh --offline
 ```
 
@@ -147,10 +151,10 @@ bash install.sh --offline
 bash install.sh --download-only
 ```
 
-`image-parts/`를 포함한 **저장소 전체**를 사용할 PC의 `~/GeoPilot`로 복사한다. 파일을 직접 받았다면 Release의 `geopilot-pace-834ec60bd.tar.part01`부터 `part10`까지 모두 `pace/image-parts/`에 넣는다. 아래 명령은 네트워크에 접속하지 않는다.
+`image-parts/`를 포함한 **저장소 전체**를 사용할 PC의 `~/GeoPilot-Pace`로 복사한다. 파일을 직접 받았다면 Release의 `geopilot-pace-834ec60bd.tar.part01`부터 `part10`까지 모두 `pace/image-parts/`에 넣는다. 아래 명령은 네트워크에 접속하지 않는다.
 
 ```bash
-cd ~/GeoPilot/pace
+cd ~/GeoPilot-Pace/pace
 bash install.sh --offline
 bash run.sh 5 2026 --rviz-3d
 ```
