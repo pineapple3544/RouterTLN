@@ -200,6 +200,10 @@ def main():
         snapshot["drive_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/drive"))
         snapshot["scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/evaluation/scan_noise"))
         snapshot["raw_scan_publishers"] = sorted(p.node_name for p in node.get_publishers_info_by_topic("/scan"))
+        markers = "/sim/obstacles/markers"
+        if any(markers in snapshot.get(name, {}).get("subscribed", []) for name in display_nodes):
+            snapshot["display_publishers"][markers] = sorted(
+                p.node_name for p in node.get_publishers_info_by_topic(markers))
         graphs.append(snapshot)
 
     # collision 함수는 KN_Yeon 담당 (Git 이력 기준)

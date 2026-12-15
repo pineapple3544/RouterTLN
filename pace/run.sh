@@ -1,21 +1,19 @@
 #!/usr/bin/env bash
-# Host side. No bind mount for source code, settings, or results.
+# Start a fresh run and export results. Use --headless to skip both displays.
 set -euo pipefail
-if (( $# < 2 || $# > 3 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ || ( $# == 3 && ! ${3:-} =~ ^--rviz(-3d)?$ ) ]]; then
-    echo "Usage: $0 {1|3|5} SEED [--rviz|--rviz-3d]" >&2
+if (( $# < 2 || $# > 4 )) || [[ ! $1 =~ ^(1|3|5)$ || ! $2 =~ ^[0-9]+$ ]]; then
+    echo "Usage: $0 {1|3|5} SEED [--rviz-3d|--rviz] [--lidar-only] or $0 {1|3|5} SEED --headless" >&2
     exit 2
 fi
 image=misys:final_demo
 found=$(docker run --rm --network none --pull=never --entrypoint sha256sum "$image" /build/el_controller)
 [[ ${found%% *} == "2543a72cd58ce244b4213300f74dc467e145ef2ccf5aa5bd2ab5a906c24d467e" ]] || { echo "Pace controller hash mismatch" >&2; exit 1; }
-args=(--pull=never --network none --gpus all --init)
-if (( $# == 3 )); then
-    here=$(dirname "$(realpath "$0")")
-    runner="$here/run_berlin_rviz.sh"
-    if [[ ! -f $runner ]]; then runner="$here/../../scripts/run_berlin_rviz.sh"; fi
-    [[ -f $runner ]] || { echo 'Missing run_berlin_rviz.sh next to run.sh' >&2; exit 1; }
-    exec bash "$runner" "$@"
+if [[ ${3:-} != --headless ]]; then
+    exec bash "$(dirname "$(realpath "$0")")/run_berlin_rviz.sh" "$@"
 fi
+(( $# == 3 )) || { echo "--headless cannot be combined with RViz options" >&2; exit 2; }
+args=(--pull=never --network none --gpus all --init)
+set -- "$1" "$2"
 root=${RESULTS_DIR:-$PWD/results}
 mkdir -p "$root"
 out=$(mktemp -d "$root/obs$1-seed$2-XXXXXXXX")

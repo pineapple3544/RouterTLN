@@ -232,7 +232,7 @@ def session_score(race):
 
 
 # validate_lidar_graph 함수는 KN_Yeon 담당 (Git 이력 기준)
-def validate_lidar_graph(obs, *, require_display=False, noisy=True):
+def validate_lidar_graph(obs, *, require_display=False, noisy=True, manager_markers=False):
     """Reject a second drive source or any unexpected sensor/pose input."""
     if (obs.get('pose_source') != 'scan_matching' or 'layouts' in obs
             or len(obs.get('ros_graph', ())) != 3):
@@ -267,20 +267,23 @@ def validate_lidar_graph(obs, *, require_display=False, noisy=True):
             if (not views or set(helper['subscribed']) - {'/parameter_events'} != {'/initialpose'}
                     or set(helper['published']) - {'/parameter_events', '/rosout'}):
                 raise ValueError('Unexpected manual reset inputs or outputs')
-        if require_display or views or listeners:
+        if require_display or manager_markers or views or listeners:
             if len(views) != 1 or not listeners:
                 raise ValueError('Missing display or TF listener provenance')
             display = set(graph[next(iter(views))]['subscribed'])
             required = {'/el/lidar_view', '/map'}
+            sources = {'/map': ['map_server'], '/el/lidar_view': ['el_native_controller'],
+                       '/el/display_tf': [], '/el/display_tf_static': []}
+            if manager_markers:
+                required.add('/sim/obstacles/markers')
+                sources['/sim/obstacles/markers'] = ['obstacle_spawner']
             if not required <= display <= required | {'/map_updates', '/parameter_events'}:
                 raise ValueError('Unexpected RViz inputs')
             for listener in listeners:
                 channels = set(graph[listener]['subscribed']) - {'/parameter_events'}
                 if channels != {'/el/display_tf', '/el/display_tf_static'}:
                     raise ValueError('Unexpected RViz TF listener')
-            if graph.get('display_publishers') != {
-                    '/map': ['map_server'], '/el/lidar_view': ['el_native_controller'],
-                    '/el/display_tf': [], '/el/display_tf_static': []}:
+            if graph.get('display_publishers') != sources:
                 raise ValueError('Unexpected RViz data source')
         for node, inputs in expected.items():
             if set(graph[node]['subscribed']) - {'/parameter_events'} != inputs:

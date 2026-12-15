@@ -17,13 +17,17 @@ COURSE = Path('/opt/routertln/course')
 
 
 # rviz_command 함수는 KN_Yeon 담당
-def rviz_command(course):
+def rviz_command(course, manager_config=None):
     # Only the RViz child needs the extra plugin path. The controller and
     # simulator use the original environment in all three modes.
     prefix = []
     view = VIEW
     if course:
         view = COURSE/'berlin.rviz'
+    if manager_config is not None:
+        from manager_view import write_view
+        write_view(view, manager_config)
+        view = manager_config
     # The standalone viewer already supplied a complete display environment.
     if course or not os.environ.get('BERLIN_DISPLAY_DIR'):
         prefix = ['env', f'BERLIN_DISPLAY_DIR={COURSE}',
@@ -61,10 +65,14 @@ def print_final_score(count, race):
 
 
 # run 함수는 KN_Yeon 담당 (Git 이력 기준)
-def run(count, seed, rviz, course=False):
+def run(count, seed, rviz, course=False, manager=False):
     rviz = rviz or course
+    if manager:
+        from manager_view import watch_command, save_final_report
+        if not rviz or os.environ.get('ROUTERTLN_PANEL') == '1':
+            raise SystemExit('Race Manager spectator mode is separate from LiDAR benchmarks.')
     if rviz and not os.environ.get('DISPLAY'):
-        raise SystemExit('RViz needs X11. Use an X11 desktop with --rviz or --rviz-3d.')
+        raise SystemExit('RViz needs X11. Open a desktop terminal or use --headless.')
     subprocess.run(['nvidia-smi', '-L'], check=True)
     benchmark = os.environ.get('ROUTERTLN_PANEL') == '1'
     if benchmark:
@@ -77,6 +85,7 @@ def run(count, seed, rviz, course=False):
     print(f'Berlin · {count} obstacles · seed {seed} · {out}', flush=True)
     print('LiDAR · ' + ('benchmark /evaluation/scan_noise' if benchmark else 'official /scan'), flush=True)
     processes = []
+    report = None
 
     # launch 함수는 KN_Yeon 담당 (Git 이력 기준)
     def launch(name, *cmd):
@@ -91,6 +100,7 @@ def run(count, seed, rviz, course=False):
 
     signal.signal(signal.SIGTERM, interrupt)
     try:
+        # The live report is started separately below with this run's exact JSON file.
         launch('race-manager', 'ros2', 'launch', 'race_manager', 'race_manager_launch.xml',
                'map_name:=berlin', f'seed:={seed}', f'num_obstacles:={count}', 'plot:=false',
                f'log_dir:={out}')
@@ -107,9 +117,13 @@ def run(count, seed, rviz, course=False):
                    '-p', 'node_names:=[map_server]')
             launch('manual-reset', sys.executable, '-u', str(VIEW.with_name('manual_reset.py')))
             if course:
-                print('RViz · Berlin 3D · LiDAR estimates', flush=True)
-            launch('rviz', *rviz_command(course))
-        trial = launch('trial', sys.executable, '-u', 'scripts/official_berlin_trial.py',
+                print('RViz · Berlin 3D · LiDAR vehicle pose', flush=True)
+            config = out/'manager.rviz' if manager else None
+            launch('rviz', *rviz_command(course, config))
+            if manager:
+                print('Race Manager · official obstacle markers in RViz only', flush=True)
+        trial_script = Path(__file__).resolve().parents[2]/'scripts/official_berlin_trial.py'
+        trial = launch('trial', sys.executable, '-u', str(trial_script),
                        'v3', str(count), str(out/'drive'), '--seed', str(seed),
                        '--competition-window', '--external-race-stack', '--hybrid-control', 'tracker',
                        '--verify-track-join', '--transition-smoothing', 'both', '--same-side-pairs',
@@ -117,11 +131,17 @@ def run(count, seed, rviz, course=False):
                        '--final-session', *(['--lidar-noise'] if benchmark else []))
         printed = 0
         while trial.poll() is None:
-            for name, proc in processes[:-1]:
+            for name, proc in processes:
+                if proc is trial:
+                    continue
+                if proc is report and proc.poll() == 0:
+                    continue  # Closing only the sheet does not end a run.
                 if proc.poll() is not None:
                     raise RuntimeError(f'{name} exited. See {out}/{name}.log')
             result = next(out.glob('race_result*.json'), None)
             if result:
+                if manager and report is None:
+                    report = launch('report', *watch_command(result))
                 try:
                     race = json.loads(result.read_text())
                 except json.JSONDecodeError:
@@ -162,22 +182,41 @@ def run(count, seed, rviz, course=False):
     if observed['lidar_noise'] != benchmark or (observed['noisy_scan_frames'] > 0) != benchmark:
         raise RuntimeError('LiDAR path does not match the requested run mode')
     if observed['reason'] == 'ten_laps' or len(observed['ros_graph']) == 3:
-        panel.validate_lidar_graph(observed, require_display=rviz, noisy=benchmark)
+        panel.validate_lidar_graph(observed, require_display=rviz, noisy=benchmark,
+                                   manager_markers=manager)
     print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
     print_final_score(count, race)
+    if manager:
+        save_final_report(path)
 
 
-if __name__ == '__main__':
+# parse_args 함수는 KN_Yeon 담당 (Git 이력 기준)
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('count', type=int, choices=(1, 3, 5))
     parser.add_argument('seed', type=int)
     views = parser.add_mutually_exclusive_group()
-    views.add_argument('--rviz', action='store_true', help='standard LiDAR display')
+    views.add_argument('--rviz', action='store_true', help='top-down 2D display')
     views.add_argument('--rviz-3d', action='store_true', help='course model and 3D cameras')
-    args = parser.parse_args()
+    views.add_argument('--headless', action='store_true', help='run without either window')
+    parser.add_argument('--lidar-only', action='store_true',
+                        help='show only LiDAR detections in RViz, without the race report')
+    args = parser.parse_args(argv)
     if args.seed < 0:
         parser.error('seed must be nonnegative')
+    if args.headless and args.lidar_only:
+        parser.error('--lidar-only requires a display')
+    benchmark = os.environ.get('ROUTERTLN_PANEL') == '1'
+    # Preserve automatic, display-free benchmark and non-graphical invocations.
+    if not (args.rviz or args.rviz_3d or args.headless):
+        args.rviz_3d = args.lidar_only or (not benchmark and bool(os.environ.get('DISPLAY')))
+    args.manager = (args.rviz or args.rviz_3d) and not (args.lidar_only or benchmark)
+    return args
+
+
+if __name__ == '__main__':
+    args = parse_args()
     try:
-        run(args.count, args.seed, args.rviz, args.rviz_3d)
+        run(args.count, args.seed, args.rviz, args.rviz_3d, args.manager)
     except KeyboardInterrupt:
         raise SystemExit(130)

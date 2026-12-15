@@ -19,6 +19,7 @@ image_hash() {
         other:*) echo unknown ;;
         pace:/build/el_controller) echo "$controller" ;;
         pace:/home/misys/.routertln-package) sha256sum payload/package.json | cut -d' ' -f1 ;;
+        pace:/home/misys/presentation.sha256) (cd presentation && sha256sum final_presentation.{pdf,pptx} | sha256sum | cut -d' ' -f1) ;;
         pace:/home/misys/README.md) sha256sum payload/README.md | cut -d' ' -f1 ;;
         *) return 1 ;;
     esac
@@ -26,6 +27,7 @@ image_hash() {
 docker() {
     case "$*" in
         run*'nvidia-smi'*) [[ $gpu == ok ]] ;;
+        run*'cat git_commit_history_branches.txt'*) cat payload/git_commit_history_branches.txt ;;
         run*) return 0 ;;
         "tag pace $image") current=pace; echo tag >> "$work/changes" ;;
         "image rm --no-prune $legacy") alias_id=; echo untag >> "$work/changes" ;;

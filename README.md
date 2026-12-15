@@ -4,6 +4,28 @@ Berlin에서 LiDAR로 주행하는 F1TENTH 제어기다. 현재 main은 GeoPilot
 
 최종 일반 주행은 30회 모두 첫 시도에 10랩을 마쳤다. 고난도까지 포함한 세 단계의 첫 시도 완주율은 **96.30%로 99%에 미달**했다. 미완주 6회는 모두 장애물 5개 조건에서 나왔고, 같은 시드로 한 번씩 다시 달렸을 때는 모두 완주했다.
 
+## WSL과 Ubuntu에서 관전하기
+
+Pace 이미지 `misys:final_demo`가 이미 있으면 재설치할 필요가 없다. WSLg 또는 Ubuntu 데스크톱에서 최신 저장소의 `pace` 폴더로 이동한다. 예시는 WSL에 저장소를 `~/autodrive/GeoPilot-Pace`로 복제한 경우다.
+
+```bash
+cd ~/autodrive/GeoPilot-Pace/pace
+bash run.sh 5 2026
+```
+
+첫 숫자는 장애물 수(1·3·5), 두 번째는 시드다. **강의 3D RViz와 원본 race_manager 기록 창이 각각 열린다.** 첫 채점 파일이 생기면 기록 창이 나타나며, 두 창은 따로 이동하거나 크기를 조절할 수 있다. RViz의 초기 카메라와 2D Pose Estimate는 그대로 유지한다.
+
+| 화면 | 호스트에서 실행할 명령 |
+|---|---|
+| 3D RViz와 기록 창 (기본) | `bash run.sh 5 2026` |
+| 2D RViz와 기록 창 | `bash run.sh 3 2026 --rviz` |
+| LiDAR 추정 장애물만 표시하고 기록 창 끄기 | `bash run.sh 5 2026 --lidar-only` |
+| 화면 없이 주행 | `bash run.sh 1 2026 --headless` |
+
+기존 `--rviz-3d`도 기본 관전 화면을 연다. 관전 시 RViz가 `/sim/obstacles/markers`를 받아 첫 배치부터 매 랩 실제로 생성된 장애물을 한꺼번에 표시한다. 실제 배치 수는 요청보다 적을 수 있다. 기록 창에는 강의 원본의 랩·세션·충돌 정보가 나온다. **관전 화면에는 시뮬레이터의 실제 배치(GT)가 포함된다.** 제어기는 계속 공식 `/scan`만 센서 입력으로 쓴다. 화면까지 GT를 제외하려면 `--lidar-only`를 사용한다.
+
+`run.sh`는 주행마다 임시 컨테이너를 만들고 종료 후 현재 폴더의 `results/`에 로그와 채점 JSON을 저장한다. 관전 모드에서는 원본 보고서 PNG도 남긴다. 실행기는 임시 폴더에 관전용 파일을 복사하므로 기존 제출 이미지와 `/home/misys/run_demo.sh`는 그대로 유지된다. Git으로 옮길 때는 `pace/`와 상위 저장소의 `docker/`, `scripts/`, `experiments/`가 함께 있어야 한다.
+
 ## 데모 영상과 실습실 PC 업데이트
 
 [최종 데모 영상 다운로드](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/final_demo.mp4) · [랩별 기록 CSV](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/video-sessions.csv)
@@ -24,7 +46,7 @@ bash run.sh 5 2026 --rviz-3d
 
 **업데이트 시 보존 범위** · 검증을 통과한 이미지에만 `misys:final_demo`를 붙이고 전환에 사용한 예전 Pace 태그를 해제한다. 백업 태그를 새로 만들지 않는다. 기존 백업, 다른 프로젝트의 이미지, 실행 중인 컨테이너, 주행 로그는 자동으로 삭제하지 않는다. 기존 컨테이너는 예전 이미지를 계속 사용하므로 주행을 마친 뒤 `bash shell.sh`로 새로 접속한다.
 
-같은 폴더에서 다음 주행은 `bash run.sh 5 2026 --rviz-3d`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 자료는 [강의노트 PDF](pace/presentation/final_presentation.pdf)와 [발표자 노트를 포함한 PPTX](pace/presentation/final_presentation.pptx)로 제공한다.
+같은 폴더에서 다음 주행은 `bash run.sh 5 2026`만 실행한다. 영상은 호스트의 `pace/payload/final_demo.mp4`와 컨테이너의 `/home/misys/final_demo.mp4`에 있다. 호스트에서 `pace` 폴더로 이동한 후 `xdg-open payload/final_demo.mp4`로 재생할 수 있다. 발표 자료는 [강의노트 PDF](pace/presentation/final_presentation.pdf)와 [발표자 노트를 포함한 PPTX](pace/presentation/final_presentation.pptx)로 제공한다.
 
 ### 공식 PC의 발표 자료 갱신
 
@@ -56,17 +78,7 @@ bash run.sh 5 2026 --rviz-3d
 
 `install.sh`가 Release에서 `image-parts/`로 10개 조각을 받고, 각 파일의 SHA-256을 대조한 뒤 순서대로 Docker에 전달한다. 별도 합본을 저장하지 않는다. 중간에 끊기면 같은 명령을 다시 실행한다. 제어기와 강의 설정, GPU를 확인한 뒤 `Ready misys:final_demo`가 나오면 준비가 끝난다. 네트워크는 다운로드 때만 필요하다.
 
-## 주행 명령
-
-설치한 저장소의 `pace/` 폴더에서 원하는 화면을 선택한다.
-
-| 화면 | 실행 예시 |
-|---|---|
-| 강의 기본 3D RViz | `bash run.sh 5 2026 --rviz-3d` |
-| 2D RViz | `bash run.sh 3 2026 --rviz` |
-| 화면 없이 주행 | `bash run.sh 1 2026` |
-
-첫 번째 숫자는 장애물 수(1, 3, 5), 두 번째는 시드다. 한 번에 하나의 명령만 실행한다. 실행기는 한 시뮬레이터에서 공식 채점기와 제어기를 함께 시작한다. ROS 환경을 직접 설정할 필요가 없다. 매 랩의 시간과 종료 후 최단 기록은 터미널에, 로그는 실행한 폴더의 `results/`에 남는다. 공식 스캔을 그대로 쓰며 자체 노이즈는 벤치마크 및 녹화에만 추가한다.
+한 번에 한 주행만 실행한다. 실행기는 한 시뮬레이터에서 공식 채점기와 제어기를 함께 시작한다. ROS 환경을 직접 설정할 필요가 없다. 매 랩의 시간과 종료 후 최단 기록은 터미널에, 로그는 실행한 폴더의 `results/`에 남는다. 공식 스캔을 그대로 쓰며 자체 노이즈는 벤치마크 및 녹화에만 추가한다.
 
 ## GPU와 X11을 연결해 컨테이너 안에서 실행하기
 
@@ -77,18 +89,17 @@ cd ~/GeoPilot/pace
 bash shell.sh
 ```
 
-기본 이미지와 제출 이미지 모두 `misys:final_demo`다. 새 셸 안에서는 아래 명령을 순서대로 실행한다. 두 번째 숫자 2026은 예시 시드다.
+기본 이미지와 제출 이미지 모두 `misys:final_demo`다. 새 셸에서 작업 폴더를 변경하지 않고 아래 명령을 순서대로 실행한다. 두 번째 숫자 2026은 예시 시드다.
 
 ```bash
-cd /home/misys
-cat README.md
+cat /home/misys/README.md
 nvidia-smi -L
 echo "$DISPLAY"
 bash run_demo.sh --check
 bash run_demo.sh 5 2026 --rviz-3d
 ```
 
-`run_demo.sh`가 ROS 2와 레이스 스택 환경을 설정하고 시뮬레이터, 공식 채점기와 제어기를 시작한다. `--rviz`는 2D, 옵션을 생략하면 화면 없이 주행한다. 종료 후 `exit`를 입력하면 호스트의 `results/shell-*`에 로그를 저장한다. 이미지 외에 파일이 없는 환경을 위한 수동 Docker 명령은 [컨테이너 내부 안내서](https://github.com/pineapple3544/RouterTLN/blob/main/pace/payload/README.md)에 있다.
+`run_demo.sh`가 ROS 2와 레이스 스택 환경을 설정하고 시뮬레이터, 공식 채점기와 제어기를 시작한다. 옵션을 생략하면 3D 관전 화면이 열린다. 이미지에 원래 설치된 LiDAR 전용 실행 방식은 `bash /home/misys/run_demo.sh 5 2026 --rviz-3d`로 사용할 수 있다. 종료 후 `exit`를 입력하면 호스트의 `results/shell-*`에 로그를 저장한다. 이미지 외에 파일이 없는 환경을 위한 수동 Docker 명령은 [컨테이너 내부 안내서](https://github.com/pineapple3544/RouterTLN/blob/main/pace/payload/README.md)에 있다.
 
 ### 연속 10랩 종료 조건 적용
 
@@ -111,7 +122,7 @@ bash install.sh --offline
 bash install.sh --download-only
 ```
 
-`image-parts/`를 포함한 **pace 폴더 전체**를 평가 PC의 `~/GeoPilot/pace`로 복사한다. 파일을 직접 받았다면 Release의 `geopilot-pace-834ec60bd.tar.part01`부터 `part10`까지 모두 `pace/image-parts/`에 넣는다. 아래 명령은 네트워크에 접속하지 않는다.
+`image-parts/`를 포함한 **저장소 전체**를 사용할 PC의 `~/GeoPilot`로 복사한다. 파일을 직접 받았다면 Release의 `geopilot-pace-834ec60bd.tar.part01`부터 `part10`까지 모두 `pace/image-parts/`에 넣는다. 아래 명령은 네트워크에 접속하지 않는다.
 
 ```bash
 cd ~/GeoPilot/pace
@@ -157,6 +168,6 @@ bash run.sh 5 2026 --rviz-3d
 
 일반 5개 조건에서 두 버전이 같은 장애물을 지나간 [296건의 기록](experiments/berlin-official/pace/paired-exit-speeds.csv)을 비교했다. 장애물이 차량 옆에서 진행축 기준 0.75m 뒤로 이동할 때까지 평균 속도 증가량은 0.155m/s에서 0.422m/s로 커졌다.
 
-정적 Berlin 지도와 LiDAR로 차량 위치와 장애물 크기를 추정한다. 시뮬레이터 GT, TF, TLN을 주행 제어에 쓰지 않는다. 장애물 수와 시드에 따라 설정을 바꾸지 않았다. 검증에 사용한 제어기 커밋은 [`834ec60bd`](https://github.com/pineapple3544/RouterTLN/commit/834ec60bd4c068c9d05610473e848d55ec7b547e)이다. 이후 배포용 커밋은 설치 도구와 결과 문서만 추가한다.
+정적 Berlin 지도와 LiDAR로 차량 위치와 장애물 크기를 추정한다. 시뮬레이터 GT, TF, TLN을 주행 제어에 쓰지 않는다. 장애물 수와 시드에 따라 설정을 바꾸지 않았다. 검증에 사용한 제어기 커밋은 [`834ec60bd`](https://github.com/pineapple3544/RouterTLN/commit/834ec60bd4c068c9d05610473e848d55ec7b547e)이다. 이후 관전 화면 변경도 해당 제어기 바이너리를 그대로 사용한다.
 
 [기존 제출본의 구성과 기여 기록](https://github.com/pineapple3544/RouterTLN/blob/9e2c7e2a7df3c416ccc8b791993a9976f1807a8a/README.md) · 담당 KN_Yeon
