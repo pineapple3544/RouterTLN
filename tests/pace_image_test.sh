@@ -64,3 +64,26 @@ alias_id=pace
 if select_pace 2>/dev/null; then exit 1; fi
 [[ $(cat "$work/changes") == $'tag\nuntag' ]]
 echo 'Pace migration, repeat install and failed checks passed.'
+
+# The pre-viewer session image has the same controller but needs a new source bundle.
+(
+    current=pace
+    alias_id=
+    base=$image
+    image_hash() {
+        case "$2" in
+            /build/el_controller) echo "$controller" ;;
+            /home/misys/.routertln-package) echo pre_viewer ;;
+            *) return 1 ;;
+        esac
+    }
+    matches_package() { [[ ${2:-} == 17db270e72d63d4aa73905f700fd1626897e98af ]]; }
+    build_delta() { selected=$1; }
+    prepare_pace
+    [[ $selected == session ]]
+    matches_package() { return 1; }
+    if prepare_pace 2>/dev/null; then exit 1; fi
+)
+expected=$(python3 -c 'import json; print(json.load(open("payload/package.json"))["commit"])')
+[[ $(git bundle list-heads payload/session.bundle HEAD) == "$expected HEAD" ]]
+echo 'Previous session upgrade, unknown image rejection and offline revision checks passed.'

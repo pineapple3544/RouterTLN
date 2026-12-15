@@ -49,8 +49,18 @@ if sys.argv[1:] == ['--presentation']:
     manifest.write_text(json.dumps(package, indent=2) + chr(10))
     updates['package.json'] = manifest
 if sys.argv[1:] == ['--session']:
-    updates = {'source.bundle': Path('/tmp/session-source.bundle'),
-               'package.json': home / '.routertln-package'}
+    manifest = home / '.routertln-package'
+    package = json.loads(Path('/tmp/session-package.json').read_text())
+    installed = json.loads(manifest.read_text())
+    for name in ('final_presentation.pdf', 'final_presentation.pptx'):
+        if name in installed.get('media', {}):
+            with (home / name).open('rb') as stream:
+                actual = digest(stream).decode()
+            if actual != installed['media'][name]:
+                raise ValueError(f'Media mismatch: {name}')
+            package['media'][name] = actual
+    manifest.write_text(json.dumps(package, indent=2) + chr(10))
+    updates = {'source.bundle': Path('/tmp/session-source.bundle'), 'package.json': manifest}
 
 with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
     header = b''
@@ -88,7 +98,10 @@ with installer.open('rb') as src, tempfile.TemporaryFile() as archive:
                 out.addfile(entry, io.BytesIO(readme))
                 seen += 1
             elif entry.name == 'final_demo.mp4' and sys.argv[1:] == ['--session']:
-                raise ValueError('Unexpected video in the old installer')
+                # A session-to-session upgrade already has the demo. Add it once below.
+                if digest(inp.extractfile(entry)).decode() != package['media']['final_demo.mp4']:
+                    raise ValueError('Unexpected video in the old installer')
+                continue
             elif entry.name in updates:
                 source = updates.pop(entry.name)
                 entry.size = source.stat().st_size

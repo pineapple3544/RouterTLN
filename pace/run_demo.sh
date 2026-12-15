@@ -33,10 +33,6 @@ command -v docker >/dev/null || fail "Run this launcher on the Ubuntu host, outs
 [[ $DISPLAY =~ ^(unix)?:([0-9]+)(\.[0-9]+)?$ ]] || fail "A local X11 or XWayland display is required."
 socket=/tmp/.X11-unix/X${BASH_REMATCH[2]}
 [[ -S $socket ]] || fail "Missing $socket for $DISPLAY"
-files=(docker/final-demo/{demo,manager_view}.py scripts/official_berlin_trial.py experiments/berlin-official/final_panel.py)
-for file in "${files[@]}"; do
-    [[ -f "$here/../$file" ]] || fail "Missing $file. Use the complete checkout or the viewer ZIP."
-done
 umask 077
 cookie=$(mktemp)
 viewer=
@@ -106,15 +102,29 @@ if not d:
 x.XCloseDisplay(c.c_void_p(d))
 '
 echo "X11 ready ($DISPLAY) · $name"
-# The original installation, simulator, scorer and controller are never replaced.
-tar -C "$here/.." -cf - "${files[@]}" pace/viewer.sh | docker exec -i "${opts[@]}" "$id" tar --no-same-owner -xf -
-docker exec "${opts[@]}" "$id" bash -ec '
-    cp /workspace/docker/final-demo/{demo_evidence.py,berlin.rviz,manual_reset.py} docker/final-demo/
-    ln -s /workspace/experiments/berlin-official/pristine_panel.py experiments/berlin-official/
-    ln -s pace/viewer.sh run_demo.sh
-'
+# Prefer the image entrypoint. Older images may still need the host viewer.
+if docker exec "$id" bash -ec '
+    test -f /workspace/docker/final-demo/manager_view.py
+    grep -q -- "--check-view" /workspace/docker/final-demo/demo.py
+    test "$(realpath /home/misys/run_demo.sh)" = /home/misys/RouterTLN/docker/final-demo/run_demo.sh
+'; then
+    opts[1]=/home/misys
+    echo "Using the built-in GeoPilot viewer"
+else
+    files=(docker/final-demo/{demo,manager_view}.py scripts/official_berlin_trial.py experiments/berlin-official/final_panel.py)
+    for file in "${files[@]}"; do
+        [[ -f "$here/../$file" ]] || fail "Missing $file. Use the complete checkout or the viewer ZIP."
+    done
+    # The original installation, simulator, scorer and controller are never replaced.
+    tar -C "$here/.." -cf - "${files[@]}" pace/viewer.sh | docker exec -i "${opts[@]}" "$id" tar --no-same-owner -xf -
+    docker exec "${opts[@]}" "$id" bash -ec '
+        cp /workspace/docker/final-demo/{demo_evidence.py,berlin.rviz,manual_reset.py} docker/final-demo/
+        ln -s /workspace/experiments/berlin-official/pristine_panel.py experiments/berlin-official/
+        ln -s pace/viewer.sh run_demo.sh
+    '
+fi
 if $interactive; then
-    echo "Viewer shell: bash run_demo.sh 5 2026 · original submission: /home/misys · exit to finish."
+    echo "Viewer shell · bash run_demo.sh 5 2026 · exit to finish."
     docker exec -it "${opts[@]}" "$id" bash --noprofile --norc
 else
     tty=()

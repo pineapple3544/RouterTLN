@@ -45,6 +45,9 @@ prepare_pace() {
             return 0
         fi
         target=guide
+    elif matches_package "$candidate" 17db270e72d63d4aa73905f700fd1626897e98af; then
+        # Previous session runner, with either the public or the private slides.
+        target=session
     elif [[ $manifest == 9d9c85047f5ffd56f1088c6ebb083807af61b7996095e47b0b0b1a7330e690ce ||
             $manifest == 34b35fc217cc75c5f1819d8a581816574a652e236bf92f7cb5faf956597d8ff8 ]]; then
         target=session
@@ -97,6 +100,14 @@ publish_image() {
         matches_package "$candidate"
         candidate=$(with_presentation)
         check_presentation
+        docker run --rm --network none --pull=never --entrypoint bash "$candidate" -euc '
+            cd /home/misys
+            test -r RouterTLN/docker/final-demo/manager_view.py
+            test "$(realpath run_demo.sh)" = /home/misys/RouterTLN/docker/final-demo/run_demo.sh
+            bash run_demo.sh --help | grep -q -- "--lidar-only"
+            grep -q -- "--check-view" RouterTLN/docker/final-demo/demo.py
+        '
+        echo "Verified built-in race_manager viewer and LiDAR-only mode"
     fi
     if [[ $1 != guide ]]; then
         candidate=$(with_branch_history)

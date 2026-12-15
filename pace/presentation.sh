@@ -5,8 +5,11 @@ import json, sys
 actual = json.load(open("/home/misys/.routertln-package"))
 for ext in ("pdf", "pptx"):
     actual["media"].pop("final_presentation." + ext, None)
-sys.exit(actual != json.load(sys.stdin))
-' <payload/package.json
+expected = json.load(sys.stdin)
+if sys.argv[1]:
+    expected["commit"] = sys.argv[1]
+sys.exit(actual != expected)
+' "${2:-}" <payload/package.json
 }
 
 with_presentation() (
