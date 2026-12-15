@@ -215,6 +215,10 @@ def parse_args(argv=None):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--check-view']:
+        from manager_view import check_view
+        check_view()
+        raise SystemExit(0)
     args = parse_args()
     try:
         run(args.count, args.seed, args.rviz, args.rviz_3d, args.manager)

@@ -45,3 +45,24 @@ def save_final_report(result):
                        env=dict(os.environ, MPLBACKEND='Agg'), stdout=stream,
                        stderr=subprocess.STDOUT, check=True, timeout=25)
     print(f'Race Manager · {result.with_suffix(".png")}', flush=True)
+
+# check_view 함수는 KN_Yeon 담당
+def check_view():
+    """Verify native GUI dependencies without starting a race or a ROS node."""
+    import ctypes
+    from tempfile import TemporaryDirectory
+    from ament_index_python.packages import get_package_prefix
+    from matplotlib.backends import backend_qt5agg  # noqa: F401
+
+    prefix = Path(get_package_prefix('race_manager'))
+    if not os.access(prefix/'lib/race_manager/report', os.X_OK):
+        raise SystemExit('Missing native race_manager report executable.')
+    with TemporaryDirectory() as tmp:
+        write_view(Path('/opt/routertln/course/berlin.rviz'), Path(tmp)/'manager.rviz')
+    x11 = ctypes.CDLL('libX11.so.6')
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    display = x11.XOpenDisplay(None)
+    if not display:
+        raise SystemExit('Cannot open X11. Pass DISPLAY, the X11 socket and current Xauthority to the container.')
+    x11.XCloseDisplay(ctypes.c_void_p(display))
+    print('GeoPilot viewer OK · X11 connected · 3D RViz + race_manager report · no simulation started')
