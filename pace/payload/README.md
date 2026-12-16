@@ -57,7 +57,9 @@ bash run_demo.sh 3 2026 --rviz
 bash run_demo.sh 1 2026 --headless
 ```
 
-랩마다 시간과 충돌 수가 표시됩니다. 최대 180초 또는 한 세션 10랩에서 종료합니다. 채점기는 연속 무충돌 랩 수가 가장 많은 세션에서 최단 기록을 고르고, 랩 수가 같으면 최단 랩이 빠른 세션을 선택합니다. `obsN_highest_lap_count`와 `obsN_best_lap_time`이 최종 출력입니다. `/home/misys/results/`의 각 실행 폴더에 `race_result*.json`, `race-manager.log`, `drive/control.csv`가 저장됩니다.
+랩마다 시간과 충돌 수가 표시됩니다. 한 세션에서 연속 10랩을 마치거나 첫 결승선 통과 후 180초가 되면 주행과 채점이 멈춥니다. 터미널에 강의 원본 채점기의 랩별 기록, 충돌 수, 세션 표와 JSON 경로가 표시됩니다. **결과 확인 후 실행한 터미널에서 Ctrl+C를 눌러 RViz와 기록 창을 닫으세요.** 기본 관전 모드에서는 PNG도 저장합니다. `--headless`는 자동 종료됩니다.
+
+10랩을 마친 경우에도 원본 표의 `finished`가 `- (stopped by hand)`일 수 있습니다. 세션 표의 `ended by`에서 `10 laps`를, 실행기에서 `Result · ten_laps`를 확인하세요. 원본 표의 별표는 전체 유효 랩 중 최단 기록입니다. 채점기는 연속 무충돌 랩 수가 가장 많은 세션에서 최단 기록을 고르고, 랩 수가 같으면 최단 랩이 빠른 세션을 선택합니다. `obsN_highest_lap_count`와 `obsN_best_lap_time`이 최종 출력입니다. `/home/misys/results/`의 각 실행 폴더에 `race_result*.json`, `race-manager.log`, `drive/control.csv`가 저장됩니다.
 
 ### 2. Ubuntu 호스트에서 GPU와 X11을 연결해 셸 열기
 
@@ -134,7 +136,7 @@ docker cp "$demo:/home/misys/results" ./reinstalled-results
 docker stop "$demo"
 ```
 
-이미 컨테이너 셸에 접속했다면 `/home/misys/run_demo.sh 5 2026`처럼 실행한다. X11 소켓과 DISPLAY가 전달된 컨테이너에서는 뒤에 `--rviz` 또는 `--rviz-3d`를 붙인다. 주행별로 `race_result*.json`, `race-manager.log`, `drive/control.csv`, `drive/gpu.csv`, `drive/observations.json`을 확인할 수 있다. 공식 채점기가 한 세션에서 연속 10랩을 인정하거나 첫 결승선 통과 후 180초가 지나면 주행과 RViz가 함께 종료된다. 충돌 전후의 랩 수를 더하지 않으며, 재출발해도 제한 시간은 초기화되지 않는다. 자동 후진과 자동 재배치는 사용하지 않는다.
+이미 컨테이너 셸에 접속했다면 `/home/misys/run_demo.sh 5 2026`처럼 실행한다. X11 소켓과 DISPLAY가 전달된 컨테이너에서는 뒤에 `--rviz` 또는 `--rviz-3d`를 붙인다. 주행별로 `race_result*.json`, `race-manager.log`, `drive/control.csv`, `drive/gpu.csv`, `drive/observations.json`을 확인할 수 있다. 공식 채점기가 한 세션에서 연속 10랩을 인정하거나 첫 결승선 통과 후 180초가 지나면 주행과 채점이 멈추고 화면은 Ctrl+C를 누를 때까지 유지된다. 충돌 전후의 랩 수를 더하지 않으며, 재출발해도 제한 시간은 초기화되지 않는다. 자동 후진과 자동 재배치는 사용하지 않는다.
 
 ### 제출 전 확인
 
@@ -211,7 +213,7 @@ GeoPilot Pace 데모 영상의 채점 기록입니다. 각 조건의 한 세션�
 | obs5_best_lap_time | 9.159 s | 838512855 |
 | obs5_highest_lap_count | 10 | 838512855 |
 
-관전 기능과 세션 종료 조건을 반영한 이미지 소스 커밋 `ea597c1dd95503a5fc5eb9d9fe3f3a6d9c4c9ea0`
+관전 기능과 세션 종료 조건을 반영한 이미지 소스 커밋 `136413b1ac4b66ecb2474db6142ea83c77af5b2d`
 
 제어기 소스 커밋 `834ec60bd4c068c9d05610473e848d55ec7b547e`
 

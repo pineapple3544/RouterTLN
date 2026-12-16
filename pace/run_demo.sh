@@ -48,6 +48,7 @@ cleanup() {
         if docker exec "$id" tar -C /home/misys/results -cf - . | tar --no-same-owner -C "$out" -xf -; then
             docker stop -t 5 "$id" >/dev/null && docker rm "$id" >/dev/null
             echo "Logs: $out"
+            find "$out" -type f \( -name 'race_result*.json' -o -name 'race_result*.png' \) -print
         else
             docker stop -t 5 "$id" >/dev/null || true
             echo "Log copy failed. Retained container $id" >&2
@@ -105,7 +106,7 @@ echo "X11 ready ($DISPLAY) · $name"
 # Prefer the image entrypoint. Older images may still need the host viewer.
 if docker exec "$id" bash -ec '
     test -f /workspace/docker/final-demo/manager_view.py
-    grep -q -- "--check-view" /workspace/docker/final-demo/demo.py
+    grep -q "def print_scorer_summary(" /workspace/docker/final-demo/demo.py
     test "$(realpath /home/misys/run_demo.sh)" = /home/misys/RouterTLN/docker/final-demo/run_demo.sh
 '; then
     opts[1]=/home/misys

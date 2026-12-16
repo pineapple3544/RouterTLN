@@ -30,6 +30,7 @@ finish() {
         exit 1
     fi
     echo "Logs: $out"
+    find "$out" -type f \( -name 'race_result*.json' -o -name 'race_result*.png' \) -print
     exit "$code"
 }
 trap finish EXIT

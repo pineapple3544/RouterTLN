@@ -31,9 +31,11 @@ bash run_demo.sh 5 2026
 
 두 실행 방식 중 하나를 선택한다. 실행기와 관전 기능은 이미지의 `/home/misys/run_demo.sh`에 내장된다. 화면 인증은 호스트 로그인마다 달라지므로 이미지에 저장하지 않는다. 직접 컨테이너를 만들 때도 GPU, DISPLAY, X11 소켓과 현재 인증을 전달해야 한다. 자세한 명령은 [컨테이너 내부 안내서](https://github.com/pineapple3544/RouterTLN/blob/main/pace/payload/README.md)에 있다.
 
+한 세션에서 연속 10랩을 마치거나 첫 결승선 통과 후 180초가 되면 주행과 채점이 멈춘다. 터미널에서 강의 원본의 랩별 시간·충돌 수·세션 표와 JSON 경로를 확인한 뒤 **같은 터미널에서 Ctrl+C**를 눌러 RViz와 기록 창을 닫는다. 호스트에서 `bash run.sh`로 실행했다면 창을 닫은 후 PC에 복사된 파일 경로도 표시된다. `--headless`는 자동 종료된다.
+
 - 기본 관전 모드는 실제 배치(GT)를 RViz에 표시한다. 화면에서도 GT를 제외하려면 `bash run_demo.sh 5 2026 --lidar-only`를 사용한다.
 - 예전 컨테이너 하나만 갱신하려는 경우에만 저장소 루트에서 `bash pace/update_session.sh --container final_demo`를 사용한다. 이 명령은 이미지를 교체하지 않는다.
-- Git 없이 설치한 PC에서는 [기존 업데이트 압축파일](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-demo.tar.gz) 전체를 기존 설치 폴더에 풀고 `bash pace/install.sh --offline`을 실행한다.
+- Git 없이 설치한 PC에서는 [터미널·관전 패치](https://github.com/pineapple3544/RouterTLN/releases/download/geopilot-pace-834ec60bd/pace-session-terminal-136413b.tar.gz) 전체를 기존 설치 폴더에 풀고 `bash pace/install.sh --offline`을 실행한다.
 
 ## WSL과 Ubuntu에서 관전하기
 
@@ -143,7 +145,7 @@ bash run_demo.sh 5 2026 --rviz-3d
 
 이 버전의 `pace` 폴더 전체를 사용한다. `payload/session.bundle`에 실행기 변경분이 들어 있어 설치된 Pace 이미지를 다시 다운로드할 필요가 없다. Docker BuildKit이 네트워크 없이 실행기와 내장 `install_final_demo.sh`를 함께 갱신한다.
 
-강의 원본 `race_manager`가 장애물을 배치하고 세션별 무충돌 랩을 집계한다. 실행기는 원본 채점 로그의 `sessions[].lap_count`를 읽어 한 세션에서 10랩을 달성하거나 첫 결승선 통과 후 180초가 지나면 RViz와 주행 프로세스를 종료한다. 충돌 전후의 랩은 합산하지 않는다. 예를 들어 첫 세션 1랩 후 충돌하고 재배치 직후 부분 랩을 한 번 기록했다면 누적 12번째 통과가 두 번째 세션의 10랩이다. 재배치로 평가 시간이 늘어나지 않는다.
+강의 원본 `race_manager`가 장애물을 배치하고 세션별 무충돌 랩을 집계한다. 실행기는 원본 채점 로그의 `sessions[].lap_count`를 읽어 한 세션에서 10랩을 달성하거나 첫 결승선 통과 후 180초가 지나면 주행과 채점을 끝내고 Ctrl+C를 누를 때까지 화면을 유지한다. 충돌 전후의 랩은 합산하지 않는다. 예를 들어 첫 세션 1랩 후 충돌하고 재배치 직후 부분 랩을 한 번 기록했다면 누적 12번째 통과가 두 번째 세션의 10랩이다. 재배치로 평가 시간이 늘어나지 않는다.
 
 ```bash
 cd ~/GeoPilot-Pace/pace

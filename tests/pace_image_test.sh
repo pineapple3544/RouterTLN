@@ -77,10 +77,13 @@ echo 'Pace migration, repeat install and failed checks passed.'
             *) return 1 ;;
         esac
     }
-    matches_package() { [[ ${2:-} == 17db270e72d63d4aa73905f700fd1626897e98af ]]; }
+    matches_package() { [[ ${2:-} == "$known" ]]; }
     build_delta() { selected=$1; }
-    prepare_pace
-    [[ $selected == session ]]
+    for known in ea597c1dd95503a5fc5eb9d9fe3f3a6d9c4c9ea0 17db270e72d63d4aa73905f700fd1626897e98af; do
+        selected=
+        prepare_pace
+        [[ $selected == session ]]
+    done
     matches_package() { return 1; }
     if prepare_pace 2>/dev/null; then exit 1; fi
 )
