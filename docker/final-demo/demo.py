@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -64,6 +65,48 @@ def print_final_score(count, race):
     print(f'Best lap · {summary}', flush=True)
 
 
+# print_scorer_summary 함수는 KN_Yeon 담당
+def print_scorer_summary(log):
+    """Relay only the original scorer's final table, never spawner diagnostics."""
+    # The launch process adds a variable prefix, e.g. [scorer-2]. Its output
+    # may be interleaved with exits from other ROS nodes in the same log.
+    lines = []
+    prefix = None
+    with log.open(errors='replace') as stream:
+        for raw in stream:
+            line = re.sub(r'\x1b\[[0-9;]*m', '', raw.rstrip('\r\n'))
+            match = re.match(r'^(\[scorer(?:-\d+)?\]\s?)?(--- seed .+ laps ---)$', line)
+            if match:
+                prefix = (match[1] or '').strip()
+                lines = [line]
+            elif prefix is not None and line.startswith(prefix):
+                lines.append(line)
+                if line[len(prefix):].lstrip().startswith('report:'):
+                    print('\n' + '\n'.join(lines) + '\n', flush=True)
+                    return
+    print(f'Scorer table unavailable. See {log}', flush=True)
+
+
+# stop_processes 함수는 KN_Yeon 담당
+def stop_processes(processes):
+    # Give ROS time to flush its final JSON and terminal report on SIGINT.
+    for sig, seconds in [(signal.SIGINT, 10), (signal.SIGTERM, 3), (signal.SIGKILL, 2)]:
+        end = time.monotonic()+seconds
+        for _, proc in processes:
+            if proc.poll() is None:
+                try:
+                    os.killpg(proc.pid, sig)
+                except ProcessLookupError:
+                    pass
+        for _, proc in processes:
+            try:
+                proc.wait(timeout=max(.01, end-time.monotonic()))
+            except subprocess.TimeoutExpired:
+                pass
+        if all(proc.poll() is not None for _, proc in processes):
+            break
+
+
 # run 함수는 KN_Yeon 담당 (Git 이력 기준)
 def run(count, seed, rviz, course=False, manager=False):
     rviz = rviz or course
@@ -86,6 +129,8 @@ def run(count, seed, rviz, course=False, manager=False):
     print('LiDAR · ' + ('benchmark /evaluation/scan_noise' if benchmark else 'official /scan'), flush=True)
     processes = []
     report = None
+    printed = 0
+    stop_requested = False
 
     # launch 함수는 KN_Yeon 담당 (Git 이력 기준)
     def launch(name, *cmd):
@@ -96,8 +141,11 @@ def run(count, seed, rviz, course=False, manager=False):
 
     # interrupt 함수는 KN_Yeon 담당 (Git 이력 기준)
     def interrupt(*_):
-        raise KeyboardInterrupt
+        # Leave cleanup, the final log read and PNG export interrupt-safe.
+        nonlocal stop_requested
+        stop_requested = True
 
+    signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)
     try:
         # The live report is started separately below with this run's exact JSON file.
@@ -129,8 +177,7 @@ def run(count, seed, rviz, course=False, manager=False):
                        '--verify-track-join', '--transition-smoothing', 'both', '--same-side-pairs',
                        'on', '--adaptive-compute', 'on', '--max-speed', str(panel.SPEED),
                        '--final-session', *(['--lidar-noise'] if benchmark else []))
-        printed = 0
-        while trial.poll() is None:
+        while not stop_requested and trial.poll() is None:
             for name, proc in processes:
                 if proc is trial:
                     continue
@@ -149,45 +196,49 @@ def run(count, seed, rviz, course=False, manager=False):
                 else:
                     printed = print_new_laps(race, printed)
             time.sleep(.4)
-        if trial.returncode:
+        interrupted = stop_requested and trial.poll() is None
+        if not interrupted and trial.returncode:
             raise RuntimeError(f'Trial failed. See {out}/trial.log and {out}/drive/controller.log')
+
+        # Freeze the simulation and scoring before displaying the final result.
+        # Only RViz and the official --watch report stay open. The report reads
+        # the scorer's final file, with no further callbacks from the car.
+        stop_processes([(name, p) for name, p in processes if name not in ('rviz', 'report')])
+        path = next(out.glob('race_result*.json'), None)
+        if path is None:
+            if interrupted:
+                print(f'Stopped before the scorer created a result. Logs: {out}', flush=True)
+                raise SystemExit(130)
+            raise RuntimeError(f'Missing race result. See {out}/race-manager.log')
+        race = json.loads(path.read_text())
+        if race['seed'] != seed:
+            raise RuntimeError('Unexpected seed')
+        print_new_laps(race, printed)
+        reason = 'interrupted'
+        if not interrupted:
+            if course and 'Berlin course model loaded:' not in (out/'rviz.log').read_text(errors='replace'):
+                raise RuntimeError(f'Course vehicle failed to load. See {out}/rviz.log')
+            observed = json.loads((out/'drive/observations.json').read_text())
+            if observed['lidar_noise'] != benchmark or (observed['noisy_scan_frames'] > 0) != benchmark:
+                raise RuntimeError('LiDAR path does not match the requested run mode')
+            reason = observed['reason']
+            if reason == 'ten_laps' or len(observed['ros_graph']) == 3:
+                panel.validate_lidar_graph(observed, require_display=rviz, noisy=benchmark,
+                                           manager_markers=manager)
+        print_scorer_summary(out/'race-manager.log')
+        print(f"Result · {reason} · collisions {race['collisions']['total']} · {path}")
+        print_final_score(count, race)
+        if rviz and not benchmark and reason in ('ten_laps', 'duration') and not stop_requested:
+            print('Driving and scoring stopped. Press Ctrl+C to close the windows.', flush=True)
+            while not stop_requested:
+                time.sleep(.2)
     finally:
-        # The official ROS scorer flushes the final session on SIGINT.
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        for sig, seconds in [(signal.SIGINT, 10), (signal.SIGTERM, 3), (signal.SIGKILL, 2)]:
-            end = time.monotonic()+seconds
-            for _, p in processes:
-                if p.poll() is None:
-                    try:
-                        os.killpg(p.pid, sig)
-                    except ProcessLookupError:
-                        pass
-            for _, p in processes:
-                try:
-                    p.wait(timeout=max(.01, end-time.monotonic()))
-                except subprocess.TimeoutExpired:
-                    pass
-            if all(p.poll() is not None for _, p in processes):
-                break
-    path, = out.glob('race_result*.json')
-    race = json.loads(path.read_text())
-    # The trial can exit before the next poll sees the last crossing.
-    print_new_laps(race, printed)
-    if course and 'Berlin course model loaded:' not in (out/'rviz.log').read_text(errors='replace'):
-        raise RuntimeError(f'Course vehicle failed to load. See {out}/rviz.log')
-    observed = json.loads((out/'drive/observations.json').read_text())
-    if race['seed'] != seed:
-        raise RuntimeError('Unexpected seed')
-    if observed['lidar_noise'] != benchmark or (observed['noisy_scan_frames'] > 0) != benchmark:
-        raise RuntimeError('LiDAR path does not match the requested run mode')
-    if observed['reason'] == 'ten_laps' or len(observed['ros_graph']) == 3:
-        panel.validate_lidar_graph(observed, require_display=rviz, noisy=benchmark,
-                                   manager_markers=manager)
-    print(f"Result · {observed['reason']} · collisions {race['collisions']['total']} · {path}")
-    print_final_score(count, race)
+        stop_processes(processes)
+    # The live report also writes the PNG. Render again only after it has closed.
     if manager:
         save_final_report(path)
+    if interrupted:
+        raise SystemExit(130)
 
 
 # parse_args 함수는 KN_Yeon 담당 (Git 이력 기준)

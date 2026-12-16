@@ -1,9 +1,11 @@
 """Console output must follow the official scorer's per-lap records."""
 import contextlib
 import io
+import json
+import tempfile
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'docker/final-demo'))
@@ -70,3 +72,85 @@ class DemoLapOutputTest(unittest.TestCase):
             demo.print_final_score(1, dict(laps=[], sessions=[]))
         self.assertEqual(output.getvalue().splitlines(), [
             'obs1_highest_lap_count=0  obs1_best_lap_time=N/A', 'Best lap · N/A'])
+
+
+class DemoFinishTest(unittest.TestCase):
+    # test_only_original_summary_is_echoed 함수는 KN_Yeon 담당
+    def test_only_original_summary_is_echoed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp)/'race-manager.log'
+            table = ['[scorer-12] --- seed 2026  ·  berlin  ·  2 laps ---',
+                     '[scorer-12]   best lap    9.17 s',
+                     '[scorer-12]   collisions  1   (obstacle 1, wall 0)',
+                     '[scorer-12]     1 *    9.17 s      0          0      0',
+                     '[scorer-12]     2      0.37 s      0          0      0   partial',
+                     '[scorer-12]     -      (lap not finished)    1          1      0',
+                     '[scorer-12]   session   laps      best   ended by',
+                     '[scorer-12]   log:    /tmp/test.json',
+                     '[scorer-12]   report: ros2 run race_manager report /tmp/test.json']
+            log.write_text('[scorer-12] [INFO] warm-up\n\x1b[0m' + table[0] +
+                           '\x1b[0m\n[obstacle_spawner-1] ignore\n' +
+                           '\n'.join(table[1:]) + '\n[scorer-12] shutdown\n')
+            with contextlib.redirect_stdout(io.StringIO()) as capture:
+                demo.print_scorer_summary(log)
+            self.assertEqual(capture.getvalue().strip().splitlines(), table)
+            log.write_text(table[0] + '\n')
+            with contextlib.redirect_stdout(io.StringIO()) as capture:
+                demo.print_scorer_summary(log)
+            self.assertIn(str(log), capture.getvalue())
+            self.assertNotIn('--- seed', capture.getvalue())
+
+    # test_stop_then_wait_for_interrupt 함수는 KN_Yeon 담당
+    def test_stop_then_wait_for_interrupt(self):
+        for reason, display in [('duration', True), ('ten_laps', True),
+                                ('ten_laps', False), ('duration', False)]:
+            with self.subTest(reason=reason, display=display), tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp)
+                (home/'results').mkdir()
+                signals, phases = {}, []
+                output = io.StringIO()
+
+                def spawn(cmd, stdout, **kw):
+                    folder = Path(stdout.name).parent
+                    process = Mock(returncode=None)
+                    process.poll.return_value = None
+                    if Path(stdout.name).stem == 'trial':
+                        process.returncode = 0
+                        process.poll.side_effect = [None, 0]
+                        (folder/'race_result_1.json').write_text(json.dumps(dict(
+                            seed=11, laps=[], sessions=[], collisions=dict(total=0))))
+                        (folder/'drive').mkdir()
+                        (folder/'drive/observations.json').write_text(json.dumps(dict(
+                            lidar_noise=False, noisy_scan_frames=0, reason=reason, ros_graph=[])))
+                    return process
+
+                def tick(delay):
+                    if delay == .2:
+                        self.assertTrue(display)
+                        self.assertEqual(len(phases), 1)
+                        self.assertIn('race-manager', phases[0])
+                        self.assertIn('bridge', phases[0])
+                        self.assertNotIn('rviz', phases[0])
+                        self.assertNotIn('report', phases[0])
+                        self.assertIn('Press Ctrl+C', output.getvalue())
+                        signals[demo.signal.SIGINT]()
+
+                with contextlib.ExitStack() as stack:
+                    for ctx in [
+                        patch.object(demo, 'HOME', home),
+                        patch.dict(demo.os.environ, {'DISPLAY': ':0', 'ROUTERTLN_PANEL': '0'}),
+                        patch.object(demo, 'rviz_command', return_value=['rviz2']),
+                        patch.object(demo.subprocess, 'run'),
+                        patch.object(demo.subprocess, 'Popen', side_effect=spawn),
+                        patch.object(demo.panel, 'validate_lidar_graph'),
+                        patch.object(demo.signal, 'signal', side_effect=signals.__setitem__),
+                        patch.object(demo, 'stop_processes', side_effect=lambda ps: phases.append(dict(ps))),
+                        patch.object(demo.time, 'sleep', side_effect=tick),
+                        contextlib.redirect_stdout(output),
+                    ]:
+                        stack.enter_context(ctx)
+                    demo.run(1, 11, display, manager=display)
+                self.assertEqual('Press Ctrl+C' in output.getvalue(), display)
+                self.assertEqual('rviz' in phases[-1], display)
+                self.assertEqual('report' in phases[-1], display)
+                self.assertIn('Result · '+reason, output.getvalue())
